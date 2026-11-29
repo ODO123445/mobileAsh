@@ -1,6 +1,0 @@
-﻿key,name,hotkey,skill,unlock_level,magic_cost,description
-dig,Dig,1,geologist,1,,Dig the ground you are standing on.
-blink,Blink,2,wizardry,2,6,Teleport forward 3–10 tiles (range grows with Wizardry).
-bamf,Bamf,3,wizardry,4,20,"Teleport to anywhere you have explored, taking adjacent players with you."
-potion,Quaff,Q,,,,Drink your best healing potion.
-map,Map,M,,,,Open the world map.
