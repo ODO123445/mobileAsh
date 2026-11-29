@@ -16,3 +16,4 @@ thorns,Thorns,5,,Attackers take 6 damage for 45s.
 grow,Bloom,6,,Call a wild plant of this land into your bag.
 transmute,Transmute,8,,"The selected item, if it is rock, ore, mineral or gem, becomes a different inorganic object."
 dye,Chromatic,3,,Recolour the selected gear in the chosen element's hue.
+command,Rune of Command,8,,"Runs a console command you write, in place of a set effect. Placeholders: {x} {z} you, {fx} {fz} the tile ahead, {cx} {cz} the tile under the mouse, {tx} {tz} your target. Join commands with ;"

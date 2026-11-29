@@ -1,6 +1,6 @@
 ﻿file,rows,contents
 biomes.csv,33,"Every biome setting: palette, terrain amounts, mist, music, spawns"
-items.csv,685,"All 685 base items, incl. relics, rare elements and the 561 collectable species"
+items.csv,694,"All 685 base items, incl. relics, rare elements and the 561 collectable species"
 species_words.csv,39,Words combined with biome prefixes to name species
 metals.csv,7,"Metal tiers for ore, ingots, weapons, armour"
 weapon_types.csv,10,Base weapon shapes
@@ -18,6 +18,6 @@ encounter_responses.csv,32,The 30 encounter choices and their outcome texts
 encounter_texts.csv,45,"Encounter openings and NPC intentions; {name}, {weapon}, {realm}, {plant} are filled in"
 skills.csv,6,The six skills
 abilities.csv,60,Abilities and spells unlocked by skill level
-spell_aspects.csv,17,Aspects for custom spells
+spell_aspects.csv,18,Aspects for custom spells
 actions.csv,5,Hotbar actions
 music.csv,35,Track per biome (files in audio/)

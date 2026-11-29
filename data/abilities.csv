@@ -7,7 +7,7 @@ reforge,Reforge,crafting,8,passive,0,0,"Spend one matching ingot to re-roll an i
 masterwork,Masterwork,crafting,10,passive,0,0,Forged items gain +15 quality and roll higher rarity.
 runesmith,Runesmith,crafting,15,passive,0,0,Gear can hold a second gem.
 alloying,Alloying,crafting,20,passive,0,0,Drop an ingot onto a different ingot to make an ingot of the next metal tier.
-satchel,Tinker's Satchel,crafting,25,passive,0,0,+12 inventory slots.
+satchel,Tinker's Satchel,crafting,25,passive,0,0,+1 row of bag slots (up to 10 rows).
 legendforge,Legendary Forge,crafting,30,passive,0,0,Everything you forge is at least Epic.
 floralore,Flora Lore,botanist,1,passive,0,0,Identify plants and fungi.
 forager,Forager,botanist,2,passive,0,0,24% chance to harvest two plants at once.
