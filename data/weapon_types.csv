@@ -1,0 +1,11 @@
+﻿key,name,attack,magic_cost,magic_damage
+sword,Sword,6,0,0
+axe,Axe,7,0,0
+spear,Spear,6,0,0
+mace,Mace,7,0,0
+dagger,Dagger,4,0,0
+bow,Bow,5,0,0
+staff,Staff,3,3,6
+hammer,Hammer,9,0,0
+scythe,Scythe,8,0,0
+atgeir,Atgeir,7,0,0

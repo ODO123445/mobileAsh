@@ -1,0 +1,8 @@
+﻿index,name,colour,value_multiplier
+0,Common,#d8d0c0,1
+1,Uncommon,#6fdc8c,1.15
+2,Rare,#5ab0ff,1.32
+3,Epic,#c070ff,1.55
+4,Legendary,#ffb040,1.85
+5,Mythic,#ff5a7a,2.2
+6,Worldborn,#7affd8,2.7
