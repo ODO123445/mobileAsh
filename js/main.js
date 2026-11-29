@@ -36,13 +36,31 @@ function bcNet(){if(typeof BroadcastChannel==='undefined')return {kind:'offline'
   const hb=setInterval(()=>{ch.postMessage({id:me,p:mine});emit()},1000);ch.postMessage({id:me,p:mine,hello:true});const bye=()=>ch.postMessage({id:me,bye:true});addEventListener('pagehide',bye);
   return {setPresence(o){mine=Object.assign({},mine,o);ch.postMessage({id:me,p:mine})},onPeers(f){cb=f;setTimeout(emit,0);return()=>{cb=null}},leave(){bye();clearInterval(hb);removeEventListener('pagehide',bye);ch.close();cb=null}}}}}
 // ---------- peer-to-peer (standalone build): the host relays everyone's state ----------
-function peerOpts(){const o={config:{iceServers:SC.ICE||[]},debug:0};const q=new URLSearchParams(location.search).get('peerhost');
+// ---------- relay (TURN) ----------
+// iceServers = STUN + the site's relay (config.js) + the player's own relay (Network settings); a credentials URL is fetched once
+SC.Relay={get(){try{return JSON.parse(localStorage.getItem('mash.relay')||'null')||{}}catch(e){return {}}},set(o){try{localStorage.setItem('mash.relay',JSON.stringify(o||{}))}catch(e){}},fetched:[],status:''};
+SC.Relay.build=async function(){const R=SC.Relay,me=R.get();const list=(SC.ICE||[]).slice().concat(SC.TURN||[]);
+ if(me.url&&/^turns?:/.test(me.url))list.push({urls:me.url,username:me.user||'',credential:me.pass||''});
+ R.fetched=[];R.status='';for(const api of [SC.TURN_API,me.api].filter(Boolean)){try{const c=new AbortController();const t=setTimeout(()=>c.abort(),6000);const r=await fetch(api,{signal:c.signal});clearTimeout(t);if(!r.ok)throw new Error('HTTP '+r.status);
+   const j=await r.json();const arr=Array.isArray(j)?j:(j.iceServers||[]);if(!arr.length)throw new Error('no servers in reply');R.fetched.push(...arr);list.push(...arr)}catch(e){R.status='Relay credentials could not be fetched ('+(e.message||e)+').'}}
+ R.ice=list;if(NET&&NET.peer&&NET.peer.options){NET.peer.options.config=Object.assign({},NET.peer.options.config,{iceServers:list})}return list};
+SC.Relay.hasTurn=()=>(SC.Relay.ice||[]).some(s=>[].concat(s.urls||s.url||[]).some(u=>/^turns?:/.test(u)));
+// checks the relay by gathering candidates through it only
+SC.Relay.test=async function(){const ice=await SC.Relay.build();const turn=ice.filter(s=>[].concat(s.urls||s.url||[]).some(u=>/^turns?:/.test(u)));if(!turn.length)return {ok:false,msg:'No relay is set up yet.'};
+ return new Promise(res=>{let pc;try{pc=new RTCPeerConnection({iceServers:turn,iceTransportPolicy:'relay'})}catch(e){return res({ok:false,msg:'This browser refused the relay settings: '+e.message})}
+  let done=false;const fin=r=>{if(done)return;done=true;try{pc.close()}catch(e){}res(r)};pc.createDataChannel('t');
+  pc.onicecandidate=e=>{if(e.candidate&&/ relay /.test(e.candidate.candidate))fin({ok:true,msg:'The relay works. Friends who can\'t connect directly will go through it.'})};
+  pc.onicegatheringstatechange=()=>{if(pc.iceGatheringState==='complete')fin({ok:false,msg:'The relay did not answer. Check the address, username and password (or the API key).'})};
+  pc.createOffer().then(o=>pc.setLocalDescription(o)).catch(e=>fin({ok:false,msg:e.message}));setTimeout(()=>fin({ok:false,msg:'The relay did not answer within 8 seconds.'}),8000)})};
+function peerOpts(){const o={config:{iceServers:SC.Relay.ice||SC.ICE||[]},debug:0};const q=new URLSearchParams(location.search).get('peerhost');
  if(q){const [h,p]=q.split(':');Object.assign(o,{host:h,port:+p||9000,path:'/',secure:location.protocol==='https:'&&h!=='localhost'})}else if(SC.PEER)Object.assign(o,SC.PEER);return o}
-async function peerNet(){const me=rid();const peer=new Peer('mash-'+me,peerOpts());
+async function peerNet(){try{await SC.Relay.build()}catch(e){}const me=rid();const peer=new Peer('mash-'+me,peerOpts());
  await new Promise((res,rej)=>{peer.once('open',res);peer.once('error',rej);setTimeout(()=>rej(new Error('timeout')),12000)});
  peer.on('error',e=>{console.warn('peer',e&&e.type,e);if(e&&e.type==='peer-unavailable'&&G.joinReject)G.joinReject(e)});
  peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
- return {kind:'p2p',me,peer,join:async(name,host)=>host===me?p2pHost(peer,me):p2pClient(peer,me,host)}}
+ return {kind:'p2p',me,peer,join:async(name,host)=>{if(host===me)return p2pHost(peer,me);
+  // one automatic retry: a first attempt sometimes stalls while the broker and STUN warm up
+  try{return await p2pClient(peer,me,host)}catch(e){if(/No world/.test(e.message)||e.blocked)throw e;const el=$('titleErr');if(el)el.textContent='Still trying to reach the host…';return p2pClient(peer,me,host)}}}}
 const strip=id=>String(id).replace(/^mash-/,'');
 function p2pHost(peer,me){const conns=new Map(),pres=new Map();let mine={},cb=null,dirty=true;
  const list=()=>[{id:me,presence:mine}].concat([...pres].map(([id,p])=>({id,presence:p})));
@@ -54,14 +72,17 @@ function p2pHost(peer,me){const conns=new Map(),pres=new Map();let mine={},cb=nu
  const iv=setInterval(()=>{if(!dirty||!conns.size)return;dirty=false;const msg={t:'all',list:list()};for(const c of conns.values()){try{if(c.open)c.send(msg)}catch(e){}}},70);
  return {setPresence(o){mine=Object.assign({},mine,o);dirty=true},onPeers(f){cb=f;setTimeout(emit,0);return()=>{cb=null}},
   leave(){clearInterval(iv);peer.off('connection',onConn);for(const c of conns.values())try{c.close()}catch(e){}conns.clear()}}}
-function p2pClient(peer,me,host){return new Promise((res,rej)=>{let mine={},cb=null,last=0,timer=null,done=false;
+const BLOCKED='The host was found, but your two networks won\'t let the browsers link up directly. Set up a relay in Network settings (it fixes this for almost everyone), or try another network.';
+function p2pClient(peer,me,host){return new Promise((res,rej)=>{let mine={},cb=null,last=0,timer=null,done=false,iceState='';
  const conn=peer.connect('mash-'+host,{reliable:true,serialization:'json'});
- const fail=e=>{if(done)return;done=true;G.joinReject=null;rej(e||new Error('Could not reach the host'))};G.joinReject=()=>fail(new Error('No world is open with that code right now.'));
- const to=setTimeout(()=>fail(new Error('Could not reach the host. Check the code, and that the host still has the world open.')),15000);
+ const fail=e=>{if(done)return;done=true;G.joinReject=null;clearInterval(watch);try{conn.close()}catch(x){}rej(e||new Error('Could not reach the host'))};G.joinReject=()=>fail(new Error('No world is open with that code right now. Check the code, and that the host still has the world open.'));
+ // watch the WebRTC link so a blocked connection is reported as that, not as a wrong code
+ let answered=false;const watch=setInterval(()=>{const pc=conn.peerConnection;if(!pc)return;iceState=pc.iceConnectionState;if(pc.remoteDescription)answered=true;if(iceState==='failed')fail(Object.assign(new Error(SC.Relay.hasTurn()?'The host was found, but the link failed even through the relay. Check the relay in Network settings, or ask the host to add one too.':BLOCKED),{blocked:1}))},400);
+ const to=setTimeout(()=>fail(Object.assign(new Error(answered||(iceState&&iceState!=='new')?(SC.Relay.hasTurn()?'The host was found, but the link didn\'t open in time, even with the relay. Try again, or check the relay in Network settings.':BLOCKED):'Could not reach the host. Check the code, and that the host still has the world open.'),{blocked:answered||(!!iceState&&iceState!=='new')})),20000);
  const send=()=>{timer=null;last=now();try{if(conn.open)conn.send({t:'p',p:mine})}catch(e){}};
  conn.on('data',d=>{if(d&&d.t==='all'&&Array.isArray(d.list)&&cb)cb(d.list.map(x=>({id:String(x.id),isMe:x.id===me,presence:x.presence||{}})))});
  conn.on('close',()=>{if(cb)cb([{id:me,isMe:true,presence:mine}])});
- conn.on('open',()=>{if(done)return;done=true;clearTimeout(to);G.joinReject=null;send();
+ conn.on('open',()=>{if(done)return;done=true;clearTimeout(to);clearInterval(watch);G.joinReject=null;send();
   res({setPresence(o){mine=Object.assign({},mine,o);if(timer)return;const wait=Math.max(0,50-(now()-last));timer=setTimeout(send,wait)},
    onPeers(f){cb=f;return()=>{cb=null}},leave(){try{conn.close()}catch(e){}}})})})}
 async function initNet(){const embedded=window.parent!==window;for(let i=0;i<(embedded?25:3)&&!(window.claude&&typeof window.claude.use==='function');i++)await sleep(100);let room=null;
@@ -553,8 +574,9 @@ function boot(){UI.loadSettings();UI.build();if(SC.Music){SC.Music.setVolume(UI.
  titleInit();$('seedIn').addEventListener('input',preview);$('rerollBtn').onclick=()=>{$('seedIn').value=randomSeed();preview()};
  $('hostBtn').onclick=()=>{if(!R)return;$('titleErr').textContent='';G.name=clean($('nameIn').value);startHost(normSeed($('seedIn').value)||randomSeed())};
  $('joinBtn').onclick=()=>{if(!R)return;const pc=parseCode($('joinIn').value);$('titleErr').textContent='';if(!pc){$('titleErr').textContent='That code doesn\'t look right. It should look like SEED.hostcode.';return}
-  if(NET.kind==='offline'){$('titleErr').textContent='Multiplayer isn\'t available here.';return}if(pc.host===NET.me){$('titleErr').textContent='That\'s your own code. Share it with a friend.';return}G.name=clean($('nameIn').value);startClient(pc).catch(e=>{$('titleErr').textContent='Couldn\'t join: '+(e&&(e.code||e.message))})};
+  if(NET.kind==='offline'){$('titleErr').textContent='Multiplayer isn\'t available here.';return}if(pc.host===NET.me){$('titleErr').textContent='That\'s your own code. Share it with a friend.';return}G.name=clean($('nameIn').value);$('titleErr').textContent='Connecting to the host…';startClient(pc).catch(e=>{$('titleErr').textContent='Couldn\'t join: '+(e&&(e.code||e.message));if(e&&e.blocked&&UI.relayPanel)UI.openRelay()})};
  $('joinIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('joinBtn').click()});
+ $('relayBtn').onclick=()=>{const b=$('relayBox');if(b.classList.contains('hidden'))UI.openRelay();else b.classList.add('hidden')};UI.relayState();
  $('importBtn').onclick=()=>$('importFile').click();
  $('importFile').onchange=async()=>{const f=$('importFile').files[0];if(!f)return;try{const o=importSave(await f.text());$('titleErr').textContent='';$('titleNet').textContent=`Loaded ${o.char.name||'character'} (${Object.keys(o.worlds||{}).length} world${Object.keys(o.worlds||{}).length===1?'':'s'}).`;titleInit()}catch(e){$('titleErr').textContent='Could not load: '+e.message}$('importFile').value=''};
  initNet().then(n=>{NET=n;$('titleNet').textContent=game.netNote();$('hostBtn').disabled=!R;$('joinBtn').disabled=!R||NET.kind==='offline'});

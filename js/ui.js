@@ -373,10 +373,23 @@ const PANES={
   const r3=h('div','card srow');r3.innerHTML='<div><h4>Load save file</h4><p>Replaces your character with one from a file (from the title screen).</p></div>';const im=h('button','btn','Leave world to load…');im.onclick=()=>{UI.close('settings');game().leave()};r3.appendChild(im);p.appendChild(r3);
   const r4=h('div','card srow');r4.innerHTML='<div><h4>Save now</h4><p>Write everything to this browser immediately.</p></div>';const sv=h('button','btn','Save');sv.onclick=()=>{game().saveNow();UI.log('Saved.','good')};r4.appendChild(sv);p.appendChild(r4)},
  mp(p){const g=G();p.appendChild(h('div','info','Share this code. The seed grows the same world for them; your browser runs everything that happens and streams it.'));
+  const rc=h('div','card');UI.relayPanel(rc);p.appendChild(rc);
   const r=h('div','card srow');r.innerHTML='<div><h4>Invite code</h4><p>'+esc(game().netNote())+'</p></div>';const row=h('div');row.style.display='flex';row.style.gap='6px';const inp=h('input');inp.readOnly=true;inp.value=g.code||'';inp.style.width='260px';
   const cp=h('button','btn','Copy');cp.onclick=()=>{try{navigator.clipboard.writeText(g.code).then(()=>cp.textContent='Copied!',()=>{inp.select();cp.textContent='Ctrl+C'})}catch(e){inp.select()}};row.append(inp,cp);r.appendChild(row);p.appendChild(r);
   const lv=h('div','card srow');lv.innerHTML='<div><h4>Leave world</h4><p>Saves and returns to the title screen.'+(g.isHost?' Guests will be disconnected.':'')+'</p></div>';const lb=h('button','btn danger','Leave');lb.onclick=()=>{UI.close('settings');game().leave()};lv.appendChild(lb);p.appendChild(lv)}};
 
+// ---------- relay (TURN) settings: title screen and Settings → Multiplayer ----------
+UI.relayPanel=function(box){const R=SC.Relay;if(!R)return;const me=R.get();const site=!!(SC.TURN_API||(SC.TURN&&SC.TURN.length));
+ box.innerHTML=`<h4 style="margin:0 0 4px">Relay (TURN)</h4>
+ <p class="note">If joining says the host was found but the link won't open, your networks are blocking a direct connection. A relay carries the game between you instead. ${site?'<b>This site already has a relay set up.</b> You can add your own as well.':'Get a free one from <b>Metered Open Relay</b> (metered.ca, 20 GB a month, free account), then paste its credentials URL below. One player having it usually fixes the link; both is safest.'}</p>
+ <label class="note">Credentials URL (Metered: https://YOURAPP.metered.live/api/v1/turn/credentials?apiKey=…)</label><input data-k="api" placeholder="https://…" value="${esc(me.api||'')}" style="width:100%">
+ <div class="note" style="margin-top:6px">…or a TURN server:</div><div style="display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px"><input data-k="url" placeholder="turn:host:3478" value="${esc(me.url||'')}"><input data-k="user" placeholder="username" value="${esc(me.user||'')}"><input data-k="pass" type="password" placeholder="password" value="${esc(me.pass||'')}"></div>
+ <div class="row" style="display:flex;gap:6px;margin-top:8px;align-items:center;flex-wrap:wrap"><button class="btn accept" data-a="save">Save and test</button><button class="btn" data-a="clear">Clear</button><span class="note" data-k="out">${esc(R.status||'')}</span></div>`;
+ const out=box.querySelector('[data-k=out]');
+ box.querySelector('[data-a=save]').onclick=async()=>{const o={};box.querySelectorAll('input[data-k]').forEach(i=>o[i.dataset.k]=i.value.trim());R.set(o);out.textContent='Testing…';const r=await R.test();out.textContent=(R.status?R.status+' ':'')+r.msg;out.style.color=r.ok?'#7fe08a':'#ff9a7a';UI.relayState()};
+ box.querySelector('[data-a=clear]').onclick=async()=>{R.set({});await R.build();UI.relayPanel(box);UI.relayState()}};
+UI.relayState=function(){const el=document.getElementById('relayState');if(!el)return;const me=SC.Relay.get();const n=(SC.TURN_API||(SC.TURN&&SC.TURN.length)?1:0)+(me.api||me.url?1:0);el.textContent=n?'Relay: set up':'Relay: none (direct connections only)'};
+UI.openRelay=function(){const b=document.getElementById('relayBox');if(!b)return;b.classList.remove('hidden');UI.relayPanel(b)};
 UI._makeWin=makeWin;UI._WINS=WINS;UI._PANES=PANES;UI._h=h;UI._bindSlot=bindSlot;UI._toggle=toggleEl;
 UI.build=function(){buildInv();buildChest();buildComp();buildSkills();buildBook();buildTent();if(UI.build2)UI.build2();buildEnc();buildMap();buildSettings();if(SC.Games)SC.Games.build();UI.initHud();if(UI.Edit&&!UI.Edit._inited){UI.Edit._inited=1;UI.Edit.init()}
  // touch pad
