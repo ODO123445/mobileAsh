@@ -15,7 +15,7 @@ SC.WEAPONS={sword:{n:'Sword',atk:6,mc:0,mag:0},axe:{n:'Axe',atk:7,mc:0,mag:0},sp
  scythe:{n:'Scythe',atk:8,mc:0,mag:0},atgeir:{n:'Atgeir',atk:7,mc:0,mag:0}};
 SC.ARMORS={head:{n:'Helm',arm:2,mp:0,ic:'helm'},body:{n:'Cuirass',arm:4,mp:0,ic:'body'},legs:{n:'Greaves',arm:3,mp:0,ic:'legs'},
  shield:{n:'Shield',arm:3,mp:0,ic:'shield'},cloak:{n:'Cloak',arm:1,mp:4,ic:'cloak'},trinket:{n:'Amulet',arm:0,mp:6,ic:'amulet'}};
-SC.EQSLOTS=['weapon','head','body','legs','shield','cloak','trinket'];
+SC.EQSLOTS=['weapon','head','body','legs','shield','cloak','trinket','bag'];
 
 // gems
 SC.GEMS=[
@@ -54,6 +54,19 @@ add({id:'misc.wardrobe',name:'Wardrobe',cat:'misc',icon:'wardrobe',col:['#6a4428
 add({id:'misc.scroll',name:'Scroll',cat:'misc',icon:'scroll',col:['#e8dcb8','#8a6a3a'],stack:false,val:5,read:true,desc:'Something can be written here. Read it, edit it, or sign it to seal the words forever.'});
 add({id:'misc.journal',name:'Journal',cat:'misc',icon:'book',col:['#7a3a2a','#e8c050'],stack:false,val:12,read:true,desc:'A leather-bound journal with room for hundreds of lines.'});
 add({id:'misc.wispper',name:'Wispper',cat:'misc',icon:'wispjar',col:['#c8f0ff','#6aa0d0'],stack:false,val:40,read:true,desc:'A captured wisp that whispers when you use it (double-click).'});
+// basic crafting materials
+add({id:'mat.wood',name:'Wood',cat:'material',icon:'log',col:['#8a5a30','#c8925a'],stack:true,val:2,desc:'Chop trees for it: face a tree and press Space. Bag frames and more.'});
+add({id:'mat.hide',name:'Hide',cat:'material',icon:'pelt',col:['#a8784a','#6a4628'],stack:true,val:3,desc:'Taken from beasts you kill. Leather for bags.'});
+add({id:'mat.fibre',name:'Flax Fibre',cat:'material',icon:'fibre',col:['#d8c890','#a89860'],stack:true,val:2,desc:'Gathered along with plants. Thread and cloth for bags.'});
+SC.BASIC_MATS=['mat.wood','mat.hide','mat.fibre','ore.1','ore.2'];
+// bags: the equipped bag sets how many inventory slots you have (columns × rows, at most 9 × 10)
+SC.POCKETS=[4,4];
+SC.BAGS=[null,['Belt Pouch',6,4],['Hide Satchel',8,6],['Frame Rucksack',8,8],["Traveller's Pack",9,8],["Delver's Pack",9,9],['Jotun Haul-sack',9,10]];
+// upgrade: material dragged onto a bag of tier t (index t): [material, how many, Crafting level]
+SC.BAG_UP=[null,['mat.hide',4,1],['mat.wood',6,3],['mat.fibre',8,5],['mat.hide',10,8],['mat.wood',12,12]];
+SC.BAGS.forEach((b,t)=>{if(!b)return;add({id:'bag.'+t,name:b[0],cat:'bag',icon:'bag',slot:'bag',col:['#8a5a30','#c8a060'],stack:false,rar:Math.max(0,t-2),val:6+t*t*6,cols:b[1],rows:b[2],tier:t,
+ desc:`A bag of ${b[1]} × ${b[2]} slots (${b[1]*b[2]}). Equip it in the Bag slot.${SC.BAG_UP[t]?` Drag ${SC.BAG_UP[t][1]} ${['Wood','Hide','Flax Fibre'][['mat.wood','mat.hide','mat.fibre'].indexOf(SC.BAG_UP[t][0])]} onto it to make a ${SC.BAGS[t+1][0]} (Crafting ${SC.BAG_UP[t][2]}).`:' The largest bag there is.'}`})});
+SC.invDims=function(m,sk){const B=m.eq&&m.eq.bag?ITEMS[m.eq.bag.b]:null;let c=B?B.cols:SC.POCKETS[0],r=B?B.rows:SC.POCKETS[1];if(sk&&SC.hasAb(sk,'satchel'))r=Math.min(10,r+1);return [c,r]};
 add({id:'misc.torch',name:'Torch',cat:'misc',icon:'torch',col:['#6b4423','#ff9a30'],stack:true,val:3,slot:'trinket',desc:'Equip as a trinket to light the way (+3 sight).'});
 add({id:'misc.bread',name:'Hearth Bread',cat:'misc',icon:'bread',col:['#c88a40','#f0c070'],stack:true,val:4,desc:'Double-click to eat. Restores 8 health.'});
 add({id:'misc.mead',name:'Honey Mead',cat:'misc',icon:'mead',col:['#e0a030','#8a5020'],stack:true,val:10,desc:'Double-click to drink. Restores 10 magic.'});
@@ -207,6 +220,12 @@ SC.combine=function(a,b,sk,who){if(!a||!b)return null;const A=ITEMS[a.b],B=ITEMS
    const sub=pat[1].sub,isW=!!SC.WEAPONS[sub];let r=SC.rollRarity(R,craft*60,craft/2+(has('masterwork')?1:0));if(has('legendforge'))r=Math.max(r,3);
    const it=SC.mkItem(isW?'w.'+sub:'a.'+sub,{m:t,r,q:Math.min(99,Math.round(ing[0].q*.6+craft*5+R()*20+(has('masterwork')?5+craft:0))),c:who||'',cl:false});
    if(r>=4)it.n=SC.uniqueName(R);return it}}}
+ // bags: fibre and hide make a pouch; materials dragged onto a bag make the next size up
+ if((a.b==='mat.fibre'&&b.b==='mat.hide')||(a.b==='mat.hide'&&b.b==='mat.fibre')){const fib=a.b==='mat.fibre'?a:b;if((fib.k|0)<3&&a===fib)return {kind:'anvil',err:'Needs 3 Flax Fibre.'};
+  return {kind:'anvil',useB:true,cost:a===fib?3:1,skill:'crafting',xp:4,bag:1,make:()=>SC.mkItem('bag.1',{q:Math.round(((a.q|0)+(b.q|0))/2)})}}
+ if(B.cat==='bag'&&A.cat==='material'){const up=SC.BAG_UP[B.tier];if(!up)return {kind:'anvil',err:'This is already the largest bag.'};if(a.b!==up[0])return null;
+  if((a.k|0)<up[1])return {kind:'anvil',err:`Needs ${up[1]} ${A.name} (you have ${a.k|0}).`};if(craft<up[2])return {kind:'anvil',err:`Needs Crafting ${up[2]}.`};
+  return {kind:'anvil',useB:true,cost:up[1],skill:'crafting',xp:6+B.tier*4,bag:1,make:()=>SC.mkItem('bag.'+(B.tier+1),{q:b.q})}}
  // brew
  if(A.el&&B.el&&!isGear(A)&&!isGear(B)&&A.cat!=='potion'&&B.cat!=='potion'){const herbs=A.cat==='flora'&&B.cat==='flora'&&has('ancientherb');
   return {kind:'cauldron',useB:true,skill:'alchemist',xp:5+Math.max(A.rar||0,B.rar||0)*2,
@@ -241,7 +260,7 @@ SC.loot=function(R,x,y,bi,n,bonus){const d=SC.dist(x,y),out=[];const mt=SC.metal
   out.push(it)}
  return out};
 SC.speciesRoll=function(R,bi,cat){const list=SC.SPECIES_BY_BIOME[bi].filter(id=>!cat||ITEMS[id].cat===cat);return SC.wpick(R,list,id=>1/(1+ITEMS[id].rar*1.6))};
-SC.starterKit=function(name){return [SC.mkItem('w.sword',{m:1,q:40,c:name,cl:true}),SC.mkItem('a.cloak',{m:1,q:40}),SC.mkItem('pot',{e:[0,2],q:40,k:3}),
+SC.starterKit=function(name){return [SC.mkItem('w.sword',{m:1,q:40,c:name,cl:true}),SC.mkItem('a.cloak',{m:1,q:40}),SC.mkItem('bag.2',{q:40}),SC.mkItem('pot',{e:[0,2],q:40,k:3}),
  SC.mkItem('misc.chest',{k:2}),SC.mkItem('misc.crate',{k:1}),SC.mkItem('misc.torch',{k:1}),SC.mkItem('misc.journal'),SC.mkItem('misc.scroll'),SC.mkItem('misc.bread',{k:4}),SC.mkItem('pat.dagger',{}),SC.mkItem('ore.1',{k:2,q:40})]};
 SC.counts=()=>({base:Object.keys(ITEMS).length,species:SC.SPECIES.length});
 })();

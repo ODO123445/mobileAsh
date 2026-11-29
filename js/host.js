@@ -46,7 +46,8 @@ class Host{
    this.w.setDelta(po.key,'t');const R=this.R,B=SC.ITEMS[po.id];const r=Math.max(B.rar|0,SC.rollRarity(R,SC.dist(x,y),0));
    const it=SC.mkItem(po.id,{r:Math.min(6,r),q:Math.floor(R()*100)});
    if(B.cat==='flora'&&(p.sk[1]|0)>=2&&R()<.2+(p.sk[1]|0)*.02)it.k=2;
-   this.send(p.id,{it:[SC.pack(it)],xp:[[B.idSk,2+(B.rar|0)*2]]});return}
+   const out=[SC.pack(it)];if(B.cat==='flora'&&R()<.55){const f=SC.mkItem('mat.fibre',{q:Math.floor(R()*100)});f.k=1+(R()<.3?1:0);out.push(SC.pack(f))}
+   this.send(p.id,{it:out,xp:[[B.idSk,2+(B.rar|0)*2]]});return}
   case 'mine':{const x=a[2]|0,y=a[3]|0;const po=this.w.poi(x,y);if(!po||po.k!=='ore'||!this.near(p,x,y,1))return;
    this.w.setDelta(po.key,'m');const R=this.R,n=1+Math.floor(R()*2+(p.sk[3]|0)/4)+((p.sk[3]|0)>=6?1:0);const g=[[SC.pack(SC.mkItem('ore.'+po.tier,{k:n,q:Math.floor(R()*100)}))]];
    const extra=R()<.12+(p.sk[3]|0)*((p.sk[3]|0)>=8?.04:.02)?SC.mkItem('gem.'+SC.GEMS[Math.floor(R()*Math.min(16,4+po.tier*2))][0],{q:Math.floor(R()*100)}):null;
@@ -95,6 +96,10 @@ class Host{
   case 'dismiss':{for(const m of [...this.mons.values()])if(m.owner===p.id)this.mons.delete(m.id);return}
   case 'talk':{const x=a[2]|0,y=a[3]|0;const po=this.w.poi(x,y);if(!po||po.k!=='npc'||!this.near(p,x,y,2))return;this.startEnc(p,po);return}
   case 'choose':{this.choose(p,a[2]|0,String(a[3]),a[4]);return}
+  case 'dev':{this.dev(p,a.slice(2));return}
+  case 'chop':{const x=a[2]|0,y=a[3]|0;if(!this.near(p,x,y,1)||this.w.tile(x,y)!==SC.TK.TREE)return;const k=x+','+y;this.chops=this.chops||new Map();const n=(this.chops.get(k)||0)+1;const R=this.R;
+   const wood=SC.mkItem('mat.wood',{q:Math.floor(R()*100)});wood.k=1+(R()<.4?1:0);if(n>=3){this.chops.delete(k);this.edit(k,'k0');this.fx(x,y,'Timber!',3)}else{this.chops.set(k,n);this.fx(x,y,'Chop',0)}
+   this.send(p.id,{it:[SC.pack(wood)],xp:[['crafting',1]]});return}
   case 'gamestart':{const e=this.enc.get(a[2]|0);if(e&&e.by===p.id&&!e.res){e.game=1;e.t=this.time}return}
   case 'tunnel':{const x=a[2]|0,y=a[3]|0;if(!this.near(p,x,y,1)||(p.sk[3]|0)<10)return;const t=this.w.tile(x,y);if(t!==SC.TK.ROCK&&t!==SC.TK.LOWROCK&&!(t===SC.TK.SP&&this.w.solid(x,y)&&!this.w.poi(x,y))){this.msg(p.id,'Only rock gives way to your tunnelling.');return}
    this.w.setDelta(x+','+y,'r');this.fx(x,y,'Crack!',3);const R=this.R;if(R()<.4)this.send(p.id,{it:[SC.pack(SC.mkItem(SC.speciesRoll(R,this.w.biome(x,y),'mineral'),{q:Math.floor(R()*100)}))],xp:[['geologist',3]]});else this.send(p.id,{xp:[['geologist',3]]});return}
@@ -111,9 +116,31 @@ class Host{
  }
  // ---------- monsters ----------
  monAt(x,y){for(const m of this.mons.values())if(m.x===x&&m.y===y)return m;return null}
+ // ---------- world-edit and dev commands (the host's own player, or anyone while the host allows it) ----------
+ edit(k,v){if(v==='-')this.w.setDelta(k,'-');else this.w.setDelta(k,v);(this.recentDl=this.recentDl||[]).push([k,this.time]);if(this.recentDl.length>600)this.recentDl.splice(0,this.recentDl.length-600);if(v==='-'){(this.dels=this.dels||[]).push(k)}}
+ dev(p,a){const isHost=SC.G&&p.id===SC.G.myId;if(!isHost&&!this.rules.devAll){this.msg(p.id,'The host has not allowed world-edit and dev commands for guests.');return}
+  const op=String(a[0]||''),num=i=>+a[i]||0;const nearM=(x,y,r)=>[...this.mons.values()].filter(m=>!m.owner&&Math.abs(m.x-x)<=r&&Math.abs(m.y-y)<=r);
+  switch(op){
+  case 'tiles':{const list=Array.isArray(a[1])?a[1].slice(0,900):[];for(const c of list){if(!Array.isArray(c))continue;const x=c[0]|0,y=c[1]|0,v=String(c[2]);if(!/^(-|r|d|k\d{1,2})$/.test(v))continue;const k=x+','+y;const cur=this.w.deltas.get(k);if(cur&&!/^(r|d|k\d+)$/.test(cur))continue;this.edit(k,v)}return}
+  case 'spawn':{const def=num(1),n=SC.clamp(num(2)||1,1,30),lvl=SC.clamp(num(3)||SC.levelAt(p.x,p.y),1,SC.MAXLVL);if(!SC.monDef(def))return;let made=0;
+   for(let r=1;r<8&&made<n;r++)for(let j=-r;j<=r&&made<n;j++)for(let i=-r;i<=r&&made<n;i++){const x=p.x+i,y=p.y+j;if(Math.max(Math.abs(i),Math.abs(j))!==r||this.w.solid(x,y)||this.monAt(x,y))continue;this.spawnMon(def,x,y,lvl,null,null);made++}
+   this.msg(p.id,`Spawned ${made} × ${SC.monName(SC.monDef(def),lvl)} (level ${lvl}).`);return}
+  case 'killall':{const r=SC.clamp(num(1)||20,1,80);let n=0;for(const m of nearM(p.x,p.y,r)){this.mons.delete(m.id);this.fx(m.x,m.y,'✝',1);n++}this.msg(p.id,`Removed ${n} creature${n===1?'':'s'}.`);return}
+  case 'mon':{const m=this.mons.get(num(1));if(!m){this.msg(p.id,'That creature is gone.');return}const what=String(a[2]),D=m.custom||SC.monDef(m.def)||{};
+   if(what==='kill'){m.hp=0;this.kill(m,p)}else if(what==='remove'){this.mons.delete(m.id)}else if(what==='heal'){m.hp=m.mhp}
+   else if(what==='health'){m.hp=SC.clamp(num(3),1,1e9);m.mhp=Math.max(m.mhp,m.hp)}
+   else if(what==='level'){const L=SC.clamp(num(3),1,SC.MAXLVL);m.lvl=L;m.mhp=Math.round(D.hp*(1+L*.32));m.hp=m.mhp;m.atk=Math.round(D.atk*(1+L*.24))}
+   else if(what==='tame'&&!m.owner){this.mons.delete(m.id);this.send(p.id,{pet:{def:m.def,lvl:m.lvl,n:D.n,custom:m.custom?{n:m.custom.n,s:m.custom.s,c:m.custom.c}:null},msg:`${D.n} is yours.`})}
+   return}
+  case 'poi':{const x=num(1),y=num(2);const po=this.w.poi(x,y);if(!po){this.msg(p.id,'Nothing there to remove.');return}const code={col:'t',ore:'m',npc:'n',dig:'d'}[po.k];if(!code||(po.k==='npc'&&po.t==='str')){this.msg(p.id,`Can't remove that (${po.k}).`);return}this.edit(po.key,code);this.msg(p.id,'Removed.');return}
+  case 'tod':{const f=((num(1)%1)+1)%1;const T=this.time/1000;const ph=((T/720)+.32)%1;let dPh=(f-ph+1)%1;this.time+=dPh*720000;this.msg(p.id,`Time moves forward to ${(f*24).toFixed(1).replace('.0','')}h of the day cycle.`);return}
+  case 'skip':{const ms=SC.clamp(num(1),0,86400000);this.time+=ms;this.msg(p.id,`Skipped ${Math.round(ms/1000)} s.`);return}
+  case 'rule':{if(!isHost)return;if(a[1]==='devAll')this.rules.devAll=!!a[2];this.msg(p.id,`Guests ${this.rules.devAll?'may':'may not'} use world-edit and dev commands.`);return}
+  }}
  kill(m,p){this.mons.delete(m.id);if(m.spawn)this.killed.set(m.spawn,this.time);const R=this.R;const lvl=m.lvl;
   const gold=Math.floor(lvl*2+R()*lvl*3);const it=[];const bi=this.w.biome(m.x,m.y);
   if(R()<.4+(p.sk[2]>=4?p.sk[2]*.02:0))it.push(SC.mkItem(SC.speciesRoll(R,bi,'fauna'),{q:Math.floor(R()*100),r:SC.rollRarity(R,SC.dist(m.x,m.y),0)}));
+  {const D=m.custom||SC.monDef(m.def)||{};if(['quad','bunyip','yeti','ape','pangolin','wolper','kappa'].includes(D.s)&&R()<.65){const hd=SC.mkItem('mat.hide',{q:Math.floor(R()*100)});hd.k=1+(R()<.35?1:0);it.push(hd)}}
   if(R()<.12||m.def>=1000)it.push(...SC.loot(R,m.x,m.y,bi,1,m.def>=1000?2:0));
   if(m.def>=1000&&R()<.6)it.push(SC.mkItem('rare.'+(m.def-1000-9),{q:Math.floor(R()*100)}));
   if(R()<.03){const D=m.custom||SC.monDef(m.def);const sc=SC.mkItem('misc.scroll');sc.t=SC.signText(SC.writeLore(R,{kind:'bestiary',realm:SC.BIOMES[bi].name,by:SC.pname(R),creature:D.n,lvl:m.lvl}),'a dead traveller');it.push(sc)}
@@ -235,13 +262,15 @@ class Host{
   const m=[];for(const x of this.mons.values())if(near(x.x,x.y,16)){const a=[x.id,x.def,x.x,x.y,Math.max(0,x.hp),x.mhp,x.lvl];if(x.custom||x.owner)a.push(x.custom?x.custom.n:0,x.custom?x.custom.s:0,x.custom?x.custom.c[0]:0,x.custom?x.custom.c[1]:0);if(x.owner)a.push(x.owner,x.pname||'',x.cust||'');m.push(a)}
   const e=[];for(const x of this.enc.values())e.push([x.id,x.by,x.x,x.y,x.title,x.text,x.intent,x.opts,x.res,x.ok,x.picked||'',[x.po.kind,x.po.t,x.po.disp,x.po.lvl,x.po.desc||[],x.po.special||'']]);
   const c={};for(const [k,ch] of this.chests)if(ch.viewers&&ch.viewers.size&&ch.items)c[k]=ch.items.map(SC.pack);
-  const dl=[];for(const [k,v] of this.w.deltas){const i=k.indexOf(',');const x=+k.slice(0,i),y=+k.slice(i+1);if(near(x,y,40))dl.push([x,y,v]);if(dl.length>=150)break}
+  // deltas: recent changes first (world edits can touch many tiles), then rotate through the rest so everything reaches everyone
+  const dl=[],sent=new Set();if(this.recentDl){this.recentDl=this.recentDl.filter(r=>this.time-r[1]<12000);for(const r of this.recentDl){if(dl.length>=110)break;if(sent.has(r[0]))continue;sent.add(r[0]);const i=r[0].indexOf(',');const x=+r[0].slice(0,i),y=+r[0].slice(i+1);if(near(x,y,48))dl.push([x,y,this.w.deltas.has(r[0])?this.w.deltas.get(r[0]):'-'])}}
+  {const all=[...this.w.deltas];const n=all.length;this.dlCur=(this.dlCur||0)%Math.max(1,n);for(let j=0;j<n&&dl.length<150;j++){const [k,v]=all[(this.dlCur+j)%n];if(sent.has(k))continue;const i=k.indexOf(',');const x=+k.slice(0,i),y=+k.slice(i+1);if(near(x,y,40))dl.push([x,y,v])}this.dlCur+=40}
   if(this.dels&&this.dels.length){for(const k of this.dels.slice(-10)){const [x,y]=k.split(',').map(Number);dl.push([x,y,'-'])}if(this.dels.length>10)this.dels=this.dels.slice(-10)}
   const tf={};for(const t of this.w.tents.values())if(near(t.x,t.y,40)){const F=this.tentF.get(t.cid);if(F&&F.size)tf[t.cid]=[...F].map(([k,v])=>k+':'+v)}
   return {t:Math.round(this.time),m,e,c,dl,tf,ru:this.rules,ev:this.ev.map(v=>[v[0],v[1],v[2]]),fx:(this.fxl||[]).map(f=>[f[0],f[1],f[2],f[3],f[5]])}}
 }
 SC.Host=Host;
-SC.sortItems=function(items,mode){const ord=['weapon','armor','potion','gem','rare','ore','ingot','pattern','relic','flora','fauna','mineral','misc'];
+SC.sortItems=function(items,mode){const ord=['weapon','armor','bag','potion','gem','rare','material','ore','ingot','pattern','relic','flora','fauna','mineral','misc'];
  const k=it=>{const B=SC.ITEMS[it.b]||{};const s=SC.stats(it);
   if(mode==='rarity')return [-(it.r|0),ord.indexOf(B.cat),s.name];if(mode==='value')return [-s.val*it.k,s.name];if(mode==='name')return [s.name];
   if(mode==='realm')return [B.bi===undefined?99:B.bi,ord.indexOf(B.cat),s.name];return [ord.indexOf(B.cat),-(it.r|0),s.name]};

@@ -82,9 +82,10 @@ P.castSpell=function(i){const m=G().me;const sp=m.spells[i];if(!sp)return;const 
   case'thorns':buff({thorns:1+Math.ceil(W/2)},45);break;
   case'grow':{const bi=G().world.biome(m.x,m.y);g().addItem(SC.mkItem(SC.speciesRoll(Math.random,bi,'flora'),{q:Math.floor(Math.random()*100)}));break}
   case'transmute':{if(!sel||!SC.isStone(sel)||UI().sel.c!=='inv'){UI().log('Transmute needs a selected stone, ore, mineral or gem in your bag.','bad');break}const res=SC.transmuteStone(sel,Math.random);g().consume(UI().sel.i);g().addItem(res);UI().log(`It becomes ${SC.stats(res).name}.`,'loot');break}
+  case'command':{if(sp.cmd&&SC.Console&&SC.Console.exec)SC.Console.exec(sp.cmd,sp.n);break}
   case'dye':{if(!sel||!(SC.ITEMS[sel.b].cat==='weapon'||SC.ITEMS[sel.b].cat==='armor')){UI().log('Chromatic needs selected gear.','bad');break}sel.h=SC.hueOf(el>=0?SC.ELCOL[el]:'#a080ff');sel.hs=.7;break}}});
  g().addXP('wizardry',2+Math.round(cost/5));g().float(m.x,m.y,sp.n,'#c8b0ff');g().done()};
-P.useQuick=function(i){const m=G().me;const q=(m.quick||[])[i];if(!q){UI().log('Empty quick slot. Assign abilities from the Skills window.');return}if(q.startsWith('sp:'))return P.castSpell(+q.slice(3));return P.cast(q)};
+P.useQuick=function(i){const m=G().me;const q=(m.quick||[])[i];if(!q){UI().log('Empty quick slot. Assign abilities from the Skills window.');return}SC.sfx('cast',{vol:.45,gap:200});if(q.startsWith('sp:'))return P.castSpell(+q.slice(3));return P.cast(q)};
 
 // ---------- per-second upkeep ----------
 P.tick=function(){const m=G().me,t=now();
@@ -102,8 +103,8 @@ P.tentFootprintFree=function(cx,cy,size){const W=G().world,h=(size-1)/2,mine=P.m
 P.pitch=function(){const m=G().me,T=m.tent;const h=(T.size-1)/2;let cx=m.x,cy=m.y;
  if(m.d===3)cy=m.y-1-h;else if(m.d===0)cy=m.y+1+h;else if(m.d===1)cx=m.x-1-h;else cx=m.x+1+h;
  if(!P.tentFootprintFree(cx,cy,T.size)){UI().log(`No room: a ${T.size}×${T.size} tent needs clear, flat ground in front of you (and not inside the camp).`,'bad');return}
- g().pushReq(['pitch',cx,cy,T.size,T.hue,T.light,m.cid,G().name])};
-P.pack=function(){const t=P.myTent();if(!t){UI().log('Your tent is not pitched.');return}if(G().inside&&G().inside.key===t.key)P.exit();g().pushReq(['pack',t.x,t.y,G().me.cid])};
+ SC.sfx('tent');g().pushReq(['pitch',cx,cy,T.size,T.hue,T.light,m.cid,G().name])};
+P.pack=function(){const t=P.myTent();if(!t){UI().log('Your tent is not pitched.');return}SC.sfx('tent');if(G().inside&&G().inside.key===t.key)P.exit();g().pushReq(['pack',t.x,t.y,G().me.cid])};
 P.sync=function(){const t=P.myTent(),T=G().me.tent;if(t)g().pushReq(['tset',t.x,t.y,G().me.cid,T.hue,T.light,T.size])};
 P.dyeInterior=function(i){const m=G().me,it=m.inv[i];if(!it||!SC.ORGANIC.includes(SC.ITEMS[it.b].cat)){UI().log('Use a plant or animal specimen to dye the tent.','bad');return}
  m.tent.hue=SC.hueOf(SC.ITEMS[it.b].col[0]);g().consume(i);UI().log('The tent fabric drinks in the colour.','good');P.sync();g().done()};

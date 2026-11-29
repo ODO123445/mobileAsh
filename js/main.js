@@ -81,13 +81,15 @@ const roomName=code=>'sc-'+SC.hashStr(code).toString(36)+SC.hashStr('x'+code).to
 function newChar(){const inv=new Array(48).fill(null);const kit=SC.starterKit(G.name);
  const me={x:0,y:1,d:0,rx:0,ry:1,mcd:0,hp:40,mhp:40,mp:12,mmp:12,gold:15,sk:[1,1,1,1,1,1],xp:[0,0,0,0,0,0],inv,eq:{},comp:{},over:[],buffs:[],lastHurt:0,hitT:0,lastAtk:0,swingT:0,
   cid:rid()+rid(),tent:{size:3,hue:30,light:70},cust:SC.custBlank(),pets:[],pet:-1,quick:['heal','mending','poultice','stoneskin',''],spells:[],hots:[],permSpeed:0,ward:0,bleedHits:0};
- me.eq.weapon=kit[0];me.eq.cloak=kit[1];kit.slice(2).forEach((it,i)=>inv[i]=it);return me}
+ me.eq.weapon=kit[0];me.eq.cloak=kit[1];me.eq.bag=kit[2];kit.slice(3).forEach((it,i)=>inv[i]=it);me.bagV=1;return me}
 function charSave(){const m=G.me;const P=SC.pack;const eq={};for(const k in m.eq)if(m.eq[k])eq[k]=P(m.eq[k]);const comp={};for(const k in m.comp)comp[k]=P(m.comp[k]);
- return {v:2,name:G.name,col:G.col,sk:m.sk,xp:m.xp,inv:m.inv.map(P),eq,comp,over:m.over.map(P),gold:m.gold,hp:Math.ceil(m.hp),mp:Math.floor(m.mp),cid:m.cid,tent:m.tent,quick:m.quick,spells:m.spells,ps:m.permSpeed,cu:SC.custPack(m.cust),pets:m.pets,pet:m.pet}}
+ return {v:2,bagV:1,name:G.name,col:G.col,sk:m.sk,xp:m.xp,inv:m.inv.map(P),eq,comp,over:m.over.map(P),gold:m.gold,hp:Math.ceil(m.hp),mp:Math.floor(m.mp),cid:m.cid,tent:m.tent,quick:m.quick,spells:m.spells,ps:m.permSpeed,cu:SC.custPack(m.cust),pets:m.pets,pet:m.pet}}
 function charLoad(s){const m=newChar();if(!s)return m;try{const U=SC.unpack;m.sk=(s.sk||m.sk).map(v=>v|0);m.xp=(s.xp||m.xp).map(v=>v|0);
- m.inv=new Array(Math.max(48,(s.inv||[]).length)).fill(null);(s.inv||[]).slice(0,60).forEach((a,i)=>m.inv[i]=U(a));if(s.cid)m.cid=String(s.cid).slice(0,16);if(s.tent)m.tent={size:SC.clamp(s.tent.size|0,3,13)|1,hue:(s.tent.hue|0)%360,light:SC.clamp(s.tent.light|0,0,100)};
- if(Array.isArray(s.quick))m.quick=s.quick.slice(0,5).map(String);while(m.quick.length<5)m.quick.push('');if(Array.isArray(s.spells))m.spells=s.spells.slice(0,8).filter(x=>x&&Array.isArray(x.a)).map(x=>({n:String(x.n||'Spell').slice(0,20),a:x.a.filter(a=>SC.ASI[a]).slice(0,3),el:Array.isArray(x.el)?x.el.slice(0,3).map(v=>v|0):[-1,-1,-1]}));m.permSpeed=SC.clamp(+s.ps||0,0,.3);if(s.cu)m.cust=SC.custUnpack(s.cu);if(Array.isArray(s.pets))m.pets=s.pets.slice(0,12).filter(p=>p&&typeof p==='object');m.pet=Math.min(m.pets.length-1,s.pet|0);if(!m.pets.length)m.pet=-1;m.eq={};for(const k in s.eq||{})m.eq[k]=U(s.eq[k]);m.comp={};for(const k in s.comp||{}){const it=U(s.comp[k]);if(it)m.comp[k]=it}
- m.over=(s.over||[]).map(U).filter(Boolean);m.gold=s.gold|0;m.hp=s.hp||40;m.mp=s.mp||10;if(s.name)G.name=clean(s.name);if(s.col!==undefined)G.col=(s.col|0)%8}catch(e){console.warn('char load',e)}return m}
+ m.inv=new Array(Math.max(16,Math.min(90,(s.inv||[]).length))).fill(null);(s.inv||[]).slice(0,90).forEach((a,i)=>m.inv[i]=U(a));if(s.cid)m.cid=String(s.cid).slice(0,16);if(s.tent)m.tent={size:SC.clamp(s.tent.size|0,3,13)|1,hue:(s.tent.hue|0)%360,light:SC.clamp(s.tent.light|0,0,100)};
+ if(Array.isArray(s.quick))m.quick=s.quick.slice(0,5).map(String);while(m.quick.length<5)m.quick.push('');if(Array.isArray(s.spells))m.spells=s.spells.slice(0,8).filter(x=>x&&Array.isArray(x.a)).map(x=>{const o={n:String(x.n||'Spell').slice(0,20),a:x.a.filter(a=>SC.ASI[a]).slice(0,3),el:Array.isArray(x.el)?x.el.slice(0,3).map(v=>v|0):[-1,-1,-1]};if(x.cmd)o.cmd=String(x.cmd).slice(0,240);return o});m.permSpeed=SC.clamp(+s.ps||0,0,.3);if(s.cu)m.cust=SC.custUnpack(s.cu);if(Array.isArray(s.pets))m.pets=s.pets.slice(0,12).filter(p=>p&&typeof p==='object');m.pet=Math.min(m.pets.length-1,s.pet|0);if(!m.pets.length)m.pet=-1;m.eq={};for(const k in s.eq||{})m.eq[k]=U(s.eq[k]);m.comp={};for(const k in s.comp||{}){const it=U(s.comp[k]);if(it)m.comp[k]=it}
+ m.over=(s.over||[]).map(U).filter(Boolean);
+ // characters from before bags existed get the satchel that matches their old 48 slots
+ if(!s.bagV&&!m.eq.bag){m.eq.bag=SC.mkItem(m.inv.length>48?'bag.3':'bag.2',{q:40})}m.bagV=1;m.gold=s.gold|0;m.hp=s.hp||40;m.mp=s.mp||10;if(s.name)G.name=clean(s.name);if(s.col!==undefined)G.col=(s.col|0)%8}catch(e){console.warn('char load',e)}return m}
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 function worldKey(){return 'mash.world.'+G.world.seedStr}
 game.saveNow=function(){if(!G.inGame)return;LS.set('mash.char',charSave());const ws=LS.get(worldKey())||{};ws.fog=G.fog.save();ws.pos=[G.me.x,G.me.y];if(G.isHost){ws.host=G.host.save();LS.set('mash.last',G.world.seedStr)}LS.set(worldKey(),ws)};
@@ -108,7 +110,9 @@ function recompute(){const m=G.me;let atk=2,arm=0,magic=0,mc=0,mp=0,hp=0,light=0
  for(const k of SC.EQSLOTS){const it=m.eq[k];if(!it)continue;const s=SC.stats(it);atk+=s.atk;arm+=s.arm;magic+=s.magic;mp+=s.mp;hp+=s.hp;light+=s.light;find+=s.find;if(k==='weapon')mc=s.mc}
  const t=now();m.buffs=m.buffs.filter(b=>b.until>t);for(const b of m.buffs){atk+=b.atk|0;arm+=b.arm|0;light+=b.light|0}
  atk+=Math.floor(m.sk[2]/2);if(SC.hasAb(m.sk,'apex'))atk+=Math.floor(m.sk[2]/2);if(SC.hasAb(m.sk,'mountainheart'))arm+=Math.floor(m.sk[3]/2);
- const need=SC.hasAb(m.sk,'satchel')?60:48;while(m.inv.length<need)m.inv.push(null);const tot=m.sk.reduce((a,b)=>a+b,0);
+ // inventory size follows the equipped bag (pockets only without one); items past the end move into free slots or overflow
+ {const [bc,br]=SC.invDims(m,m.sk);const need=bc*br;m.invCols=bc;while(m.inv.length<need)m.inv.push(null);
+  if(m.inv.length>need){const extra=m.inv.slice(need).filter(Boolean);m.inv.length=need;for(const it of extra){const i=m.inv.indexOf(null);if(i>=0)m.inv[i]=it;else m.over.push(it)}if(extra.length&&m.over.length)UI.log('Your bag is smaller now; what didn\'t fit is waiting in overflow.','bad')}}const tot=m.sk.reduce((a,b)=>a+b,0);
  m.mhp=30+4*tot+hp;m.mmp=10+5*m.sk[5]+2*m.sk[4]+mp;m.hp=Math.min(m.hp,m.mhp);m.mp=Math.min(m.mp,m.mmp);
  const w=m.eq.weapon?SC.ITEMS[m.eq.weapon.b].wt:'';
  G.derived={atk,arm,magic,mc,sight:6+light,find,reach:w==='bow'?4:(w==='spear'||w==='atgeir')?2:1,cd:{dagger:260,hammer:560,bow:450,staff:420}[w]||380,speed:SC.P.speed(m)};G.look=SC.lookFromEq(m.eq,G.col);G.custStr=SC.custIsPlain(m.cust)?'':SC.custPack(m.cust).slice(0,1600);G.dirty=true}
@@ -137,10 +141,12 @@ game.drop=function(s,d){const m=G.me;
 game.quick=function(s){const m=G.me;const it=game.itemAt(s);if(!it)return;
  if(s.c==='inv'){if(G.chest&&UI.isOpen('chest')){m.inv[s.i]=null;game.pushReq(['cput',G.chest.key,-1,SC.pack(it)]);return done()}return toComp(s.i)}
  if(s.c==='chest')return game.pushReq(['ctake',G.chest.key,s.i]);if(s.c==='comp')return fromComp(s.i,-1);if(s.c==='eq'){delete m.eq[s.i];addItem(it);done()}};
+function bagFits(newBag,freeing){const m=G.me;const B=newBag?SC.ITEMS[newBag.b]:null;let c=B?B.cols:SC.POCKETS[0],r=B?B.rows:SC.POCKETS[1];if(SC.hasAb(m.sk,'satchel'))r=Math.min(10,r+1);const items=m.inv.filter(Boolean).length-(freeing||0);return items<=c*r}
 function equip(i,slot){const m=G.me;const it=m.inv[i];if(!it)return;const B=SC.ITEMS[it.b];if(!B.slot||(slot&&slot!==B.slot)){UI.log('That doesn\'t go there.','bad');return}
+ if(B.slot==='bag'&&!bagFits(it,m.eq.bag?0:1)){UI.log('That bag is too small for everything you carry. Empty some slots first.','bad');return}
  const one=SC.clone(it);one.k=1;const prev=m.eq[B.slot];m.eq[B.slot]=one;if(it.k>1){it.k--;if(prev)addItem(prev)}else m.inv[i]=prev||null;UI.log('Equipped '+SC.stats(one).name+'.');done()}
 game.use=function(s){const m=G.me;const it=game.itemAt(s);if(!it)return;
- if(s.c==='eq'){delete m.eq[s.i];addItem(it);return done()}
+ if(s.c==='eq'){if(s.i==='bag'&&!bagFits(null,-1)){UI.log('Your pockets can\'t hold everything in the bag. Empty it first, or swap in another bag.','bad');return}delete m.eq[s.i];addItem(it);return done()}
  if(s.c==='comp')return fromComp(s.i,-1);if(s.c==='chest')return game.quick(s);
  const B=SC.ITEMS[it.b];
  if(B.slot)return equip(s.i);
@@ -152,19 +158,20 @@ game.use=function(s){const m=G.me;const it=game.itemAt(s);if(!it)return;
  if(SC.hasRead(it)){if(it.b==='misc.wispper')SC.P.speak(it);UI.openRead(s);return}
  if(SC.SMALLCATS.includes(B.cat))return toComp(s.i)};
 function consume(i,n){const it=G.me.inv[i];if(!it)return;if(SC.Console&&SC.Console.flags.nocost)return;it.k-=n||1;if(it.k<=0)G.me.inv[i]=null}
-function drink(i){const m=G.me,it=m.inv[i];const fx=SC.potionFx(it);const t=now();const parts=[];if(fx.hp>0&&SC.hasAb(m.sk,'potionlore'))fx.hp=Math.round(fx.hp*(1+m.sk[4]*.05));if(SC.hasAb(m.sk,'elixirmastery')){if(fx.buff)fx.buff*=2;if(fx.stealth)fx.stealth*=2}
+function drink(i){const m=G.me,it=m.inv[i];SC.sfx('drink');const fx=SC.potionFx(it);const t=now();const parts=[];if(fx.hp>0&&SC.hasAb(m.sk,'potionlore'))fx.hp=Math.round(fx.hp*(1+m.sk[4]*.05));if(SC.hasAb(m.sk,'elixirmastery')){if(fx.buff)fx.buff*=2;if(fx.stealth)fx.stealth*=2}
  if(fx.hp){m.hp=SC.clamp(m.hp+fx.hp,1,m.mhp);parts.push((fx.hp>0?'+':'')+fx.hp+' health')}if(fx.mp){m.mp=SC.clamp(m.mp+fx.mp,0,m.mmp);parts.push((fx.mp>0?'+':'')+fx.mp+' magic')}
  if(fx.atk||fx.arm){m.buffs.push({atk:fx.atk|0,arm:fx.arm|0,until:t+(fx.buff||60)*1000});parts.push('emboldened')}
  if(fx.stealth){m.buffs.push({stealth:1,until:t+fx.stealth*1000});parts.push('unseen by monsters')}
  if(fx.xp){m.buffs.push({xp:fx.xp,until:t+(fx.buff||60)*1000});parts.push('learning faster')}
  if(fx.reveal){G.fog.reveal(m.x,m.y,G.derived.sight+fx.reveal);parts.push('the land around you is revealed')}
  consume(i);UI.log(SC.potionName(it.e||[2,2])+': '+parts.join(', ')+'.','good');done()}
-game.craft=function(s,d,combo){const m=G.me;if(d.c==='eq'){const A=m.inv[s.i],B=m.eq[d.i];if(!A||!B||combo.err)return;const res=combo.make();consume(s.i);m.eq[d.i]=res;addXP(combo.skill,combo.xp);UI.log((combo.kind==='dye'?'Dyed ':'Crafted ')+SC.stats(res).name+'.','loot');return done()}
+game.craft=function(s,d,combo){const m=G.me;if(d.c==='eq'){const A=m.inv[s.i],B=m.eq[d.i];if(!A||!B||combo.err)return;const res=combo.make();consume(s.i,combo.cost||1);m.eq[d.i]=res;if(combo.bag)SC.sfx('bag');addXP(combo.skill,combo.xp);SC.sfx(combo.kind==='brew'||combo.kind==='distill'?'brew':combo.kind==='dye'?'bottle':'craft');UI.log((combo.kind==='dye'?'Dyed ':'Crafted ')+SC.stats(res).name+'.','loot');return done()}
  const A=m.inv[s.i],B=m.inv[d.i];if(!A||!B||combo.err)return;const res=combo.make();
  if(combo.keepPattern){if(SC.ITEMS[A.b].cat==='ingot')consume(s.i);else consume(d.i)}
- else{consume(s.i);if(combo.useB)consume(d.i)}
+ else{consume(s.i,combo.cost||1);if(combo.useB)consume(d.i)}if(combo.bag)SC.sfx('bag');
  if(!m.inv[d.i])m.inv[d.i]=res;else addItem(res);addXP(combo.skill,combo.xp);
- UI.log((combo.kind==='dye'?'Dyed ':'Crafted ')+SC.stats(res).name+(res.r?' ['+SC.RARITY[res.r]+']':'')+'!','loot');UI.select({c:'inv',i:m.inv.indexOf(res)>=0?m.inv.indexOf(res):d.i});done()};
+ SC.sfx(combo.kind==='brew'||combo.kind==='distill'?'brew':combo.kind==='dye'?'bottle':'craft');UI.log((combo.kind==='dye'?'Dyed ':'Crafted ')+SC.stats(res).name+(res.r?' ['+SC.RARITY[res.r]+']':'')+'!','loot');UI.select({c:'inv',i:m.inv.indexOf(res)>=0?m.inv.indexOf(res):d.i});done()};
+game.spawnBasics=function(){for(const id of SC.BASIC_MATS)addItem(SC.mkItem(id,{k:10,q:50}),true);SC.sfx('loot');UI.log('+10 each of '+SC.BASIC_MATS.map(id=>SC.ITEMS[id].name).join(', ')+'.','loot');done()};
 game.sortInv=function(mode){const m=G.me;const s=SC.sortItems(m.inv.filter(Boolean),mode);const n=m.inv.length;m.inv=s.concat(new Array(Math.max(0,n-s.length)).fill(null)).slice(0,n);UI.sel=null;done()};
 game.allToComp=function(){const m=G.me;let n=0;m.inv.forEach((it,i)=>{if(it&&SC.SMALLCATS.includes(SC.ITEMS[it.b].cat)){m.inv[i]=null;toCompItem(it);n++}});UI.log(n?`Filed ${n} stack${n>1?'s':''} into the compendium.`:'Nothing to file.');done()};
 game.split=function(s){const m=G.me,it=m.inv[s.i];if(!it||it.k<2)return;const j=m.inv.indexOf(null);if(j<0)return UI.log('No room to split.','bad');const half=Math.floor(it.k/2);it.k-=half;const n=SC.clone(it);n.k=half;m.inv[j]=n;done()};
@@ -176,7 +183,7 @@ game.closeChest=function(){if(G.chest){game.pushReq(['close',G.chest.key]);G.che
 
 // ---------- skills ----------
 function addXP(sk,n){const m=G.me;const i=SC.SKI[sk];if(i===undefined||!n)return;const boost=m.buffs.find(b=>b.xp);n=Math.round(n*(1+(boost?boost.xp:0)));m.xp[i]+=n;
- while(m.xp[i]>=SC.xpFor(m.sk[i])){m.xp[i]-=SC.xpFor(m.sk[i]);m.sk[i]++;UI.log(`${SC.SKILLS[i].n} reached level ${m.sk[i]}!`,'xp');
+ while(m.xp[i]>=SC.xpFor(m.sk[i])){m.xp[i]-=SC.xpFor(m.sk[i]);m.sk[i]++;SC.sfx('levelup',{gap:500});UI.log(`${SC.SKILLS[i].n} reached level ${m.sk[i]}!`,'xp');
   for(const a of SC.ACTIONS)if(a.sk===sk&&a.lv===m.sk[i])UI.log(`New action unlocked: ${a.n} [${a.key}]`,'xp');float(m.x,m.y,SC.SKILLS[i].n+' '+m.sk[i]+'!','#7ac0ff');recompute()}
  if(UI.isOpen('skills'))UI.refresh()}
 
@@ -184,14 +191,14 @@ function addXP(sk,n){const m=G.me;const i=SC.SKI[sk];if(i===undefined||!n)return
 game.pushReq=function(a){G.q.push([++G.seq].concat(a));if(G.q.length>12)G.q.shift();G.dirty=true;if(G.isHost&&G.host)G.host.updatePlayer(G.myId,presence())};
 game.say=function(t){G.say.push([++G.saySeq,t.slice(0,90)]);if(G.say.length>4)G.say.shift();G.dirty=true;UI.chat(G.name,t,SC.PCOL[G.col][0])};
 function presence(){const m=G.me,D=G.derived;return {r:G.isHost?'h':'c',g:G.code,n:G.name,col:G.col,x:m.x,y:m.y,d:m.d,hp:Math.ceil(m.hp),mhp:m.mhp,sk:m.sk,atk:D.atk,arm:D.arm,gold:m.gold,
- st:m.buffs.some(b=>b.stealth)?1:0,free:freeSlots(),q:G.q,say:G.say,gm:G.gm||[],ap:SC.lookPack(G.look||SC.lookFromEq(m.eq,G.col)),th:SC.P.thorns(),bl:SC.hasAb(m.sk,'beastlord')?m.sk.reduce((a,b)=>a+b,0)/2|0:0,lv:m.sk.reduce((a,b)=>a+b,0),
+ st:(m.buffs.some(b=>b.stealth)||(SC.Console&&SC.Console.flags.ghost))?1:0,free:freeSlots(),q:G.q,say:G.say,gm:G.gm||[],ap:SC.lookPack(G.look||SC.lookFromEq(m.eq,G.col)),th:SC.P.thorns(),bl:SC.hasAb(m.sk,'beastlord')?m.sk.reduce((a,b)=>a+b,0)/2|0:0,lv:m.sk.reduce((a,b)=>a+b,0),
  in:G.inside?G.inside.key:0,ix:G.inside?G.inside.x:0,iy:G.inside?G.inside.y:0,cu:G.custStr||''}}
 function sendPresence(force){if(!G.roomH)return;const t=now();if(!force&&(!G.dirty||t-G.lastSend<70))return;G.lastSend=t;G.dirty=false;if(!G.isHost)G.roomH.setPresence(presence())}
 
 // ---------- incoming world state ----------
 function grant(p){const m=G.me;
- if(p.it)for(const a of p.it){const it=SC.unpack(a);if(!it)continue;const nm=SC.dispName(it,m.sk);addItem(it);UI.log('+ '+(it.k>1?it.k+'× ':'')+nm+(it.r?' ['+SC.RARITY[it.r]+']':''),'loot')}
- if(p.gold){m.gold=Math.max(0,m.gold+p.gold);UI.log((p.gold>0?'+':'')+p.gold+' gold',p.gold>0?'loot':'bad')}
+ if(p.it)for(const a of p.it){const it=SC.unpack(a);if(!it)continue;const nm=SC.dispName(it,m.sk);addItem(it);SC.sfx((it.r|0)>=3?'rare':'loot',{gap:120});UI.log('+ '+(it.k>1?it.k+'× ':'')+nm+(it.r?' ['+SC.RARITY[it.r]+']':''),'loot')}
+ if(p.gold){m.gold=Math.max(0,m.gold+p.gold);if(p.gold>0)SC.sfx('coins',{vol:.7});UI.log((p.gold>0?'+':'')+p.gold+' gold',p.gold>0?'loot':'bad')}
  if(p.xp)for(const [k,n] of p.xp)addXP(k,n);
  if(p.hp){if(p.hp<0)hurt(-p.hp);else{m.hp=Math.min(m.mhp,m.hp+p.hp);float(m.x,m.y,'+'+p.hp,'#70f090')}}
  if(p.mp)m.mp=SC.clamp(m.mp+p.mp,0,m.mmp);
@@ -200,10 +207,10 @@ function grant(p){const m=G.me;
  if(p.rv){const n=G.fog.reveal(p.rv[0],p.rv[1],p.rv[2]);if(n)UI.drawMini()}
  if(p.buff)m.buffs.push({atk:p.buff.atk|0,arm:p.buff.arm|0,until:now()+(p.buff.dur||60)*1000});
  if(p.tent)UI.refresh();
- if(p.pet){const m=G.me;if(m.pets.length>=12)UI.log('You have no room for another companion (12 max). Release one in the Companions window.','bad');else{m.pets.push({def:p.pet.def,lvl:p.pet.lvl,n:p.pet.n,custom:p.pet.custom||null,pn:p.pet.n,cu:''});if(m.pet<0){m.pet=m.pets.length-1;SC.P.summon()}UI.log(`${p.pet.n} (level ${p.pet.lvl}) is now your companion.`,'xp');UI.refresh()}}
+ if(p.pet){SC.sfx('tame');const m=G.me;if(m.pets.length>=12)UI.log('You have no room for another companion (12 max). Release one in the Companions window.','bad');else{m.pets.push({def:p.pet.def,lvl:p.pet.lvl,n:p.pet.n,custom:p.pet.custom||null,pn:p.pet.n,cu:''});if(m.pet<0){m.pet=m.pets.length-1;SC.P.summon()}UI.log(`${p.pet.n} (level ${p.pet.lvl}) is now your companion.`,'xp');UI.refresh()}}
  done()}
-function hurt(n,o){o=o||{};const m=G.me;if(G.inside)return;if(m.ward>0&&!o.nobleed){const a=Math.min(m.ward,n);m.ward-=a;n-=a;if(a)float(m.x,m.y,'('+a+')','#a0c8ff');if(!n)return}m.hp-=n;if(!o.nobleed)SC.P.bleed(m.x,m.y,n,'red');m.lastHurt=now();m.hitT=now();if(!o.nobleed)G.shake=now();float(m.x,m.y,String(n),o.col||'#ff6060');if(m.hp<=0)die()}
-function die(){const m=G.me;const lost=Math.floor(m.gold*.2);m.gold-=lost;m.hp=Math.round(m.mhp*.5);m.mp=Math.round(m.mmp*.5);UI.log(`You fall… and wake beneath the great Ash.${lost?' (Lost '+lost+' gold)':''}`,'bad');teleport(0,1);G.closeEnc=true}
+function hurt(n,o){o=o||{};const m=G.me;if(G.inside)return;if(SC.Console&&SC.Console.flags.god)return;if(m.ward>0&&!o.nobleed){const a=Math.min(m.ward,n);m.ward-=a;n-=a;if(a)float(m.x,m.y,'('+a+')','#a0c8ff');if(!n)return}m.hp-=n;SC.sfx(o.nobleed?'splash2':'hurt',{vol:o.nobleed?.4:.7,gap:250});if(!o.nobleed)SC.P.bleed(m.x,m.y,n,'red');m.lastHurt=now();m.hitT=now();if(!o.nobleed)G.shake=now();float(m.x,m.y,String(n),o.col||'#ff6060');if(m.hp<=0)die()}
+function die(){const m=G.me;SC.sfx('die');const lost=Math.floor(m.gold*.2);m.gold-=lost;m.hp=Math.round(m.mhp*.5);m.mp=Math.round(m.mmp*.5);UI.log(`You fall… and wake beneath the great Ash.${lost?' (Lost '+lost+' gold)':''}`,'bad');teleport(0,1);G.closeEnc=true}
 function teleport(x,y){const m=G.me;G.path=null;G.pathGoal=null;G.cam.x=G.cam.y=0;let best=null;for(let r=0;r<6&&!best;r++)for(let j=-r;j<=r&&!best;j++)for(let i=-r;i<=r;i++){if(!G.world.solid(x+i,y+j)&&!monAt(x+i,y+j)){best=[x+i,y+j];break}}
  if(!best)best=[0,1];m.x=best[0];m.y=best[1];m.rx=m.x;m.ry=m.y;onStep(true)}
 function applyWorld(s){if(!s)return;
@@ -215,8 +222,8 @@ function applyWorld(s){if(!s)return;
  if(Array.isArray(s.m)){const live=new Set();for(const a of s.m){live.add(a[0]);let e=G.mons.get(a[0]);if(!e){e={rx:a[2],ry:a[3],hit:0,dir:0};G.mons.set(a[0],e)}
   if(e.hp!==undefined&&a[4]<e.hp)e.hit=now();if(a[2]!==e.tx||a[3]!==e.ty){e.dir=a[3]>e.ty?0:a[3]<e.ty?3:a[2]<e.tx?1:2}
   Object.assign(e,{id:a[0],def:a[1],tx:a[2],ty:a[3],hp:a[4],mhp:a[5],lvl:a[6],custom:a[7]?{n:a[7],s:a[8],c:[a[9],a[10]]}:null,owner:a[11]||null,pname:a[12]||'',cust:a[13]||''});if(Math.abs(e.rx-e.tx)+Math.abs(e.ry-e.ty)>3){e.rx=e.tx;e.ry=e.ty}}
-  for(const k of [...G.mons.keys()])if(!live.has(k)){const e=G.mons.get(k);if(!e.owner&&e.hp<e.mhp*.45&&Math.abs(e.tx-G.me.x)<30&&Math.abs(e.ty-G.me.y)<30){const bk=SC.P.bloodKind(e.def,e.custom);SC.P.gore(e.tx,e.ty,bk[0],bk[1])}G.mons.delete(k)}}
- if(Array.isArray(s.fx))for(const f of s.fx)if(f[0]>G.fxSeen){G.fxSeen=f[0];if((f[4]===0||f[4]===1)&&/^\d+$/.test(f[3])){const mo=f[4]===0?[...G.mons.values()].find(e=>e.tx===f[1]&&e.ty===f[2]):null;const bk=mo?SC.P.bloodKind(mo.def,mo.custom):['red'];if(!(f[4]===1&&f[1]===G.me.x&&f[2]===G.me.y))SC.P.bleed(f[1],f[2],+f[3],bk[0],bk[1])}if(f[1]!==G.me.x||f[2]!==G.me.y||f[4]!==1)float(f[1],f[2],String(f[3]),['#ffffff','#ff6060','#70f090','#ffd860','#80d0ff'][f[4]|0])}
+  for(const k of [...G.mons.keys()])if(!live.has(k)){const e=G.mons.get(k);if(!e.owner&&e.hp<e.mhp*.45&&Math.abs(e.tx-G.me.x)<30&&Math.abs(e.ty-G.me.y)<30){const bk=SC.P.bloodKind(e.def,e.custom);SC.P.gore(e.tx,e.ty,bk[0],bk[1]);SC.sfx('mon_die',{x:e.tx,y:e.ty,vol:.6})}G.mons.delete(k)}}
+ if(Array.isArray(s.fx))for(const f of s.fx)if(f[0]>G.fxSeen){G.fxSeen=f[0];if((f[4]===0||f[4]===1)&&/^\d+$/.test(f[3])){const mo=f[4]===0?[...G.mons.values()].find(e=>e.tx===f[1]&&e.ty===f[2]):null;const bk=mo?SC.P.bloodKind(mo.def,mo.custom):['red'];if(!(f[4]===1&&f[1]===G.me.x&&f[2]===G.me.y))SC.P.bleed(f[1],f[2],+f[3],bk[0],bk[1])}if(f[4]===0&&/^\d+$/.test(f[3]))SC.sfx('hit',{x:f[1],y:f[2],vol:.7});if(f[1]!==G.me.x||f[2]!==G.me.y||f[4]!==1)float(f[1],f[2],String(f[3]),['#ffffff','#ff6060','#70f090','#ffd860','#80d0ff'][f[4]|0])}
  if(Array.isArray(s.e)){G.encs=s.e;let mine=null;
   for(const a of s.e){const e={id:a[0],by:a[1],x:a[2],y:a[3],title:a[4],text:a[5],intent:a[6],opts:a[7],res:a[8],ok:a[9],picked:a[10],npc:Array.isArray(a[11])?{kind:a[11][0],t:a[11][1],disp:a[11][2],lvl:a[11][3],desc:a[11][4],special:a[11][5]}:null};
    if(e.by===G.myId){if(!G.encDismissed.has(e.id)&&G.encGame!==e.id)mine=e}
@@ -232,7 +239,7 @@ function onPeers(peers){const seen=new Set();
   if(G.isHost){if(pr.r==='c')G.host.updatePlayer(p.id,pr)}
   else if(p.id===G.hostId&&pr.r==='h'){G.hostSeen=now();if(!G.gotWorld){G.gotWorld=true;hideBanner()}applyWorld(pr)}
   // chat
-  if(Array.isArray(pr.say)){const last=G.saySeen.get(p.id);for(const s of pr.say){if(!Array.isArray(s))continue;if(last===undefined){continue}if(s[0]>last)UI.chat(clean(pr.n),String(s[1]).slice(0,90),SC.PCOL[(pr.col|0)%8][0])}
+  if(Array.isArray(pr.say)){const last=G.saySeen.get(p.id);for(const s of pr.say){if(!Array.isArray(s))continue;if(last===undefined){continue}if(s[0]>last)SC.sfx('ui_chat',{vol:.5}),UI.chat(clean(pr.n),String(s[1]).slice(0,90),SC.PCOL[(pr.col|0)%8][0])}
    if(SC.Games)SC.Games.onPresence(p.id,pr);G.saySeen.set(p.id,pr.say.reduce((m,s)=>Math.max(m,Array.isArray(s)?s[0]:0),last||0))}}
  for(const id of [...G.peers.keys()])if(!seen.has(id)){const pr=G.peers.get(id).presence;G.peers.delete(id);if(G.isHost&&G.host.players.has(id)){G.host.removePlayer(id);UI.log(clean(pr.n)+' left.')}
   if(!G.isHost&&id===G.hostId&&G.gotWorld)hostGone()}
@@ -247,31 +254,42 @@ const held=[];let tdir=-1;
 game.touchDir=d=>{tdir=d};
 function monAt(x,y){for(const m of G.mons.values())if(m.tx===x&&m.ty===y)return m;return null}
 // player terrain: 0 blocked, 1 open, 2 thicket (half speed), 3 water (half speed, hurts), 4 low rock (jump over)
-function terr(x,y){const w=G.world,TK=SC.TK;if(w.tents.size){const tt=w.tentAt(x,y);if(tt)return (x===tt.x&&y===tt.y+(tt.size-1)/2)?1:0}const p=w.poi(x,y);if(p&&p.solid)return 0;const t=w.tile(x,y);
+function terr(x,y){const w=G.world,TK=SC.TK;if(SC.Console&&SC.Console.flags.fly)return 1;if(w.tents.size){const tt=w.tentAt(x,y);if(tt)return (x===tt.x&&y===tt.y+(tt.size-1)/2)?1:0}const p=w.poi(x,y);if(p&&p.solid)return 0;const t=w.tile(x,y);
  if(t===TK.ROCK)return 0;if(t===TK.LOWROCK)return 4;if(t===TK.TREE)return 2;if(t===TK.WATER||t===TK.DEEP)return 3;
  if(t===TK.SP){const B=SC.BIOMES[w.biome(x,y)];if(!B.spSolid)return 1;return B.special==='bigfern'?2:0}return 1}
 function blocked(x,y){const c=terr(x,y);return c===0||c===4||!!monAt(x,y)}
 function sightNow(){const k=G.dayK==null?1:G.dayK;return G.derived.sight*(1.25+.25*k)}
 function isLava(x,y){return SC.isLava(G.world.biome(x,y))}
-function onStep(force){const m=G.me;const n=G.fog.reveal(m.x,m.y,Math.round(sightNow()));G.dirty=true;if(UI.S.feat.camsnap&&(G.cam.x||G.cam.y))G.camSnap=true;
+function stepSound(){const m=G.me,w=G.world,TK=SC.TK;const k=w.tile(m.x,m.y);const B=SC.BIOMES[w.biome(m.x,m.y)];
+ if(k===TK.WATER||k===TK.DEEP)return SC.sfx('splash',{vol:.35,gap:120});
+ if(k===TK.TREE||(k===TK.SP&&!B.spSolid))SC.sfx('leaves',{vol:.18,gap:300});
+ const snow=B.special==='ice'||/Glacier|Nifl|Frost Geyser/.test(B.name);const stone=k===TK.FLOOR||k===TK.PATH||k===TK.SHORE||/Holds|Deeps|Rootdark|Greyfell|Grotto|Surtsfell/.test(B.name);
+ SC.sfx(snow?'step_snow':stone?'step_stone':'step_grass',{vol:.28,gap:90})}
+function onStep(force){const m=G.me;if(!force)stepSound();const n=G.fog.reveal(m.x,m.y,Math.round(sightNow()));G.dirty=true;if(UI.S.feat.camsnap&&(G.cam.x||G.cam.y))G.camSnap=true;
  const bi=G.world.biome(m.x,m.y);if(bi!==G.lastBiome){G.lastBiome=bi;UI.setBiome(SC.BIOMES[bi],SC.levelAt(m.x,m.y));if(SC.Music)SC.Music.play(SC.MUSIC[bi])}
  if(UI.S.feat.autopick){const po=G.world.poi(m.x,m.y);if(po&&po.k==='col'&&!(G.pendingTake.get(po.key)>now()-2000)){G.pendingTake.set(po.key,now());game.pushReq(['take',po.x,po.y])}}
  if(G.chest&&Math.max(Math.abs(G.chest.x-m.x),Math.abs(G.chest.y-m.y))>2){UI.close('chest')}
  if(force||n)G.miniDirty=true}
 function locked(){return !G.inGame||document.activeElement===$('chatIn')||(UI.isOpen('games')&&SC.Games&&SC.Games.cur&&!SC.Games.cur.done)||(UI.isOpen('enc')&&!$('encWin').querySelector('.res'))}
-function updateMove(dt){const m=G.me;m.mcd-=dt;let d=held.length?held[held.length-1]:tdir;if(locked())d=-1;const step=Math.max(70,SC.STEP/(G.derived.speed||1));
+function updateMove(dt){const m=G.me;m.mcd-=dt;let d=held.length?held[held.length-1]:tdir;if(locked())d=-1;const step=Math.max(25,SC.STEP/((G.derived.speed||1)*((SC.Console&&SC.Console.speedK)||1)));
  if(d>=0)G.path=null;else if(G.path&&!locked()&&m.mcd<=0)d=pathDir();
- if(G.inside){const I=G.inside;if(d>=0&&m.mcd<=0){m.mcd=Math.max(m.mcd,-60)+step;const ox=I.x,oy=I.y;SC.P.insideStep(d);if(G.path&&G.inside&&I.x===ox&&I.y===oy)pathBump()}if(G.inside){const sp=dt/step*1.06;const ox=I.rx,oy=I.ry;I.rx+=SC.clamp(I.x-I.rx,-sp,sp);I.ry+=SC.clamp(I.y-I.ry,-sp,sp);if(ox!==I.rx||oy!==I.ry)I.walk=now()}if(G.path&&!G.path.length&&m.mcd<=0)pathArrive();return}
+ if(G.inside){const I=G.inside;if(d>=0&&m.mcd<=0){m.mcd=Math.max(m.mcd,-60)+step;const ox=I.x,oy=I.y;SC.P.insideStep(d);if(G.inside&&(I.x!==ox||I.y!==oy))SC.sfx('step_wood',{vol:.28,gap:90});if(G.path&&G.inside&&I.x===ox&&I.y===oy)pathBump()}if(G.inside){const sp=dt/step*1.06;const ox=I.rx,oy=I.ry;I.rx+=SC.clamp(I.x-I.rx,-sp,sp);I.ry+=SC.clamp(I.y-I.ry,-sp,sp);if(ox!==I.rx||oy!==I.ry)I.walk=now()}if(G.path&&!G.path.length&&m.mcd<=0)pathArrive();return}
+ // eight-way movement: the newest horizontal and vertical keys combine into a diagonal
+ let vx=0,vy=0;if(d>=0){vx=SC.DX[d];vy=SC.DY[d];if(held.length>1&&!locked()){const hz=[...held].reverse().find(k=>k===1||k===2),vt=[...held].reverse().find(k=>k===0||k===3);if(hz!==undefined&&vt!==undefined){vx=SC.DX[hz];vy=SC.DY[vt]}}}
+ if(G.path&&G.path.length&&!G.inside&&d>=0&&!held.length&&tdir<0){const n=G.path[0];vx=Math.sign(n.x-m.x);vy=Math.sign(n.y-m.y)}
+ if(vx&&vy&&m.mcd<=0){m.d=d;let moved=false;const nx=m.x+vx,ny=m.y+vy,tc=terr(nx,ny),c1=terr(m.x+vx,m.y),c2=terr(m.x,m.y+vy);
+  if(tc&&tc!==4&&!monAt(nx,ny)&&c1&&c1!==4&&c2&&c2!==4){const k=(tc>=2?2:1)*1.414;m.x=nx;m.y=ny;m.mcd=Math.max(m.mcd,-60)+step*k;m.curStep=step*k/1.414;moved=true;onStep()}
+  if(!moved){if(G.path){m.mcd=90;pathBump()}else{const alt=terr(m.x,m.y+vy)&&!monAt(m.x,m.y+vy)&&terr(m.x,m.y+vy)!==4?(vy<0?3:0):(vx<0?1:2);d=alt}}else d=-1}
  if(d>=0&&m.mcd<=0){m.d=d;const nx=m.x+SC.DX[d],ny=m.y+SC.DY[d];const tc=terr(nx,ny);let moved=false;
-  if(tc===4){const jx=nx+SC.DX[d],jy=ny+SC.DY[d],t2=terr(jx,jy);if(t2&&t2!==4&&!monAt(jx,jy)){m.x=jx;m.y=jy;const js=step*1.7;m.mcd=Math.max(m.mcd,-60)+js;m.curStep=js/2;m.jump={t0:now(),dur:js};moved=true;onStep()}}
+  if(tc===4){const jx=nx+SC.DX[d],jy=ny+SC.DY[d],t2=terr(jx,jy);if(t2&&t2!==4&&!monAt(jx,jy)){m.x=jx;m.y=jy;const js=step*1.7;m.mcd=Math.max(m.mcd,-60)+js;m.curStep=js/2;m.jump={t0:now(),dur:js};SC.sfx('jump',{vol:.35});moved=true;onStep()}}
   else if(tc&&!monAt(nx,ny)){const k=tc>=2?2:1;m.x=nx;m.y=ny;m.mcd=Math.max(m.mcd,-60)+step*k;m.curStep=step*k;moved=true;onStep()}
   if(!moved){m.mcd=90;G.dirty=true;if(G.path)pathBump()}}
  if(!G.inside){const wc=terr(m.x,m.y)===3;if(wc){G.wetT=(G.wetT||0)+dt;if(G.wetT>=1000){G.wetT-=1000;const lava=isLava(m.x,m.y);const n=Math.max(1,Math.round(m.mhp*(lava?.2:.05)));if(m.hp>0)hurt(n,{nobleed:true,col:lava?'#ff8a30':'#7ac8ff'});if(!G._wetMsg||now()-G._wetMsg>20000){G._wetMsg=now();UI.log(lava?'The molten stream sears you! Get out!':'The cold water saps your strength. Get to dry land.','bad')}}}else G.wetT=0}
  if(G.path&&!G.path.length&&m.mcd<=0&&Math.abs(m.rx-m.x)+Math.abs(m.ry-m.y)<.05)pathArrive();
- const sp=dt/SC.STEP*1.06,spMe=dt/(m.curStep||step)*1.06;const mv=(e,s)=>{s=s||sp;const ox=e.rx,oy=e.ry;e.rx+=SC.clamp(e.tx-e.rx,-s,s);e.ry+=SC.clamp(e.ty-e.ry,-s,s);if(Math.abs(e.rx-e.tx)+Math.abs(e.ry-e.ty)>4){e.rx=e.tx;e.ry=e.ty}e.walk=(ox!==e.rx||oy!==e.ry)?now():e.walk||0};
+ const sp=dt/SC.STEP*1.06,spMe=dt/(m.curStep||step)*1.06;const mv=(e,s)=>{s=s||sp;const ox=e.rx,oy=e.ry;e.rx+=SC.clamp(e.tx-e.rx,-s,s);e.ry+=SC.clamp(e.ty-e.ry,-s,s);if(Math.abs(e.rx-e.tx)+Math.abs(e.ry-e.ty)>5){e.rx=e.tx;e.ry=e.ty}e.walk=(ox!==e.rx||oy!==e.ry)?now():e.walk||0};
  m.tx=m.x;m.ty=m.y;mv(m,spMe);for(const e of G.mons.values())mv(e);for(const e of G.prender.values())mv(e)}
 // ---------- click to move ----------
-function astar(sx,sy,goals,nb,maxN){const key=(x,y)=>x+','+y;const H=(x,y)=>{let b=1e9;for(const g of goals)b=Math.min(b,Math.abs(g[0]-x)+Math.abs(g[1]-y));return b};
+function astar(sx,sy,goals,nb,maxN){const key=(x,y)=>x+','+y;const H=(x,y)=>{let b=1e9;for(const g of goals){const ax=Math.abs(g[0]-x),ay=Math.abs(g[1]-y);b=Math.min(b,Math.max(ax,ay)+.414*Math.min(ax,ay))}return b};
  const gs=new Set(goals.map(g=>key(g[0],g[1])));const open=[[H(sx,sy),0,sx,sy]];const came=new Map(),cost=new Map([[key(sx,sy),0]]);let n=0;const out=[];
  const push=e=>{open.push(e);let i=open.length-1;while(i>0){const p=(i-1)>>1;if(open[p][0]<=open[i][0])break;[open[p],open[i]]=[open[i],open[p]];i=p}};
  const pop=()=>{const top=open[0],l=open.pop();if(open.length){open[0]=l;let i=0;for(;;){const a=2*i+1,b=a+1;let s=i;if(a<open.length&&open[a][0]<open[s][0])s=a;if(b<open.length&&open[b][0]<open[s][0])s=b;if(s===i)break;[open[s],open[i]]=[open[i],open[s]];i=s}}return top};
@@ -279,7 +297,11 @@ function astar(sx,sy,goals,nb,maxN){const key=(x,y)=>x+','+y;const H=(x,y)=>{let
   if(gs.has(k)){const path=[];let c=k;while(c!==key(sx,sy)){const [px,py]=c.split(',').map(Number);path.unshift({x:px,y:py});c=came.get(c)}return path}
   out.length=0;nb(x,y,out);for(let i=0;i<out.length;i+=3){const nx=out[i],ny=out[i+1],nc=gc+out[i+2],nk=key(nx,ny);if(nc<(cost.has(nk)?cost.get(nk):1e9)){cost.set(nk,nc);came.set(nk,k);push([nc+H(nx,ny),nc,nx,ny])}}}
  return null}
-function nbOut(x,y,out){const me=G.me;for(let d=0;d<4;d++){const nx=x+SC.DX[d],ny=y+SC.DY[d];if(Math.abs(nx-me.x)>60||Math.abs(ny-me.y)>60)continue;const c=terr(nx,ny);
+const DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]];
+function nbOut(x,y,out){const me=G.me;
+ for(const [dx,dy] of DIAG){const nx=x+dx,ny=y+dy;if(Math.abs(nx-me.x)>60||Math.abs(ny-me.y)>60)continue;const c=terr(nx,ny),a=terr(x+dx,y),b=terr(x,y+dy);
+  if(c&&c!==4&&a&&a!==4&&b&&b!==4&&G.fog.isExp(nx,ny)&&!monAt(nx,ny))out.push(nx,ny,(c===1?1:c===2?2:9)*1.414)}
+ for(let d=0;d<4;d++){const nx=x+SC.DX[d],ny=y+SC.DY[d];if(Math.abs(nx-me.x)>60||Math.abs(ny-me.y)>60)continue;const c=terr(nx,ny);
   if(c===4){const jx=nx+SC.DX[d],jy=ny+SC.DY[d],c2=terr(jx,jy);if(c2&&c2!==4&&G.fog.isExp(jx,jy)&&!monAt(jx,jy))out.push(jx,jy,2.2+(c2===3?7:c2===2?1:0))}
   else if(c&&G.fog.isExp(nx,ny)&&!monAt(nx,ny))out.push(nx,ny,c===1?1:c===2?2:9)}}
 function nbIn(x,y,out){for(let d=0;d<4;d++){const nx=x+SC.DX[d],ny=y+SC.DY[d];if(SC.P.interiorFree(nx,ny))out.push(nx,ny,1)}}
@@ -309,22 +331,22 @@ function pathArrive(){const g=G.pathGoal,m=G.me;G.path=null;G.pathGoal=null;if(!
 function facing(){const m=G.me;return [m.x+SC.DX[m.d],m.y+SC.DY[m.d]]}
 function targetMon(){const m=G.me,r=G.derived.reach;for(let k=1;k<=r;k++){const x=m.x+SC.DX[m.d]*k,y=m.y+SC.DY[m.d]*k;const mo=monAt(x,y);if(mo&&mo.owner)return null;if(mo)return mo;if(G.world.solid(x,y))break}return null}
 function interact(){const m=G.me;if(G.inside)return SC.P.insideAct();const [fx,fy]=facing();const mo=targetMon();if(mo)return attack(mo);
- let po=G.world.poi(fx,fy)||G.world.poi(m.x,m.y);if(!po){const p2=G.world.poi(fx+SC.DX[m.d],fy+SC.DY[m.d]);if(p2&&p2.k==='npc'&&!G.world.solid(fx,fy))po=p2}if(!po){m.swingT=now();return}
+ let po=G.world.poi(fx,fy)||G.world.poi(m.x,m.y);if(!po){const p2=G.world.poi(fx+SC.DX[m.d],fy+SC.DY[m.d]);if(p2&&p2.k==='npc'&&!G.world.solid(fx,fy))po=p2}if(!po){m.swingT=now();if(G.world.tile(fx,fy)===SC.TK.TREE&&!G.world.tentAt(fx,fy)){SC.sfx('chest_close',{vol:.7});game.pushReq(['chop',fx,fy])}return}
  if(po.k==='tent'){if(po.door||(fx===po.x&&fy===po.y+(po.size-1)/2)){SC.P.enter(po);return}UI.log(po.name?po.name+'\'s tent. The way in is the flap at the front.':'A tent.');return}
- if(po.k==='chest'){G.chest={key:po.key,x:po.x,y:po.y,camp:!!po.camp,storage:!!(po.storage||po.camp),kind:po.sk||'misc.chest',items:null,t0:now()};game.pushReq(['open',po.key]);UI.open('inv');UI.open('chest');return}
+ if(po.k==='chest'){SC.sfx('chest_open');G.chest={key:po.key,x:po.x,y:po.y,camp:!!po.camp,storage:!!(po.storage||po.camp),kind:po.sk||'misc.chest',items:null,t0:now()};game.pushReq(['open',po.key]);UI.open('inv');UI.open('chest');return}
  if(po.k==='npc'){if(G.world.deltas.get(po.key)==='n'&&!po.special){UI.log(po.name+' has nothing more to say.');return}G.encDismissed.clear();game.pushReq(['talk',po.x,po.y]);return}
- if(po.k==='ore'){m.swingT=now();game.pushReq(['mine',po.x,po.y]);return}
+ if(po.k==='ore'){m.swingT=now();SC.sfx('mine');game.pushReq(['mine',po.x,po.y]);return}
  if(po.k==='col'){game.pushReq(['take',po.x,po.y]);return}
  if(po.k==='fire'){UI.log('The campfire is warm. Beyond the Trunk, the rings of the great Ash are waiting.');return}}
-function attack(mo){const m=G.me,D=G.derived,t=now();if(t-m.lastAtk<D.cd)return;m.lastAtk=t;m.swingT=t;let dmg=D.atk*(0.85+Math.random()*.3);
+function attack(mo){const m=G.me,D=G.derived,t=now();if(t-m.lastAtk<D.cd)return;m.lastAtk=t;m.swingT=t;SC.sfx('swing',{vol:.55});let dmg=D.atk*(0.85+Math.random()*.3);
  if(D.magic>0&&m.mp>=D.mc){m.mp-=D.mc;dmg+=D.magic;if(D.mc)addXP('wizardry',1)}const mod=SC.P.attackMods(mo,dmg);dmg=Math.max(1,Math.round(mod.dmg));game.pushReq(['hit',mo.id,dmg,D.reach].concat(mod.flags?[mod.flags]:[]))}
 game.action=function(a){const m=G.me;if(!G.inGame)return;const lv=k=>m.sk[SC.SKI[k]];
  switch(a){
  case'act':return interact();
- case'dig':if(lv('geologist')<1)return UI.log('Dig unlocks at Geologist 1.','bad');m.swingT=now();return game.pushReq(['dig',m.x,m.y]);
+ case'dig':if(lv('geologist')<1)return UI.log('Dig unlocks at Geologist 1.','bad');m.swingT=now();SC.sfx('dig');return game.pushReq(['dig',m.x,m.y]);
  case'blink':{if(lv('wizardry')<2)return UI.log('Blink unlocks at Wizardry 2.','bad');if(m.mp<6)return UI.log('Not enough magic.','bad');const range=Math.min(10,3+lv('wizardry')-2);let best=null;
   for(let k=range;k>=2;k--){const x=m.x+SC.DX[m.d]*k,y=m.y+SC.DY[m.d]*k;if(!blocked(x,y)){best=[x,y];break}}if(!best)return UI.log('Nowhere to blink to.','bad');
-  m.mp-=6;float(m.x,m.y,'✧','#b8a0ff');m.x=best[0];m.y=best[1];onStep(true);addXP('wizardry',2);return}
+  m.mp-=6;SC.sfx('teleport',{vol:.6});float(m.x,m.y,'✧','#b8a0ff');m.x=best[0];m.y=best[1];onStep(true);addXP('wizardry',2);return}
  case'bamf':if(lv('wizardry')<4)return UI.log('Bamf unlocks at Wizardry 4.','bad');if(m.mp<20)return UI.log('Bamf needs 20 magic.','bad');return UI.openBamf();
  case'tame':{let mo=null;for(let k=1;k<=2&&!mo;k++){const x=m.x+SC.DX[m.d]*k,y=m.y+SC.DY[m.d]*k;const e=monAt(x,y);if(e&&!e.owner)mo=e}if(!mo){UI.log('Face a creature to tame it.','bad');return}
   const D=mo.custom||SC.monDef(mo.def)||{};if(!G.rules.tameAll&&(SC.isHumanoidShape(D.s)||D.s==='wisp'||mo.def>=1000||mo.custom))return UI.log(`${D.n} can't be tamed in this world.`,'bad');if(mo.hp>mo.mhp*.5)return UI.log(`Wound ${D.n} below half health first.`,'bad');m.swingT=now();return game.pushReq(['tame',mo.id])}
@@ -333,7 +355,7 @@ game.action=function(a){const m=G.me;if(!G.inGame)return;const lv=k=>m.sk[SC.SKI
  case'inv':return UI.toggle('inv');case'comp':return UI.toggle('comp');case'map':return UI.toggle('map');case'tent':return UI.toggle('tent');case'book':return UI.toggle('book');
  default:if(a&&a.startsWith('q'))return SC.P.useQuick(+a.slice(1))}};
 game.doBamf=function(x,y){const m=G.me;if(!G.fog.isExp(x,y)){UI.log('You can only Bamf to places you have explored.','bad');return false}if(m.mp<20){UI.log('Bamf needs 20 magic.','bad');return false}
- const ids=G.peerList.filter(p=>!p.me&&Math.max(Math.abs(p.x-m.x),Math.abs(p.y-m.y))<=1).map(p=>p.id);m.mp-=20;game.pushReq(['bamf',x,y,ids]);float(m.x,m.y,'BAMF!','#ffd060');teleport(x,y);
+ const ids=G.peerList.filter(p=>!p.me&&Math.max(Math.abs(p.x-m.x),Math.abs(p.y-m.y))<=1).map(p=>p.id);m.mp-=20;game.pushReq(['bamf',x,y,ids]);float(m.x,m.y,'BAMF!','#ffd060');SC.sfx('teleport');teleport(x,y);
  addXP('wizardry',6);UI.log('Bamf!'+(ids.length?` (${ids.length} companion${ids.length>1?'s':''} came along)`:''),'xp');return true};
 game.setZoom=v=>{G.zoomMul=v};
 Object.assign(game,{addXP,hurt:n=>hurt(n),float:(x,y,t,c)=>float(x,y,t,c),teleport:(x,y)=>teleport(x,y),onStep:f=>onStep(f),monAt:(x,y)=>monAt(x,y),blocked:(x,y)=>blocked(x,y),terr:(x,y)=>terr(x,y),done:()=>done(),addItem:it=>addItem(it),consume:(i,n)=>consume(i,n),recompute:()=>recompute()});
@@ -372,8 +394,16 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1);const w=Math.round(
  cx=Math.round(cx*zoom)/zoom;cy=Math.round(cy*zoom)/zoom;G.view={cx,cy,zoom,w,h,dpr,inside:false};
  R.begin(cx,cy,zoom);const hw=w/zoom/2,hh=h/zoom/2;const x0=Math.floor((cx-hw)/16)-1,x1=Math.ceil((cx+hw)/16)+1,y0=Math.floor((cy-hh)/16)-1,y1=Math.ceil((cy+hh)/16)+1;
  const seed=W.seed;let em=0;
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=W.tile(x,y),bi=W.biome(x,y);const v=(SC.h2(x,y,seed^5)*4)|0;R.quad(R.tileCell(bi,k,v),x*16,y*16,16,16,1,1,1,SC.tileFlag(bi,k));
+ const TKs=SC.TK,sway=[],tw=t/1000;
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=W.tile(x,y),bi=W.biome(x,y);const v=(SC.h2(x,y,seed^5)*4)|0;
+  const B=SC.BIOMES[bi];const sw=k===TKs.TREE||k===TKs.DET||(k===TKs.SP&&(B.special==='hay'||B.special==='lumflower'||B.special==='bigfern'));
+  if(sw){R.quad(R.tileCell(bi,k,v,'g'),x*16,y*16,16,16,1,1,1,0);
+   // own phase and rate per tile, so nothing moves in step; a slow gust rolls across the land
+   const wk=SC.windK==null?1:SC.windK;const ph=SC.h2(x,y,seed^41)*6.283,rate=(.85+SC.h2(x,y,seed^43)*.4)*B.sway*(.4+.6*wk);const gust=.65+.35*Math.sin(tw*.35*B.sway+x*.07+y*.05);
+   const amp=(k===TKs.TREE?1.25:k===TKs.DET?.8:1.05)*Math.min(2.2,wk);sway.push([R.tileCell(bi,k,v,'t'),x*16,y*16,amp*gust*Math.sin(tw*1.6*rate+ph)+amp*.35*gust,SC.tileFlag(bi,k)])}
+  else R.quad(R.tileCell(bi,k,v),x*16,y*16,16,16,1,1,1,SC.tileFlag(bi,k));
   const lc=SC.tileLight(bi,k);if(lc&&em<90&&G.fog.isExp(x,y)&&((x*7+y*13)&1)===0){em++;const c=SC.rgb(lc);R.addLight(x*16+8,y*16+8,38,[c[0]/255,c[1]/255,c[2]/255],.42)}}
+ for(const q of sway)R.quadSway(q[0],q[1],q[2],16,16,q[3],q[4]);
  SC.P.renderDecals(R);
  // entities
  const ents=[];const tx=Math.round(m.rx),ty=Math.round(m.ry);const rng=Math.ceil(Math.max(hw,hh)/16)+2;const geo=m.sk[3];
@@ -439,14 +469,14 @@ function drawPath(S,zoom,dpr){if(!G.path||!G.pathGoal)return;const P=G.path;oc.f
  const g=G.pathGoal;const [gx,gy]=S(g.x,g.y);const s=16*zoom;oc.strokeStyle=g.act?'rgba(255,200,90,.95)':'rgba(255,240,200,.85)';oc.lineWidth=2*dpr;const pulse=(Math.sin(now()/160)+1)*.5*2*dpr;oc.strokeRect(gx+pulse,gy+pulse,s-pulse*2,s-pulse*2)}
 function targetFrame(){const m=G.me;for(let k=1;k<=3;k++){const e=monAt(m.x+SC.DX[m.d]*k,m.y+SC.DY[m.d]*k);if(e)return e}let best=null,bd=3;for(const e of G.mons.values()){const d=Math.abs(e.tx-m.x)+Math.abs(e.ty-m.y);if(d<bd){bd=d;best=e}}return best}
 function promptText(){const m=G.me;if(locked())return'';if(G.inside){const I=G.inside;const L=I.lay;const k=L.t[(I.y+SC.DY[I.d])*L.W+I.x+SC.DX[I.d]];return k==='bed'?'<kbd>Space</kbd> Rest on the bedroll':k==='lamp'?'<kbd>Space</kbd> Tent settings':'Walk out through the flap to leave'}const mo=targetMon();if(mo){const D2=mo.custom||SC.monDef(mo.def);return `<kbd>Space</kbd> Attack ${UI.esc(SC.monName(D2,mo.lvl))}`}
- const [fx,fy]=facing();let po=G.world.poi(fx,fy)||G.world.poi(m.x,m.y);if(!po){const p2=G.world.poi(fx+SC.DX[m.d],fy+SC.DY[m.d]);if(p2&&p2.k==='npc'&&!G.world.solid(fx,fy))po=p2}if(!po)return'';
+ const [fx,fy]=facing();let po=G.world.poi(fx,fy)||G.world.poi(m.x,m.y);if(!po){const p2=G.world.poi(fx+SC.DX[m.d],fy+SC.DY[m.d]);if(p2&&p2.k==='npc'&&!G.world.solid(fx,fy))po=p2}if(!po)return G.world.tile(fx,fy)===SC.TK.TREE?'<kbd>Space</kbd> Chop the tree for wood':'';
  if(po.k==='tent')return po.door||(fx===po.x&&fy===po.y+(po.size-1)/2)?`<kbd>Space</kbd> Enter ${UI.esc(po.name?po.name+'\'s ':'')}tent`:'';
  if(po.k==='chest')return `<kbd>Space</kbd> Open ${po.storage||po.camp?'storage chest':'chest'}`;if(po.k==='npc')return G.world.deltas.get(po.key)==='n'&&!po.special?'':`<kbd>Space</kbd> Talk to ${UI.esc(po.name)}`;
  if(po.k==='ore')return `<kbd>Space</kbd> Mine ${UI.esc(SC.METALS[po.tier].n)} ore`;if(po.k==='col')return `<kbd>Space</kbd> Pick up ${UI.esc(SC.dispName({b:po.id},m.sk))}`;if(po.k==='fire')return'The campfire';return''}
 
 // ---------- main loop ----------
 let last=now(),tick=0;
-function frame(t){requestAnimationFrame(frame);const dt=Math.min(100,t-last);last=t;G._dt=dt;G._fid=(G._fid|0)+1;if(!G.inGame||!R)return;
+function frame(t){requestAnimationFrame(frame);{const vg=!!(UI.S.feat.vignette&&G.inGame);if(G._vg!==vg){G._vg=vg;document.body.classList.toggle('novig',!vg)}}const dt=Math.min(100,t-last);last=t;G._dt=dt;G._fid=(G._fid|0)+1;if(!G.inGame||!R)return;
  try{updateMove(dt);const m=G.me;tick+=dt;if(SC.Console&&SC.Console.flags.nocost)m.mp=m.mmp;
   if(tick>1000){tick=0;const rg=G.inside?4:1;if(now()-m.lastHurt>5000||G.inside){m.hp=Math.min(m.mhp,m.hp+(1+m.mhp*.02)*rg);m.mp=Math.min(m.mmp,m.mp+(1+m.mmp*.03)*rg)}SC.P.tick();const nb=m.buffs.length;recompute();if(nb!==m.buffs.length)UI.log('An effect wore off.')}
   render(t);UI.hudTick();UI.tickCraft();UI.updateVitals();UI.updateParty(G.peerList.filter(p=>!p.me));
@@ -478,6 +508,7 @@ glc.addEventListener('mousedown',e=>{if(!G.inGame)return;
 addEventListener('mousemove',e=>{if(!pan||!G.view)return;const V=G.view;const dx=e.clientX-pan.x,dy=e.clientY-pan.y;pan.x=e.clientX;pan.y=e.clientY;pan.moved+=Math.abs(dx)+Math.abs(dy);
  const lim=48*16;G.cam.x=SC.clamp(G.cam.x-dx*V.dpr/V.zoom,-lim,lim);G.cam.y=SC.clamp(G.cam.y-dy*V.dpr/V.zoom,-lim,lim)});
 addEventListener('mouseup',e=>{if(e.button!==1||!pan)return;if(pan.moved<5){G.cam.x=G.cam.y=0;G.camSnap=false}pan=null;glc.style.cursor=''});
+glc.addEventListener('mousemove',e=>{if(G.inGame&&!G.inside)G.cursor=scrTile(e)});glc.addEventListener('mouseleave',()=>{G.cursor=null});
 glc.addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()});
 glc.addEventListener('wheel',e=>{if(!G.inGame)return;e.preventDefault();G.zoomMul=SC.clamp(G.zoomMul*(e.deltaY<0?1.12:1/1.12),.35,2.5)},{passive:false});
 addEventListener('pagehide',()=>{if(G.inGame&&UI.S.autosave)game.saveNow()});
@@ -517,7 +548,7 @@ function titleInit(){const ch=LS.get('mash.char');if(ch&&ch.name)$('nameIn').val
  const cp=$('colorPick');cp.innerHTML='';SC.PCOL.forEach((c,i)=>{const b=document.createElement('button');b.style.background=c[0];b.title='Colour '+(i+1);if(i===G.colPick)b.classList.add('on');b.onclick=()=>{G.colPick=i;cp.querySelectorAll('button').forEach((x,j)=>x.classList.toggle('on',j===i))};cp.appendChild(b)});
  const last=LS.get('mash.last');const cb=$('contBtn');if(last){cb.textContent='Continue world '+last;cb.classList.remove('hidden');cb.onclick=()=>{$('seedIn').value=last;$('hostBtn').click()}}else cb.classList.add('hidden');
  if(!$('seedIn').value)$('seedIn').value=randomSeed();preview()}
-function boot(){UI.loadSettings();UI.build();if(SC.Music){SC.Music.setVolume(UI.S.vol);SC.Music.muted=!!UI.S.mute;const un=()=>{SC.Music.unlock();if(!G.inGame)SC.Music.play(SC.MUSIC_TITLE);removeEventListener('pointerdown',un,true);removeEventListener('keydown',un,true)};addEventListener('pointerdown',un,true);addEventListener('keydown',un,true)}
+function boot(){UI.loadSettings();UI.build();if(SC.Music){SC.Music.setVolume(UI.S.vol);SC.Music.muted=!!UI.S.mute;const un=()=>{SC.Music.unlock();if(SC.Audio){SC.Audio.unlock();SC.Audio.apply()}if(!G.inGame)SC.Music.play(SC.MUSIC_TITLE);removeEventListener('pointerdown',un,true);removeEventListener('keydown',un,true)};addEventListener('pointerdown',un,true);addEventListener('keydown',un,true)}
  try{R=new SC.Renderer(glc)}catch(e){$('titleErr').textContent='This game needs WebGL2, which this browser could not start: '+e.message}
  titleInit();$('seedIn').addEventListener('input',preview);$('rerollBtn').onclick=()=>{$('seedIn').value=randomSeed();preview()};
  $('hostBtn').onclick=()=>{if(!R)return;$('titleErr').textContent='';G.name=clean($('nameIn').value);startHost(normSeed($('seedIn').value)||randomSeed())};

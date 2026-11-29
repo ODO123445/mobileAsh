@@ -95,7 +95,7 @@ class World{
   for(let n=0;n<nM;n++){const p=spot(10);if(!p)continue;const bi=c.b[(p[1]-y0)*CH+(p[0]-x0)];const ms=SC.monstersFor(bi);
    c.spawns.push({x:p[0],y:p[1],mon:SC.wpick(R,ms,m=>m>=1000?.25:1),key:c.cx+':'+c.cy+':'+n})}
  }
- tile(x,y){const c=this.chunk(SC.cof(x),SC.cof(y));const i=(y-c.cy*CH)*CH+(x-c.cx*CH);const d=this.deltas.get(x+','+y);if(d==='d')return TK.HOLE;if(d==='r')return TK.G;return c.t[i]}
+ tile(x,y){const c=this.chunk(SC.cof(x),SC.cof(y));const i=(y-c.cy*CH)*CH+(x-c.cx*CH);const d=this.deltas.get(x+','+y);if(d==='d')return TK.HOLE;if(d==='r')return TK.G;if(d&&d[0]==='k')return +d.slice(1)|0;return c.t[i]}
  tentAt(x,y){for(const t of this.tents.values()){const h=(t.size-1)/2;if(Math.abs(x-t.x)<=h&&Math.abs(y-t.y)<=h)return t}return null}
  static parseTent(k,v){const p=v.split('|');const [x,y]=k.split(',').map(Number);return {k:'tent',x,y,key:k,size:SC.clamp(+p[1]||3,3,13),hue:+p[2]||0,light:SC.clamp(+p[3],0,100),cid:p[4]||'',name:p[5]||'',solid:1}}
  biome(x,y){const c=this.chunk(SC.cof(x),SC.cof(y));return c.b[(y-c.cy*CH)*CH+(x-c.cx*CH)]}

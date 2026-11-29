@@ -62,12 +62,14 @@ function mkpx(g){return (c,a,b,w,h)=>{g.save();g.setTransform(1,0,0,1,0,0);g.fil
 const nat=(g,c,x,y,w,h)=>{g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle=c;g.fillRect(x,y,w||1,h||1);g.restore()};
 
 // ---------- tile painting ----------
-function paintTile(g,bi,kind,v){const B=SC.BIOMES[bi],P=B.pal;const r=i=>SC.h3(bi*13+kind,v,i,991);g.scale(K,K);
+function paintTile(g,bi,kind,v,layer){const B=SC.BIOMES[bi],P=B.pal;const r=i=>SC.h3(bi*13+kind,v,i,991);g.scale(K,K);
  const px=mkpx(g);
  const speck=(base,cols,n)=>{nat(g,base,0,0,CELL,CELL);for(let i=0;i<Math.round(n*1.6);i++)nat(g,cols[(r(i)*cols.length)|0],(r(i+40)*CELL)|0,(r(i+80)*CELL)|0)};
- const ground=(alt)=>{const g0=P.g[alt?1:0];speck(g0,[P.g[1],P.g[2],SC.shade(g0,-14),SC.shade(g0,12)],18);
+ // layer 't' paints only what stands on the tile (so it can sway); layer 'g' only the ground under it
+ const ground=(alt)=>{if(layer==='t')return;const g0=P.g[alt?1:0];speck(g0,[P.g[1],P.g[2],SC.shade(g0,-14),SC.shade(g0,12)],18);
   for(let i=0;i<3;i++)if(r(3+i)<.35){const a=2+((r(4+i)*15)|0),b=3+((r(5+i)*14)|0),c=SC.shade(g0,-26-i*4);nat(g,c,a,b+1,1,2);nat(g,c,a+1,b,1,3);nat(g,SC.shade(g0,20),a+2,b+1,1,2)}};
  const water=(base,hi)=>{nat(g,base,0,0,CELL,CELL);for(let i=0;i<6;i++)nat(g,hi,(r(i+5)*15)|0,(r(i+9)*19)|0,2+((r(i+20)*3)|0),1);for(let i=0;i<3;i++)nat(g,SC.shade(base,-14),(r(i+30)*16)|0,(r(i+33)*19)|0,3,1)};
+ if(layer==='g'){ground(0);return}
  switch(kind){
  case TK.G:ground(0);break;case TK.G2:ground(1);break;
  case TK.DET:ground(0);for(let i=0;i<3;i++){const a=2+((r(i+20)*14)|0),b=2+((r(i+30)*14)|0),c=P.det[(r(i+60)*3)|0];nat(g,c,a,b+1,3,1);nat(g,c,a+1,b,1,3);nat(g,SC.shade(c,-50),a+1,b+1);nat(g,'#3f7a2c',a+1,b+3,1,2)}break;
@@ -250,12 +252,14 @@ SC.Renderer=class{
  // queue a quad; x,y = world px of top-left
  quad(cell,x,y,w,h,r,g,b,f,flip){this.quadUV(this.atlas.uv(cell),x,y,w,h,r,g,b,f,flip)}
  quadBig(i,x,y,w,h,r,g,b,f){this.quadUV(this.atlas.uvBig(i),x,y,w,h,r,g,b,f,false)}
- quadUV(uv,x,y,w,h,r,g,b,f,flip){if(this.n>=this.max)return;let u0=uv[0],u1=uv[2];if(flip){const t=u0;u0=u1;u1=t}
+ quadUV(uv,x,y,w,h,r,g,b,f,flip,sk){if(this.n>=this.max)return;let u0=uv[0],u1=uv[2];if(flip){const t=u0;u0=u1;u1=t}sk=sk||0;
   const X=x-this.cx,Y=y-this.cy,o=this.n*54,B=this.buf;
   const v=(i,px,py,u,vv)=>{const k=o+i*9;B[k]=px;B[k+1]=py;B[k+2]=u;B[k+3]=vv;B[k+4]=r;B[k+5]=g;B[k+6]=b;B[k+7]=1;B[k+8]=f};
-  v(0,X,Y,u0,uv[1]);v(1,X+w,Y,u1,uv[1]);v(2,X,Y+h,u0,uv[3]);v(3,X+w,Y,u1,uv[1]);v(4,X+w,Y+h,u1,uv[3]);v(5,X,Y+h,u0,uv[3]);this.n++}
+  v(0,X+sk,Y,u0,uv[1]);v(1,X+w+sk,Y,u1,uv[1]);v(2,X,Y+h,u0,uv[3]);v(3,X+w+sk,Y,u1,uv[1]);v(4,X+w,Y+h,u1,uv[3]);v(5,X,Y+h,u0,uv[3]);this.n++}
+ // a quad whose top edge is shifted sideways by sk (wind sway); the bottom stays rooted
+ quadSway(cell,x,y,w,h,sk,f){this.quadUV(this.atlas.uv(cell),x,y,w,h,1,1,1,f,false,sk)}
  // ---- cells ----
- tileCell(bi,kind,v){return this.atlas.get('t'+bi+'_'+kind+'_'+v,g=>paintTile(g,bi,kind,v))}
+ tileCell(bi,kind,v,layer){return this.atlas.get('t'+bi+'_'+kind+'_'+v+(layer||''),g=>paintTile(g,bi,kind,v,layer))}
  humCell(key,pal,dir,frame){return this.atlas.get('h'+key+'_'+dir+'_'+frame,g=>SC.paintPx(g,SC.humRows(dir,frame),pal,dir===1,2,4))}
  charCell(look,dir,frame){const key='c'+JSON.stringify(look)+dir+frame;return this.atlas.get(key,g=>{if(dir===1){const t=document.createElement('canvas');t.width=t.height=CELL;const tg=t.getContext('2d',{willReadFrequently:true});paintChar(tg,look,2,frame);g.save();g.scale(-1,1);g.drawImage(t,-CELL,0);g.restore()}else paintChar(g,look,dir,frame)})}
  playerBig(look,cust,cstr,dir,frame){const key='P'+JSON.stringify(look)+(cstr||'')+dir+frame;return this.atlas.getBig(key,g=>{

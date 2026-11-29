@@ -24,10 +24,10 @@ UI.applyTheme=function(name){const t=UI.THEMES.find(x=>x.n===name)||UI.THEMES[0]
 const HUDKEYS=[['vitals','Character plate','Name, level, gold and active buffs (top left).'],['orbs','Health & magic orbs','The half-circle health and magic gauges either side of the hotbar.'],['party','Party','Other players in your world, with their health.'],['biome','Biome banner','The realm name and danger level when you enter a new biome.'],
  ['mini','Minimap','Round map of explored land around you.'],['menu','Menu buttons','Shortcut buttons for bag, compendium, skills, map and settings.'],['log','Event log','Loot, experience and story messages.'],
  ['chat','Chat','Messages from other players. Press T to type.'],['hot','Action bar','Interact, Dig, Blink, Bamf, Quaff, quick slots 4–8, Tent and Spellbook.'],['prompt','Interaction prompt','Tells you what Space will do right now.'],['target','Target portrait','Portrait, level and health of the creature you face.']];
-UI.DEF={theme:'Ash',hud:{vitals:'show',orbs:'show',party:'show',biome:'auto',mini:'show',menu:'show',log:'auto',chat:'auto',hot:'show',prompt:'show',target:'show'},vol:.15,volV:1,mute:false,secretPaint:false,
- feat:{daynight:true,lights:true,fog:true,dmg:true,names:true,autopick:true,keycheck:true,blood:true,tameall:true,mist:true,camsnap:true},zoom:1,autosave:true};
+UI.DEF={theme:'Ash',hud:{vitals:'show',orbs:'show',party:'show',biome:'auto',mini:'show',menu:'show',log:'auto',chat:'auto',hot:'show',prompt:'show',target:'show'},vol:.15,volV:1,mute:false,master:1,sfx:.7,muteAll:false,secretPaint:false,
+ feat:{daynight:true,lights:true,fog:true,dmg:true,names:true,autopick:true,keycheck:true,blood:true,tameall:true,mist:true,camsnap:true,vignette:true},zoom:.5,zoomV:1,autosave:true};
 UI.S=JSON.parse(JSON.stringify(UI.DEF));
-UI.loadSettings=function(){try{const s=JSON.parse(localStorage.getItem('mash.settings')||'null');if(s){UI.S=Object.assign(JSON.parse(JSON.stringify(UI.DEF)),s);UI.S.hud=Object.assign({},UI.DEF.hud,s.hud||{});UI.S.feat=Object.assign({},UI.DEF.feat,s.feat||{});if(!s.volV){if(s.vol===.5||s.vol==null)UI.S.vol=.15;UI.S.volV=1}}}catch(e){}UI.applyTheme(UI.S.theme);UI.applyHud()};
+UI.loadSettings=function(){try{const s=JSON.parse(localStorage.getItem('mash.settings')||'null');if(s){UI.S=Object.assign(JSON.parse(JSON.stringify(UI.DEF)),s);UI.S.hud=Object.assign({},UI.DEF.hud,s.hud||{});UI.S.feat=Object.assign({},UI.DEF.feat,s.feat||{});if(!s.volV){if(s.vol===.5||s.vol==null)UI.S.vol=.15;UI.S.volV=1}if(!s.zoomV){UI.S.zoom=.5;UI.S.zoomV=1}}}catch(e){}UI.applyTheme(UI.S.theme);UI.applyHud()};
 UI.saveSettings=function(){try{localStorage.setItem('mash.settings',JSON.stringify(UI.S))}catch(e){}};
 
 // ---------- HUD ----------
@@ -60,13 +60,16 @@ UI.updateVitals=function(){const g=G(),m=g.me;const key=[Math.ceil(m.hp),m.mhp,M
  $('orbHp').classList.toggle('low',hk<.25);UI.hotGradient(hk,mk);
  $('hvGold').textContent=m.gold;$('hvLv').textContent=m.sk.reduce((a,b)=>a+b,0);$('hvName').textContent=g.name;
  $('hvBuffs').textContent=m.buffs.map(b=>b.atk?'⚔+'+b.atk:b.arm?'⛨+'+b.arm:b.stealth?'☾':b.xp?'✦xp':b.speed?'»':b.thorns?'✣':b.light?'☀':'').join(' ')+(m.ward>0?' ⛨'+Math.round(m.ward):'')+(m.hots&&m.hots.length?' ❋':'');UI.updateHot()};
-UI.log=function(msg,cls){const L=$('hudLog');const d=h('div',cls||'');d.textContent=msg;L.appendChild(d);while(L.children.length>7)L.firstChild.remove();UI.poke('log');setTimeout(()=>{d.style.opacity='.0';d.style.transition='opacity 1s'},9000);setTimeout(()=>d.remove(),10200)};
-UI.chat=function(name,text,col){const L=$('chatLines');const d=h('div');const b=h('b');b.style.color=col||'var(--gold)';b.textContent=name?name+': ':'';d.append(b,document.createTextNode(text));L.appendChild(d);while(L.children.length>60)L.firstChild.remove();L.scrollTop=L.scrollHeight;UI.poke('chat')};
+UI.log=function(msg,cls){if(cls==='bad')SC.sfx('ui_bad',{vol:.35,gap:500});UI.caption(msg,cls);const L=$('hudLog');const d=h('div',cls||'');d.textContent=msg;L.appendChild(d);while(L.children.length>7)L.firstChild.remove();UI.poke('log');setTimeout(()=>{d.style.opacity='.0';d.style.transition='opacity 1s'},9000);setTimeout(()=>d.remove(),10200)};
+// every caption also goes into chat history, so a missed message can be found again
+UI.caption=function(text,cls){const L=$('chatLines');if(!L)return;const d=h('div','sys'+(cls?' '+cls:''));const t=new Date();const tm=h('span','tm',String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'));d.append(tm,document.createTextNode(' '+text));
+ const stick=L.scrollTop+L.clientHeight>=L.scrollHeight-8;L.appendChild(d);while(L.children.length>200)L.firstChild.remove();if(stick)L.scrollTop=L.scrollHeight};
+UI.chat=function(name,text,col){const L=$('chatLines');const d=h('div');const b=h('b');b.style.color=col||'var(--gold)';b.textContent=name?name+': ':'';d.append(b,document.createTextNode(text));L.appendChild(d);while(L.children.length>200)L.firstChild.remove();L.scrollTop=L.scrollHeight;UI.poke('chat')};
 let partyKey='';
 UI.updateParty=function(list){const key=list.map(p=>p.n+p.hp+'/'+p.mhp+p.col).join('|');if(key===partyKey)return;partyKey=key;const P=$('hudParty');P.innerHTML='';
  for(const p of list){const d=h('div','pm');const sw=h('span','sw');sw.style.background=SC.PCOL[p.col%8][0];const n=h('span','',esc(p.n)+(p.host?' ★':''));const mi=h('span','mini');const i=h('i');i.style.width=Math.max(0,p.hp/Math.max(1,p.mhp)*100)+'%';mi.appendChild(i);d.append(sw,n,mi);P.appendChild(d)}UI.poke('party')};
-UI.setBiome=function(b,lvl){$('hbName').textContent=b.name;$('hbSub').textContent=`${b.sub} · Danger ${lvl}`;UI.poke('biome')};
-let lastPrompt='';UI.prompt=function(html){if(html===lastPrompt)return;lastPrompt=html;$('hudPrompt').innerHTML=html;if(html)UI.poke('prompt')};
+UI.setBiome=function(b,lvl){if($('hbName').textContent!==b.name||!UI._bset)UI.caption(`Entered ${b.name}${lvl?' · Danger '+lvl:''}`,'biome');UI._bset=1;$('hbName').textContent=b.name;$('hbSub').textContent=`${b.sub} · Danger ${lvl}`;UI.poke('biome')};
+let lastPrompt='';UI.prompt=function(html){if(html===lastPrompt)return;lastPrompt=html;$('hudPrompt').innerHTML=html;$('hudPrompt').classList.toggle('isempty',!html);if(html)UI.poke('prompt')};
 
 // minimap
 UI.drawMini=function(){const g=G();if(!g.world)return;const cv=$('mini'),c=cv.getContext('2d');const R=30,S=3,px=g.me.x,py=g.me.y;
@@ -95,8 +98,8 @@ function makeWin(id,title,opts){opts=opts||{};const w=h('div','win frame hidden'
  w.addEventListener('pointerdown',()=>{document.querySelectorAll('.win').forEach(x=>x.style.zIndex=1);w.style.zIndex=2});
  return {root:w,body:w.querySelector('.wbody'),foot:w.querySelector('.wfoot')}}
 UI.isOpen=k=>WINS[k]&&!WINS[k].root.classList.contains('hidden');
-UI.open=function(k){const W=WINS[k];if(!W)return;W.root.classList.remove('hidden');document.querySelectorAll('.win').forEach(x=>x.style.zIndex=1);W.root.style.zIndex=2;if(W.render)W.render()};
-UI.close=function(k){const W=WINS[k];if(!W)return;W.root.classList.add('hidden');if(W.onclose)W.onclose();UI.tipHide()};
+UI.open=function(k){const W=WINS[k];if(!W)return;if(W.root.classList.contains('hidden')&&k!=='enc')SC.sfx(k==='inv'?'bag':k==='book'||k==='read'?'page':'ui_open',{vol:.45,gap:120});W.root.classList.remove('hidden');document.querySelectorAll('.win').forEach(x=>x.style.zIndex=1);W.root.style.zIndex=2;if(W.render)W.render()};
+UI.close=function(k){const W=WINS[k];if(!W)return;if(!W.root.classList.contains('hidden'))SC.sfx(k==='chest'?'chest_close':'ui_close',{vol:.35,gap:120});W.root.classList.add('hidden');if(W.onclose)W.onclose();UI.tipHide()};
 UI.toggle=k=>UI.isOpen(k)?UI.close(k):UI.open(k);
 UI.closeTop=function(){for(const k of ['enc','map','settings','book','tent','chest','comp','skills','inv'])if(UI.isOpen(k)&&k!=='enc'){UI.close(k);return true}return false};
 UI.refresh=function(){for(const k of ['inv','chest','comp','skills','tent'])if(UI.isOpen(k))WINS[k].render()};
@@ -108,7 +111,7 @@ UI.slotEl=function(it,src,opts){opts=opts||{};const s=h('div','slot');s._src=src
  return s};
 UI.statsHTML=function(it,full){const g=G(),sk=g.me.sk;const B=SC.ITEMS[it.b]||{};const s=SC.stats(it);const kn=SC.known(it,sk);const name=SC.dispName(it,sk);
  const rows=[];const R=(a,b)=>rows.push(`<div class="st"><b>${a}</b><span>${b}</span></div>`);
- const cat={weapon:'Weapon',armor:'Armour · '+(SC.ARMORS[B.slot]||{}).n,flora:'Flora',fauna:'Fauna specimen',mineral:'Mineral',gem:'Gem',rare:'Rare element',ore:'Ore',ingot:'Ingot',pattern:'Smithing pattern',potion:'Potion',relic:'Relic',misc:'Supplies'}[B.cat]||'';
+ const cat={bag:'Bag',material:'Crafting material',weapon:'Weapon',armor:'Armour · '+(SC.ARMORS[B.slot]||{}).n,flora:'Flora',fauna:'Fauna specimen',mineral:'Mineral',gem:'Gem',rare:'Rare element',ore:'Ore',ingot:'Ingot',pattern:'Smithing pattern',potion:'Potion',relic:'Relic',misc:'Supplies'}[B.cat]||'';
  R('Rarity',`<span style="color:${SC.RARCOL[it.r|0]}">${SC.RARITY[it.r|0]}</span>`);
  const hide=kn===0;
  R('Attack',hide?'?':s.atk||'—');R('Armour',hide?'?':s.arm||'—');R('Magic cost',hide?'?':(s.mc?s.mc+' MP':'—'));
@@ -124,15 +127,24 @@ UI.statsHTML=function(it,full){const g=G(),sk=g.me.sk;const B=SC.ITEMS[it.b]||{}
  if(B.cat==='weapon'||B.cat==='armor'||it.c)R('Creator',it.c?esc(it.c)+(it.cl?' 🔒':''):'unknown');
  return {name,cat,rows:rows.join(''),desc:B.desc||'',s}};
 // tooltip
-UI.tip=function(it,x,y){if(!it||UI.drag)return;const t=$('tip');const S=UI.statsHTML(it);t.innerHTML=`<h4 style="color:${SC.RARCOL[it.r|0]}">${esc(S.name)}</h4><div class="muted" style="font-size:12px;margin-bottom:4px">${S.cat}${it.k>1?' · ×'+it.k:''}</div>${S.rows}`;
+UI.tip=function(it,x,y){if(!it||UI.drag)return;const t=$('tip');const S=UI.statsHTML(it);t.innerHTML=`<h4 style="color:${SC.RARCOL[it.r|0]}">${esc(S.name)}</h4><div class="muted" style="font-size:12px;margin-bottom:4px">${S.cat}${it.k>1?' · ×'+it.k:''}</div>${S.rows}${UI._cgN?`<div class="cgnote">✦ Combines with ${UI._cgN} item${UI._cgN>1?'s':''} here (glowing: brighter = more useful)</div>`:''}`;
  t.classList.remove('hidden');const r=t.getBoundingClientRect();t.style.left=Math.min(innerWidth-r.width-8,x+16)+'px';t.style.top=Math.min(innerHeight-r.height-8,y+12)+'px'};
 UI.tipHide=()=>$('tip').classList.add('hidden');
 
 // ---------- drag, drop, craft ----------
 UI.drag=null;
 let lastClick={t:0,el:null};
+// hovering an item makes the items it combines with glow: bright for the common and useful crafts, dull for the rest
+function comboScore(a,b,c){const A=SC.ITEMS[a.b],B=SC.ITEMS[b.b];if(c.kind==='dye')return 1;if(c.bag)return 3;if(A.cat==='ore'&&B.cat==='ore')return 3;if(A.cat==='gem'||A.cat==='rare')return 3;
+ if((A.cat==='ingot'&&B.cat==='pattern')||(A.cat==='pattern'&&B.cat==='ingot'))return 3;if(A.cat==='ingot'&&B.cat==='ingot')return 2;if(A.cat==='potion'||B.cat==='potion')return 2;
+ if(A.el&&B.el){const nm=SC.potionName([A.el[0],B.el[0]]);return /Tincture|Pure/.test(nm)?1:2}return 1}
+UI.comboGlow=function(src){UI.comboClear();const g=G();if(!g||!g.me||!src)return;const it=game().itemAt(src);if(!it)return;const sk=g.me.sk;let n=0;
+ document.querySelectorAll('#invWin .slot, #chestWin .slot').forEach(el=>{if(!el._it||el._it===it||(el._src.c===src.c&&el._src.i===src.i))return;
+  let best=0;for(const [x,y] of [[it,el._it],[el._it,it]]){const c=SC.combine(x,y,sk,g.name);if(c&&!c.err)best=Math.max(best,comboScore(x,y,c))}
+  if(best){el.classList.add('cg'+best);n++}});UI._cgN=n};
+UI.comboClear=function(){document.querySelectorAll('.slot.cg1,.slot.cg2,.slot.cg3').forEach(el=>el.classList.remove('cg1','cg2','cg3'));UI._cgN=0};
 function bindSlot(s){
- s.addEventListener('pointerenter',e=>{if(s._it)UI.tip(s._it,e.clientX,e.clientY)});s.addEventListener('pointerleave',UI.tipHide);
+ s.addEventListener('pointerenter',e=>{if(s._it){if(s._src&&(s._src.c==='inv'||s._src.c==='eq'||s._src.c==='chest'))UI.comboGlow(s._src);UI.tip(s._it,e.clientX,e.clientY)}});s.addEventListener('pointerleave',()=>{UI.tipHide();UI.comboClear()});
  s.addEventListener('contextmenu',e=>{e.preventDefault();if(s._it)game().use(s._src)});
  s.addEventListener('pointerdown',e=>{if(e.button!==0||!s._it)return;e.preventDefault();const sx=e.clientX,sy=e.clientY;let moved=false;
   if(e.shiftKey){game().quick(s._src);return}
@@ -176,15 +188,17 @@ function buildInv(){const W=makeWin('invWin','Inventory',{key:'inv',pos:{left:'5
  W.render=function(){const g=G(),m=g.me;const b=W.body;b.innerHTML='';const wrap=h('div','invwrap');
   // equipment
   const left=h('div');left.appendChild(h('div','muted','<b style="color:var(--gold);font-weight:400;font-family:var(--tfont)">Equipped</b>'));
-  const eg=h('div','eqgrid');const LBL={weapon:'Weapon',head:'Head',body:'Body',legs:'Legs',shield:'Shield',cloak:'Cloak',trinket:'Trinket'};
+  const eg=h('div','eqgrid');const LBL={weapon:'Weapon',head:'Head',body:'Body',legs:'Legs',shield:'Shield',cloak:'Cloak',trinket:'Trinket',bag:'Bag'};
   for(const sl of SC.EQSLOTS){const s=UI.slotEl(m.eq[sl],{c:'eq',i:sl},{lbl:m.eq[sl]?'':LBL[sl]});bindSlot(s);eg.appendChild(s)}left.appendChild(eg);
   const D=g.derived;left.appendChild(h('div','note',`ATK ${D.atk}${D.magic?' (+'+D.magic+' magic)':''}<br>ARM ${D.arm}<br>Health ${m.mhp} · Magic ${m.mmp}<br>Sight ${D.sight} · Fortune ${D.find}`));
   wrap.appendChild(left);
   // grid
   const mid=h('div');const sb=h('div','bar2');sb.innerHTML='<span class="muted" style="align-self:center">Sort:</span>';
   [['type','Type'],['rarity','Rarity'],['value','Value'],['realm','Biome'],['name','Name']].forEach(([k,l])=>{const bt=h('button','btn sm',l);bt.onclick=()=>game().sortInv(k);sb.appendChild(bt)});
+  const bm=h('button','btn sm','+10 materials');bm.title='Add 10 of each basic crafting material to your bag: '+SC.BASIC_MATS.map(id=>SC.ITEMS[id].name).join(', ');bm.onclick=()=>game().spawnBasics();sb.appendChild(bm);
   const tc=h('button','btn sm','→ Compendium');tc.title='Move every small collectable into your compendium';tc.onclick=()=>game().allToComp();sb.appendChild(tc);mid.appendChild(sb);
-  const gr=h('div','grid');gr.style.setProperty('--cols',8);m.inv.forEach((it,i)=>{const s=UI.slotEl(it,{c:'inv',i});if(UI.sel&&UI.sel.c==='inv'&&UI.sel.i===i)s.classList.add('sel');bindSlot(s);gr.appendChild(s)});mid.appendChild(gr);
+  const [bcols,brows]=SC.invDims(m,m.sk);const bagB=m.eq.bag?SC.ITEMS[m.eq.bag.b]:null;mid.appendChild(h('div','note bagnote',`${bagB?esc(bagB.name):'Pockets (no bag)'}: ${bcols} × ${brows} slots · ${m.inv.filter(Boolean).length} used`));
+  const gr=h('div','grid');gr.style.setProperty('--cols',bcols);m.inv.forEach((it,i)=>{const s=UI.slotEl(it,{c:'inv',i});if(UI.sel&&UI.sel.c==='inv'&&UI.sel.i===i)s.classList.add('sel');bindSlot(s);gr.appendChild(s)});mid.appendChild(gr);
   if(m.over.length){const ov=h('div','note',`Overflow (${m.over.length}): your bag is full. `);const bt=h('button','btn sm','Retry');bt.onclick=()=>game().retryOverflow();ov.appendChild(bt);mid.appendChild(ov)}
   mid.appendChild(h('div','note','Drag one item onto another and hold for 2 seconds to craft. Hold a gem over gear to set it; hold a plant or animal specimen over gear (even worn gear) to dye it. Double-click or right-click to use. Shift-click to move.'));
   wrap.appendChild(mid);const det=h('div','card details');W.det=det;wrap.appendChild(det);b.appendChild(wrap);W.renderDetails()};
@@ -252,7 +266,7 @@ function buildBook(){const W=makeWin('bookWin','Spellbook',{key:'book',pos:{left
    b.appendChild(h('div','note',SC.SKILLS.map((S,i)=>`${S.n} ${m.sk[i]}${m.sk[i]>=2?' ✓':''}`).join(' · ')));return}
   b.appendChild(h('div','info',`Weave up to three aspects into a spell. Power scales with Wizardry (${Wz}). Transmute and Chromatic act on the item selected in your bag.`));
   if(m.spells.length){b.appendChild(h('h4','sech','Your spells'));for(let i=0;i<m.spells.length;i++){const sp=m.spells[i];const r=h('div','card srow');
-    r.innerHTML=`<div><h4>✶ ${esc(sp.n)} <span class="muted" style="font-weight:400;font-size:13px">· ${SC.P.spellCost(sp)} MP</span></h4><p>${sp.a.map((k,j)=>esc(SC.ASI[k].n)+(SC.ASI[k].el&&sp.el[j]>=0?' ('+SC.ELEMENTS[sp.el[j]]+')':'')+': '+esc(SC.ASI[k].d(Wz))).join('<br>')}</p></div>`;
+    r.innerHTML=`<div><h4>✶ ${esc(sp.n)} <span class="muted" style="font-weight:400;font-size:13px">· ${SC.P.spellCost(sp)} MP</span></h4><p>${sp.a.map((k,j)=>esc(SC.ASI[k].n)+(SC.ASI[k].el&&sp.el[j]>=0?' ('+SC.ELEMENTS[sp.el[j]]+')':'')+': '+(k==='command'?'<code>'+esc(sp.cmd||'')+'</code>':esc(SC.ASI[k].d(Wz)))).join('<br>')}</p></div>`;
     const bx=h('div','bar2');const c=h('button','btn sm accept','Cast');c.onclick=()=>SC.P.castSpell(i);bx.appendChild(c);for(let q=0;q<5;q++){const bt=h('button','btn sm'+(m.quick[q]==='sp:'+i?' accept':''),String(q+4));bt.onclick=()=>{m.quick[q]='sp:'+i;UI.updateHot();W.render()};bx.appendChild(bt)}
     const del=h('button','btn sm danger','Forget');del.onclick=()=>{m.spells.splice(i,1);m.quick=m.quick.map(q=>q==='sp:'+i?'':q.startsWith('sp:')&&+q.slice(3)>i?'sp:'+(+q.slice(3)-1):q);W.render();UI.updateHot()};bx.appendChild(del);r.appendChild(bx);b.appendChild(r)}}
   b.appendChild(h('h4','sech','Weave a new spell'));const card=h('div','card');
@@ -261,8 +275,9 @@ function buildBook(){const W=makeWin('bookWin','Spellbook',{key:'book',pos:{left
    bt.onclick=()=>{const j=draft.a.indexOf(A.k);if(j>=0){draft.a.splice(j,1);draft.el.splice(j,1);draft.el.push(-1)}else if(draft.a.length<3)draft.a.push(A.k);W.render()};grid.appendChild(bt)}card.appendChild(grid);
   const prev=h('div','note');draft.a.forEach((k,j)=>{const A=SC.ASI[k];const row=h('div');row.innerHTML=`<b>${esc(A.n)}</b>: ${esc(A.d(Wz))} `;
    if(A.el){const s=h('select');s.innerHTML='<option value="-1">Pure</option>'+SC.ELEMENTS.map((e,i)=>`<option value="${i}">${e}</option>`).join('');s.value=draft.el[j];s.onchange=()=>draft.el[j]=+s.value;row.appendChild(s)}prev.appendChild(row)});
+  if(draft.a.includes('command')){const box=h('div','cmdbox');box.innerHTML='<label class="note">Command line (runs when cast; e.g. <code>terrain water 2 at={cx},{cz}</code> or <code>spawn wolf 2; heal</code>):</label>';const ta=h('textarea');ta.rows=2;ta.maxLength=240;ta.value=draft.cmd||'';ta.spellcheck=false;ta.placeholder='tp {cx},{cz}';ta.oninput=()=>draft.cmd=ta.value;box.appendChild(ta);prev.appendChild(box)}
   if(draft.a.length)prev.appendChild(h('div','',`Cost: ${SC.P.spellCost(draft)} MP`));card.appendChild(prev);
-  const mk=h('button','btn accept','Inscribe spell');mk.disabled=!draft.a.length||m.spells.length>=8;mk.onclick=()=>{m.spells.push({n:(draft.n||draft.a.map(k=>SC.ASI[k].n).join(' ')).slice(0,20),a:draft.a.slice(),el:draft.el.slice(0,3)});draft={n:'',a:[],el:[-1,-1,-1]};G().me.xp[5]+=5;UI.log('A new spell is written into your book.','xp');W.render()};
+  const mk=h('button','btn accept','Inscribe spell');mk.disabled=!draft.a.length||m.spells.length>=8;mk.onclick=()=>{if(draft.a.includes('command')&&!String(draft.cmd||'').trim()){UI.log('Write the command the Rune of Command should run.','bad');return}const sp={n:(draft.n||draft.a.map(k=>SC.ASI[k].n).join(' ')).slice(0,20),a:draft.a.slice(),el:draft.el.slice(0,3)};if(draft.a.includes('command'))sp.cmd=String(draft.cmd).slice(0,240);m.spells.push(sp);draft={n:'',a:[],el:[-1,-1,-1],cmd:''};G().me.xp[5]+=5;UI.log('A new spell is written into your book.','xp');W.render()};
   card.appendChild(mk);if(m.spells.length>=8)card.appendChild(h('div','note','Your book is full (8 spells).'));b.appendChild(card)}}
 // ---------- tent ----------
 let tentSel={c:-1,o:-1};
@@ -283,7 +298,7 @@ function buildTent(){const W=makeWin('tentWin','Tent',{key:'tent',pos:{left:'50%
   const go=h('button','btn accept','Enlarge');go.disabled=!pv||pv.size<=T.size;go.onclick=()=>{SC.P.enlarge(tentSel.c,tentSel.o);tentSel={c:-1,o:-1};W.render()};row.appendChild(go);r4.appendChild(row);b.appendChild(r4)}}
 // ---------- encounter ----------
 function buildEnc(){const w=h('div','win frame hidden enc');w.id='encWin';w.innerHTML='<div class="wbody"></div>';$('wins').appendChild(w);WINS.enc={root:w,body:w.querySelector('.wbody')}}
-UI.showEnc=function(e){const W=WINS.enc;const b=W.body;const g=G();const key=e.id+':'+e.res;if(W.key===key&&UI.isOpen('enc'))return;W.key=key;b.innerHTML='';
+UI.showEnc=function(e){const W=WINS.enc;const b=W.body;const g=G();const key=e.id+':'+e.res;if(W.key===key&&UI.isOpen('enc'))return;if(!e.res)SC.sfx('enc_open',{vol:.35,gap:3000});else SC.sfx(e.ok>0?'ui_ok':'ui_bad',{vol:.5});W.key=key;b.innerHTML='';
  const top=h('div','enctop');const por=h('canvas','encpor');por.width=por.height=96;try{game().portrait(por,e)}catch(err){}
  const txt=h('div');txt.style.flex='1';const po=e.npc||g.world.poi(e.x,e.y)||{};const dsc=(po.desc||[]).map(i=>SC.DESCRIPTORS[i].w);
  const dc={friendly:'#6fdc8c',neutral:'#e8dcc0',hostile:'#ff7060'}[po.disp]||'#e8dcc0';
@@ -334,7 +349,7 @@ const PANES={
  overview(p){p.appendChild(h('div','info','Switch features on or off right here.'));const g=h('div','cards2');
   const F=[['daynight','Day and night','The sky darkens and brightens over a 12-minute day. Lanterns matter at night.'],['lights','Dynamic lighting','Lanterns, campfires, lava and crystals cast real light (WebGL).'],
    ['fog','Fog of war','Unexplored land stays hidden. Explored land you can\'t currently see is shown faded.'],['dmg','Damage numbers','Floating numbers for hits, loot and level-ups.'],
-   ['names','Name labels','Names over players, NPCs and monsters.'],['autopick','Auto-pickup','Walking over a collectable picks it up.'],['blood','Blood effects','Blood sprays and stains from wounds (16+). Off shows sparks only.'],['mist','Biome mist','Drifting mist and haze in each biome, fading between them as you travel.'],['camsnap','Camera snaps back','After dragging the view with the middle mouse button, moving your character glides the camera back to you. Off: the view stays where you left it until you middle-click or press Home.'],['tameall','Every creature is tamable','When you host, any wounded creature can be tamed, even humanoids, wisps and elementals. Off: beasts only.']];
+   ['names','Name labels','Names over players, NPCs and monsters.'],['autopick','Auto-pickup','Walking over a collectable picks it up.'],['blood','Blood effects','Blood sprays and stains from wounds (16+). Off shows sparks only.'],['mist','Biome mist','Drifting mist and haze in each biome, fading between them as you travel.'],['vignette','Vignette and edge blur','A soft oval darkening and a gentle focus blur towards the edges of the screen.'],['camsnap','Camera snaps back','After dragging the view with the middle mouse button, moving your character glides the camera back to you. Off: the view stays where you left it until you middle-click or press Home.'],['tameall','Every creature is tamable','When you host, any wounded creature can be tamed, even humanoids, wisps and elementals. Off: beasts only.']];
   for(const [k,t,d] of F){const c=h('div','card fcard');const top=h('div','top');top.appendChild(h('h4','',t));top.appendChild(toggleEl(UI.S.feat[k],v=>{UI.S.feat[k]=v;UI.saveSettings()}));c.append(top,h('p','',d));g.appendChild(c)}
   p.appendChild(g)},
  theme(p){p.appendChild(h('div','info','Choose a colour theme. Seidr is the default.'));const g=h('div','themes');
@@ -363,7 +378,7 @@ const PANES={
   const lv=h('div','card srow');lv.innerHTML='<div><h4>Leave world</h4><p>Saves and returns to the title screen.'+(g.isHost?' Guests will be disconnected.':'')+'</p></div>';const lb=h('button','btn danger','Leave');lb.onclick=()=>{UI.close('settings');game().leave()};lv.appendChild(lb);p.appendChild(lv)}};
 
 UI._makeWin=makeWin;UI._WINS=WINS;UI._PANES=PANES;UI._h=h;UI._bindSlot=bindSlot;UI._toggle=toggleEl;
-UI.build=function(){buildInv();buildChest();buildComp();buildSkills();buildBook();buildTent();if(UI.build2)UI.build2();buildEnc();buildMap();buildSettings();if(SC.Games)SC.Games.build();UI.initHud();
+UI.build=function(){buildInv();buildChest();buildComp();buildSkills();buildBook();buildTent();if(UI.build2)UI.build2();buildEnc();buildMap();buildSettings();if(SC.Games)SC.Games.build();UI.initHud();if(UI.Edit&&!UI.Edit._inited){UI.Edit._inited=1;UI.Edit.init()}
  // touch pad
  const t=h('div');t.id='touch';t.innerHTML='<div class="r"><button data-d="3">▲</button></div><div class="r"><button data-d="1">◀</button><button data-a="act">A</button><button data-d="2">▶</button></div><div class="r"><button data-d="0">▼</button></div>';document.body.appendChild(t);
  t.querySelectorAll('[data-d]').forEach(b=>{const d=+b.dataset.d;b.addEventListener('pointerdown',e=>{e.preventDefault();game().touchDir(d)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>game().touchDir(-1)))});

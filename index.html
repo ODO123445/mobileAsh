@@ -11,6 +11,7 @@
 <body>
 <canvas id="gl"></canvas>
 <canvas id="ov"></canvas>
+<div id="fxBlur"></div><div id="fxVig"></div>
 <div id="hud" class="hidden">
   <div id="hudVitals" class="hudel" data-hud="vitals">
     <div class="portrait"><span id="hvLv">1</span></div>
@@ -29,7 +30,7 @@
     <div id="hudHot" class="hudel" data-hud="hot"></div>
     <div id="orbMp" class="orb mp hudel" data-hud="orbs"><div class="ofill" id="hvMp"></div><div class="ogloss"></div><div class="otxt"><b id="hvMpT">0 / 0</b><span>Magic</span></div></div>
   </div>
-  <div id="hudPrompt" class="hudel" data-hud="prompt"></div>
+  <div id="hudPrompt" class="hudel isempty" data-hud="prompt"></div>
   <div id="hudMenu" class="hudel" data-hud="menu"></div>
 </div>
 <div id="wins"></div>
@@ -67,6 +68,7 @@
 <script src="js/data.js"></script>
 <script src="js/items.js"></script>
 <script src="js/extras.js"></script>
+<script src="js/audio.js"></script>
 <script src="js/world.js"></script>
 <script src="js/host.js"></script>
 <script src="js/icons.js"></script>
@@ -74,6 +76,8 @@
 <script src="js/ui.js"></script>
 <script src="js/ui2.js"></script>
 <script src="js/games.js"></script>
+<script src="js/uiedit.js"></script>
+<script src="js/cmds.js"></script>
 <script src="js/powers.js"></script>
 <script src="js/main.js"></script>
 </body>

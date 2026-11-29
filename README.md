@@ -20,10 +20,10 @@ The world only exists while the host has it open, so keep the host's tab open (a
 
 | Key | Action |
 | --- | --- |
-| WASD / arrows | Move (walk into a low rock to jump over it) |
+| WASD / arrows | Move; hold two keys (e.g. W + D) to walk diagonally. Walk into a low rock to jump over it |
 | Left click | Walk to a tile; clicking a creature, NPC, chest, ore or tent walks there and uses it |
 | Middle-drag | Pan the view (middle-click or Home to recentre) |
-| Space or E | Talk, attack, open, mine, pick up, enter tents |
+| Space or E | Talk, attack, open, mine, pick up, enter tents, chop trees (for Wood) |
 | 1 / 2 / 3 | Dig / Blink / Bamf |
 | Q | Drink best healing potion |
 | 4–8 | Quick slots (abilities and spells) |
@@ -36,7 +36,7 @@ The world only exists while the host has it open, so keep the host's tab open (a
 | I / J / K / M | Inventory / Compendium / Skills / Map |
 | U | Pastimes: Tablut and Raakomage |
 | T | Chat |
-| Mouse wheel, + / − | Zoom |
+| Mouse wheel, + / − | Zoom (default 0.5) |
 | Esc | Close windows / Settings |
 
 ## Features at a glance
@@ -50,6 +50,18 @@ The world only exists while the host has it open, so keep the host's tab open (a
 - Terrain: forests, trees and bushes can be walked through at half speed; water too, but it costs 5% of your health every second (magma in Muspel Ember Fields and Surtsfell, 20%). Half-height rocks can be jumped; full boulders cannot.
 - Sight radius is 1.5× your base sight by day and 1.25× by night.
 
+## Bags and crafting materials
+
+- **Bag slot:** the bag you equip sets how many inventory slots you have. With no bag you have pockets (4 × 4). New characters start with a Hide Satchel (8 × 6); older characters are given one too.
+- **Bags:** Belt Pouch 6 × 4 · Hide Satchel 8 × 6 · Frame Rucksack 8 × 8 · Traveller's Pack 9 × 8 · Delver's Pack 9 × 9 · Jotun Haul-sack 9 × 10 (the maximum). Tinker's Satchel (Crafting 25) adds one more row, up to 10.
+- **Making them:** drag 3 Flax Fibre onto Hide for a Belt Pouch. Then drag materials onto a bag (in your bag or the one you wear) to make the next size: 4 Hide (Crafting 1), 6 Wood (Crafting 3), 8 Flax Fibre (Crafting 5), 10 Hide (Crafting 8), 12 Wood (Crafting 12). A bag that's too small for what you carry can't be equipped.
+- **Materials:** Wood from chopping trees (face one and press Space; three chops fell it), Hide from beasts, Flax Fibre with plants you gather. **+10 materials** in the bag window adds 10 each of Wood, Hide, Flax Fibre, Bronze ore and Iron ore.
+- **Combination glow:** hover an item and everything it can be crafted with lights up. Bright, pulsing glows are the common, useful crafts (smelting, forging, gems, bags); dimmer ones are brews that make a plain tincture, or dyes. The tooltip says how many matches there are.
+
+## Command spells
+
+In the Spellbook, the **Rune of Command** aspect runs a console command line when the spell is cast, instead of a set effect. Join several with `;`. Placeholders: `{x} {z}` your position, `{fx} {fz}` the tile ahead, `{cx} {cz}` the tile under the mouse, `{tx} {tz}` your target. Examples: `terrain water 2 at={cx},{cz}` · `tp {cx},{cz}` · `spawn wolf 2; heal`. Errors and results appear as captions.
+
 ## Pastimes: Tablut and Raakomage
 
 The two table games from Ash. Open **Pastimes** (U, or the menu button) to practise against an NPC at three strengths, or to challenge another player in your world. They get an invite they can accept or decline. Some people you meet also offer a game for a stake: look for **Play Tablut** or **Play Raakomage** in encounters. Win and they pay the stake (plus a little loot and XP); lose and you pay; a draw leaves both stakes where they were.
@@ -57,9 +69,21 @@ The two table games from Ash. Open **Pastimes** (U, or the menu button) to pract
 - **Tablut:** the 9×9 tafl game Linnaeus recorded in 1732. Sixteen attackers move first against eight defenders and the king; pieces move like rooks. Trap an enemy between two of yours, or against the empty throne. Only the king may stop on the throne. The king escapes at any edge, and is taken by four attackers on the throne, three beside it, or two elsewhere. A side with no legal move loses; threefold repetition is a draw.
 - **Raakomage:** a card game of halls and curses. Your Forge, Hof and Mead-hall give Iron, Runes and Warband at the start of each turn. Each card costs one resource: Blessings raise your houses or resources, Curses lower your foe's, Deeds build or attack. Play one card or discard one (right-click, or the Discard button); some cards let you play again. Damage hits the Palisade before the Hall. Win by raising your Hall to 50, bringing your foe's to 0, or gathering 150 of any resource.
 
-## HUD
+## HUD and interface
 
 Health and magic sit in two half-circle orbs anchored to the bottom of the screen, either side of the hotbar, with the numbers shown inside. The hotbar's backdrop runs from Health Red on the far left to Mana Blue on the far right, and each end loses its colour as that pool empties. The top-left plate keeps your name, level, gold and active effects.
+
+- **Move, scale and recolour any window or panel** (everything except the hotbar and the health and magic orbs). HUD panels show a faint ✥ (drag to move, mouse wheel to scale) and 🖌 in their corner; windows have 🖌 beside the close button and move by their title bar. The 🖌 editor has scale, opacity, five colours (background, border, accent, text, buttons), **Override all UI** (every window and panel takes this one's colours), **Reset** and **Reset all UI**. Layouts are saved in your browser.
+- **Captions go to chat history:** every message that pops up (loot, warnings, companion speech, encounter results, entering a biome) is also written, with the time, into the chat panel, so you can scroll back if you missed it.
+- **Screen effects:** a subtle oval vignette and a gentle focus blur toward the edges (Settings → Features → Vignette and edge blur).
+- **Wind:** trees, flowers and grasses in every biome sway, each at its own phase; exposed places (Valkyr Heights, the Glacier, the Jotun Highlands) sway faster and sheltered ones (Sveppwood, Glimmerwood, the caves) slower.
+
+## Sound
+
+Settings → Audio has **Master**, **Music** and **Effects** volumes (100%, 15% and 70% by default), plus Mute all and Mute music only. The console's `volume` command takes a channel too (`volume effects 40`).
+
+- **Ambience:** each biome has its own layered bed (wind, forest birds by day, night insects after dark, cicadas, rain and thunder on the stormy heights, the sea on the fjord, caves, magma), plus nearby water (streams and rivers), magma and the Trunk's campfire. Inside a tent you hear a small fire. Occasional spot sounds: ravens, wolves at night, frogs, gulls, thunder, a distant smithy in the dwarven halls.
+- **Effects:** footsteps (grass, snow, stone, wood inside tents, splashes in water), swings, hits, hurts, deaths, monster deaths, jumps, loot and rare loot, coins, level-ups, drinking, crafting and brewing, mining, digging, chests, tents, teleports and spells, taming, encounters, Tablut pieces and Raakomage cards, wins and losses, chat and challenges, and the interface.
 
 ## Console
 
@@ -76,6 +100,19 @@ Press **F5** or click the invisible square in the very bottom-left corner. The c
 | `tp <x,z>` · `tp <x> <z>` · `tp <player>` | Cheat: teleport to coordinates (as `where` shows them) or beside another player |
 
 Cheats affect only you, and the lit flags under the title show which ones are on.
+
+**More commands**, after JereKuusela's World Edit Commands and Valheim's devcommands (`help <command>` gives the syntax):
+
+| Command | Does |
+| --- | --- |
+| `god` · `ghost` · `fly` (or `noclip`) · `heal` · `speed <0.25–5>` | Cheats for you: no damage; creatures ignore you; walk over rock, water and walls; full health and magic; walking speed |
+| `give <item> [count] [m=<metal>] [r=<rarity>]` | Items into your bag (`give iron sword`, `give wood 50`) |
+| `raiseskill <skill> <levels>` · `resetskill <skill>` · `pos` · `goto` · `findmobs [radius]` · `wind <0–4>` | Skills; position; teleport; nearby creatures; how hard plants sway |
+| `terrain <kind \| reset> [radius=<0–12>] [square] [at=<x,z>]` · `undo` · `redo` | Paint tiles (grass, flowers, path, water, deep, tree, rock, lowrock, sand, floor, hole …) |
+| `object <info \| remove \| kill \| heal \| tame \| level=<n> \| health=<n>>` | Acts on the creature under the mouse, faced or beside you; `remove` also clears ore, plants and NPCs |
+| `spawn <creature \| item> [amount] [level]` (also `spawn_object`) · `tame` · `killall [radius]` | Creatures around you, or items into your bag |
+| `tod <dawn \| noon \| dusk \| midnight \| 0–1 \| hour>` · `skiptime <90s \| 5m \| 2h \| 1d>` | Move the world's time forward |
+| `devcommands guests on \| off` | Host only: let guests use the world-changing commands (terrain, object, spawn, tame, killall, tod, skiptime) |
 
 ## Editing names and biomes
 
@@ -109,5 +146,6 @@ Players find each other through the free public [PeerJS](https://peerjs.com) bro
 ## Credits
 
 - Music: **Ars Sonor** (the `.ogg` tracks in `audio/`). Check the licence the tracks were released under before publishing, and keep this credit.
-- Fonts: Averia Serif Libre and MedievalSharp (Google Fonts).
+- Sound effects and ambience: the Free Sound Pack (TM 355) and the ambience loops supplied for this build (`audio/sfx/`, `audio/amb/`, converted to OGG). Check their licences before publishing.
+- Fonts: Averia Serif Libre, MedievalSharp and Courier Prime (Google Fonts).
 - Multiplayer: [PeerJS](https://peerjs.com) over WebRTC.

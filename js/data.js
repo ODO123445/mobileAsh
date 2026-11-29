@@ -83,6 +83,10 @@ SC.HYBRIDS=HY.map((h,i)=>{const A=SC.REALMS[h[1]],B=SC.REALMS[h[2]],p=h[6],o=h[7
   pre:A.pre.slice(0,4).concat(B.pre.slice(4,8))};
  if(o.lava)b.lava=1;if(o.mist)b.mistDef=o.mist;return b});
 SC.BIOMES=SC.REALMS.concat(SC.HYBRIDS); // 33 biomes
+// wind: every biome has something that sways (trees, flowers, grasses); windy places sway a little faster, sheltered ones slower
+const SWAY={'Valkyr Heights':1.35,'Fulgurite Field':1.3,'Jotun Highlands':1.25,'Frostmark Glacier':1.2,'Fjord Shallows':1.15,'Salt Flats':1.15,'Spore Barrens':1.1,'Nifl Rime Wastes':1.1,'Canopy Crown':1.1,'Ochre Downs':1.05,
+ 'Sveppwood':.75,'Glimmerwood':.7,'Myrkviðr':.8,'Rootdark':.65,'Svartalf Deeps':.65,'Glowcap Grotto':.65,'Greyfell':.75,'Dvergr Holds':.7,"Mímir's Mere":.75,'Wisp Hollow':.8,'Moss Bog':.85,'Lindworm Fens':.9};
+SC.BIOMES.forEach(b=>{b.sway=SWAY[b.name]||1});
 SC.isLava=bi=>!!(SC.BIOMES[bi]&&SC.BIOMES[bi].lava);
 
 // ---------- Ash's 22-step tier scale, shown on creatures by level ----------
@@ -260,7 +264,7 @@ SC.ABILITIES=[
  A('crafting',10,'masterwork','Masterwork',0,0,0,L=>`Forged items gain +${5+L} quality and roll higher rarity.`),
  A('crafting',15,'runesmith','Runesmith',0,0,0,L=>'Gear can hold a second gem.'),
  A('crafting',20,'alloying','Alloying',0,0,0,L=>'Drop an ingot onto a different ingot to make an ingot of the next metal tier.'),
- A('crafting',25,'satchel','Tinker\'s Satchel',0,0,0,L=>'+12 inventory slots.'),
+ A('crafting',25,'satchel','Tinker\'s Satchel',0,0,0,L=>'+1 row of bag slots (up to 10 rows).'),
  A('crafting',30,'legendforge','Legendary Forge',0,0,0,L=>'Everything you forge is at least Epic.'),
  A('botanist',1,'floralore','Flora Lore',0,0,0,L=>'Identify plants and fungi.'),
  A('botanist',2,'forager','Forager',0,0,0,L=>`${20+L*2}% chance to harvest two plants at once.`),
@@ -333,7 +337,8 @@ SC.ASPECTS=[
  {k:'thorns',n:'Thorns',cost:5,d:W=>`Attackers take ${1+Math.ceil(W/2)} damage for 45s.`},
  {k:'grow',n:'Bloom',cost:6,d:W=>'Call a wild plant of this land into your bag.'},
  {k:'transmute',n:'Transmute',cost:8,d:W=>'The selected item, if it is rock, ore, mineral or gem, becomes a different inorganic object.'},
- {k:'dye',n:'Chromatic',cost:3,el:true,d:W=>'Recolour the selected gear in the chosen element\'s hue.'}];
+ {k:'dye',n:'Chromatic',cost:3,el:true,d:W=>'Recolour the selected gear in the chosen element\'s hue.'},
+ {k:'command',n:'Rune of Command',cost:8,d:W=>'Runs a console command you write, in place of a set effect. Placeholders: {x} {z} you, {fx} {fz} the tile ahead, {cx} {cz} the tile under the mouse, {tx} {tz} your target. Join commands with ;'}];
 SC.ASI={};SC.ASPECTS.forEach(a=>SC.ASI[a.k]=a);
 SC.SKILLS.forEach(s=>{s.d=s.d.replace('Blink at level 2, Bamf at level 4','Blink, Bamf, Heal, Mending and spells up to level 35')});
 })();

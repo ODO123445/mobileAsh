@@ -102,13 +102,15 @@ function buildRead(){const W=makeWin('readWin','Read',{key:'read',foot:true,pos:
 
 // ---------- settings panes ----------
 function panes(){const P=UI._PANES;
- P.audio=function(p){p.appendChild(h('div','info','Each biome has its own ambient music, crossfading as you travel.'));
-  const r=h('div','card srow');r.innerHTML='<div><h4>Music volume</h4><p>Default 15%. Biome tracks crossfade over about 20 seconds.</p></div>';const rg=h('input');rg.type='range';rg.min=0;rg.max=100;rg.value=Math.round(UI.S.vol*100);const v=h('span','',rg.value+'%');
-  rg.oninput=()=>{UI.S.vol=+rg.value/100;v.textContent=rg.value+'%';if(SC.Music)SC.Music.setVolume(UI.S.vol);UI.saveSettings()};const w=h('div');w.style.display='flex';w.style.gap='8px';w.append(rg,v);r.appendChild(w);p.appendChild(r);
-  const r2=h('div','card srow');r2.innerHTML='<div><h4>Mute music</h4></div>';r2.appendChild(UI._toggle(UI.S.mute,on=>{UI.S.mute=on;if(SC.Music)SC.Music.muted=on;UI.saveSettings()}));p.appendChild(r2);
-  const r3=h('div','card srow');r3.innerHTML=`<div><h4>Now playing</h4><p>${SC.Music&&SC.Music.cur?esc(SC.trackTitle(SC.Music.cur)):'(nothing yet: music starts after your first click)'} · Ars Sonor</p></div>`;p.appendChild(r3)};
- P.about=function(p){p.appendChild(h('div','info','mAsh · version 0.6 · a small browser cousin of Ash · rated 16+ for fantasy violence and blood.'));
-  const c=h('div','card');c.innerHTML='<h4 style="margin:0 0 6px">Credits</h4><p class="note">Music: <b>Ars Sonor</b>. Tracks are used as biome ambience; titles appear under Audio → Now playing.</p><p class="note">Fonts: Averia Serif Libre and MedievalSharp (Google Fonts). Multiplayer: PeerJS / WebRTC.</p>';p.appendChild(c)}}
+ P.audio=function(p){p.appendChild(h('div','info','Master scales everything. Music is the biome soundtrack; Effects covers footsteps, combat, interface sounds and the ambience of each biome (wind, birds, water, fire, caves).'));
+  const slider=(title,note,key,def)=>{const r=h('div','card srow');r.innerHTML=`<div><h4>${title}</h4><p>${note}</p></div>`;const rg=h('input');rg.type='range';rg.min=0;rg.max=100;rg.value=Math.round((UI.S[key]!=null?UI.S[key]:def)*100);const v=h('span','',rg.value+'%');v.style.minWidth='3.2em';
+   rg.oninput=()=>{UI.S[key]=+rg.value/100;v.textContent=rg.value+'%';if(SC.Audio)SC.Audio.apply();UI.saveSettings()};rg.onchange=()=>{if(key==='sfx')SC.sfx('loot')};const w=h('div');w.style.display='flex';w.style.gap='8px';w.append(rg,v);r.appendChild(w);p.appendChild(r)};
+  slider('Master volume','Default 100%.','master',1);slider('Music','Default 15%. Biome tracks crossfade over about 20 seconds.','vol',.15);slider('Effects','Default 70%. Includes biome ambience.','sfx',.7);
+  const r2=h('div','card srow');r2.innerHTML='<div><h4>Mute all</h4></div>';r2.appendChild(UI._toggle(!!UI.S.muteAll,on=>{UI.S.muteAll=on;if(SC.Audio)SC.Audio.apply();UI.saveSettings()}));p.appendChild(r2);
+  const r4=h('div','card srow');r4.innerHTML='<div><h4>Mute music only</h4></div>';r4.appendChild(UI._toggle(!!UI.S.mute,on=>{UI.S.mute=on;if(SC.Music)SC.Music.muted=on;UI.saveSettings()}));p.appendChild(r4);
+  const r3=h('div','card srow');r3.innerHTML=`<div><h4>Now playing</h4><p>${SC.Music&&SC.Music.cur?esc(SC.trackTitle(SC.Music.cur)):'(nothing yet: sound starts after your first click)'} · Ars Sonor</p></div>`;p.appendChild(r3)};
+ P.about=function(p){p.appendChild(h('div','info','mAsh · version 0.8 · a small browser cousin of Ash · rated 16+ for fantasy violence and blood.'));
+  const c=h('div','card');c.innerHTML='<h4 style="margin:0 0 6px">Credits</h4><p class="note">Music: <b>Ars Sonor</b>. Tracks are used as biome ambience; titles appear under Audio → Now playing.</p><p class="note">Sound effects and ambience: the Free Sound Pack and ambience loops supplied for this build.</p><p class="note">Fonts: Averia Serif Libre and MedievalSharp (Google Fonts). Multiplayer: PeerJS / WebRTC.</p>';p.appendChild(c)}}
 
 UI.build2=function(){h=UI._h;makeWin=UI._makeWin;WINS=UI._WINS;buildLook();buildPets();buildRead();panes();
  const t=document.createElement('div');t.id='hudTarget';t.className='hudel hpanel';t.dataset.hud='target';t.style.visibility='hidden';$('hud').appendChild(t);

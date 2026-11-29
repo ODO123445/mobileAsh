@@ -178,7 +178,7 @@ if(typeof document!=='undefined'){
   if(same){same.target=1;if(same.a.paused){try{await same.a.play()}catch(e){}}return}
   const fresh=Mu.els.slice().sort((a,b)=>a.g-b.g)[0];fresh.target=0;
   const url=await Mu.url(name);if(Mu.cur!==name)return;fresh.name=name;fresh.g=0;fresh.a.volume=0;fresh.a.src=url;fresh.a.currentTime=0;fresh.target=1;try{await fresh.a.play()}catch(e){}};
- Mu.tick=function(){const v=Mu.muted?0:Mu.vol*Mu.duckTo;const st=1/Mu.fadeT;for(const e of Mu.els){e.g=SC.clamp(e.g+SC.clamp(e.target-e.g,-st,st),0,1);e.a.volume=SC.clamp(e.g*v,0,1);if(e.target===0&&e.g<=0.001&&!e.a.paused)e.a.pause()}};
+ Mu.tick=function(){const v=Mu.muted?0:Mu.vol*Mu.duckTo*(Mu.masterK!=null?Mu.masterK:1);const st=1/Mu.fadeT;for(const e of Mu.els){e.g=SC.clamp(e.g+SC.clamp(e.target-e.g,-st,st),0,1);e.a.volume=SC.clamp(e.g*v,0,1);if(e.target===0&&e.g<=0.001&&!e.a.paused)e.a.pause()}};
  Mu.setVolume=v=>{Mu.vol=SC.clamp(v,0,1)};
 }
 
@@ -187,7 +187,7 @@ SC.SECRET=3009846463;
 if(typeof document!=='undefined'){
  const C=SC.Console={open:false,cmds:{},wins:[],cur:null,hist:[],flags:{nocost:false,exploremap:false},help:{}};
  try{C.hist=JSON.parse(localStorage.getItem('mash.conhist')||'[]').slice(-100)}catch(e){}
- const FLAGS=[['nocost','No cost'],['exploremap','Map revealed']];
+ const FLAGS=[['nocost','No cost'],['exploremap','Map revealed'],['god','God'],['ghost','Ghost'],['fly','Fly']];
  const esc=t=>String(t).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
  function dock(){let d=document.getElementById('conDock');if(!d){d=document.createElement('div');d.id='conDock';document.body.appendChild(d)}return d}
  function layout(){const vis=C.wins.filter(w=>!w.min&&!w.closed);vis.forEach(w=>{if(w.max||w.moved)return;const st=w.el.style;
@@ -218,7 +218,7 @@ if(typeof document!=='undefined'){
  C.closeWin=function(W){W.closed=true;W.el.remove();C.wins=C.wins.filter(x=>x!==W);layout();const o=C.wins.find(x=>!x.min);if(o)focus(o);else{C.cur=null;C.open=false}};
  C.second=function(){if(C.wins.filter(w=>w.second).length)return;const W=C.make(true);W.el.classList.remove('hidden');C.open=true;layout();focus(W);C.print('Second console. Commands typed here print here.','c-info')};
  C.el=function(){if(!C.wins.length)C.make(false);return C.wins[0].el};
- C.toggle=function(force){C.el();const show=force!==undefined?force:!C.open;
+ C.toggle=function(force){C.el();const show=force!==undefined?force:!C.open;SC.sfx('ui_console',{vol:.5});
   if(show){C.wins.forEach(w=>{w.min=false;w.el.classList.remove('hidden')});C.open=true;layout();focus(C.cur&&!C.cur.closed?C.cur:C.wins[0]);if(!C.greeted){C.greeted=1;C.print('mAsh console. Type help for the commands.','c-info')}}
   else{C.wins.forEach(w=>{w.el.classList.add('hidden');w.inp.blur()});C.open=false;dock().innerHTML=''}};
  C.print=function(s,cls){const W=C.cur||C.wins[0];if(!W)return;const d=document.createElement('div');if(cls)d.className=cls;d.innerHTML=String(s).split(/(\{[^}]*\})/).map(p=>/^\{.*\}$/.test(p)?`<span class="c-val">${esc(p.slice(1,-1))}</span>`:esc(p)).join('');W.log.appendChild(d);while(W.log.children.length>400)W.log.firstChild.remove();W.log.scrollTop=W.log.scrollHeight};
@@ -231,7 +231,7 @@ if(typeof document!=='undefined'){
  const boolArg=(a,cur)=>{const x=String(a||'toggle').toLowerCase();if(['on','true','1','yes'].includes(x))return true;if(['off','false','0','no'].includes(x))return false;if(x==='toggle')return !cur;return null};
  C.complete={tp:q=>{const g=G();return g&&g.peerList?g.peerList.filter(p=>!p.me).map(p=>p.n):[]},nocost:()=>['on','off','toggle'],exploremap:()=>['on','off','toggle']};
  // information
- C.help={help:'help [command] · the commands',clear:'clear · clear this console',where:'where · your position, biome, level and tier',fps:'fps · frame rate',zoom:'zoom <0.35–2.5> · camera zoom',volume:'volume <0–100> · music volume',version:'version',console:'console · open a second console',
+ C.help={help:'help [command] · the commands',clear:'clear · clear this console',where:'where · your position, biome, level and tier',fps:'fps · frame rate',zoom:'zoom <0.35–2.5> · camera zoom',volume:'volume [master | music | effects] <0–100> · set a volume (music if no channel is named)',version:'version',console:'console · open a second console',
   players:'players · who is in this world, and where',exploremap:'exploremap [on | off] · reveal the whole map; view only, not saved',resetmap:'resetmap · hide the map again',nocost:'nocost [on | off] · spells and abilities cost no magic, and crafting, brewing and drinking use up nothing',tp:'tp <x,z> · tp <x> <z> · tp <playername> · teleport'};
  C.cmds.help=a=>{if(a[0]){const h=C.help[a[0].toLowerCase()];return C.print(h||`No command "${a[0]}".`,h?'c-info':'c-err')}
   C.print('Information:','c-info');C.print('  help · clear · where · players · fps · version · console');C.print('Settings:','c-info');C.print('  zoom · volume');
@@ -241,8 +241,8 @@ if(typeof document!=='undefined'){
  C.cmds.players=()=>{if(!inWorld())return;for(const p of G().peerList||[])C.print(`${p.n}${p.me?' (you)':''}${p.host?' · host':''} · {${p.x}, ${-p.y}}`)};
  C.cmds.fps=()=>C.print('~{'+Math.round(1000/((G()&&G()._dt)||16))+'} fps');
  C.cmds.zoom=a=>{const n=+a[0];if(!(n>=.35&&n<=2.5))return C.print('zoom takes a number from 0.35 to 2.5'+(a[0]?'; got '+a[0]:''),'c-err');if(G())G().zoomMul=n;C.print('Zoom {'+n+'}')};
- C.cmds.volume=a=>{const n=Math.round(+a[0]);if(!(n>=0&&n<=100))return C.print('volume takes a whole number from 0 to 100'+(a[0]?'; got '+a[0]:''),'c-err');if(SC.UI){SC.UI.S.vol=n/100;SC.UI.saveSettings()}if(SC.Music)SC.Music.setVolume(n/100);C.print('Music volume {'+n+'%}')};
- C.cmds.version=()=>C.print('mAsh {0.6}');
+ C.cmds.volume=a=>{const K={master:'master',music:'vol',effects:'sfx',sfx:'sfx'};let key='vol',val=a[0];if(K[String(a[0]).toLowerCase()]){key=K[a[0].toLowerCase()];val=a[1]}const n=Math.round(+val);if(!(n>=0&&n<=100))return C.print('volume takes [master | music | effects] and a whole number from 0 to 100'+(val?'; got '+val:''),'c-err');if(SC.UI){SC.UI.S[key]=n/100;SC.UI.saveSettings()}if(SC.Audio)SC.Audio.apply();C.print(({master:'Master',vol:'Music',sfx:'Effects'})[key]+' volume {'+n+'%}')};
+ C.cmds.version=()=>C.print('mAsh {0.8}');
  C.cmds.console=()=>C.second();
  // cheats
  C.cmds.exploremap=a=>{const v=boolArg(a[0],C.flags.exploremap);if(v===null)return C.print('exploremap takes on, off or toggle; got '+a[0],'c-err');C.flags.exploremap=v;if(G())G().miniDirty=true;C.print(v?'The whole map is revealed (view only; nothing is saved).':'The map shows only what you have explored.','c-good')};

@@ -136,7 +136,7 @@ GS.onPresence=function(id,pr){if(!Array.isArray(pr.gm))return;const last=GS.seen
  for(const m of pr.gm){if(!Array.isArray(m))continue;if(last!==undefined&&m[0]>last&&m[1]===G().myId)GS.recv(id,String((pr.n||'')).slice(0,14),m[2]);mx=Math.max(mx,m[0])}
  GS.seen.set(id,mx)};
 GS.recv=function(from,name,p){if(!p||typeof p!=='object')return;const C=GS.cur;
- if(p.t==='ch'){if(GS.cur){GS.send(from,{t:'dc',id:p.id,why:'busy'});return}GS.invites=GS.invites.filter(x=>x.from!==from);GS.invites.push({from,name,id:p.id,g:p.g,side:p.side,seed:p.seed,first:p.first,t:performance.now()});UI().log(`${name} challenges you to ${GS.label(p.g)}. Open Pastimes (U) to answer.`,'loot');GS.renderInvite();return}
+ if(p.t==='ch'){if(GS.cur){GS.send(from,{t:'dc',id:p.id,why:'busy'});return}GS.invites=GS.invites.filter(x=>x.from!==from);GS.invites.push({from,name,id:p.id,g:p.g,side:p.side,seed:p.seed,first:p.first,t:performance.now()});SC.sfx('ui_invite');UI().log(`${name} challenges you to ${GS.label(p.g)}. Open Pastimes (U) to answer.`,'loot');GS.renderInvite();return}
  if(!C||C.id!==p.id||C.opp.id!==from)return;
  if(p.t==='ac'){C.waiting=false;UI().log(`${name} accepts. ${C.g==='tablut'?'Attackers move first.':''}`,'good');GS.render();GS.maybeAI();return}
  if(p.t==='dc'){UI().log(`${name} declines${p.why==='busy'?' (already playing)':''}.`,'bad');GS.cur=null;GS.render();return}
@@ -159,13 +159,13 @@ GS.myTurn=function(){const C=GS.cur;if(!C||C.done||C.waiting)return false;return
 GS.apply=function(m,remote){const C=GS.cur;if(!C||C.done)return false;let ns;
  if(C.g==='tablut'){if(!T.moves(C.state).includes(m))return false;ns=T.apply(C.state,m)}
  else{ns=RK.act(C.state,C.state.turn,m);if(!ns)return false}
- const n=C.state.n;C.state=ns;C.sel=-1;if(!remote&&C.opp.type==='player')GS.send(C.opp.id,{t:'mv',id:C.id,n,m});
+ const n=C.state.n;C.state=ns;C.sel=-1;SC.sfx(C.g==='tablut'?'piece':m.a==='d'?'page2':'card',{vol:.6});if(!remote&&C.opp.type==='player')GS.send(C.opp.id,{t:'mv',id:C.id,n,m});
  GS.render();GS.checkEnd();if(!C.done)GS.maybeAI();return true};
 GS.checkEnd=function(){const C=GS.cur;const s=C.state;let res=null;
  if(C.g==='tablut'){if(s.win==='draw')res=0;else if(s.win)res=s.win===C.mySide?1:-1}else if(s.win>=0)res=s.win===C.mySide?1:-1;
  if(res!==null)GS.finish(res)};
 GS.finish=function(res,why){const C=GS.cur;if(!C||C.done)return;if(why==='resign')res=1;C.done=true;C.result=res;
- const t=res>0?'You win':res<0?'You lose':'A draw';UI().log(`${GS.label(C.g)} against ${C.opp.name}: ${t.toLowerCase()}${why==='resign'?' (they resigned)':''}.`,res>0?'good':res<0?'bad':'');
+ const t=res>0?'You win':res<0?'You lose':'A draw';SC.sfx(res>0?'win':res<0?'lose':'ui_ok');UI().log(`${GS.label(C.g)} against ${C.opp.name}: ${t.toLowerCase()}${why==='resign'?' (they resigned)':''}.`,res>0?'good':res<0?'bad':'');
  if(C.onEnd){const f=C.onEnd;C.onEnd=null;setTimeout(()=>f(res),400)}GS.render()};
 GS.resign=function(){const C=GS.cur;if(!C)return;if(C.done){GS.cur=null;GS.render();return}if(C.opp.type==='player'&&!C.waiting)GS.send(C.opp.id,{t:'rs',id:C.id});
  if(C.waiting){GS.cur=null;GS.render();return}GS.finish(-1)};
