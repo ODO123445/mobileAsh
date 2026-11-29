@@ -1,0 +1,10 @@
+﻿index,name,colour,potion_effect
+0,Bone,#e8e0cc,arm=3; buff=60
+1,Gandr,#9b6bd6,reveal=14
+2,Tide,#2f8f9d,hp=14
+3,Stone,#8a8478,arm=4; buff=60
+4,Frost,#8fc3e6,mp=14
+5,Ember,#fe7b29,atk=3; buff=60
+6,Rot,#9aa040,stealth=45
+7,Blood,#b3261e,hp=22; mp=-4
+8,Storm,#d8ccff,xp=0.5; buff=90

@@ -1,0 +1,8 @@
+﻿tier,name,short_name,colour,highlight,stat_multiplier,iridescent
+1,Bronze,,#c8803a,#f0b070,1,
+2,Iron,,#8a8f98,#c0c4cc,1.5,
+3,Steel,,#b8c4d0,#eef4fa,2.1,
+4,Titanium,,#c8d0e0,#ffffff,2.8,
+5,Vibranium,,#6a6ad8,#b8b8ff,3.7,
+6,Adamantium,,#a8b8a0,#e8f0d8,4.8,
+7,Crystal Reticulated Odonaterium,Odonaterium,#58e0d0,#e0fff8,6.2,yes

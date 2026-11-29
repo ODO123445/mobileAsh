@@ -1,0 +1,17 @@
+﻿id,name,colour,effects,name_adjective_when_set
+ruby,Ruby,#e02840,atk=3,Emberheart
+sapphire,Sapphire,#2850e0,mp=8,Deepwater
+emerald,Emerald,#20b050,hp=10,Greenlife
+amethyst,Amethyst,#9040d0,magic=4,Spellbound
+topaz,Topaz,#f0b020,find=1,Fortune
+onyx,Onyx,#202028,arm=3,Nightguard
+garnet,Garnet,#a01830,atk=2; hp=4,Bloodbright
+opal,Opal,#e8e0f0,find=2,Dreamshard
+jade,Jade,#40a070,hp=6; arm=1,Jadeward
+moonstone,Moonstone,#c8d8f0,mp=6; magic=2,Moonlit
+sunstone,Sunstone,#ff9030,light=3; atk=1,Sunforged
+bloodstone,Bloodstone,#602020,atk=4,Bloodsworn
+aquamarine,Aquamarine,#60d0e0,mp=10,Tidebound
+obsidian,Obsidian,#302838,atk=3; arm=1,Voidedge
+pearl,Pearl,#f0ece0,arm=2; hp=6,Pearlward
+diamond,Diamond,#e8f8ff,atk=3; arm=3; mp=4; hp=6,Starborn

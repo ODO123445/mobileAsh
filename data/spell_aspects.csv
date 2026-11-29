@@ -1,0 +1,19 @@
+﻿key,name,magic_cost,element,description_at_wizardry_10
+heal,Mend Flesh,6,,Heal 26.
+mana,Draw Aether,0,,Restore 14 magic (but costs health instead).
+bolt,Bolt,5,,Hit the first monster ahead (7 tiles) for 25.
+nova,Nova,8,,Burst for 19 damage to monsters within 2 tiles.
+bleed,Haemorrhage,4,,Your next 2 hits cause bleeding (6.0/s).
+haste,Haste,6,,+30% speed for 15s. (Permanent gains at Wizardry 20.)
+armour,Ironhide,5,,+12 armour for 45s.
+might,Fury,5,,+7 attack for 45s.
+veil,Veil,6,,Monsters ignore you for 30s.
+sight,Farsight,5,,Reveal the land within 18 tiles.
+light,Lantern,3,,+3 sight for 110s.
+blink,Step,5,,Teleport 5 tiles forward.
+ward,Aegis,8,,Absorb 35 damage.
+thorns,Thorns,5,,Attackers take 6 damage for 45s.
+grow,Bloom,6,,Call a wild plant of this land into your bag.
+transmute,Transmute,8,,"The selected item, if it is rock, ore, mineral or gem, becomes a different inorganic object."
+dye,Chromatic,3,,Recolour the selected gear in the chosen element's hue.
+command,Rune of Command,8,,"Runs a console command you write, in place of a set effect. Placeholders: {x} {z} you, {fx} {fz} the tile ahead, {cx} {cz} the tile under the mouse, {tx} {tz} your target. Join commands with ;"

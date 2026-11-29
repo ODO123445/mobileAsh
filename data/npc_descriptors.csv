@@ -1,0 +1,101 @@
+﻿index,adjective,traits,disposition_score
+0,Mad,mad,0.3
+1,Greedy,greed,0.5
+2,Skillful,wise; pride,-0.1
+3,Wise,wise,-0.4
+4,Cowardly,fear,-0.4
+5,Proud,pride,0.3
+6,Generous,kind,-1.6
+7,Cunning,cunning,0.3
+8,Weary,frail; sorrow,-0.9
+9,Lost,fear; sorrow,-1
+10,Hungry,frail; greed,0.2
+11,Curious,wise; mystic,-0.4
+12,Pious,faith,-0.5
+13,Vengeful,hostile; pride,2.3
+14,Cheerful,kind,-1.6
+15,Gloomy,sorrow,-0.6
+16,Ancient,wise; mystic,-0.4
+17,Young,kind; fear,-2
+18,Wounded,frail; sorrow,-0.9
+19,Spore-drunk,mad; kind,-1.3
+20,Honest,kind; faith,-2.1
+21,Deceitful,cunning,0.3
+22,Brave,pride; strong,0.5
+23,Fearful,fear,-0.4
+24,Bored,pride,0.3
+25,Lonely,sorrow; kind,-2.2
+26,Paranoid,fear; hostile,1.6
+27,Boastful,pride,0.3
+28,Humble,kind; faith,-2.1
+29,Cursed,mystic; sorrow,-0.6
+30,Blessed,faith; mystic,-0.5
+31,Feral,hostile; strong,2.2
+32,Noble,pride; kind,-1.3
+33,Ragged,frail; greed,0.2
+34,Scholarly,wise,-0.4
+35,Superstitious,faith; fear,-0.9
+36,Lucky,cunning,0.3
+37,Unlucky,sorrow; frail,-0.9
+38,Jealous,greed; hostile,2.5
+39,Kind,kind,-1.6
+40,Cruel,hostile,2
+41,Silent,mystic,0
+42,Talkative,kind; cunning,-1.3
+43,Sleepy,frail,-0.3
+44,Restless,mad; strong,0.5
+45,Grieving,sorrow,-0.6
+46,Joyful,kind,-1.6
+47,Stubborn,pride; strong,0.5
+48,Gentle,kind; frail,-1.9
+49,Wrathful,hostile; strong,2.2
+50,Melancholy,sorrow; mystic,-0.6
+51,Mysterious,mystic; cunning,0.3
+52,Forgetful,mad,0.3
+53,Sharp-eyed,wise; cunning,-0.1
+54,Clumsy,frail,-0.3
+55,Graceful,pride; mystic,0.3
+56,Haughty,pride; greed,0.8
+57,Shy,fear; kind,-2
+58,Bold,strong,0.2
+59,Thieving,greed; cunning,0.8
+60,Loyal,faith; kind,-2.1
+61,Treacherous,cunning; hostile,2.3
+62,Zealous,faith; hostile,1.5
+63,Reclusive,fear; wise,-0.8
+64,Wandering,wise; sorrow,-1
+65,Exiled,sorrow; pride,-0.3
+66,Hunted,fear,-0.4
+67,Mare-ridden,mystic; fear,-0.4
+68,Starving,frail; greed,0.2
+69,Wealthy,greed; pride,0.8
+70,Destitute,greed; frail,0.2
+71,Ailing,frail,-0.3
+72,Hardy,strong,0.2
+73,Frail,frail,-0.3
+74,Towering,strong,0.2
+75,Tiny,fear; cunning,-0.1
+76,Scarred,strong; hostile,2.2
+77,Woad-painted,mystic; faith,-0.5
+78,Masked,cunning; mystic,0.3
+79,Hooded,cunning,0.3
+80,Singing,kind; mad,-1.3
+81,Weeping,sorrow,-0.6
+82,Laughing,mad; kind,-1.3
+83,Whispering,mystic; cunning,0.3
+84,Prophetic,mystic; wise,-0.4
+85,Oathbound,faith; pride,-0.2
+86,Runebound,mystic,0
+87,Rime-touched,mystic; strong,0.2
+88,Ember-touched,hostile; mystic,2
+89,Rot-touched,cunning; mystic,0.3
+90,Gilded,greed; pride,0.8
+91,Rotting,frail; hostile,1.7
+92,Sap-blessed,kind; mystic,-1.6
+93,Moss-covered,wise; frail,-0.7
+94,Iron-willed,strong; pride,0.5
+95,Gandr-bound,mad; mystic,0.3
+96,Sly,cunning,0.3
+97,Pompous,pride; greed,0.8
+98,Patient,wise; kind,-2
+99,Hasty,mad; fear,-0.1
