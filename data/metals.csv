@@ -1,8 +1,11 @@
 ﻿tier,name,short_name,colour,highlight,stat_multiplier,iridescent
-1,Bronze,,#c8803a,#f0b070,1,
-2,Iron,,#8a8f98,#c0c4cc,1.5,
-3,Steel,,#b8c4d0,#eef4fa,2.1,
-4,Titanium,,#c8d0e0,#ffffff,2.8,
-5,Vibranium,,#6a6ad8,#b8b8ff,3.7,
-6,Adamantium,,#a8b8a0,#e8f0d8,4.8,
-7,Crystal Reticulated Odonaterium,Odonaterium,#58e0d0,#e0fff8,6.2,yes
+1,Common Iron,Common Iron,#8a8478,#c0b8a8,1,
+2,Fine Iron,Fine Iron,#8a8f98,#c8ccd4,1.5,
+3,Notable Iron,Notable Iron,#9aa4b0,#dde4ec,2.1,
+4,Greater Iron,Greater Iron,#a8b4c4,#eef4fa,2.8,
+5,Major Iron,Major Iron,#7a86a8,#c8d0f0,3.7,
+6,Grand Iron,Grand Iron,#8a7ab8,#d0c8f8,4.8,
+7,Epic Iron,Epic Iron,#a88a50,#f0d898,6.2,
+8,Legendary Iron,Legendary Iron,#58b8a8,#d8fff4,7.8,
+9,Mythic Iron,Mythic Iron,#c87a58,#ffd8c0,9.6,
+10,Supreme Iron,Supreme Iron,#58e0d0,#e0fff8,12,yes

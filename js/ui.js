@@ -21,7 +21,7 @@ UI.applyTheme=function(name){const t=UI.THEMES.find(x=>x.n===name)||UI.THEMES[0]
  for(const k of ['bg','panel','panel2','line','gold','ink','muted','accept','close','btn'])r.setProperty('--'+k,t[k])};
 
 // ---------- settings ----------
-const HUDKEYS=[['vitals','Character plate','Name, level, gold and active buffs (top left).'],['orbs','Health & magic orbs','The half-circle health and magic gauges either side of the hotbar.'],['party','Party','Other players in your world, with their health.'],['biome','Biome banner','The realm name and danger level when you enter a new biome.'],
+const HUDKEYS=[['vitals','Character plate','Name, level, silver and active buffs (top left).'],['orbs','Health & magic orbs','The half-circle health and magic gauges either side of the hotbar.'],['party','Party','Other players in your world, with their health.'],['biome','Biome banner','The realm name and danger level when you enter a new biome.'],
  ['mini','Minimap','Round map of explored land around you.'],['menu','Menu buttons','Shortcut buttons for bag, compendium, skills, map and settings.'],['log','Event log','Loot, experience and story messages.'],
  ['chat','Chat','Messages from other players. Press T to type.'],['hot','Action bar','Interact, Dig, Blink, Bamf, Quaff, quick slots 4–8, Tent and Spellbook.'],['prompt','Interaction prompt','Tells you what Space will do right now.'],['target','Target portrait','Portrait, level and health of the creature you face.']];
 UI.DEF={theme:'Ash',hud:{vitals:'show',orbs:'show',party:'show',biome:'auto',mini:'show',menu:'show',log:'auto',chat:'auto',hot:'show',prompt:'show',target:'show'},vol:.15,volV:1,mute:false,master:1,sfx:.7,muteAll:false,secretPaint:false,
@@ -37,13 +37,13 @@ UI.applyHud=function(){for(const [k] of HUDKEYS){const e=document.querySelector(
 UI.hudTick=function(){const now=performance.now();for(const [k] of HUDKEYS){if(UI.S.hud[k]!=='auto')continue;const e=document.querySelector(`[data-hud="${k}"]`);if(e&&!e.matches(':hover')&&!(k==='chat'&&document.activeElement===$('chatIn'))&&now-(poked[k]||0)>3000)e.classList.add('faded')}};
 UI.initHud=function(){['hudVitals','hudParty','hudMini','hudChat','hudHot','hudPrompt','hudMenu'].forEach(id=>$(id).classList.add('hpanel'));
  const hot=$('hudHot');hot.innerHTML='';
- const slots=[['act','Space','⚔','Act'],['dig','1','⛏','Dig'],['blink','2','✧','Blink'],['bamf','3','✺','Bamf'],['potion','Q','⚗','Quaff'],['q0','4','',''],['q1','5','',''],['q2','6','',''],['q3','7','',''],['q4','8','',''],['tame','R','🐾','Tame'],['tent','G','⛺','Tent'],['book','B','📖','Spells']];
+ const slots=[['act','Space','⚔','Act'],['dig','1','⛏','Dig'],['blink','2','✧','Blink'],['bamf','3','✺','Bamf'],['potion','Q','⚗','Quaff'],['q0','4','',''],['q1','5','',''],['q2','6','',''],['q3','7','',''],['q4','8','',''],['tame','R','🐾','Feed'],['tent','G','⛺','Tent'],['book','B','📖','Spells']];
  for(const s of slots){const b=h('div','hs'+(s[0][0]==='q'&&s[0].length===2?' quick':''));b.dataset.a=s[0];b.innerHTML=`<span class="k">${s[1]}</span><span class="g">${s[2]}</span><span class="c"></span><span class="nm">${s[3]}</span><i class="cdv"></i>`;b.addEventListener('click',()=>game().action(s[0]));hot.appendChild(b)}
- const menu=$('hudMenu');menu.innerHTML='';[['Bag','inv','I'],['Compendium','comp','J'],['Skills','skills','K'],['Spells','book','B'],['Tent','tent','G'],['Pets','pets','P'],['Look','look','L'],['Map','map','M'],['Pastimes','games','U'],['⚙','settings','Esc']].forEach(m=>{const b=h('button','btn',m[0]);b.title=m[0]+' ('+m[2]+')';b.onclick=()=>UI.toggle(m[1]);menu.appendChild(b)});
+ const menu=$('hudMenu');menu.innerHTML='';[['Bag','inv','I'],['Crafting','craft','K'],['Compendium','comp','J'],['Skills','skills','C'],['Spells','book','B'],['Tent','tent','G'],['Pets','pets','P'],['Look','look','L'],['Map','map','M'],['Pastimes','games','U'],['⚙','settings','Esc']].forEach(m=>{const b=h('button','btn',m[0]);b.title=m[0]+' ('+m[2]+')';b.onclick=()=>UI.toggle(m[1]);menu.appendChild(b)});
  $('chatForm').addEventListener('submit',e=>{e.preventDefault();const v=$('chatIn').value.trim();if(v)game().say(v);$('chatIn').value='';$('chatIn').blur()});
  $('chatIn').addEventListener('focus',()=>UI.poke('chat'));
 };
-UI.abIcon=function(k){return ({appraise:'⚖',smithing:'⚒',salvage:'♻',gemcutter:'◇',reforge:'🔨',masterwork:'✪',runesmith:'ᚱ',alloying:'⚗',satchel:'🎒',legendforge:'★',floralore:'❦',forager:'🌿',poultice:'✚',senseflora:'❀',masterdyer:'🎨',thornward:'✣',verdant:'➶',seedcall:'🌱',lifebloom:'❤',ancientherb:'❧',beastlore:'🐾',tracker:'👁',skinning:'🔪',bleed:'🩸',fleetfoot:'»',mark:'◎',ambush:'⚡',volley:'➹',apex:'🐺',beastlord:'♛',stonelore:'◆',prospector:'✦',stoneskin:'⛰',richveins:'⛏',gemfinder:'💎',tunnel:'⛏',seismic:'〰',transmute:'⟳',quake:'✸',mountainheart:'⛰',elementlore:'☉',steadyhands:'✋',distill:'⚗',potionlore:'⚕',flask:'💥',transmutation:'⇧',elixirmastery:'⌛',philosopher:'☤',catalyst:'✲',quicksilver:'☿',blink:'✧',bamf:'✺',heal:'✚',tentcraft:'⛺',mending:'❋',bolt:'➳',ward:'⛨',chain:'ϟ',timeslip:'⧖',starfall:'☄'})[k]||'✶'};
+UI.abIcon=function(k){return ({keeneye:'⌕',dangersense:'⚠',secrets:'✧',trueworth:'⚖',appraise:'⚖',smithing:'⚒',salvage:'♻',gemcutter:'◇',reforge:'🔨',masterwork:'✪',runesmith:'ᚱ',alloying:'⚗',satchel:'🎒',legendforge:'★',floralore:'❦',forager:'🌿',poultice:'✚',senseflora:'❀',masterdyer:'🎨',thornward:'✣',verdant:'➶',seedcall:'🌱',lifebloom:'❤',ancientherb:'❧',beastlore:'🐾',tracker:'👁',skinning:'🔪',bleed:'🩸',fleetfoot:'»',mark:'◎',ambush:'⚡',volley:'➹',apex:'🐺',beastlord:'♛',stonelore:'◆',prospector:'✦',stoneskin:'⛰',richveins:'⛏',gemfinder:'💎',tunnel:'⛏',seismic:'〰',transmute:'⟳',quake:'✸',mountainheart:'⛰',elementlore:'☉',steadyhands:'✋',distill:'⚗',potionlore:'⚕',flask:'💥',transmutation:'⇧',elixirmastery:'⌛',philosopher:'☤',catalyst:'✲',quicksilver:'☿',blink:'✧',bamf:'✺',heal:'✚',tentcraft:'⛺',mending:'❋',bolt:'➳',ward:'⛨',chain:'ϟ',timeslip:'⧖',starfall:'☄'})[k]||'✶'};
 UI.updateHot=function(){const g=G();if(!g||!g.me)return;const m=g.me;for(const b of document.querySelectorAll('.hs')){const qa=b.dataset.a;if(/^q\d$/.test(qa)){const q=(m.quick||[])[+qa[1]]||'';let ic='',nm='',mp=0,cd=0,lock=false;
    if(q.startsWith('sp:')){const sp=m.spells[+q.slice(3)];if(sp){ic='✶';nm=sp.n;mp=SC.P.spellCost(sp);cd=SC.P.cdLeft('sp'+q.slice(3))}}else if(SC.ABI[q]){const A=SC.ABI[q];ic=UI.abIcon(q);nm=A.n;mp=A.mp;cd=SC.P.cdLeft(q);lock=!SC.hasAb(m.sk,q)}
    b.querySelector('.g').textContent=ic;b.querySelector('.nm').textContent=nm;b.querySelector('.c').textContent=mp?mp+' MP':'';b.classList.toggle('locked',lock||!q);b.title=nm||'Empty: assign from the Skills or Spellbook window';const cv=b.querySelector('.cdv');cv.style.height=cd>0?Math.min(100,cd/((SC.ABI[q]||{cd:2.5}).cd*1000)*100)+'%':'0';continue}
@@ -68,7 +68,7 @@ UI.chat=function(name,text,col){const L=$('chatLines');const d=h('div');const b=
 let partyKey='';
 UI.updateParty=function(list){const key=list.map(p=>p.n+p.hp+'/'+p.mhp+p.col).join('|');if(key===partyKey)return;partyKey=key;const P=$('hudParty');P.innerHTML='';
  for(const p of list){const d=h('div','pm');const sw=h('span','sw');sw.style.background=SC.PCOL[p.col%8][0];const n=h('span','',esc(p.n)+(p.host?' ★':''));const mi=h('span','mini');const i=h('i');i.style.width=Math.max(0,p.hp/Math.max(1,p.mhp)*100)+'%';mi.appendChild(i);d.append(sw,n,mi);P.appendChild(d)}UI.poke('party')};
-UI.setBiome=function(b,lvl){if($('hbName').textContent!==b.name||!UI._bset)UI.caption(`Entered ${b.name}${lvl?' · Danger '+lvl:''}`,'biome');UI._bset=1;$('hbName').textContent=b.name;$('hbSub').textContent=`${b.sub} · Danger ${lvl}`;UI.poke('biome')};
+UI.setBiome=function(b,lvl){const m=G().me,ring=m?SC.ringAt(m.x,m.y):1,tw=SC.TIERS[SC.Craft.tierForRing(ring)];if($('hbName').textContent!==b.name||!UI._bset)UI.caption(`Entered ${b.name} · Ring ${ring}${lvl?' · Danger '+lvl:''}`,'biome');UI._bset=1;$('hbName').textContent=b.name;$('hbSub').textContent=`${b.sub} · Ring ${ring} (${tw}) · Danger ${lvl}`;UI.poke('biome')};
 let lastPrompt='';UI.prompt=function(html){if(html===lastPrompt)return;lastPrompt=html;$('hudPrompt').innerHTML=html;$('hudPrompt').classList.toggle('isempty',!html);if(html)UI.poke('prompt')};
 
 // minimap
@@ -80,7 +80,8 @@ UI.drawMini=function(){const g=G();if(!g.world)return;const cv=$('mini'),c=cv.ge
  c.imageSmoothingEnabled=false;c.clearRect(0,0,180,180);c.drawImage(UI._mcv,0,0,180,180);
  const dot=(x,y,col,r)=>{c.fillStyle='#000';c.fillRect(90+(x-px)*S-r-1,90+(y-py)*S-r-1,r*2+2,r*2+2);c.fillStyle=col;c.fillRect(90+(x-px)*S-r,90+(y-py)*S-r,r*2,r*2)};
  for(const p of g.peerList)if(!p.me)dot(p.x,p.y,SC.PCOL[p.col%8][0],2);
- const sk=g.me.sk;if(SC.hasAb(sk,'tracker'))for(const m of g.mons.values())dot(m.tx,m.ty,'#e04040',1);
+ const sk=g.me.sk;{const sr=SC.hasAb(sk,'secrets')?2+Math.floor(sk[6]/2):SC.hasAb(sk,'prospector')?1+sk[3]*2:0;if(sr){const me=g.me;for(const q of g.world.nearbyPois(me.x,me.y,sr))if(q.k==='dig'&&!g.world.deltas.get(q.key))dot(q.x,q.y,'#f0d060',1)}}
+  if(SC.hasAb(sk,'tracker')||SC.hasAb(sk,'dangersense'))for(const m of g.mons.values())if(!m.owner)dot(m.tx,m.ty,'#e04040',1);
  const seis=performance.now()<(g.seismicUntil||0),fl=SC.hasAb(sk,'senseflora');if(seis||fl)for(const po of g.world.nearbyPois(px,py,R)){if(fl&&po.k==='col'&&SC.ITEMS[po.id].cat==='flora')dot(po.x,po.y,'#7fe08a',1);if(seis&&(po.k==='ore'||po.k==='dig'&&!g.world.deltas.get(po.key)))dot(po.x,po.y,po.k==='ore'?'#c0c8d4':'#ffe070',1)}
  for(const t of g.world.tents.values())dot(t.x,t.y,'#e8d8b0',2);
  if(Math.abs(px)<R&&Math.abs(py)<R)dot(0,0,'#ffd060',2);
@@ -101,7 +102,7 @@ UI.isOpen=k=>WINS[k]&&!WINS[k].root.classList.contains('hidden');
 UI.open=function(k){const W=WINS[k];if(!W)return;if(W.root.classList.contains('hidden')&&k!=='enc')SC.sfx(k==='inv'?'bag':k==='book'||k==='read'?'page':'ui_open',{vol:.45,gap:120});W.root.classList.remove('hidden');document.querySelectorAll('.win').forEach(x=>x.style.zIndex=1);W.root.style.zIndex=2;if(W.render)W.render()};
 UI.close=function(k){const W=WINS[k];if(!W)return;if(!W.root.classList.contains('hidden'))SC.sfx(k==='chest'?'chest_close':'ui_close',{vol:.35,gap:120});W.root.classList.add('hidden');if(W.onclose)W.onclose();UI.tipHide()};
 UI.toggle=k=>UI.isOpen(k)?UI.close(k):UI.open(k);
-UI.closeTop=function(){for(const k of ['enc','map','settings','book','tent','chest','comp','skills','inv'])if(UI.isOpen(k)&&k!=='enc'){UI.close(k);return true}return false};
+UI.closeTop=function(){for(const k of ['enc','map','settings','book','tent','chest','craft','comp','skills','inv'])if(UI.isOpen(k)&&k!=='enc'){UI.close(k);return true}return false};
 UI.refresh=function(){for(const k of ['inv','chest','comp','skills','tent'])if(UI.isOpen(k))WINS[k].render()};
 
 // ---------- item slot rendering ----------
@@ -115,8 +116,8 @@ UI.statsHTML=function(it,full){const g=G(),sk=g.me.sk;const B=SC.ITEMS[it.b]||{}
  R('Rarity',`<span style="color:${SC.RARCOL[it.r|0]}">${SC.RARITY[it.r|0]}</span>`);
  const hide=kn===0;
  R('Attack',hide?'?':s.atk||'—');R('Armour',hide?'?':s.arm||'—');R('Magic cost',hide?'?':(s.mc?s.mc+' MP':'—'));
- const appr=(sk[0]|0)>=1||kn>0;R('Gold value',appr?Math.round(s.val*(1+(sk[0]|0)*.03))+' g':'?');
- if(B.cat==='weapon'||B.cat==='armor'){R('Metal',(SC.METALS[it.m||1]||{}).n);R('Gem',s.gem||'none set');if(s.magic)R('Magic power',s.magic);if(s.mp)R('Max magic','+'+s.mp);if(s.hp)R('Max health','+'+s.hp);if(s.find)R('Fortune','+'+s.find);if(s.light)R('Light','+'+s.light)}
+ const appr=(sk[0]|0)>=1||kn>0;R('Value',appr?Math.round(s.val*(1+(sk[0]|0)*.03))+' silver':'?');if(s.tier!=null)R('Tier',SC.TIERS[s.tier]);if(it.x&&it.x.L&&SC.craftRows)SC.craftRows(it,R,sk);if(it.x&&it.x.w)R('Worn',`used ${it.x.w}× (each quench is weaker)`);
+ if((B.cat==='weapon'||B.cat==='armor')&&!it.x){R('Metal',(SC.METALS[it.m||1]||{}).n);R('Gem',s.gem||'none set');if(s.magic)R('Magic power',s.magic);if(s.mp)R('Max magic','+'+s.mp);if(s.hp)R('Max health','+'+s.hp);if(s.find)R('Fortune','+'+s.find);if(s.light)R('Light','+'+s.light)}
  if(B.cat==='gem'||B.cat==='rare'){const f=B.fx;R('When set',Object.keys(f).map(k=>({atk:'ATK',arm:'ARM',mp:'MP',hp:'HP',magic:'Magic',find:'Fortune',light:'Light'}[k])+' +'+f[k]).join(', '))}
  if(B.cat==='potion'){const fx=SC.potionFx(it);R('Effect',Object.entries(fx).filter(([k])=>k!=='buff').map(([k,v])=>({hp:'Heal',mp:'Magic',atk:'ATK',arm:'ARM',reveal:'Reveal',stealth:'Stealth s',xp:'XP boost'}[k]||k)+' '+(k==='xp'?'+'+Math.round(v*100)+'%':(v>0?'+':'')+v)).join(', '))}
  if(B.el){const al=(sk[4]|0)>=1&&kn>0;R('Elements',al?B.el.map(e=>`<span class="elchip" style="background:${SC.ELCOL[e]}">${SC.ELEMENTS[e]}</span>`).join(''):'?<span class="muted"> (Alchemist 1)</span>')}
@@ -135,7 +136,7 @@ UI.tipHide=()=>$('tip').classList.add('hidden');
 UI.drag=null;
 let lastClick={t:0,el:null};
 // hovering an item makes the items it combines with glow: bright for the common and useful crafts, dull for the rest
-function comboScore(a,b,c){const A=SC.ITEMS[a.b],B=SC.ITEMS[b.b];if(c.kind==='dye')return 1;if(c.bag)return 3;if(A.cat==='ore'&&B.cat==='ore')return 3;if(A.cat==='gem'||A.cat==='rare')return 3;
+function comboScore(a,b,c){if(c.open)return 2;if((SC.ITEMS[a.b].cat==='ore'&&(b.b==='mat.wood'||b.b==='mat.twig'))||(SC.ITEMS[b.b].cat==='ore'&&(a.b==='mat.wood'||a.b==='mat.twig')))return 3;const A=SC.ITEMS[a.b],B=SC.ITEMS[b.b];if(c.kind==='dye')return 1;if(c.bag)return 3;if(A.cat==='ore'&&B.cat==='ore')return 3;if(A.cat==='gem'||A.cat==='rare')return 3;
  if((A.cat==='ingot'&&B.cat==='pattern')||(A.cat==='pattern'&&B.cat==='ingot'))return 3;if(A.cat==='ingot'&&B.cat==='ingot')return 2;if(A.cat==='potion'||B.cat==='potion')return 2;
  if(A.el&&B.el){const nm=SC.potionName([A.el[0],B.el[0]]);return /Tincture|Pure/.test(nm)?1:2}return 1}
 UI.comboGlow=function(src){UI.comboClear();const g=G();if(!g||!g.me||!src)return;const it=game().itemAt(src);if(!it)return;const sk=g.me.sk;let n=0;
@@ -214,7 +215,8 @@ function buildInv(){const W=makeWin('invWin','Inventory',{key:'inv',pos:{left:'5
   if(UI.sel.c!=='inv'&&SC.hasRead(it))add('Read',()=>UI.openRead(UI.sel),'accept');
   if(UI.sel.c==='eq'){add('Unequip',()=>game().use(UI.sel));if(SC.hasAb(G().me.sk,'reforge'))add('Reforge',()=>game().reforge(UI.sel))}
   if(it.h!==undefined)d.appendChild(h('div','note',`Dyed <span style="display:inline-block;width:12px;height:12px;border:1px solid #000;background:${SC.gearCol(it)[0]}"></span>`));
-  if((B.cat==='weapon'||B.cat==='armor')&&it.c!==undefined&&!it.cl&&(UI.sel.c==='inv'||UI.sel.c==='eq')){const row=h('div','bar2');const inp=h('input');inp.value=it.c||G().name;inp.maxLength=20;inp.style.flex='1';const bt=h('button','btn sm accept','Inscribe');
+  if(SC.craftDetails)SC.craftDetails(d,it,UI.sel);
+  if((B.cat==='weapon'||B.cat==='armor')&&!it.x&&it.c!==undefined&&!it.cl&&(UI.sel.c==='inv'||UI.sel.c==='eq')){const row=h('div','bar2');const inp=h('input');inp.value=it.c||G().name;inp.maxLength=20;inp.style.flex='1';const bt=h('button','btn sm accept','Inscribe');
    bt.title='Set the creator name. This can be done once, then it is locked forever.';bt.onclick=()=>game().inscribe(UI.sel,inp.value);row.append(inp,bt);d.appendChild(h('div','note','Creator name can be inscribed once, then never changed.'));d.appendChild(row)}
   d.appendChild(acts)}}
 
@@ -249,12 +251,12 @@ function buildComp(){const W=makeWin('compWin','Compendium',{key:'comp',pos:{lef
 // ---------- skills & abilities ----------
 let skTab=0;
 function buildSkills(){const W=makeWin('skillWin','Skills',{key:'skills',pos:{left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(820px,96vw)'}});WINS.skills=W;
- W.render=function(){const m=G().me;const b=W.body;b.innerHTML='';b.appendChild(h('div','info','Skills rise as you use them. Each has ten abilities; every effect grows with its skill level. Assign active abilities to quick slots 4–8.'));
-  const tabs=h('div','ctabs');SC.SKILLS.forEach((S,i)=>{const bt=h('button','btn sm'+(i===skTab?' accept':''),`${S.ic} ${S.n} ${m.sk[i]}`);bt.onclick=()=>{skTab=i;W.render()};tabs.appendChild(bt)});b.appendChild(tabs);
-  const S=SC.SKILLS[skTab],L=m.sk[skTab],xp=m.xp[skTab],need=SC.xpFor(L);
-  const top=h('div','skill');top.innerHTML=`<div class="si">${S.ic}</div><div><div style="display:flex;justify-content:space-between"><b style="font-family:var(--tfont);font-weight:400;color:var(--gold);font-size:18px">${S.n}</b><span>Level ${L}</span></div><div class="xpb"><i style="width:${Math.min(100,xp/need*100)}%"></i></div><div class="note">${S.d} · ${xp}/${need} xp</div></div>`;b.appendChild(top);
+ W.render=function(){const m=G().me;const b=W.body;b.innerHTML='';b.appendChild(h('div','info','Ash\'s seven skills rise as you use them, from level 1 to 5. Each level unlocks abilities, and every effect grows as the skill does. Encounter responses tied to a skill gain 6% per level. Assign active abilities to quick slots 4–8.'));
+  const tabs=h('div','ctabs');SC.SKILLS.forEach((S,i)=>{const bt=h('button','btn sm'+(i===skTab?' accept':''),`${S.ic} ${S.n} ${SC.skLv(m.sk[i])}`);bt.onclick=()=>{skTab=i;W.render()};tabs.appendChild(bt)});b.appendChild(tabs);
+  const S=SC.SKILLS[skTab],L=m.sk[skTab],LV=SC.skLv(L),xp=m.xp[skTab],need=LV>=5?0:SC.xpNeed(LV);
+  const top=h('div','skill');top.innerHTML=`<div class="si">${S.ic}</div><div><div style="display:flex;justify-content:space-between"><b style="font-family:var(--tfont);font-weight:400;color:var(--gold);font-size:18px">${S.n}</b><span>Level ${LV} of 5</span></div><div class="xpb"><i style="width:${need?Math.min(100,xp/need*100):100}%"></i></div><div class="note">${S.d} · ${need?xp+'/'+need+' xp':'mastered'}</div></div>`;b.appendChild(top);
   for(const A of SC.ABILITIES.filter(a=>a.sk===S.k)){const ok=L>=A.lv;const r=h('div','card srow abrow'+(ok?'':' lockedrow'));
-   r.innerHTML=`<div style="display:flex;gap:10px;align-items:center"><div class="si sm">${UI.abIcon(A.k)}</div><div><h4>${esc(A.n)} <span class="muted" style="font-weight:400;font-size:13px">· level ${A.lv} · ${A.act?'active'+(A.mp?', '+A.mp+' MP':'')+(A.cd?', '+A.cd+'s cooldown':''):'passive'}</span></h4><p>${esc(A.d(Math.max(L,A.lv)))}</p></div></div>`;
+   r.innerHTML=`<div style="display:flex;gap:10px;align-items:center"><div class="si sm">${UI.abIcon(A.k)}</div><div><h4>${esc(A.n)} <span class="muted" style="font-weight:400;font-size:13px">· level ${SC.lvReq(A.lv)} · ${A.act?'active'+(A.mp?', '+A.mp+' MP':'')+(A.cd?', '+A.cd+'s cooldown':''):'passive'}</span></h4><p>${esc(A.d(Math.max(L,A.lv)))}</p></div></div>`;
    if(ok&&A.act){const bx=h('div','bar2');const u=h('button','btn sm accept','Use');u.onclick=()=>SC.P.cast(A.k);bx.appendChild(u);
     for(let q=0;q<5;q++){const bt=h('button','btn sm'+(m.quick[q]===A.k?' accept':''),String(q+4));bt.title='Put in quick slot '+(q+4);bt.onclick=()=>{m.quick[q]=A.k;UI.updateHot();W.render()};bx.appendChild(bt)}r.appendChild(bx)}
    b.appendChild(r)}}}
@@ -263,8 +265,8 @@ let draft={n:'',a:[],el:[-1,-1,-1]};
 function buildBook(){const W=makeWin('bookWin','Spellbook',{key:'book',pos:{left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(820px,96vw)'}});WINS.book=W;
  W.render=function(){const g=G(),m=g.me;const b=W.body;b.innerHTML='';const Wz=m.sk[5];
   if(!SC.P.canSpellcraft()){b.appendChild(h('div','info','Spellcraft unlocks when every skill reaches level 2. Then you can weave up to three aspects into spells of your own.'));
-   b.appendChild(h('div','note',SC.SKILLS.map((S,i)=>`${S.n} ${m.sk[i]}${m.sk[i]>=2?' ✓':''}`).join(' · ')));return}
-  b.appendChild(h('div','info',`Weave up to three aspects into a spell. Power scales with Wizardry (${Wz}). Transmute and Chromatic act on the item selected in your bag.`));
+   b.appendChild(h('div','note',SC.SKILLS.map((S,i)=>`${S.n} ${SC.skLv(m.sk[i])}${m.sk[i]>=2?' ✓':''}`).join(' · ')));return}
+  b.appendChild(h('div','info',`Weave up to three aspects into a spell. Power scales with Wizardry (level ${SC.skLv(Wz)}). Transmute and Chromatic act on the item selected in your bag.`));
   if(m.spells.length){b.appendChild(h('h4','sech','Your spells'));for(let i=0;i<m.spells.length;i++){const sp=m.spells[i];const r=h('div','card srow');
     r.innerHTML=`<div><h4>✶ ${esc(sp.n)} <span class="muted" style="font-weight:400;font-size:13px">· ${SC.P.spellCost(sp)} MP</span></h4><p>${sp.a.map((k,j)=>esc(SC.ASI[k].n)+(SC.ASI[k].el&&sp.el[j]>=0?' ('+SC.ELEMENTS[sp.el[j]]+')':'')+': '+(k==='command'?'<code>'+esc(sp.cmd||'')+'</code>':esc(SC.ASI[k].d(Wz)))).join('<br>')}</p></div>`;
     const bx=h('div','bar2');const c=h('button','btn sm accept','Cast');c.onclick=()=>SC.P.castSpell(i);bx.appendChild(c);for(let q=0;q<5;q++){const bt=h('button','btn sm'+(m.quick[q]==='sp:'+i?' accept':''),String(q+4));bt.onclick=()=>{m.quick[q]='sp:'+i;UI.updateHot();W.render()};bx.appendChild(bt)}
@@ -291,7 +293,7 @@ function buildTent(){const W=makeWin('tentWin','Tent',{key:'tent',pos:{left:'50%
   const r3=h('div','card srow');r3.innerHTML='<div><h4>Light level</h4><p>Brightness of the lanterns inside.</p></div>';const rg=h('input');rg.type='range';rg.min=0;rg.max=100;rg.value=T.light;const lv=h('span','',T.light+'%');
   rg.oninput=()=>{SC.P.setLight(+rg.value);lv.textContent=rg.value+'%'};const wr=h('div');wr.style.display='flex';wr.style.gap='8px';wr.append(rg,lv);r3.appendChild(wr);b.appendChild(r3);
   const r4=h('div','card');const Wz=m.sk[5];
-  if(!SC.hasAb(m.sk,'tentcraft')){r4.innerHTML='<h4 style="margin:0">Enlarge</h4><p class="note">Tentcraft unlocks at Wizardry 6. It enlarges the tent using one consumable and one ore; rarer consumables from later biomes and higher-tier ore make bigger tents.</p>';b.appendChild(r4);return}
+  if(!SC.hasAb(m.sk,'tentcraft')){r4.innerHTML='<h4 style="margin:0">Enlarge</h4><p class="note">Tentcraft unlocks at Wizardry 3. It enlarges the tent using one consumable and one ore; rarer consumables from later biomes and higher-tier ore make bigger tents.</p>';b.appendChild(r4);return}
   r4.innerHTML=`<h4 style="margin:0 0 6px">Enlarge (Tentcraft)</h4><p class="note">Drop one consumable (potion, food, plant or animal specimen) and one ore. Size depends on ore tier + the consumable's rarity + how far out its biome is. Your Wizardry allows up to ${SC.P.tentCap()}×${SC.P.tentCap()}.</p>`;
   const row=h('div','bar2');[['c','Consumable'],['o','Ore']].forEach(([k,l])=>{const i=tentSel[k];const it=i>=0?m.inv[i]:null;const s=UI.slotEl(it,{c:'tentslot',i:k});s.classList.add('tentslot');s.dataset.k=k;s.title=l;if(!it){s.classList.add('eqs');s.dataset.lbl=l}row.appendChild(s)});
   const pv=SC.P.enlargePreview(tentSel.c,tentSel.o);const info=h('div','note',pv?`→ ${pv.size}×${pv.size}${pv.size<=T.size?' (no bigger than now)':''}`:'');row.appendChild(info);
@@ -362,7 +364,7 @@ const PANES={
   const allA=h('button','btn sm','Everything auto-hides');allA.onclick=()=>{for(const [k] of HUDKEYS)UI.S.hud[k]='auto';UI.saveSettings();UI.applyHud();WINS.settings.render()};pre.append(simple,modern,allA);p.appendChild(pre);
   for(const [k,t,d] of HUDKEYS){const r=h('div','card srow');const l=h('div');l.innerHTML=`<h4>${t}</h4><p>${d}</p>`;const seg=h('div','seg');
    [['show','Show'],['auto','Hide after 3s'],['hide','Hidden']].forEach(([v,lbl])=>{const bt=h('button',UI.S.hud[k]===v?'on':'',lbl);bt.onclick=()=>{UI.S.hud[k]=v;UI.saveSettings();UI.applyHud();WINS.settings.render()};seg.appendChild(bt)});r.append(l,seg);p.appendChild(r)}},
- keys(p){p.appendChild(h('div','info','Keyboard controls. On touch screens, use the on-screen pad.'));const K=[['WASD / Arrows','Move'],['Space or E','Talk, attack, open, mine, pick up'],['1','Dig (Geologist 1)'],['2','Blink (Wizardry 2)'],['3','Bamf (Wizardry 4)'],['Q','Drink best healing potion'],['4–8','Quick slots (abilities and spells)'],['G','Tent'],['B','Spellbook'],['R','Tame the creature you face (once it is below half health)'],['P','Companions'],['L','Appearance'],['F5','Console'],['I','Inventory'],['J','Compendium'],['K','Skills'],['M','Map'],['T','Chat'],['Mouse wheel, + / −','Zoom'],['Esc','Close window / settings']];
+ keys(p){p.appendChild(h('div','info','Keyboard controls. On touch screens, use the two sticks: the left one moves you, the right one turns you and acts when you let go.'));const K=[['WASD / Arrows','Move'],['Space or E','Talk, attack, open, mine, pick up'],['1','Dig (Study 1)'],['2','Blink (Wizardry 2)'],['3','Bamf (Wizardry 2)'],['Q','Drink best healing potion'],['4–8','Quick slots (abilities and spells)'],['G','Tent'],['B','Spellbook'],['R','Feed the creature you face, to tame it'],['K','Crafting'],['C','Skills'],['P','Companions'],['L','Appearance'],['F5','Console'],['I','Inventory'],['J','Compendium'],['M','Map'],['T','Chat'],['Mouse wheel, + / −','Zoom'],['Esc','Close window / settings']];
   for(const [k,d] of K){const r=h('div','card srow');r.innerHTML=`<h4>${d}</h4><span class="help"><kbd>${k}</kbd></span>`;p.appendChild(r)}},
  graphics(p){p.appendChild(h('div','info','Zoom with the mouse wheel in game. This sets the default.'));
   const r=h('div','card srow');r.innerHTML='<div><h4>Default zoom</h4><p>1.0 is the standard view. Higher values are closer.</p></div>';const inp=h('input');inp.type='range';inp.min=.35;inp.max=2.5;inp.step=.05;inp.value=UI.S.zoom;const v=h('span','',(+UI.S.zoom).toFixed(2));

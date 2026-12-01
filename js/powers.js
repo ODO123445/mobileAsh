@@ -112,7 +112,7 @@ P.setLight=function(v){G().me.tent.light=SC.clamp(v|0,0,100);clearTimeout(P._lt)
 P.isConsumable=it=>{const B=SC.ITEMS[it.b];return B&&(B.cat==='potion'||B.cat==='flora'||B.cat==='fauna'||it.b==='misc.bread'||it.b==='misc.mead')};
 P.enlargePreview=function(ci,oi){const m=G().me,c=m.inv[ci],o=m.inv[oi];if(!c||!o||!P.isConsumable(c)||SC.ITEMS[o.b].cat!=='ore')return null;
  const B=SC.ITEMS[c.b];const bt=B.bi!==undefined?SC.BIOMES[B.bi].tier:0;const score=SC.ITEMS[o.b].tier+(c.r|0)+bt;const size=Math.min(13,3+2*Math.floor(score/3),P.tentCap());return {size,score}};
-P.enlarge=function(ci,oi){const m=G().me;if(!has('tentcraft')){UI().log('Tentcraft unlocks at Wizardry 6.','bad');return}const pv=P.enlargePreview(ci,oi);if(!pv){UI().log('Choose one consumable and one ore.','bad');return}
+P.enlarge=function(ci,oi){const m=G().me;if(!has('tentcraft')){UI().log('Tentcraft unlocks at Wizardry 3.','bad');return}const pv=P.enlargePreview(ci,oi);if(!pv){UI().log('Choose one consumable and one ore.','bad');return}
  if(pv.size<=m.tent.size){UI().log(`These would only make a ${pv.size}×${pv.size} tent. Use ore from farther out, a rarer consumable from a later biome, or raise Wizardry (cap ${P.tentCap()}×${P.tentCap()}).`,'bad');return}
  const a=Math.max(ci,oi),b=Math.min(ci,oi);g().consume(a);g().consume(b);m.tent.size=pv.size;g().addXP('wizardry',10+pv.size*2);UI().log(`Your tent is now ${pv.size}×${pv.size}.`,'xp');
  const t=P.myTent();if(t)g().pushReq(['pitch',t.x,t.y,pv.size,m.tent.hue,m.tent.light,m.cid,G().name]);g().done()};

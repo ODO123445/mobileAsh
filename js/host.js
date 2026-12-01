@@ -33,31 +33,31 @@ class Host{
   let c=this.chests.get(po.key);if(!c){c={type:po.storage||po.camp?'s':'t',items:null,viewers:new Set()};this.chests.set(po.key,c)}if(!c.viewers)c.viewers=new Set();
   if(!c.items){c.items=new Array(po.storage?SC.STORE[po.sk]||24:24).fill(null);
    if(c.type==='t'){const R=SC.rng(SC.hseed(this.w.seed,'chest',po.key));const bi=this.w.biome(x,y);const items=SC.loot(R,x,y,bi,3+Math.floor(R()*4),.5);items.forEach((it,i)=>c.items[i]=it);
-    const gold=5+Math.floor(R()*SC.levelAt(x,y)*8);this.send(p.id,{gold,msg:`The chest holds ${gold} gold, and more besides.`,xp:[['crafting',2]]});this.w.setDelta(po.key,'o')}}
+    const gold=5+Math.floor(R()*SC.levelAt(x,y)*8);this.send(p.id,{gold,msg:`The chest holds ${gold} silver, and more besides.`,xp:[['crafting',2]]});this.w.setDelta(po.key,'o')}}
   return c}
  // ---------- requests ----------
  req(p,a){const t=a[1];
   switch(t){
   case 'hit':{const m=this.mons.get(a[2]|0);if(!m||m.owner)return;const reach=SC.clamp(a[4]|0,1,9);if(Math.abs(m.x-p.x)+Math.abs(m.y-p.y)>reach+2)return;
-   const dmg=SC.clamp(a[3]|0,1,Math.max(40,p.atk*4+400));m.hp-=dmg;m.hit=this.time;this.fx(m.x,m.y,String(dmg),0);m.aggro=p.id;m.lastBy=p.id;
+   const dmg=SC.clamp(a[3]|0,1,Math.max(40,p.atk*4+400));m.hp-=dmg;m.hit=this.time;this.fx(m.x,m.y,String(dmg),0);m.aggro=p.id;m.lastBy=p.id;if(m.tame){m.tame=null;m.calm=null}
    if(a[5]&&a[5].b)m.bleed={dps:SC.clamp(+a[5].b,0,200),until:this.time+6000,next:this.time+1000,by:p.id};
    if(m.hp<=0)this.kill(m,p);return}
   case 'take':{const x=a[2]|0,y=a[3]|0;const po=this.w.poi(x,y);if(!po||po.k!=='col'||!this.near(p,x,y,1))return;
    this.w.setDelta(po.key,'t');const R=this.R,B=SC.ITEMS[po.id];const r=Math.max(B.rar|0,SC.rollRarity(R,SC.dist(x,y),0));
-   const it=SC.mkItem(po.id,{r:Math.min(6,r),q:Math.floor(R()*100)});
+   const it=SC.mkItem(po.id,{r:Math.min(6,r),q:Math.floor(R()*100),tr:SC.tierAt(x,y,R)});
    if(B.cat==='flora'&&(p.sk[1]|0)>=2&&R()<.2+(p.sk[1]|0)*.02)it.k=2;
-   const out=[SC.pack(it)];if(B.cat==='flora'&&R()<.55){const f=SC.mkItem('mat.fibre',{q:Math.floor(R()*100)});f.k=1+(R()<.3?1:0);out.push(SC.pack(f))}
+   const out=[SC.pack(it)];if(B.cat==='flora'&&R()<.55){const f=SC.mkItem('mat.fibre',{q:Math.floor(R()*100),tr:it.tr});f.k=1+(R()<.3?1:0);out.push(SC.pack(f))}
    this.send(p.id,{it:out,xp:[[B.idSk,2+(B.rar|0)*2]]});return}
   case 'mine':{const x=a[2]|0,y=a[3]|0;const po=this.w.poi(x,y);if(!po||po.k!=='ore'||!this.near(p,x,y,1))return;
    this.w.setDelta(po.key,'m');const R=this.R,n=1+Math.floor(R()*2+(p.sk[3]|0)/4)+((p.sk[3]|0)>=6?1:0);const g=[[SC.pack(SC.mkItem('ore.'+po.tier,{k:n,q:Math.floor(R()*100)}))]];
    const extra=R()<.12+(p.sk[3]|0)*((p.sk[3]|0)>=8?.04:.02)?SC.mkItem('gem.'+SC.GEMS[Math.floor(R()*Math.min(16,4+po.tier*2))][0],{q:Math.floor(R()*100)}):null;
-   this.send(p.id,{it:g.concat(extra?[SC.pack(extra)]:[]).map(x=>Array.isArray(x[0])?x[0]:x),xp:[['geologist',4+po.tier*2]]});return}
-  case 'dig':{const x=a[2]|0,y=a[3]|0;if(!this.near(p,x,y,1))return;if((p.sk[3]|0)<1)return this.msg(p.id,'You need Geologist 1 to dig.');
+   this.send(p.id,{it:g.concat(extra?[SC.pack(extra)]:[]).map(x=>Array.isArray(x[0])?x[0]:x),xp:[['study',4+po.tier*2]]});return}
+  case 'dig':{const x=a[2]|0,y=a[3]|0;if(!this.near(p,x,y,1))return;if((p.sk[3]|0)<1)return this.msg(p.id,'You need Study 1 to dig.');
    if(this.w.solid(x,y))return;const k=x+','+y,cur=this.w.deltas.get(k);if(cur==='d')return this.msg(p.id,'Already dug here.');
    const po=this.w.poi(x,y);if(po&&po.k!=='dig')return;
    this.w.setDelta(k,'d');const R=this.R;
-   if(po&&po.k==='dig'){const items=SC.loot(R,x,y,this.w.biome(x,y),1+Math.floor(R()*2),1);this.send(p.id,{it:items.map(SC.pack),gold:3+Math.floor(R()*SC.levelAt(x,y)*4),xp:[['geologist',10]],msg:'You unearth a buried cache!'});this.fx(x,y,'Cache!',3)}
-   else{const g=R()<.35?[SC.pack(SC.mkItem(SC.speciesRoll(R,this.w.biome(x,y),'mineral'),{q:Math.floor(R()*100)}))]:[];this.send(p.id,{it:g,xp:[['geologist',2]],msg:g.length?'You dig up a stone.':'Just dirt.'})}
+   if(po&&po.k==='dig'){const items=SC.loot(R,x,y,this.w.biome(x,y),1+Math.floor(R()*2),1);this.send(p.id,{it:items.map(SC.pack),gold:3+Math.floor(R()*SC.levelAt(x,y)*4),xp:[['study',10]],msg:'You unearth a buried cache!'});this.fx(x,y,'Cache!',3)}
+   else{const g=R()<.35?[SC.pack(SC.mkItem(SC.speciesRoll(R,this.w.biome(x,y),'mineral'),{q:Math.floor(R()*100)}))]:[];this.send(p.id,{it:g,xp:[['study',2]],msg:g.length?'You dig up a stone.':'Just dirt.'})}
    return}
   case 'open':{const c=this.chestFor(p,a[2],true);if(c)c.viewers.add(p.id);return}
   case 'close':{const c=this.chests.get(String(a[2]));if(c&&c.viewers)c.viewers.delete(p.id);return}
@@ -82,13 +82,15 @@ class Host{
   case 'tpickup':{const t=this.w.tents.get(String(a[2]));if(!t||p.inTentKey!==t.key)return;const F=this.tentF.get(t.cid);const k=(a[3]|0)+','+(a[4]|0);if(!F||!F.has(k))return;
    const ck='tent:'+t.cid+'@'+k;const c=this.chests.get(ck);if(c&&c.items&&c.items.some(Boolean))return this.msg(p.id,'Empty it before picking it up.');
    const kind=F.get(k);F.delete(k);this.chests.delete(ck);this.send(p.id,{it:[SC.pack(SC.mkItem(kind))]});return}
-  case 'tame':{const m=this.mons.get(a[2]|0);if(!m||m.owner)return;if(Math.abs(m.x-p.x)+Math.abs(m.y-p.y)>2)return;const D=m.custom||SC.monDef(m.def)||{};
-   const ok=this.rules.tameAll||!(SC.isHumanoidShape(D.s)||D.s==='wisp'||m.def>=1000||m.custom);if(!ok){this.msg(p.id,`${D.n} cannot be tamed in this world.`);return}
-   const hpf=m.hp/m.mhp;if(hpf>.5){this.msg(p.id,`${D.n} is too wild. Wound it first (below half health).`);return}
-   const hunt=p.sk[2]|0;const ch=SC.clamp(.2+hunt*.035+(1-hpf)*.5-Math.max(0,m.lvl-(p.lvl||1))*.004,.04,.92);
-   if(this.R()<ch){this.mons.delete(m.id);if(m.spawn)this.killed.set(m.spawn,this.time);this.fx(m.x,m.y,'Tamed!',2);
-    this.send(p.id,{pet:{def:m.def,lvl:m.lvl,n:D.n,custom:m.custom?{n:m.custom.n,s:m.custom.s,c:m.custom.c}:null},xp:[['hunter',10+Math.min(400,m.lvl)]],msg:`${D.n} submits to you.`})}
-   else{m.acd=0;m.cd=0;this.fx(m.x,m.y,'Resists!',1);this.msg(p.id,`${D.n} resists, and turns on you.`)}return}
+  case 'feed':{const m=this.mons.get(a[2]|0);if(!m||m.owner)return;if(Math.max(Math.abs(m.x-p.x),Math.abs(m.y-p.y))>2)return;const D=m.custom||SC.monDef(m.def)||{};
+   if(SC.untameable(D,m.def)||(!this.rules.tameAll&&(SC.isHumanoidShape(D.s)||m.custom))){this.msg(p.id,`${D.n} cannot be tamed.`);return}
+   const food=String(a[3]||'');if(!SC.eats(SC.dietOf(D),food)){this.msg(p.id,`${D.n} sniffs it and turns away.`);return}
+   if(m.hit&&this.time-m.hit<20000){this.msg(p.id,`${D.n} is too wary after being hurt. Give it time.`);return}
+   m.tame=m.tame&&m.tame.by===p.id?m.tame:{by:p.id,n:0};m.tame.n++;m.tame.t=this.time;m.calm=m.calm||{};m.calm[p.id]=this.time+20000;m.acd=Math.max(m.acd,1500);
+   const need=SC.tameNeed(m,D,p.sk[2]|0);
+   if(m.tame.n>=need){this.mons.delete(m.id);if(m.spawn)this.killed.set(m.spawn,this.time);this.fx(m.x,m.y,'Tamed!',2);
+    this.send(p.id,{pet:{def:m.def,lvl:m.lvl,n:D.n,custom:m.custom?{n:m.custom.n,s:m.custom.s,c:m.custom.c}:null},xp:[['hunter',10+Math.min(400,m.lvl)]],msg:`${D.n} eats from your hand and follows you now.`})}
+   else{this.fx(m.x,m.y,`Calmer ${m.tame.n}/${need}`,2);this.msg(p.id,`${D.n} eats. It calms a little (${m.tame.n} of ${need}). Stay close and feed it again.`);this.send(p.id,{xp:[['hunter',2]]})}return}
   case 'summon':{for(const m of [...this.mons.values()])if(m.owner===p.id)this.mons.delete(m.id);const pt=a[2];if(!pt||typeof pt!=='object')return;
    const def=pt.def|0;const custom=pt.custom&&pt.custom.s?{n:String(pt.custom.n||'Beast').slice(0,24),s:String(pt.custom.s),c:[String(pt.custom.c[0]),String(pt.custom.c[1])],hp:14,atk:5,spd:500}:null;
    if(!custom&&!SC.monDef(def))return;let x=p.x,y=p.y+1;for(let r=1;r<4;r++){let found=false;for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1],[1,1],[-1,1]]){const X=p.x+dx*r,Y=p.y+dy*r;if(!this.w.solid(X,Y)&&!this.monAt(X,Y)){x=X;y=Y;found=true;break}}if(found)break}
@@ -98,11 +100,11 @@ class Host{
   case 'choose':{this.choose(p,a[2]|0,String(a[3]),a[4]);return}
   case 'dev':{this.dev(p,a.slice(2));return}
   case 'chop':{const x=a[2]|0,y=a[3]|0;if(!this.near(p,x,y,1)||this.w.tile(x,y)!==SC.TK.TREE)return;const k=x+','+y;this.chops=this.chops||new Map();const n=(this.chops.get(k)||0)+1;const R=this.R;
-   const wood=SC.mkItem('mat.wood',{q:Math.floor(R()*100)});wood.k=1+(R()<.4?1:0);if(n>=3){this.chops.delete(k);this.edit(k,'k0');this.fx(x,y,'Timber!',3)}else{this.chops.set(k,n);this.fx(x,y,'Chop',0)}
-   this.send(p.id,{it:[SC.pack(wood)],xp:[['crafting',1]]});return}
+   const out=this.chopYield(x,y,R);if(n>=3){this.chops.delete(k);this.edit(k,'k0');this.fx(x,y,'Timber!',3)}else{this.chops.set(k,n);this.fx(x,y,'Chop',0)}
+   this.send(p.id,{it:out.map(SC.pack),xp:[['crafting',1]]});return}
   case 'gamestart':{const e=this.enc.get(a[2]|0);if(e&&e.by===p.id&&!e.res){e.game=1;e.t=this.time}return}
   case 'tunnel':{const x=a[2]|0,y=a[3]|0;if(!this.near(p,x,y,1)||(p.sk[3]|0)<10)return;const t=this.w.tile(x,y);if(t!==SC.TK.ROCK&&t!==SC.TK.LOWROCK&&!(t===SC.TK.SP&&this.w.solid(x,y)&&!this.w.poi(x,y))){this.msg(p.id,'Only rock gives way to your tunnelling.');return}
-   this.w.setDelta(x+','+y,'r');this.fx(x,y,'Crack!',3);const R=this.R;if(R()<.4)this.send(p.id,{it:[SC.pack(SC.mkItem(SC.speciesRoll(R,this.w.biome(x,y),'mineral'),{q:Math.floor(R()*100)}))],xp:[['geologist',3]]});else this.send(p.id,{xp:[['geologist',3]]});return}
+   this.w.setDelta(x+','+y,'r');this.fx(x,y,'Crack!',3);const R=this.R;if(R()<.4)this.send(p.id,{it:[SC.pack(SC.mkItem(SC.speciesRoll(R,this.w.biome(x,y),'mineral'),{q:Math.floor(R()*100)}))],xp:[['study',3]]});else this.send(p.id,{xp:[['study',3]]});return}
   case 'pitch':{const x=a[2]|0,y=a[3]|0,size=SC.clamp(a[4]|0,3,13)|1,hue=(a[5]|0)%360,light=SC.clamp(a[6]|0,0,100),cid=String(a[7]||'').slice(0,16),name=String(a[8]||'').replace(/\|/g,'').slice(0,16);const hh=(size-1)/2;
    if(!cid)return;for(let j=-hh;j<=hh;j++)for(let i=-hh;i<=hh;i++){const X=x+i,Y=y+j;const pp=this.w.poi(X,Y);const mo=this.monAt(X,Y);if(this.w.solid(X,Y)&&!(pp&&pp.k==='tent'&&pp.cid===cid)||(pp&&!(pp.k==='tent'&&pp.cid===cid)&&pp.k!=='dig')||(mo&&!mo.owner)||SC.dist(X,Y)<7){this.msg(p.id,'There isn\'t room to pitch your tent there.');return}}
    for(const t of [...this.w.tents.values()])if(t.cid===cid){this.w.setDelta(t.key,'-');(this.dels=this.dels||[]).push(t.key)}
@@ -140,11 +142,12 @@ class Host{
  kill(m,p){this.mons.delete(m.id);if(m.spawn)this.killed.set(m.spawn,this.time);const R=this.R;const lvl=m.lvl;
   const gold=Math.floor(lvl*2+R()*lvl*3);const it=[];const bi=this.w.biome(m.x,m.y);
   if(R()<.4+(p.sk[2]>=4?p.sk[2]*.02:0))it.push(SC.mkItem(SC.speciesRoll(R,bi,'fauna'),{q:Math.floor(R()*100),r:SC.rollRarity(R,SC.dist(m.x,m.y),0)}));
-  {const D=m.custom||SC.monDef(m.def)||{};if(['quad','bunyip','yeti','ape','pangolin','wolper','kappa'].includes(D.s)&&R()<.65){const hd=SC.mkItem('mat.hide',{q:Math.floor(R()*100)});hd.k=1+(R()<.35?1:0);it.push(hd)}}
+  {const D=m.custom||SC.monDef(m.def)||{};const tr=SC.tierAt(m.x,m.y,R);if(['quad','bunyip','yeti','ape','pangolin','wolper','kappa'].includes(D.s)&&R()<.65){const hd=SC.mkItem('mat.hide',{q:Math.floor(R()*100),tr});hd.k=1+(R()<.35?1:0);it.push(hd)}
+   if(['quad','bunyip','yeti','ape','pangolin','wolper','kappa','bird','serpent','lizard','lakeserp'].includes(D.s)){if(R()<.6)it.push(SC.mkItem('misc.meat',{k:1+(R()<.3?1:0)}));if(R()<.25)it.push(SC.mkItem('liq.blood',{q:Math.floor(R()*100),tr}))}}
   if(R()<.12||m.def>=1000)it.push(...SC.loot(R,m.x,m.y,bi,1,m.def>=1000?2:0));
   if(m.def>=1000&&R()<.6)it.push(SC.mkItem('rare.'+(m.def-1000-9),{q:Math.floor(R()*100)}));
   if(R()<.03){const D=m.custom||SC.monDef(m.def);const sc=SC.mkItem('misc.scroll');sc.t=SC.signText(SC.writeLore(R,{kind:'bestiary',realm:SC.BIOMES[bi].name,by:SC.pname(R),creature:D.n,lvl:m.lvl}),'a dead traveller');it.push(sc)}
-  this.send(p.id,{gold,it:it.map(SC.pack),xp:[['hunter',4+lvl*2]]});this.fx(m.x,m.y,`+${gold}G`,3)}
+  this.send(p.id,{gold,it:it.map(SC.pack),xp:[['hunter',4+lvl*2]]});this.fx(m.x,m.y,`+${gold} silver`,3)}
  spawnMon(def,x,y,lvl,spawn,custom){const D=custom||SC.monDef(def);const mhp=Math.round(D.hp*(1+lvl*.32));
   const m={id:this.monId++,def,x,y,hx:x,hy:y,hp:mhp,mhp,atk:Math.round(D.atk*(1+lvl*.24)),lvl,spd:D.spd,cd:this.R()*800,acd:0,spawn,custom,hit:0};this.mons.set(m.id,m);return m}
  blockedFor(m,x,y){if(this.w.solid(x,y))return true;if(SC.dist(x,y)<8)return true;if(this.monAt(x,y))return true;for(const p of this.players.values())if(p.x===x&&p.y===y)return true;return false}
@@ -169,9 +172,10 @@ class Host{
   for(const m of [...this.mons.values()]){if(m.bleed&&this.time>=m.bleed.next){if(this.time>m.bleed.until)m.bleed=null;else{m.bleed.next+=1000;const d=Math.max(1,Math.round(m.bleed.dps));m.hp-=d;this.fx(m.x,m.y,String(d),0);if(m.hp<=0){const k=this.players.get(m.bleed.by)||[...this.players.values()][0];if(k){this.kill(m,k);continue}}}}}
   for(const m of this.mons.values()){m.cd-=dt;m.acd-=dt;
    if(m.owner){this.petStep(m);continue}
-   let tgt=null,bd=99;for(const p of this.players.values()){if(p.dead||p.stealth||p.inTent||(p.bl&&m.lvl<=p.bl-5))continue;const d=Math.abs(p.x-m.x)+Math.abs(p.y-m.y);if(d<bd){bd=d;tgt=p}}
+   if(m.tame&&this.time-m.tame.t>45000)m.tame=null;
+   let tgt=null,bd=99;for(const p of this.players.values()){if(p.dead||p.stealth||p.inTent||(p.bl&&m.lvl<=p.bl-5)||(m.calm&&m.calm[p.id]>this.time))continue;const d=Math.abs(p.x-m.x)+Math.abs(p.y-m.y);if(d<bd){bd=d;tgt=p}}
    if(tgt&&bd===1){if(m.acd<=0){m.acd=1100;const dmg=Math.max(1,m.atk-Math.floor(tgt.arm/2)+Math.floor(this.R()*3)-1);this.send(tgt.id,{hp:-dmg,from:m.id});this.fx(tgt.x,tgt.y,String(dmg),1);if(tgt.th){m.hp-=tgt.th;this.fx(m.x,m.y,String(tgt.th),0);if(m.hp<=0){this.kill(m,tgt);continue}}}continue}
-   if(m.cd>0)continue;m.cd=m.spd*(0.8+this.R()*0.4);let mx=0,my=0;
+   if(m.cd>0)continue;m.cd=m.spd*(0.8+this.R()*0.4);if(m.tame&&this.time-m.tame.t<10000)continue;let mx=0,my=0;
    if(tgt&&bd<=6){const ax=tgt.x-m.x,ay=tgt.y-m.y;const o=Math.abs(ax)>Math.abs(ay)?[[Math.sign(ax),0],[0,Math.sign(ay)]]:[[0,Math.sign(ay)],[Math.sign(ax),0]];
     for(const [a,b] of o)if((a||b)&&!this.blockedFor(m,m.x+a,m.y+b)){mx=a;my=b;break}}
    else if(this.R()<.5){const d=(this.R()*4)|0,a=SC.DX[d],b=SC.DY[d];if(Math.abs(m.x+a-m.hx)<=7&&Math.abs(m.y+b-m.hy)<=7&&!this.blockedFor(m,m.x+a,m.y+b)){mx=a;my=b}}
@@ -181,19 +185,53 @@ class Host{
   this.ev=this.ev.filter(e=>now-e[3]<4000);
   if(this.fxl)this.fxl=this.fxl.filter(f=>now-f[4]<1200);
  }
- petStep(m){const o=this.players.get(m.owner);if(!o){this.mons.delete(m.id);return}m.hx=m.x;m.hy=m.y;const R=this.R;
+ petStep(m){const o=this.players.get(m.owner);if(!o){this.mons.delete(m.id);return}m.hx=m.x;m.hy=m.y;const R=this.R;if(SC.isNisse(m.def))return this.nisseStep(m,o);
   const dO=Math.max(Math.abs(o.x-m.x),Math.abs(o.y-m.y));if(dO>14||o.inTent){if(!o.inTent){for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]]){if(!this.w.solid(o.x+dx,o.y+dy)&&!this.monAt(o.x+dx,o.y+dy)){m.x=o.x+dx;m.y=o.y+dy;break}}}return}
   let tgt=null,bd=99;for(const e of this.mons.values()){if(e.owner)continue;const d=Math.abs(e.x-m.x)+Math.abs(e.y-m.y);if(d<bd&&Math.max(Math.abs(e.x-o.x),Math.abs(e.y-o.y))<=6){bd=d;tgt=e}}
   if(tgt&&bd===1){if(m.acd<=0){m.acd=1000;const dmg=Math.max(1,Math.round(m.atk*(0.85+R()*.3)));tgt.hp-=dmg;tgt.hit=this.time;this.fx(tgt.x,tgt.y,String(dmg),0);if(tgt.hp<=0)this.kill(tgt,o)}return}
   if(m.cd>0)return;m.cd=m.spd;const goal=tgt?[tgt.x,tgt.y]:dO>2?[o.x,o.y]:null;if(!goal)return;const ax=goal[0]-m.x,ay=goal[1]-m.y;
   const opts=Math.abs(ax)>Math.abs(ay)?[[Math.sign(ax),0],[0,Math.sign(ay)]]:[[0,Math.sign(ay)],[Math.sign(ax),0]];
   for(const [a,b] of opts)if((a||b)&&!this.w.solid(m.x+a,m.y+b)&&!this.monAt(m.x+a,m.y+b)&&!(o.x===m.x+a&&o.y===m.y+b)){m.x+=a;m.y+=b;break}}
+ // chopping yields (Ash, 19 Nov): a log every time, bark about half the time, twigs about a tenth; Heartsap from trees beside a Branch
+ chopYield(x,y,R){const tr=SC.tierAt(x,y,R),q=()=>Math.floor(R()*100);const out=[SC.mkItem('mat.wood',{q:q(),tr})];if(R()<.5)out.push(SC.mkItem('mat.bark',{q:q(),tr}));if(R()<.1)out.push(SC.mkItem('mat.twig',{q:q(),tr,k:1+(R()<.5?1:0)}));
+  let br=false;for(let j=-2;j<=2&&!br;j++)for(let i=-2;i<=2;i++)if(this.w.tile(x+i,y+j)===SC.TK.PATH){br=true;break}if(br&&R()<.3)out.push(SC.mkItem('mat.heartsap',{q:q(),tr}));return out}
+ // ---------- Nisse: seek a gatherable, spend 5 s collecting, bring it back ----------
+ // state: idle → seek (walk to a plant, ore vein or tree near you) → work (5 s) → back (carry it to you) → idle
+ nisseStep(m,o){const W=this.w,now=this.time;m.ns=m.ns||{st:'idle',skip:new Map()};const N=m.ns;
+  const dO=Math.max(Math.abs(o.x-m.x),Math.abs(o.y-m.y));
+  if(dO>20||o.inTent){if(!o.inTent){for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]])if(!W.solid(o.x+dx,o.y+dy)&&!this.monAt(o.x+dx,o.y+dy)){m.x=o.x+dx;m.y=o.y+dy;break}}if(N.st!=='back'){N.st='idle';N.tgt=null}return}
+  const claimed=k=>{for(const e of this.mons.values())if(e!==m&&e.ns&&e.ns.tgt&&e.ns.tgt.key===k)return true;return false};
+  const valid=t=>{if(t.k==='tree')return W.tile(t.x,t.y)===SC.TK.TREE;const po=W.poi(t.x,t.y);return !!(po&&po.k===t.k)};
+  if(N.st==='idle'){if(dO>2)return this.petWalk(m,o.x,o.y,o);if(!N.next||now>=N.next){N.next=now+1500;const t=this.nisseFind(m,o,claimed);if(t){N.tgt=t;N.st='seek';N.since=now;this.fx(m.x,m.y,'!',2)}}return}
+  if(N.st==='seek'){const t=N.tgt;if(!t||!valid(t)){N.st='idle';N.tgt=null;return}
+   if(Math.max(Math.abs(t.x-m.x),Math.abs(t.y-m.y))<=1){N.st='work';N.until=now+SC.NISSE_GATHER;this.fx(m.x,m.y,'…',2);return}
+   if(now-N.since>12000){N.skip.set(t.key,now+60000);N.st='idle';N.tgt=null;return}       // can't reach it: try something else
+   return this.petWalk(m,t.x,t.y,o)}
+  if(N.st==='work'){const t=N.tgt;if(!t||!valid(t)){N.st='idle';N.tgt=null;return}if(now<N.until)return;
+   N.load=this.nisseHarvest(t,m);N.st='back';N.tgt=null;return}
+  if(N.st==='back'){if(dO<=1){if(N.load&&N.load.length){const names=N.load.map(it=>SC.stats(it).name+(it.k>1?' ×'+it.k:'')).join(', ');
+     this.send(o.id,{it:N.load.map(SC.pack),xp:[['botanist',1]],msg:`${m.pname||'Your Nisse'} brings you ${names}.`});this.fx(m.x,m.y,'♦',3)}N.load=null;N.st='idle';N.next=now+800;return}
+   return this.petWalk(m,o.x,o.y,o)}}
+ nisseFind(m,o,claimed){const W=this.w,N=m.ns,r=SC.NISSE_RANGE,now=this.time;let best=null,bd=1e9;
+  const ok=k=>!(N.skip.get(k)>now)&&!claimed(k);
+  for(const po of W.nearbyPois(o.x,o.y,r)){if((po.k!=='col'&&po.k!=='ore')||!ok(po.key))continue;const d=Math.abs(po.x-m.x)+Math.abs(po.y-m.y);if(d<bd){bd=d;best={k:po.k,x:po.x,y:po.y,key:po.key}}}
+  if(!best||bd>6)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const x=o.x+i,y=o.y+j;if(W.tile(x,y)!==SC.TK.TREE)continue;const k=x+','+y;if(!ok(k))continue;const d=Math.abs(x-m.x)+Math.abs(y-m.y)+3;if(d<bd){bd=d;best={k:'tree',x,y,key:k}}}
+  return best}
+ nisseHarvest(t,m){const W=this.w,R=this.R,q=()=>Math.floor(R()*100);
+  if(t.k==='tree')return this.chopYield(t.x,t.y,R);
+  const po=W.poi(t.x,t.y);if(!po)return [];
+  if(po.k==='col'){W.setDelta(po.key,'t');const B=SC.ITEMS[po.id];const it=SC.mkItem(po.id,{r:Math.min(6,Math.max(B.rar|0,SC.rollRarity(R,SC.dist(t.x,t.y),0))),q:q(),tr:SC.tierAt(t.x,t.y,R)});const out=[it];if(B.cat==='flora'&&R()<.4)out.push(SC.mkItem('mat.fibre',{q:q(),tr:it.tr}));return out}
+  if(po.k==='ore'){W.setDelta(po.key,'m');return [SC.mkItem('ore.'+po.tier,{k:1+Math.floor(R()*2),q:q()})]}
+  return []}
+ petWalk(m,gx,gy,o){if(m.cd>0)return;m.cd=m.spd;const ax=gx-m.x,ay=gy-m.y;if(!ax&&!ay)return;
+  const sx=Math.sign(ax),sy=Math.sign(ay);const opts=Math.abs(ax)>Math.abs(ay)?[[sx,0],[0,sy],[0,sy||1],[0,-(sy||1)]]:[[0,sy],[sx,0],[sx||1,0],[-(sx||1),0]];
+  for(const [a,b] of opts)if((a||b)&&!(gx===m.x+a&&gy===m.y+b&&this.w.solid(gx,gy))&&!this.w.solid(m.x+a,m.y+b)&&!this.monAt(m.x+a,m.y+b)&&!(o.x===m.x+a&&o.y===m.y+b)){m.x+=a;m.y+=b;return}}
  fx(x,y,text,c){(this.fxl||(this.fxl=[])).push([this.evId++,x,y,text,this.time,c])}
  // ---------- encounters ----------
  traitsOf(po){const t={};if(!po.desc)return t;for(const di of po.desc)for(const tr of SC.DESCRIPTORS[di].t)t[tr]=(t[tr]||0)+1;return t}
- skillFor(r,po){if(r.sk==='study')return po.t==='cre'?'hunter':po.t==='str'?'geologist':'crafting';if(r.sk==='inspect')return po.t==='str'?'geologist':'crafting';return r.sk||null}
- chance(r,po,p,tr){let c=r.b;for(const k in r.aff)if(tr[k])c+=r.aff[k]*tr[k];const sk=this.skillFor(r,po);const lv=sk?(p.sk[SC.SKI[sk]]|0):0;c+=lv*.07;
-  c-=Math.max(0,po.lvl-1)*.012;c+=p.sk.reduce((a,b)=>a+b,0)*.004;if(po.disp==='friendly')c+=.1;if(po.disp==='hostile')c-=.08;
+ skillFor(r,po){return r.sk||null}
+ chance(r,po,p,tr){let c=r.b;for(const k in r.aff)if(tr[k])c+=r.aff[k]*tr[k];const sk=this.skillFor(r,po);const lv=sk?SC.skLv(p.sk[SC.SKI[sk]]|0):0;c+=lv*SC.SKBONUS;
+  c-=Math.max(0,po.lvl-1)*.012;c+=p.sk.reduce((a,b)=>a+SC.skLv(b),0)*.004;if(po.disp==='friendly')c+=.1;if(po.disp==='hostile')c-=.08;
   if(r.k==='duel')c+=SC.clamp((p.atk-po.lvl*4)/60,-.2,.2);if(r.k==='attack')c+=SC.clamp((p.atk-po.lvl*3)/50,-.2,.25);
   return SC.clamp(c,.05,.95)}
  digHint(x,y){for(const q of this.w.nearbyPois(x,y,40))if(q.k==='dig'&&!this.w.deltas.get(q.key))return [q.x,q.y];return null}
@@ -223,7 +261,7 @@ class Host{
   this.enc.set(e.id,e)}
  choose(p,id,k,res){const e=this.enc.get(id);if(!e||e.by!==p.id||e.res)return;const o=e.opts.find(o=>o[0]===k);if(!o)return;const r=SC.RESPONSES[SC.RESI[k]];const po=e.po;const R=this.R;
   const g={xp:[]};
-  if(r.k==='bribe'||r.k==='trade'){const cost=r.k==='bribe'?po.lvl*4+5:po.lvl*6+10;if(p.gold<cost){e.res='You don\'t have enough gold.';e.ok=-1;e.rt=this.time;return}g.gold=-cost}
+  if(r.k==='bribe'||r.k==='trade'){const cost=r.k==='bribe'?po.lvl*4+5:po.lvl*6+10;if(p.gold<cost){e.res='You don\'t have enough silver.';e.ok=-1;e.rt=this.time;return}g.gold=-cost}
   if(r.cost==='mp')g.mp=-6;
   const isGame=!!r.game;res=+res||0;if(isGame&&!e.game)return;
   const win=isGame?res===1:R()*100<o[2];let fx=(win?r.win:r.lose).slice();if(isGame&&res===0)fx=[];const K0=po.kind>=0?SC.NPCKINDS[po.kind]:null;

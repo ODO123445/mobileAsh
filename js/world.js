@@ -4,9 +4,9 @@
 const SC=globalThis.SC;
 const TK=SC.TK={G:0,G2:1,DET:2,PATH:3,WATER:4,DEEP:5,TREE:6,ROCK:7,SP:8,SHORE:9,HOLE:10,FLOOR:11,LOWROCK:12};
 const CH=SC.CH;
-SC.pack=function(it){if(!it)return 0;const a=[it.b,it.k|0||1,it.r|0,it.q|0,it.m|0,it.g||0,it.c||0,it.cl?1:0,it.n||0,it.e||0,it.h===undefined?0:[it.h,Math.round((it.hs||.55)*100)],it.g2||0,typeof it.t==='string'?it.t.slice(0,(SC.TEXTMAX||20000)*1.6+200):0];while(a.length>4&&!a[a.length-1]&&a[a.length-1]!=='')a.pop();return a};
+SC.pack=function(it){if(!it)return 0;const a=[it.b,it.k|0||1,it.r|0,it.q|0,it.m|0,it.g||0,it.c||0,it.cl?1:0,it.n||0,it.e||0,it.h===undefined?0:[it.h,Math.round((it.hs||.55)*100)],it.g2||0,typeof it.t==='string'?it.t.slice(0,(SC.TEXTMAX||20000)*1.6+200):0,it.tr==null?0:it.tr+1,it.x?JSON.stringify(it.x).slice(0,1800):0];while(a.length>4&&!a[a.length-1]&&a[a.length-1]!=='')a.pop();return a};
 SC.unpack=function(a){if(!a||!Array.isArray(a))return null;const it={b:String(a[0]),k:Math.max(1,a[1]|0),r:SC.clamp(a[2]|0,0,6),q:SC.clamp(a[3]|0,0,99)};
- if(a[4])it.m=SC.clamp(a[4]|0,1,7);if(a[5])it.g=String(a[5]);if(a[6])it.c=String(a[6]).slice(0,20);if(a[7])it.cl=true;if(a[8])it.n=String(a[8]).slice(0,30);if(Array.isArray(a[9]))it.e=[a[9][0]%9,a[9][1]%9];if(Array.isArray(a[10])){it.h=(a[10][0]|0)%360;it.hs=SC.clamp((a[10][1]|0)/100,.1,1)}if(a[11])it.g2=String(a[11]);if(typeof a[12]==='string')it.t=a[12].slice(0,(SC.TEXTMAX||20000)*1.6+200);
+ if(a[4])it.m=SC.clamp(a[4]|0,1,SC.MAXMETAL||10);if(a[5])it.g=String(a[5]);if(a[6])it.c=String(a[6]).slice(0,20);if(a[7])it.cl=true;if(a[8])it.n=String(a[8]).slice(0,30);if(Array.isArray(a[9]))it.e=[a[9][0]%10,a[9][1]%10];if(Array.isArray(a[10])){it.h=(a[10][0]|0)%360;it.hs=SC.clamp((a[10][1]|0)/100,.1,1)}if(a[11])it.g2=String(a[11]);if(typeof a[12]==='string')it.t=a[12].slice(0,(SC.TEXTMAX||20000)*1.6+200);if(a[13])it.tr=SC.clamp((a[13]|0)-1,0,21);if(typeof a[14]==='string'){try{const x=JSON.parse(a[14]);if(x&&typeof x==='object')it.x=x}catch(e){}}
  return SC.ITEMS[it.b]?it:null};
 
 class World{
@@ -20,7 +20,7 @@ class World{
  cellBiome(cx,cy){const k=cx+':'+cy;let v=this.cells.get(k);if(v!==undefined)return v;
   const C=96,px=(cx+SC.h2(cx,cy,this.seed^11))*C,py=(cy+SC.h2(cx,cy,this.seed^12))*C,d=SC.dist(px,py);
   const R=SC.rng(SC.hseed(this.seed,'cell',cx,cy));
-  if(d<120)v=0;else{const tier=d<280?1:d<520?2:d<800?3:4;
+  const band=SC.bandOfRing(SC.ringAtDist(d));if(band===0&&d<120)v=0;else{const tier=Math.max(1,band);
    v=SC.wpick(R,SC.BIOMES.map((b,i)=>i),i=>{const b=SC.BIOMES[i];
     if(i===0)return tier===1?.6:.12;
     if(b.hybrid)return b.tier<=tier+1?(tier===1?.25:tier===2?.5:.7):0;

@@ -8,3 +8,4 @@
 6,Rot,#9aa040,stealth=45
 7,Blood,#b3261e,hp=22; mp=-4
 8,Storm,#d8ccff,xp=0.5; buff=90
+9,Spirit,#4cd07a,hp=12; arm=2; buff=60

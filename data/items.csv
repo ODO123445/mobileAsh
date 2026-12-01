@@ -1,90 +1,90 @@
 ﻿id,name,category,icon,rarity,gold_value,slot,weapon_type,effects,element_effect_ids,magic_bonus,gem_adjective,biome_key,biome_name,latin_name,identify_skill,identify_level,stacks,readable,colour_1,colour_2,name_source,description
-gem.ruby,Ruby,gem,gem,Uncommon,20,,,atk=3,,,Emberheart,,,,geologist,0,yes,no,#e02840,#ff6e86,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
-gem.sapphire,Sapphire,gem,gem,Uncommon,26,,,mp=8,,,Deepwater,,,,geologist,0,yes,no,#2850e0,#6e96ff,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
-gem.emerald,Emerald,gem,gem,Uncommon,32,,,hp=10,,,Greenlife,,,,geologist,0,yes,no,#20b050,#66f696,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
-gem.amethyst,Amethyst,gem,gem,Uncommon,38,,,magic=4,,,Spellbound,,,,geologist,0,yes,no,#9040d0,#d686ff,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
-gem.topaz,Topaz,gem,gem,Uncommon,44,,,find=1,,,Fortune,,,,geologist,1,yes,no,#f0b020,#fff666,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
-gem.onyx,Onyx,gem,gem,Rare,50,,,arm=3,,,Nightguard,,,,geologist,1,yes,no,#202028,#66666e,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
-gem.garnet,Garnet,gem,gem,Rare,56,,,atk=2; hp=4,,,Bloodbright,,,,geologist,1,yes,no,#a01830,#e65e76,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
-gem.opal,Opal,gem,gem,Rare,62,,,find=2,,,Dreamshard,,,,geologist,1,yes,no,#e8e0f0,#ffffff,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
-gem.jade,Jade,gem,gem,Rare,68,,,hp=6; arm=1,,,Jadeward,,,,geologist,2,yes,no,#40a070,#86e6b6,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
-gem.moonstone,Moonstone,gem,gem,Rare,74,,,mp=6; magic=2,,,Moonlit,,,,geologist,2,yes,no,#c8d8f0,#ffffff,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
-gem.sunstone,Sunstone,gem,gem,Epic,80,,,light=3; atk=1,,,Sunforged,,,,geologist,2,yes,no,#ff9030,#ffd676,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
-gem.bloodstone,Bloodstone,gem,gem,Epic,86,,,atk=4,,,Bloodsworn,,,,geologist,2,yes,no,#602020,#a66666,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
-gem.aquamarine,Aquamarine,gem,gem,Epic,92,,,mp=10,,,Tidebound,,,,geologist,3,yes,no,#60d0e0,#a6ffff,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
-gem.obsidian,Obsidian,gem,gem,Epic,98,,,atk=3; arm=1,,,Voidedge,,,,geologist,3,yes,no,#302838,#766e7e,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
-gem.pearl,Pearl,gem,gem,Epic,104,,,arm=2; hp=6,,,Pearlward,,,,geologist,3,yes,no,#f0ece0,#ffffff,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
-gem.diamond,Diamond,gem,gem,Legendary,110,,,atk=3; arm=3; mp=4; hp=6,,,Starborn,,,,geologist,3,yes,no,#e8f8ff,#ffffff,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
-rare.0,Huldra Dew,rare,crystal,Legendary,80,,,find=4; arm=4; magic=4,Bone; Rot,,Huldra-bound,hy0,Birchwood,,geologist,2,yes,no,#3e9c94,#026058,fixed,"Found only in Birchwood. Socket it into gear, or brew with it."
-rare.1,Whale Ivory,rare,crystal,Legendary,84,,,magic=5; find=2; hp=3,Bone; Tide,,Whale-bound,hy1,Fjord Shallows,,geologist,3,yes,no,#ede6d6,#b1aa9a,fixed,"Found only in Fjord Shallows. Socket it into gear, or brew with it."
-rare.2,Resin Amber,rare,crystal,Legendary,88,,,atk=9,Stone; Frost,,Resin-bound,hy2,Pinewood,,geologist,4,yes,no,#fe7b29,#c23f00,fixed,"Found only in Pinewood. Socket it into gear, or brew with it."
-rare.3,Wisplight,rare,crystal,Legendary,92,,,hp=5; magic=3; find=3,Tide; Blood,,Wisplight-bound,hy3,Moss Bog,,geologist,5,yes,no,#9b6bd6,#5f2f9a,fixed,"Found only in Moss Bog. Socket it into gear, or brew with it."
-rare.4,Rune Bark,rare,crystal,Legendary,96,,,find=7; atk=3,Rot; Blood,,Rune-bound,hy4,Myrkviðr,,geologist,2,yes,no,#c7b6e8,#8b7aac,fixed,"Found only in Myrkviðr. Socket it into gear, or brew with it."
-rare.5,Chalk Flint,rare,crystal,Legendary,100,,,light=2; hp=9,Bone; Ember,,Chalk-bound,hy5,Ochre Downs,,geologist,3,yes,no,#efeae0,#b3aea4,fixed,"Found only in Ochre Downs. Socket it into gear, or brew with it."
-rare.6,Calcite,rare,crystal,Legendary,104,,,arm=5; hp=4; magic=5,Stone; Tide,,Calcite-bound,hy6,Greyfell,,geologist,4,yes,no,#9fe6f0,#63aab4,fixed,"Found only in Greyfell. Socket it into gear, or brew with it."
-rare.7,Dust Spore,rare,crystal,Legendary,108,,,magic=4; hp=5; arm=2,Rot; Ember,,Dust-bound,hy7,Spore Barrens,,geologist,5,yes,no,#3f8c8a,#03504e,fixed,"Found only in Spore Barrens. Socket it into gear, or brew with it."
-rare.8,Dvergr Gilt,rare,crystal,Legendary,112,,,magic=3; atk=5; light=4,Stone; Blood,,Dvergr-bound,hy8,Dvergr Holds,,geologist,2,yes,no,#f2b544,#b67908,fixed,"Found only in Dvergr Holds. Socket it into gear, or brew with it."
-rare.9,Lantern Spore,rare,crystal,Legendary,116,,,magic=3; arm=3; light=4,Rot; Gandr,,Lantern-bound,hy9,Glimmerwood,,geologist,3,yes,no,#d660b8,#9a247c,fixed,"Found only in Glimmerwood. Socket it into gear, or brew with it."
-rare.10,Rán's Salt,rare,crystal,Legendary,120,,,hp=2; light=4; magic=4,Ember; Tide,,Rán's-bound,hy10,Salt Flats,,geologist,4,yes,no,#ff9a6a,#c35e2e,fixed,"Found only in Salt Flats. Socket it into gear, or brew with it."
-rare.11,Eitr,rare,crystal,Legendary,124,,,mp=6; magic=4,Frost; Blood,,Eitr-bound,hy11,Nifl Rime Wastes,,geologist,5,yes,no,#a9e4ea,#6da8ae,fixed,"Found only in Nifl Rime Wastes. Socket it into gear, or brew with it."
-rare.12,Fire-glass,rare,crystal,Legendary,128,,,magic=2; atk=9,Ember; Stone,,Fire-glass-bound,hy12,Surtsfell,,geologist,2,yes,no,#e8641e,#ac2800,fixed,"Found only in Surtsfell. Socket it into gear, or brew with it."
-rare.13,Wisdom Pearl,rare,crystal,Legendary,132,,,magic=2; hp=4; find=3,Gandr; Tide,,Wisdom-bound,hy13,Mímir's Mere,,geologist,3,yes,no,#c9a24a,#8d660e,fixed,"Found only in Mímir's Mere. Socket it into gear, or brew with it."
-rare.14,Honeydew,rare,crystal,Legendary,136,,,arm=6; magic=2,Gandr; Storm,,Honeydew-bound,hy14,Canopy Crown,,geologist,4,yes,no,#f2c14e,#b68512,fixed,"Found only in Canopy Crown. Socket it into gear, or brew with it."
-rare.15,Heartsap,rare,crystal,Legendary,140,,,hp=2; arm=2; atk=3,Rot; Stone,,Heartsap-bound,hy15,Rootdark,,geologist,5,yes,no,#54d923,#189d00,fixed,"Found only in Rootdark. Socket it into gear, or brew with it."
-rare.16,Rune Geode,rare,crystal,Legendary,144,,,hp=3; magic=8,Gandr; Blood,,Rune-bound,hy16,Svartalf Deeps,,geologist,2,yes,no,#8a7aff,#4e3ec3,fixed,"Found only in Svartalf Deeps. Socket it into gear, or brew with it."
-rare.17,Wisp Ember,rare,crystal,Legendary,148,,,arm=6; mp=5,Tide; Rot,,Wisp-bound,hy17,Wisp Hollow,,geologist,3,yes,no,#b88cf0,#7c50b4,fixed,"Found only in Wisp Hollow. Socket it into gear, or brew with it."
-rare.18,Raven Rune,rare,crystal,Legendary,152,,,mp=9; light=5,Blood; Storm,,Raven-bound,hy18,Hanging Tree,,geologist,4,yes,no,#e8e0d0,#aca494,fixed,"Found only in Hanging Tree. Socket it into gear, or brew with it."
-rare.19,Geyser Pearl,rare,crystal,Legendary,156,,,light=3; atk=4; find=3,Frost; Ember,,Geyser-bound,hy19,Frost Geyser,,geologist,5,yes,no,#d98b3a,#9d4f00,fixed,"Found only in Frost Geyser. Socket it into gear, or brew with it."
-rare.20,Liquid Light,rare,crystal,Legendary,160,,,mp=2; light=4; magic=3,Gandr; Bone,,Liquid-bound,hy20,Sunwell,,geologist,2,yes,no,#f2d16b,#b6952f,fixed,"Found only in Sunwell. Socket it into gear, or brew with it."
-rare.21,Fulgurite,rare,crystal,Legendary,164,,,atk=2; find=4; magic=4,Storm; Ember,,Fulgurite-bound,hy21,Fulgurite Field,,geologist,3,yes,no,#d8ccff,#9c90c3,fixed,"Found only in Fulgurite Field. Socket it into gear, or brew with it."
-rare.22,Verdigris,rare,crystal,Legendary,168,,,hp=10,Blood; Ember,,Verdigris-bound,hy22,Verdigris Seep,,geologist,4,yes,no,#4f9a8a,#135e4e,fixed,"Found only in Verdigris Seep. Socket it into gear, or brew with it."
-rare.23,Glowcap Spore,rare,crystal,Legendary,172,,,find=8; atk=3,Frost; Rot,,Glowcap-bound,hy23,Glowcap Grotto,,geologist,5,yes,no,#5fe0d0,#23a494,fixed,"Found only in Glowcap Grotto. Socket it into gear, or brew with it."
-ore.1,Bronze Ore,ore,ore,Common,3,,,,,,,,,,,,yes,no,#c8803a,#5a5048,fixed,Raw Bronze ore. Drop one onto another to smelt an ingot (Crafting 0).
-ing.1,Bronze Ingot,ingot,ingot,Common,8,,,,,,,,,,,,yes,no,#c8803a,#f0b070,fixed,A bar of Bronze. Drop it onto a pattern to forge (Crafting 0).
-ore.2,Iron Ore,ore,ore,Common,12,,,,,,,,,,,,yes,no,#8a8f98,#5a5048,fixed,Raw Iron ore. Drop one onto another to smelt an ingot (Crafting 1).
-ing.2,Iron Ingot,ingot,ingot,Common,32,,,,,,,,,,,,yes,no,#8a8f98,#c0c4cc,fixed,A bar of Iron. Drop it onto a pattern to forge (Crafting 1).
-ore.3,Steel Ore,ore,ore,Uncommon,27,,,,,,,,,,,,yes,no,#b8c4d0,#5a5048,fixed,Raw Steel ore. Drop one onto another to smelt an ingot (Crafting 2).
-ing.3,Steel Ingot,ingot,ingot,Uncommon,72,,,,,,,,,,,,yes,no,#b8c4d0,#eef4fa,fixed,A bar of Steel. Drop it onto a pattern to forge (Crafting 2).
-ore.4,Titanium Ore,ore,ore,Rare,48,,,,,,,,,,,,yes,no,#c8d0e0,#5a5048,fixed,Raw Titanium ore. Drop one onto another to smelt an ingot (Crafting 3).
-ing.4,Titanium Ingot,ingot,ingot,Rare,128,,,,,,,,,,,,yes,no,#c8d0e0,#ffffff,fixed,A bar of Titanium. Drop it onto a pattern to forge (Crafting 3).
-ore.5,Vibranium Ore,ore,ore,Epic,75,,,,,,,,,,,,yes,no,#6a6ad8,#5a5048,fixed,Raw Vibranium ore. Drop one onto another to smelt an ingot (Crafting 4).
-ing.5,Vibranium Ingot,ingot,ingot,Epic,200,,,,,,,,,,,,yes,no,#6a6ad8,#b8b8ff,fixed,A bar of Vibranium. Drop it onto a pattern to forge (Crafting 4).
-ore.6,Adamantium Ore,ore,ore,Legendary,108,,,,,,,,,,,,yes,no,#a8b8a0,#5a5048,fixed,Raw Adamantium ore. Drop one onto another to smelt an ingot (Crafting 5).
-ing.6,Adamantium Ingot,ingot,ingot,Legendary,288,,,,,,,,,,,,yes,no,#a8b8a0,#e8f0d8,fixed,A bar of Adamantium. Drop it onto a pattern to forge (Crafting 5).
-ore.7,Odonaterium Ore,ore,ore,Mythic,147,,,,,,,,,,,,yes,no,#58e0d0,#5a5048,fixed,Raw Crystal Reticulated Odonaterium ore. Drop one onto another to smelt an ingot (Crafting 6).
-ing.7,Odonaterium Ingot,ingot,ingot,Mythic,392,,,,,,,,,,,,yes,no,#58e0d0,#e0fff8,fixed,A bar of Crystal Reticulated Odonaterium. Drop it onto a pattern to forge (Crafting 6).
+gem.ruby,Ruby,gem,gem,Uncommon,20,,,atk=3,,,Emberheart,,,,study,0,yes,no,#e02840,#ff6e86,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
+gem.sapphire,Sapphire,gem,gem,Uncommon,26,,,mp=8,,,Deepwater,,,,study,0,yes,no,#2850e0,#6e96ff,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
+gem.emerald,Emerald,gem,gem,Uncommon,32,,,hp=10,,,Greenlife,,,,study,0,yes,no,#20b050,#66f696,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
+gem.amethyst,Amethyst,gem,gem,Uncommon,38,,,magic=4,,,Spellbound,,,,study,0,yes,no,#9040d0,#d686ff,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
+gem.topaz,Topaz,gem,gem,Uncommon,44,,,find=1,,,Fortune,,,,study,1,yes,no,#f0b020,#fff666,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
+gem.onyx,Onyx,gem,gem,Rare,50,,,arm=3,,,Nightguard,,,,study,1,yes,no,#202028,#66666e,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
+gem.garnet,Garnet,gem,gem,Rare,56,,,atk=2; hp=4,,,Bloodbright,,,,study,1,yes,no,#a01830,#e65e76,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
+gem.opal,Opal,gem,gem,Rare,62,,,find=2,,,Dreamshard,,,,study,1,yes,no,#e8e0f0,#ffffff,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
+gem.jade,Jade,gem,gem,Rare,68,,,hp=6; arm=1,,,Jadeward,,,,study,2,yes,no,#40a070,#86e6b6,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
+gem.moonstone,Moonstone,gem,gem,Rare,74,,,mp=6; magic=2,,,Moonlit,,,,study,2,yes,no,#c8d8f0,#ffffff,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
+gem.sunstone,Sunstone,gem,gem,Epic,80,,,light=3; atk=1,,,Sunforged,,,,study,2,yes,no,#ff9030,#ffd676,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
+gem.bloodstone,Bloodstone,gem,gem,Epic,86,,,atk=4,,,Bloodsworn,,,,study,2,yes,no,#602020,#a66666,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
+gem.aquamarine,Aquamarine,gem,gem,Epic,92,,,mp=10,,,Tidebound,,,,study,3,yes,no,#60d0e0,#a6ffff,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
+gem.obsidian,Obsidian,gem,gem,Epic,98,,,atk=3; arm=1,,,Voidedge,,,,study,3,yes,no,#302838,#766e7e,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
+gem.pearl,Pearl,gem,gem,Epic,104,,,arm=2; hp=6,,,Pearlward,,,,study,3,yes,no,#f0ece0,#ffffff,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
+gem.diamond,Diamond,gem,gem,Legendary,110,,,atk=3; arm=3; mp=4; hp=6,,,Starborn,,,,study,3,yes,no,#e8f8ff,#ffffff,fixed,A cut gem. Hold it over a weapon or armour piece to set it.
+rare.0,Huldra Dew,rare,crystal,Legendary,80,,,find=4; arm=4; magic=4,Bone; Rot,,Huldra-bound,hy0,Birchwood,,study,2,yes,no,#3e9c94,#026058,fixed,"Found only in Birchwood. Socket it into gear, or brew with it."
+rare.1,Whale Ivory,rare,crystal,Legendary,84,,,magic=5; find=2; hp=3,Bone; Tide,,Whale-bound,hy1,Fjord Shallows,,study,3,yes,no,#ede6d6,#b1aa9a,fixed,"Found only in Fjord Shallows. Socket it into gear, or brew with it."
+rare.2,Resin Amber,rare,crystal,Legendary,88,,,atk=9,Stone; Frost,,Resin-bound,hy2,Pinewood,,study,4,yes,no,#fe7b29,#c23f00,fixed,"Found only in Pinewood. Socket it into gear, or brew with it."
+rare.3,Wisplight,rare,crystal,Legendary,92,,,hp=5; magic=3; find=3,Tide; Blood,,Wisplight-bound,hy3,Moss Bog,,study,5,yes,no,#9b6bd6,#5f2f9a,fixed,"Found only in Moss Bog. Socket it into gear, or brew with it."
+rare.4,Rune Bark,rare,crystal,Legendary,96,,,find=7; atk=3,Rot; Blood,,Rune-bound,hy4,Myrkviðr,,study,2,yes,no,#c7b6e8,#8b7aac,fixed,"Found only in Myrkviðr. Socket it into gear, or brew with it."
+rare.5,Chalk Flint,rare,crystal,Legendary,100,,,light=2; hp=9,Bone; Ember,,Chalk-bound,hy5,Ochre Downs,,study,3,yes,no,#efeae0,#b3aea4,fixed,"Found only in Ochre Downs. Socket it into gear, or brew with it."
+rare.6,Calcite,rare,crystal,Legendary,104,,,arm=5; hp=4; magic=5,Stone; Tide,,Calcite-bound,hy6,Greyfell,,study,4,yes,no,#9fe6f0,#63aab4,fixed,"Found only in Greyfell. Socket it into gear, or brew with it."
+rare.7,Dust Spore,rare,crystal,Legendary,108,,,magic=4; hp=5; arm=2,Rot; Ember,,Dust-bound,hy7,Spore Barrens,,study,5,yes,no,#3f8c8a,#03504e,fixed,"Found only in Spore Barrens. Socket it into gear, or brew with it."
+rare.8,Dvergr Gilt,rare,crystal,Legendary,112,,,magic=3; atk=5; light=4,Stone; Blood,,Dvergr-bound,hy8,Dvergr Holds,,study,2,yes,no,#f2b544,#b67908,fixed,"Found only in Dvergr Holds. Socket it into gear, or brew with it."
+rare.9,Lantern Spore,rare,crystal,Legendary,116,,,magic=3; arm=3; light=4,Rot; Gandr,,Lantern-bound,hy9,Glimmerwood,,study,3,yes,no,#d660b8,#9a247c,fixed,"Found only in Glimmerwood. Socket it into gear, or brew with it."
+rare.10,Rán's Salt,rare,crystal,Legendary,120,,,hp=2; light=4; magic=4,Ember; Tide,,Rán's-bound,hy10,Salt Flats,,study,4,yes,no,#ff9a6a,#c35e2e,fixed,"Found only in Salt Flats. Socket it into gear, or brew with it."
+rare.11,Eitr,rare,crystal,Legendary,124,,,mp=6; magic=4,Frost; Blood,,Eitr-bound,hy11,Nifl Rime Wastes,,study,5,yes,no,#a9e4ea,#6da8ae,fixed,"Found only in Nifl Rime Wastes. Socket it into gear, or brew with it."
+rare.12,Fire-glass,rare,crystal,Legendary,128,,,magic=2; atk=9,Ember; Stone,,Fire-glass-bound,hy12,Surtsfell,,study,2,yes,no,#e8641e,#ac2800,fixed,"Found only in Surtsfell. Socket it into gear, or brew with it."
+rare.13,Wisdom Pearl,rare,crystal,Legendary,132,,,magic=2; hp=4; find=3,Gandr; Tide,,Wisdom-bound,hy13,Mímir's Mere,,study,3,yes,no,#c9a24a,#8d660e,fixed,"Found only in Mímir's Mere. Socket it into gear, or brew with it."
+rare.14,Honeydew,rare,crystal,Legendary,136,,,arm=6; magic=2,Gandr; Storm,,Honeydew-bound,hy14,Canopy Crown,,study,4,yes,no,#f2c14e,#b68512,fixed,"Found only in Canopy Crown. Socket it into gear, or brew with it."
+rare.15,Heartsap,rare,crystal,Legendary,140,,,hp=2; arm=2; atk=3,Rot; Stone,,Heartsap-bound,hy15,Rootdark,,study,5,yes,no,#54d923,#189d00,fixed,"Found only in Rootdark. Socket it into gear, or brew with it."
+rare.16,Rune Geode,rare,crystal,Legendary,144,,,hp=3; magic=8,Gandr; Blood,,Rune-bound,hy16,Svartalf Deeps,,study,2,yes,no,#8a7aff,#4e3ec3,fixed,"Found only in Svartalf Deeps. Socket it into gear, or brew with it."
+rare.17,Wisp Ember,rare,crystal,Legendary,148,,,arm=6; mp=5,Tide; Rot,,Wisp-bound,hy17,Wisp Hollow,,study,3,yes,no,#b88cf0,#7c50b4,fixed,"Found only in Wisp Hollow. Socket it into gear, or brew with it."
+rare.18,Raven Rune,rare,crystal,Legendary,152,,,mp=9; light=5,Blood; Storm,,Raven-bound,hy18,Hanging Tree,,study,4,yes,no,#e8e0d0,#aca494,fixed,"Found only in Hanging Tree. Socket it into gear, or brew with it."
+rare.19,Geyser Pearl,rare,crystal,Legendary,156,,,light=3; atk=4; find=3,Frost; Ember,,Geyser-bound,hy19,Frost Geyser,,study,5,yes,no,#d98b3a,#9d4f00,fixed,"Found only in Frost Geyser. Socket it into gear, or brew with it."
+rare.20,Liquid Light,rare,crystal,Legendary,160,,,mp=2; light=4; magic=3,Gandr; Bone,,Liquid-bound,hy20,Sunwell,,study,2,yes,no,#f2d16b,#b6952f,fixed,"Found only in Sunwell. Socket it into gear, or brew with it."
+rare.21,Fulgurite,rare,crystal,Legendary,164,,,atk=2; find=4; magic=4,Storm; Ember,,Fulgurite-bound,hy21,Fulgurite Field,,study,3,yes,no,#d8ccff,#9c90c3,fixed,"Found only in Fulgurite Field. Socket it into gear, or brew with it."
+rare.22,Verdigris,rare,crystal,Legendary,168,,,hp=10,Blood; Ember,,Verdigris-bound,hy22,Verdigris Seep,,study,4,yes,no,#4f9a8a,#135e4e,fixed,"Found only in Verdigris Seep. Socket it into gear, or brew with it."
+rare.23,Glowcap Spore,rare,crystal,Legendary,172,,,find=8; atk=3,Frost; Rot,,Glowcap-bound,hy23,Glowcap Grotto,,study,5,yes,no,#5fe0d0,#23a494,fixed,"Found only in Glowcap Grotto. Socket it into gear, or brew with it."
+ore.1,Common Iron Ore,ore,ore,Common,3,,,,,,,,,,,,yes,no,#8a8478,#5a5048,fixed,"Raw Common Iron ore. Drop it onto Wood or Twigs to smelt an ingot, or use it in the Crafting window (K)."
+ing.1,Common Iron Ingot,ingot,ingot,Common,8,,,,,,,,,,,,yes,no,#8a8478,#c0b8a8,fixed,A bar of Common Iron. Use it in the Crafting window (K).
+ore.2,Fine Iron Ore,ore,ore,Common,12,,,,,,,,,,,,yes,no,#8a8f98,#5a5048,fixed,"Raw Fine Iron ore. Drop it onto Wood or Twigs to smelt an ingot, or use it in the Crafting window (K)."
+ing.2,Fine Iron Ingot,ingot,ingot,Common,32,,,,,,,,,,,,yes,no,#8a8f98,#c8ccd4,fixed,A bar of Fine Iron. Use it in the Crafting window (K).
+ore.3,Notable Iron Ore,ore,ore,Uncommon,27,,,,,,,,,,,,yes,no,#9aa4b0,#5a5048,fixed,"Raw Notable Iron ore. Drop it onto Wood or Twigs to smelt an ingot, or use it in the Crafting window (K)."
+ing.3,Notable Iron Ingot,ingot,ingot,Uncommon,72,,,,,,,,,,,,yes,no,#9aa4b0,#dde4ec,fixed,A bar of Notable Iron. Use it in the Crafting window (K).
+ore.4,Greater Iron Ore,ore,ore,Rare,48,,,,,,,,,,,,yes,no,#a8b4c4,#5a5048,fixed,"Raw Greater Iron ore. Drop it onto Wood or Twigs to smelt an ingot, or use it in the Crafting window (K)."
+ing.4,Greater Iron Ingot,ingot,ingot,Rare,128,,,,,,,,,,,,yes,no,#a8b4c4,#eef4fa,fixed,A bar of Greater Iron. Use it in the Crafting window (K).
+ore.5,Major Iron Ore,ore,ore,Epic,75,,,,,,,,,,,,yes,no,#7a86a8,#5a5048,fixed,"Raw Major Iron ore. Drop it onto Wood or Twigs to smelt an ingot, or use it in the Crafting window (K)."
+ing.5,Major Iron Ingot,ingot,ingot,Epic,200,,,,,,,,,,,,yes,no,#7a86a8,#c8d0f0,fixed,A bar of Major Iron. Use it in the Crafting window (K).
+ore.6,Grand Iron Ore,ore,ore,Legendary,108,,,,,,,,,,,,yes,no,#8a7ab8,#5a5048,fixed,"Raw Grand Iron ore. Drop it onto Wood or Twigs to smelt an ingot, or use it in the Crafting window (K)."
+ing.6,Grand Iron Ingot,ingot,ingot,Legendary,288,,,,,,,,,,,,yes,no,#8a7ab8,#d0c8f8,fixed,A bar of Grand Iron. Use it in the Crafting window (K).
+ore.7,Epic Iron Ore,ore,ore,Mythic,147,,,,,,,,,,,,yes,no,#a88a50,#5a5048,fixed,"Raw Epic Iron ore. Drop it onto Wood or Twigs to smelt an ingot, or use it in the Crafting window (K)."
+ing.7,Epic Iron Ingot,ingot,ingot,Mythic,392,,,,,,,,,,,,yes,no,#a88a50,#f0d898,fixed,A bar of Epic Iron. Use it in the Crafting window (K).
 w.sword,Sword,weapon,sword,,10,weapon,sword,,,,,,,,,,no,no,,,fixed,
-pat.sword,Pattern: Sword,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,A smith's pattern. Drop an ingot onto it to forge. Patterns are not used up.
+pat.sword,Pattern: Sword,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,"An old smith's pattern, kept for its drawings. Ash has no recipes: shape any suitable material in the Crafting window (K)."
 w.axe,Axe,weapon,axe,,10,weapon,axe,,,,,,,,,,no,no,,,fixed,
-pat.axe,Pattern: Axe,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,A smith's pattern. Drop an ingot onto it to forge. Patterns are not used up.
+pat.axe,Pattern: Axe,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,"An old smith's pattern, kept for its drawings. Ash has no recipes: shape any suitable material in the Crafting window (K)."
 w.spear,Spear,weapon,spear,,10,weapon,spear,,,,,,,,,,no,no,,,fixed,
-pat.spear,Pattern: Spear,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,A smith's pattern. Drop an ingot onto it to forge. Patterns are not used up.
+pat.spear,Pattern: Spear,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,"An old smith's pattern, kept for its drawings. Ash has no recipes: shape any suitable material in the Crafting window (K)."
 w.mace,Mace,weapon,mace,,10,weapon,mace,,,,,,,,,,no,no,,,fixed,
-pat.mace,Pattern: Mace,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,A smith's pattern. Drop an ingot onto it to forge. Patterns are not used up.
+pat.mace,Pattern: Mace,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,"An old smith's pattern, kept for its drawings. Ash has no recipes: shape any suitable material in the Crafting window (K)."
 w.dagger,Dagger,weapon,dagger,,10,weapon,dagger,,,,,,,,,,no,no,,,fixed,
-pat.dagger,Pattern: Dagger,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,A smith's pattern. Drop an ingot onto it to forge. Patterns are not used up.
+pat.dagger,Pattern: Dagger,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,"An old smith's pattern, kept for its drawings. Ash has no recipes: shape any suitable material in the Crafting window (K)."
 w.bow,Bow,weapon,bow,,10,weapon,bow,,,,,,,,,,no,no,,,fixed,
-pat.bow,Pattern: Bow,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,A smith's pattern. Drop an ingot onto it to forge. Patterns are not used up.
+pat.bow,Pattern: Bow,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,"An old smith's pattern, kept for its drawings. Ash has no recipes: shape any suitable material in the Crafting window (K)."
 w.staff,Staff,weapon,staff,,10,weapon,staff,,,,,,,,,,no,no,,,fixed,
-pat.staff,Pattern: Staff,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,A smith's pattern. Drop an ingot onto it to forge. Patterns are not used up.
+pat.staff,Pattern: Staff,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,"An old smith's pattern, kept for its drawings. Ash has no recipes: shape any suitable material in the Crafting window (K)."
 w.hammer,Hammer,weapon,hammer,,10,weapon,hammer,,,,,,,,,,no,no,,,fixed,
-pat.hammer,Pattern: Hammer,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,A smith's pattern. Drop an ingot onto it to forge. Patterns are not used up.
+pat.hammer,Pattern: Hammer,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,"An old smith's pattern, kept for its drawings. Ash has no recipes: shape any suitable material in the Crafting window (K)."
 w.scythe,Scythe,weapon,scythe,,10,weapon,scythe,,,,,,,,,,no,no,,,fixed,
-pat.scythe,Pattern: Scythe,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,A smith's pattern. Drop an ingot onto it to forge. Patterns are not used up.
+pat.scythe,Pattern: Scythe,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,"An old smith's pattern, kept for its drawings. Ash has no recipes: shape any suitable material in the Crafting window (K)."
 w.atgeir,Atgeir,weapon,atgeir,,10,weapon,atgeir,,,,,,,,,,no,no,,,fixed,
-pat.atgeir,Pattern: Atgeir,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,A smith's pattern. Drop an ingot onto it to forge. Patterns are not used up.
+pat.atgeir,Pattern: Atgeir,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,"An old smith's pattern, kept for its drawings. Ash has no recipes: shape any suitable material in the Crafting window (K)."
 a.head,Helm,armor,helm,,10,head,,,,,,,,,,,no,no,,,fixed,
-pat.head,Pattern: Helm,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,A smith's pattern. Drop an ingot onto it to forge. Patterns are not used up.
+pat.head,Pattern: Helm,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,"An old smith's pattern, kept for its drawings. Ash has no recipes: shape any suitable material in the Crafting window (K)."
 a.body,Cuirass,armor,body,,10,body,,,,,,,,,,,no,no,,,fixed,
-pat.body,Pattern: Cuirass,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,A smith's pattern. Drop an ingot onto it to forge. Patterns are not used up.
+pat.body,Pattern: Cuirass,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,"An old smith's pattern, kept for its drawings. Ash has no recipes: shape any suitable material in the Crafting window (K)."
 a.legs,Greaves,armor,legs,,10,legs,,,,,,,,,,,no,no,,,fixed,
-pat.legs,Pattern: Greaves,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,A smith's pattern. Drop an ingot onto it to forge. Patterns are not used up.
+pat.legs,Pattern: Greaves,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,"An old smith's pattern, kept for its drawings. Ash has no recipes: shape any suitable material in the Crafting window (K)."
 a.shield,Shield,armor,shield,,10,shield,,,,,,,,,,,no,no,,,fixed,
-pat.shield,Pattern: Shield,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,A smith's pattern. Drop an ingot onto it to forge. Patterns are not used up.
+pat.shield,Pattern: Shield,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,"An old smith's pattern, kept for its drawings. Ash has no recipes: shape any suitable material in the Crafting window (K)."
 a.cloak,Cloak,armor,cloak,,10,cloak,,,,,,,,,,,no,no,,,fixed,
-pat.cloak,Pattern: Cloak,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,A smith's pattern. Drop an ingot onto it to forge. Patterns are not used up.
+pat.cloak,Pattern: Cloak,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,"An old smith's pattern, kept for its drawings. Ash has no recipes: shape any suitable material in the Crafting window (K)."
 a.trinket,Amulet,armor,amulet,,10,trinket,,,,,,,,,,,no,no,,,fixed,
-pat.trinket,Pattern: Amulet,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,A smith's pattern. Drop an ingot onto it to forge. Patterns are not used up.
+pat.trinket,Pattern: Amulet,pattern,pattern,Uncommon,15,,,,,,,,,,,,no,no,#d8c8a0,#8a6a3a,fixed,"An old smith's pattern, kept for its drawings. Ash has no recipes: shape any suitable material in the Crafting window (K)."
 pot,Potion,potion,potion,,8,,,,,,,,,,,,yes,no,,,fixed,
 misc.chest,Storage Chest,misc,chest,,12,,,,,,,,,,,,yes,no,#8a5228,#e8c050,fixed,Double-click to place it in front of you. Holds 24 items. Anyone in your world can open it.
 misc.crate,Crate,misc,crate,,8,,,,,,,,,,,,yes,no,#a07a48,#6a4a24,fixed,"Double-click to place it (outside, or inside your tent). Holds 16 items."
@@ -97,10 +97,10 @@ mat.wood,Wood,material,log,,2,,,,,,,,,,,,yes,no,#8a5a30,#c8925a,fixed,Chop trees
 mat.hide,Hide,material,pelt,,3,,,,,,,,,,,,yes,no,#a8784a,#6a4628,fixed,Taken from beasts you kill. Leather for bags.
 mat.fibre,Flax Fibre,material,fibre,,2,,,,,,,,,,,,yes,no,#d8c890,#a89860,fixed,Gathered along with plants. Thread and cloth for bags.
 bag.1,Belt Pouch,bag,bag,Common,12,bag,,,,,,,,,,,no,no,#8a5a30,#c8a060,fixed,A bag of 6 × 4 slots (24). Equip it in the Bag slot. Drag 4 Hide onto it to make a Hide Satchel (Crafting 1).
-bag.2,Hide Satchel,bag,bag,Common,30,bag,,,,,,,,,,,no,no,#8a5a30,#c8a060,fixed,A bag of 8 × 6 slots (48). Equip it in the Bag slot. Drag 6 Wood onto it to make a Frame Rucksack (Crafting 3).
-bag.3,Frame Rucksack,bag,bag,Uncommon,60,bag,,,,,,,,,,,no,no,#8a5a30,#c8a060,fixed,A bag of 8 × 8 slots (64). Equip it in the Bag slot. Drag 8 Flax Fibre onto it to make a Traveller's Pack (Crafting 5).
-bag.4,Traveller's Pack,bag,bag,Rare,102,bag,,,,,,,,,,,no,no,#8a5a30,#c8a060,fixed,A bag of 9 × 8 slots (72). Equip it in the Bag slot. Drag 10 Hide onto it to make a Delver's Pack (Crafting 8).
-bag.5,Delver's Pack,bag,bag,Epic,156,bag,,,,,,,,,,,no,no,#8a5a30,#c8a060,fixed,A bag of 9 × 9 slots (81). Equip it in the Bag slot. Drag 12 Wood onto it to make a Jotun Haul-sack (Crafting 12).
+bag.2,Hide Satchel,bag,bag,Common,30,bag,,,,,,,,,,,no,no,#8a5a30,#c8a060,fixed,A bag of 8 × 6 slots (48). Equip it in the Bag slot. Drag 6 Wood onto it to make a Frame Rucksack (Crafting 2).
+bag.3,Frame Rucksack,bag,bag,Uncommon,60,bag,,,,,,,,,,,no,no,#8a5a30,#c8a060,fixed,A bag of 8 × 8 slots (64). Equip it in the Bag slot. Drag 8 Flax Fibre onto it to make a Traveller's Pack (Crafting 3).
+bag.4,Traveller's Pack,bag,bag,Rare,102,bag,,,,,,,,,,,no,no,#8a5a30,#c8a060,fixed,A bag of 9 × 8 slots (72). Equip it in the Bag slot. Drag 10 Hide onto it to make a Delver's Pack (Crafting 3).
+bag.5,Delver's Pack,bag,bag,Epic,156,bag,,,,,,,,,,,no,no,#8a5a30,#c8a060,fixed,A bag of 9 × 9 slots (81). Equip it in the Bag slot. Drag 12 Wood onto it to make a Jotun Haul-sack (Crafting 4).
 bag.6,Jotun Haul-sack,bag,bag,Legendary,222,bag,,,,,,,,,,,no,no,#8a5a30,#c8a060,fixed,A bag of 9 × 10 slots (90). Equip it in the Bag slot. The largest bag there is.
 misc.torch,Torch,misc,torch,,3,trinket,,,,,,,,,,,yes,no,#6b4423,#ff9a30,fixed,Equip as a trinket to light the way (+3 sight).
 misc.bread,Hearth Bread,misc,bread,,4,,,,,,,,,,,,yes,no,#c88a40,#f0c070,fixed,Double-click to eat. Restores 8 health.
@@ -145,10 +145,10 @@ fa.0.1,Hay Snail,fauna,shell,Common,3,,,,Bone; Frost,,,barrow,Barrow Meadow,Gerd
 fa.0.2,Lark Fang,fauna,fang,Epic,10,,,,Bone; Blood,,,barrow,Barrow Meadow,Njalruella barrowmeaensis,hunter,3,yes,no,#9ca684,#8a7c30,generated: biome prefix + species word,
 fa.0.3,Cairn Egg,fauna,egg,Uncommon,7,,,,Bone; Frost,,,barrow,Barrow Meadow,Eygeella barrowmeaensis,hunter,1,yes,no,#86887b,#8a7c30,generated: biome prefix + species word,
 fa.0.4,Hay Shell,fauna,shell,Uncommon,8,,,,Bone; Tide,,,barrow,Barrow Meadow,Joasia barrowmeaensis,hunter,1,yes,no,#98995e,#8a7c30,generated: biome prefix + species word,
-mi.0.0,Rune Chip,mineral,stone,Rare,9,,,,Bone; Gandr,,,barrow,Barrow Meadow,Arkeium barrowmeaensis,geologist,2,yes,no,#b2a168,#8a7c30,generated: biome prefix + species word,
-mi.0.1,Hay Amber,mineral,amber,Common,3,,,,Bone; Bone,,,barrow,Barrow Meadow,Odraella barrowmeaensis,geologist,1,yes,no,#b2a168,#8a7c30,generated: biome prefix + species word,
-mi.0.2,Lark Slate,mineral,stone,Common,3,,,,Bone; Bone,,,barrow,Barrow Meadow,Solhaella barrowmeaensis,geologist,1,yes,no,#b2a168,#8a7c30,generated: biome prefix + species word,
-mi.0.3,Straw Agate,mineral,geode,Common,3,,,,Bone; Storm,,,barrow,Barrow Meadow,Leifkoopsis barrowmeaensis,geologist,0,yes,no,#b2a168,#8a7c30,generated: biome prefix + species word,
+mi.0.0,Rune Chip,mineral,stone,Rare,9,,,,Bone; Gandr,,,barrow,Barrow Meadow,Arkeium barrowmeaensis,study,2,yes,no,#b2a168,#8a7c30,generated: biome prefix + species word,
+mi.0.1,Hay Amber,mineral,amber,Common,3,,,,Bone; Bone,,,barrow,Barrow Meadow,Odraella barrowmeaensis,study,1,yes,no,#b2a168,#8a7c30,generated: biome prefix + species word,
+mi.0.2,Lark Slate,mineral,stone,Common,3,,,,Bone; Bone,,,barrow,Barrow Meadow,Solhaella barrowmeaensis,study,1,yes,no,#b2a168,#8a7c30,generated: biome prefix + species word,
+mi.0.3,Straw Agate,mineral,geode,Common,3,,,,Bone; Storm,,,barrow,Barrow Meadow,Leifkoopsis barrowmeaensis,study,0,yes,no,#b2a168,#8a7c30,generated: biome prefix + species word,
 fl.1.0,Light-bloom,flora,flower,Uncommon,16,,,,Gandr; Bone,2,,alfheim,Alfheim Glade,Jomoella alfheimglensis,botanist,3,yes,no,#ffffff,#8abaaa,generated: biome prefix + species word,
 fl.1.1,Light cap,flora,mushroom,Legendary,55,,,,Gandr; Frost,3,,alfheim,Alfheim Glade,Aseyella alfheimglensis,botanist,3,yes,no,#e07bc4,#8abaaa,generated: biome prefix + species word,
 fl.1.2,Sun Spore,flora,mushroom,Uncommon,19,,,,Gandr; Storm,1,,alfheim,Alfheim Glade,Stenkoium alfheimglensis,botanist,2,yes,no,#ffffff,#8abaaa,generated: biome prefix + species word,
@@ -162,10 +162,10 @@ fa.1.1,Gleam Spider,fauna,beetle,Uncommon,18,,,,Gandr; Bone,,,alfheim,Alfheim Gl
 fa.1.2,Sun Egg,fauna,egg,Uncommon,19,,,,Gandr; Ember,3,,alfheim,Alfheim Glade,Groeiopsis alfheimglensis,hunter,2,yes,no,#f7e3a6,#8abaaa,generated: biome prefix + species word,
 fa.1.3,Dawn Scale,fauna,scale,Uncommon,17,,,,Gandr; Stone,2,,alfheim,Alfheim Glade,Asoria alfheimglensis,hunter,4,yes,no,#f7e3a6,#8abaaa,generated: biome prefix + species word,
 fa.1.4,Petal Beetle,fauna,beetle,Uncommon,15,,,,Gandr; Blood,3,,alfheim,Alfheim Glade,Groguium alfheimglensis,hunter,3,yes,no,#ebaf8f,#8abaaa,generated: biome prefix + species word,
-mi.1.0,Crystal-bark Shard,mineral,crystal,Legendary,36,,,,Gandr; Ember,,,alfheim,Alfheim Glade,Njalkoella alfheimglensis,geologist,3,yes,no,#d4a2d2,#8abaaa,generated: biome prefix + species word,
-mi.1.1,Petal Quartz,mineral,crystal,Legendary,49,,,,Gandr; Rot,1,,alfheim,Alfheim Glade,Ingsoopsis alfheimglensis,geologist,4,yes,no,#d4a2d2,#8abaaa,generated: biome prefix + species word,
-mi.1.2,Lumen Bog-iron,mineral,stone,Uncommon,19,,,,Gandr; Tide,,,alfheim,Alfheim Glade,Disbjia alfheimglensis,geologist,2,yes,no,#d4a2d2,#8abaaa,generated: biome prefix + species word,
-mi.1.3,Gleam Fossil,mineral,fossil,Rare,25,,,,Gandr; Frost,2,,alfheim,Alfheim Glade,Ketasopsis alfheimglensis,geologist,2,yes,no,#d4a2d2,#8abaaa,generated: biome prefix + species word,
+mi.1.0,Crystal-bark Shard,mineral,crystal,Legendary,36,,,,Gandr; Ember,,,alfheim,Alfheim Glade,Njalkoella alfheimglensis,study,3,yes,no,#d4a2d2,#8abaaa,generated: biome prefix + species word,
+mi.1.1,Petal Quartz,mineral,crystal,Legendary,49,,,,Gandr; Rot,1,,alfheim,Alfheim Glade,Ingsoopsis alfheimglensis,study,4,yes,no,#d4a2d2,#8abaaa,generated: biome prefix + species word,
+mi.1.2,Lumen Bog-iron,mineral,stone,Uncommon,19,,,,Gandr; Tide,,,alfheim,Alfheim Glade,Disbjia alfheimglensis,study,2,yes,no,#d4a2d2,#8abaaa,generated: biome prefix + species word,
+mi.1.3,Gleam Fossil,mineral,fossil,Rare,25,,,,Gandr; Frost,2,,alfheim,Alfheim Glade,Ketasopsis alfheimglensis,study,2,yes,no,#d4a2d2,#8abaaa,generated: biome prefix + species word,
 fl.2.0,Reed,flora,herb,Common,5,,,,Tide; Tide,,,fens,Lindworm Fens,Svaylella lindwormfensis,botanist,1,yes,no,#2f5f86,#205c44,generated: biome prefix + species word,
 fl.2.1,Giant lily,flora,flower,Epic,22,,,,Tide; Ember,,,fens,Lindworm Fens,Ulfbjium lindwormfensis,botanist,3,yes,no,#e6d23a,#205c44,generated: biome prefix + species word,
 fl.2.2,Angelica,flora,herb,Common,7,,,,Tide; Blood,,,fens,Lindworm Fens,Jonjium lindwormfensis,botanist,1,yes,no,#e8e0b0,#205c44,generated: biome prefix + species word,
@@ -179,10 +179,10 @@ fa.2.1,Coil Snail,fauna,shell,Epic,25,,,,Tide; Rot,,,fens,Lindworm Fens,Runtoium
 fa.2.2,Fen Antler,fauna,horn,Uncommon,13,,,,Tide; Stone,,,fens,Lindworm Fens,Ylguium lindwormfensis,hunter,2,yes,no,#38797a,#205c44,generated: biome prefix + species word,
 fa.2.3,Lily Claw,fauna,fang,Common,7,,,,Tide; Bone,,,fens,Lindworm Fens,Modjoella lindwormfensis,hunter,1,yes,no,#38797a,#205c44,generated: biome prefix + species word,
 fa.2.4,Lily Shell,fauna,shell,Common,7,,,,Tide; Stone,,,fens,Lindworm Fens,Ragsiium lindwormfensis,hunter,3,yes,no,#38797a,#205c44,generated: biome prefix + species word,
-mi.2.0,Marsh Bog-iron,mineral,stone,Rare,15,,,,Tide; Stone,,,fens,Lindworm Fens,Ingsvia lindwormfensis,geologist,1,yes,no,#7a9981,#205c44,generated: biome prefix + species word,
-mi.2.1,Coil Flint,mineral,stone,Uncommon,15,,,,Tide; Ember,,,fens,Lindworm Fens,Eisvaria lindwormfensis,geologist,2,yes,no,#7a9981,#205c44,generated: biome prefix + species word,
-mi.2.2,Wyrm Pebble,mineral,stone,Epic,29,,,,Tide; Gandr,,,fens,Lindworm Fens,Gerdhaopsis lindwormfensis,geologist,4,yes,no,#7a9981,#205c44,generated: biome prefix + species word,
-mi.2.3,Haze Amber,mineral,amber,Uncommon,10,,,,Tide; Frost,,,fens,Lindworm Fens,Leifsiaria lindwormfensis,geologist,3,yes,no,#7a9981,#205c44,generated: biome prefix + species word,
+mi.2.0,Marsh Bog-iron,mineral,stone,Rare,15,,,,Tide; Stone,,,fens,Lindworm Fens,Ingsvia lindwormfensis,study,1,yes,no,#7a9981,#205c44,generated: biome prefix + species word,
+mi.2.1,Coil Flint,mineral,stone,Uncommon,15,,,,Tide; Ember,,,fens,Lindworm Fens,Eisvaria lindwormfensis,study,2,yes,no,#7a9981,#205c44,generated: biome prefix + species word,
+mi.2.2,Wyrm Pebble,mineral,stone,Epic,29,,,,Tide; Gandr,,,fens,Lindworm Fens,Gerdhaopsis lindwormfensis,study,4,yes,no,#7a9981,#205c44,generated: biome prefix + species word,
+mi.2.3,Haze Amber,mineral,amber,Uncommon,10,,,,Tide; Frost,,,fens,Lindworm Fens,Leifsiaria lindwormfensis,study,3,yes,no,#7a9981,#205c44,generated: biome prefix + species word,
 fl.3.0,Heather,flora,flower,Uncommon,18,,,,Stone; Blood,,,jotun,Jotun Highlands,Ylboium jotunhighensis,botanist,3,yes,no,#7e5a8c,#503c54,generated: biome prefix + species word,
 fl.3.1,Juniper,flora,berry,Legendary,50,,,,Stone; Gandr,,,jotun,Jotun Highlands,Torhaaria jotunhighensis,botanist,5,yes,no,#c8873a,#503c54,generated: biome prefix + species word,
 fl.3.2,Lichen,flora,moss,Uncommon,19,,,,Stone; Frost,,,jotun,Jotun Highlands,Njalvaia jotunhighensis,botanist,4,yes,no,#7e5a8c,#503c54,generated: biome prefix + species word,
@@ -196,10 +196,10 @@ fa.3.1,Scree Scale,fauna,scale,Uncommon,15,,,,Stone; Storm,,,jotun,Jotun Highlan
 fa.3.2,Heather Dragonfly,fauna,wing,Uncommon,15,,,,Stone; Ember,,,jotun,Jotun Highlands,Eimoium jotunhighensis,hunter,2,yes,no,#937c42,#503c54,generated: biome prefix + species word,
 fa.3.3,Giant Moth,fauna,wing,Rare,29,,,,Stone; Frost,,,jotun,Jotun Highlands,Haylaria jotunhighensis,hunter,3,yes,no,#807d6e,#503c54,generated: biome prefix + species word,
 fa.3.4,Heather Bee,fauna,wing,Epic,41,,,,Stone; Frost,,,jotun,Jotun Highlands,Disruium jotunhighensis,hunter,3,yes,no,#937c42,#503c54,generated: biome prefix + species word,
-mi.3.0,Giant-cut Stone,mineral,stone,Uncommon,18,,,,Stone; Blood,,,jotun,Jotun Highlands,Dagmoopsis jotunhighensis,geologist,4,yes,no,#727279,#503c54,generated: biome prefix + species word,
-mi.3.1,Scree Agate,mineral,geode,Uncommon,18,,,,Stone; Tide,,,jotun,Jotun Highlands,Froveium jotunhighensis,geologist,4,yes,no,#727279,#503c54,generated: biome prefix + species word,
-mi.3.2,Giant Fossil,mineral,fossil,Uncommon,17,,,,Stone; Stone,,,jotun,Jotun Highlands,Tororium jotunhighensis,geologist,3,yes,no,#727279,#503c54,generated: biome prefix + species word,
-mi.3.3,Thurs Geode,mineral,geode,Uncommon,15,,,,Stone; Bone,,,jotun,Jotun Highlands,Hasiaria jotunhighensis,geologist,4,yes,no,#727279,#503c54,generated: biome prefix + species word,
+mi.3.0,Giant-cut Stone,mineral,stone,Uncommon,18,,,,Stone; Blood,,,jotun,Jotun Highlands,Dagmoopsis jotunhighensis,study,4,yes,no,#727279,#503c54,generated: biome prefix + species word,
+mi.3.1,Scree Agate,mineral,geode,Uncommon,18,,,,Stone; Tide,,,jotun,Jotun Highlands,Froveium jotunhighensis,study,4,yes,no,#727279,#503c54,generated: biome prefix + species word,
+mi.3.2,Giant Fossil,mineral,fossil,Uncommon,17,,,,Stone; Stone,,,jotun,Jotun Highlands,Tororium jotunhighensis,study,3,yes,no,#727279,#503c54,generated: biome prefix + species word,
+mi.3.3,Thurs Geode,mineral,geode,Uncommon,15,,,,Stone; Bone,,,jotun,Jotun Highlands,Hasiaria jotunhighensis,study,4,yes,no,#727279,#503c54,generated: biome prefix + species word,
 fl.4.0,Saxifrage,flora,flower,Rare,25,,,,Frost; Ember,,,glacier,Frostmark Glacier,Ingkeia frostmarkensis,botanist,2,yes,no,#ffffff,#b1c6d4,generated: biome prefix + species word,
 fl.4.1,Snow mold,flora,mushroom,Rare,22,,,,Frost; Bone,,,glacier,Frostmark Glacier,Torviella frostmarkensis,botanist,2,yes,no,#8fc3e6,#b1c6d4,generated: biome prefix + species word,
 fl.4.2,Floe Fern,flora,fern,Epic,41,,,,Frost; Gandr,,,glacier,Frostmark Glacier,Veruopsis frostmarkensis,botanist,5,yes,no,#8fc3e6,#b1c6d4,generated: biome prefix + species word,
@@ -213,10 +213,10 @@ fa.4.1,Frost Dragonfly,fauna,wing,Uncommon,16,,,,Frost; Gandr,,,glacier,Frostmar
 fa.4.2,Rime Scale,fauna,scale,Epic,44,,,,Frost; Tide,,,glacier,Frostmark Glacier,Halyraria frostmarkensis,hunter,5,yes,no,#8cb5d2,#b1c6d4,generated: biome prefix + species word,
 fa.4.3,Frost Feather,fauna,feather,Uncommon,18,,,,Frost; Tide,,,glacier,Frostmark Glacier,Bjoviium frostmarkensis,hunter,2,yes,no,#82b3d4,#b1c6d4,generated: biome prefix + species word,
 fa.4.4,Hoar Beetle,fauna,beetle,Epic,43,,,,Frost; Rot,,,glacier,Frostmark Glacier,Dagtoia frostmarkensis,hunter,4,yes,no,#82b3d4,#b1c6d4,generated: biome prefix + species word,
-mi.4.0,Blue Ice Shard,mineral,crystal,Rare,26,,,,Frost; Storm,,,glacier,Frostmark Glacier,Ylhiella frostmarkensis,geologist,4,yes,no,#9cc0dc,#b1c6d4,generated: biome prefix + species word,
-mi.4.1,Frost Agate,mineral,geode,Epic,41,,,,Frost; Storm,,,glacier,Frostmark Glacier,Ragboopsis frostmarkensis,geologist,4,yes,no,#9cc0dc,#b1c6d4,generated: biome prefix + species word,
-mi.4.2,Rime Flint,mineral,stone,Rare,35,,,,Frost; Blood,,,glacier,Frostmark Glacier,Eyraium frostmarkensis,geologist,4,yes,no,#9cc0dc,#b1c6d4,generated: biome prefix + species word,
-mi.4.3,Crevasse Pebble,mineral,stone,Uncommon,16,,,,Frost; Bone,,,glacier,Frostmark Glacier,Kethaia frostmarkensis,geologist,2,yes,no,#9cc0dc,#b1c6d4,generated: biome prefix + species word,
+mi.4.0,Blue Ice Shard,mineral,crystal,Rare,26,,,,Frost; Storm,,,glacier,Frostmark Glacier,Ylhiella frostmarkensis,study,4,yes,no,#9cc0dc,#b1c6d4,generated: biome prefix + species word,
+mi.4.1,Frost Agate,mineral,geode,Epic,41,,,,Frost; Storm,,,glacier,Frostmark Glacier,Ragboopsis frostmarkensis,study,4,yes,no,#9cc0dc,#b1c6d4,generated: biome prefix + species word,
+mi.4.2,Rime Flint,mineral,stone,Rare,35,,,,Frost; Blood,,,glacier,Frostmark Glacier,Eyraium frostmarkensis,study,4,yes,no,#9cc0dc,#b1c6d4,generated: biome prefix + species word,
+mi.4.3,Crevasse Pebble,mineral,stone,Uncommon,16,,,,Frost; Bone,,,glacier,Frostmark Glacier,Kethaia frostmarkensis,study,2,yes,no,#9cc0dc,#b1c6d4,generated: biome prefix + species word,
 fl.5.0,Fireweed,flora,flower,Epic,42,,,,Ember; Tide,,,muspel,Muspel Ember Fields,Leifliia muspelembensis,botanist,6,yes,no,#f2a93b,#100604,generated: biome prefix + species word,
 fl.5.1,Ash morel,flora,mushroom,Uncommon,26,,,,Ember; Tide,,,muspel,Muspel Ember Fields,Froveopsis muspelembensis,botanist,3,yes,no,#b3261e,#100604,generated: biome prefix + species word,
 fl.5.2,Ember Thistle,flora,herb,Legendary,49,,,,Ember; Blood,,,muspel,Muspel Ember Fields,Gunyria muspelembensis,botanist,6,yes,no,#b3261e,#100604,generated: biome prefix + species word,
@@ -230,10 +230,10 @@ fa.5.1,Basalt Egg,fauna,egg,Uncommon,20,,,,Ember; Storm,,,muspel,Muspel Ember Fi
 fa.5.2,Basalt Dragonfly,fauna,wing,Uncommon,26,,,,Ember; Stone,,,muspel,Muspel Ember Fields,Grofraria muspelembensis,hunter,4,yes,no,#6a251f,#100604,generated: biome prefix + species word,
 fa.5.3,Basalt Snail,fauna,shell,Rare,35,,,,Ember; Ember,,,muspel,Muspel Ember Fields,Lifvaaria muspelembensis,hunter,4,yes,no,#6a251f,#100604,generated: biome prefix + species word,
 fa.5.4,Scorch Shell,fauna,shell,Epic,50,,,,Ember; Rot,,,muspel,Muspel Ember Fields,Ashaia muspelembensis,hunter,6,yes,no,#84592b,#100604,generated: biome prefix + species word,
-mi.5.0,Obsidian,mineral,crystal,Uncommon,21,,,,Ember; Blood,,,muspel,Muspel Ember Fields,Haboia muspelembensis,geologist,5,yes,no,#966c34,#100604,generated: biome prefix + species word,
-mi.5.1,Basalt Shard,mineral,stone,Uncommon,24,,,,Ember; Gandr,,,muspel,Muspel Ember Fields,Lifbjia muspelembensis,geologist,3,yes,no,#966c34,#100604,generated: biome prefix + species word,
-mi.5.2,Scorch Bog-iron,mineral,stone,Uncommon,29,,,,Ember; Blood,,,muspel,Muspel Ember Fields,Yrkoium muspelembensis,geologist,3,yes,no,#966c34,#100604,generated: biome prefix + species word,
-mi.5.3,Surt Geode,mineral,geode,Uncommon,21,,,,Ember; Storm,,,muspel,Muspel Ember Fields,Jokoium muspelembensis,geologist,3,yes,no,#966c34,#100604,generated: biome prefix + species word,
+mi.5.0,Obsidian,mineral,crystal,Uncommon,21,,,,Ember; Blood,,,muspel,Muspel Ember Fields,Haboia muspelembensis,study,5,yes,no,#966c34,#100604,generated: biome prefix + species word,
+mi.5.1,Basalt Shard,mineral,stone,Uncommon,24,,,,Ember; Gandr,,,muspel,Muspel Ember Fields,Lifbjia muspelembensis,study,3,yes,no,#966c34,#100604,generated: biome prefix + species word,
+mi.5.2,Scorch Bog-iron,mineral,stone,Uncommon,29,,,,Ember; Blood,,,muspel,Muspel Ember Fields,Yrkoium muspelembensis,study,3,yes,no,#966c34,#100604,generated: biome prefix + species word,
+mi.5.3,Surt Geode,mineral,geode,Uncommon,21,,,,Ember; Storm,,,muspel,Muspel Ember Fields,Jokoium muspelembensis,study,3,yes,no,#966c34,#100604,generated: biome prefix + species word,
 fl.6.0,Moss,flora,moss,Common,5,,,,Rot; Storm,3,,sveppwood,Sveppwood,Njalnjopsis sveppwoodensis,botanist,1,yes,no,#ffad7a,#3c2414,generated: biome prefix + species word,
 fl.6.1,Fern,flora,fern,Epic,29,,,,Rot; Bone,1,,sveppwood,Sveppwood,Gunvaaria sveppwoodensis,botanist,4,yes,no,#e8d3b0,#3c2414,generated: biome prefix + species word,
 fl.6.2,Giant cap spores,flora,mushroom,Common,6,,,,Rot; Rot,1,,sveppwood,Sveppwood,Torruia sveppwoodensis,botanist,3,yes,no,#e8d3b0,#3c2414,generated: biome prefix + species word,
@@ -247,10 +247,10 @@ fa.6.1,Svepp Egg,fauna,egg,Uncommon,10,,,,Rot; Stone,2,,sveppwood,Sveppwood,Joha
 fa.6.2,Shelf Snail,fauna,shell,Common,7,,,,Rot; Gandr,2,,sveppwood,Sveppwood,Runsvium sveppwoodensis,hunter,2,yes,no,#d19069,#3c2414,generated: biome prefix + species word,
 fa.6.3,Shelf Spider,fauna,beetle,Common,5,,,,Rot; Gandr,1,,sveppwood,Sveppwood,Eihaopsis sveppwoodensis,hunter,1,yes,no,#da8154,#3c2414,generated: biome prefix + species word,
 fa.6.4,Cap Antler,fauna,horn,Uncommon,15,,,,Rot; Rot,1,,sveppwood,Sveppwood,Ormnjium sveppwoodensis,hunter,3,yes,no,#c47c83,#3c2414,generated: biome prefix + species word,
-mi.6.0,Shelf Quartz,mineral,crystal,Epic,25,,,,Rot; Blood,2,,sveppwood,Sveppwood,Eieyium sveppwoodensis,geologist,3,yes,no,#a89644,#3c2414,generated: biome prefix + species word,
-mi.6.1,Gill Amber,mineral,amber,Common,6,,,,Rot; Tide,,,sveppwood,Sveppwood,Sigyrium sveppwoodensis,geologist,1,yes,no,#a89644,#3c2414,generated: biome prefix + species word,
-mi.6.2,Mycel Flint,mineral,stone,Uncommon,12,,,,Rot; Stone,,,sveppwood,Sveppwood,Gunylium sveppwoodensis,geologist,1,yes,no,#a89644,#3c2414,generated: biome prefix + species word,
-mi.6.3,Gill Geode,mineral,geode,Common,6,,,,Rot; Gandr,3,,sveppwood,Sveppwood,Askleopsis sveppwoodensis,geologist,1,yes,no,#a89644,#3c2414,generated: biome prefix + species word,
+mi.6.0,Shelf Quartz,mineral,crystal,Epic,25,,,,Rot; Blood,2,,sveppwood,Sveppwood,Eieyium sveppwoodensis,study,3,yes,no,#a89644,#3c2414,generated: biome prefix + species word,
+mi.6.1,Gill Amber,mineral,amber,Common,6,,,,Rot; Tide,,,sveppwood,Sveppwood,Sigyrium sveppwoodensis,study,1,yes,no,#a89644,#3c2414,generated: biome prefix + species word,
+mi.6.2,Mycel Flint,mineral,stone,Uncommon,12,,,,Rot; Stone,,,sveppwood,Sveppwood,Gunylium sveppwoodensis,study,1,yes,no,#a89644,#3c2414,generated: biome prefix + species word,
+mi.6.3,Gill Geode,mineral,geode,Common,6,,,,Rot; Gandr,3,,sveppwood,Sveppwood,Askleopsis sveppwoodensis,study,1,yes,no,#a89644,#3c2414,generated: biome prefix + species word,
 fl.7.0,Tinder fungus,flora,mushroom,Uncommon,23,,,,Blood; Bone,,,ironwood,Ironwood,Eytoella ironwoodensis,botanist,4,yes,no,#8a3b22,#3c0c00,generated: biome prefix + species word,
 fl.7.1,Red Sedge,flora,herb,Uncommon,27,,,,Blood; Tide,,,ironwood,Ironwood,Brieiium ironwoodensis,botanist,4,yes,no,#c8642a,#3c0c00,generated: biome prefix + species word,
 fl.7.2,Bloom Thistle,flora,herb,Rare,31,,,,Blood; Bone,,,ironwood,Ironwood,Vegropsis ironwoodensis,botanist,5,yes,no,#4f9a8a,#3c0c00,generated: biome prefix + species word,
@@ -264,10 +264,10 @@ fa.7.1,Red Moth,fauna,wing,Epic,49,,,,Blood; Ember,,,ironwood,Ironwood,Lifgeella
 fa.7.2,Rust Beetle,fauna,beetle,Uncommon,24,,,,Blood; Frost,,,ironwood,Ironwood,Veyropsis ironwoodensis,hunter,3,yes,no,#9c3e20,#3c0c00,generated: biome prefix + species word,
 fa.7.3,Wolf Snail,fauna,shell,Uncommon,28,,,,Blood; Bone,,,ironwood,Ironwood,Eyhiium ironwoodensis,hunter,4,yes,no,#846449,#3c0c00,generated: biome prefix + species word,
 fa.7.4,Slag Egg,fauna,egg,Uncommon,21,,,,Blood; Frost,,,ironwood,Ironwood,Hildnjopsis ironwoodensis,hunter,3,yes,no,#9c3e20,#3c0c00,generated: biome prefix + species word,
-mi.7.0,Bog-iron,mineral,stone,Uncommon,25,,,,Blood; Storm,,,ironwood,Ironwood,Yrlearia ironwoodensis,geologist,3,yes,no,#9d897c,#3c0c00,generated: biome prefix + species word,
-mi.7.1,Rust Agate,mineral,geode,Uncommon,27,,,,Blood; Frost,,,ironwood,Ironwood,Vighaia ironwoodensis,geologist,4,yes,no,#9d897c,#3c0c00,generated: biome prefix + species word,
-mi.7.2,Red Flint,mineral,stone,Rare,41,,,,Blood; Gandr,,,ironwood,Ironwood,Boleella ironwoodensis,geologist,5,yes,no,#9d897c,#3c0c00,generated: biome prefix + species word,
-mi.7.3,Red Pebble,mineral,stone,Uncommon,30,,,,Blood; Ember,,,ironwood,Ironwood,Josvella ironwoodensis,geologist,4,yes,no,#9d897c,#3c0c00,generated: biome prefix + species word,
+mi.7.0,Bog-iron,mineral,stone,Uncommon,25,,,,Blood; Storm,,,ironwood,Ironwood,Yrlearia ironwoodensis,study,3,yes,no,#9d897c,#3c0c00,generated: biome prefix + species word,
+mi.7.1,Rust Agate,mineral,geode,Uncommon,27,,,,Blood; Frost,,,ironwood,Ironwood,Vighaia ironwoodensis,study,4,yes,no,#9d897c,#3c0c00,generated: biome prefix + species word,
+mi.7.2,Red Flint,mineral,stone,Rare,41,,,,Blood; Gandr,,,ironwood,Ironwood,Boleella ironwoodensis,study,5,yes,no,#9d897c,#3c0c00,generated: biome prefix + species word,
+mi.7.3,Red Pebble,mineral,stone,Uncommon,30,,,,Blood; Ember,,,ironwood,Ironwood,Josvella ironwoodensis,study,4,yes,no,#9d897c,#3c0c00,generated: biome prefix + species word,
 fl.8.0,Wind grass,flora,herb,Epic,60,,,,Storm; Rot,1,,valkyr,Valkyr Heights,Solhaaria valkyrheiensis,botanist,5,yes,no,#d8ccff,#928248,generated: biome prefix + species word,
 fl.8.1,Thistle,flora,herb,Uncommon,23,,,,Storm; Blood,3,,valkyr,Valkyr Heights,Svasoaria valkyrheiensis,botanist,3,yes,no,#4c5f86,#928248,generated: biome prefix + species word,
 fl.8.2,Giant puffball,flora,mushroom,Epic,48,,,,Storm; Storm,1,,valkyr,Valkyr Heights,Halvaella valkyrheiensis,botanist,5,yes,no,#d8ccff,#928248,generated: biome prefix + species word,
@@ -281,10 +281,10 @@ fa.8.1,Gale Scale,fauna,scale,Uncommon,20,,,,Storm; Stone,1,,valkyr,Valkyr Heigh
 fa.8.2,Sky Shell,fauna,shell,Uncommon,28,,,,Storm; Rot,,,valkyr,Valkyr Heights,Ulfguia valkyrheiensis,hunter,3,yes,no,#8c91af,#928248,generated: biome prefix + species word,
 fa.8.3,Valkyr Antler,fauna,horn,Epic,49,,,,Storm; Ember,2,,valkyr,Valkyr Heights,Ketfropsis valkyrheiensis,hunter,4,yes,no,#54667f,#928248,generated: biome prefix + species word,
 fa.8.4,Horn Dragonfly,fauna,wing,Legendary,56,,,,Storm; Ember,2,,valkyr,Valkyr Heights,Asararia valkyrheiensis,hunter,4,yes,no,#8c91af,#928248,generated: biome prefix + species word,
-mi.8.0,Fulgurite,mineral,crystal,Uncommon,28,,,,Storm; Ember,1,,valkyr,Valkyr Heights,Veinella valkyrheiensis,geologist,4,yes,no,#a1a6b1,#928248,generated: biome prefix + species word,
-mi.8.1,Fulgur Pebble,mineral,stone,Uncommon,23,,,,Storm; Tide,1,,valkyr,Valkyr Heights,Arstella valkyrheiensis,geologist,3,yes,no,#a1a6b1,#928248,generated: biome prefix + species word,
-mi.8.2,Sky Flint,mineral,stone,Uncommon,29,,,,Storm; Tide,2,,valkyr,Valkyr Heights,Gerdguella valkyrheiensis,geologist,4,yes,no,#a1a6b1,#928248,generated: biome prefix + species word,
-mi.8.3,Horn Bog-iron,mineral,stone,Uncommon,21,,,,Storm; Tide,2,,valkyr,Valkyr Heights,Eiylium valkyrheiensis,geologist,3,yes,no,#a1a6b1,#928248,generated: biome prefix + species word,
+mi.8.0,Fulgurite,mineral,crystal,Uncommon,28,,,,Storm; Ember,1,,valkyr,Valkyr Heights,Veinella valkyrheiensis,study,4,yes,no,#a1a6b1,#928248,generated: biome prefix + species word,
+mi.8.1,Fulgur Pebble,mineral,stone,Uncommon,23,,,,Storm; Tide,1,,valkyr,Valkyr Heights,Arstella valkyrheiensis,study,3,yes,no,#a1a6b1,#928248,generated: biome prefix + species word,
+mi.8.2,Sky Flint,mineral,stone,Uncommon,29,,,,Storm; Tide,2,,valkyr,Valkyr Heights,Gerdguella valkyrheiensis,study,4,yes,no,#a1a6b1,#928248,generated: biome prefix + species word,
+mi.8.3,Horn Bog-iron,mineral,stone,Uncommon,21,,,,Storm; Tide,2,,valkyr,Valkyr Heights,Eiylium valkyrheiensis,study,3,yes,no,#a1a6b1,#928248,generated: biome prefix + species word,
 fl.9.0,Rune Fern,flora,fern,Uncommon,14,,,,Bone; Rot,1,,hy0,Birchwood,Gerdinaria birchwoodensis,botanist,2,yes,no,#3e9c94,#715c26,generated: biome prefix + species word,
 fl.9.1,Lingonberry,flora,berry,Legendary,29,,,,Bone; Rot,1,,hy0,Birchwood,Kolsoium birchwoodensis,botanist,2,yes,no,#d9762b,#715c26,generated: biome prefix + species word,
 fl.9.2,Chanterelle,flora,mushroom,Uncommon,14,,,,Bone; Rot,2,,hy0,Birchwood,Frohiia birchwoodensis,botanist,2,yes,no,#a8402a,#715c26,generated: biome prefix + species word,
@@ -298,10 +298,10 @@ fa.9.1,Rune Beetle,fauna,beetle,Legendary,39,,,,Bone; Rot,3,,hy0,Birchwood,Froas
 fa.9.2,Hush Egg,fauna,egg,Epic,25,,,,Bone; Rot,3,,hy0,Birchwood,Lifliaria birchwoodensis,hunter,2,yes,no,#cb8435,#715c26,generated: biome prefix + species word,
 fa.9.3,Hay Fang,fauna,fang,Rare,15,,,,Bone; Rot,,,hy0,Birchwood,Eyulia birchwoodensis,hunter,3,yes,no,#a1a95f,#715c26,generated: biome prefix + species word,
 fa.9.4,Hush Feather,fauna,feather,Uncommon,10,,,,Bone; Rot,,,hy0,Birchwood,Askjoopsis birchwoodensis,hunter,1,yes,no,#a1a95f,#715c26,generated: biome prefix + species word,
-mi.9.0,Barrow Amber,mineral,amber,Rare,20,,,,Bone; Rot,3,,hy0,Birchwood,Disjoopsis birchwoodensis,geologist,1,yes,no,#64918a,#715c26,generated: biome prefix + species word,
-mi.9.1,Loam Agate,mineral,geode,Uncommon,13,,,,Bone; Rot,1,,hy0,Birchwood,Ylsoaria birchwoodensis,geologist,1,yes,no,#64918a,#715c26,generated: biome prefix + species word,
-mi.9.2,Mycel Slate,mineral,stone,Rare,19,,,,Bone; Rot,2,,hy0,Birchwood,Stenararia birchwoodensis,geologist,3,yes,no,#64918a,#715c26,generated: biome prefix + species word,
-mi.9.3,Barrow Fossil,mineral,fossil,Epic,25,,,,Bone; Rot,2,,hy0,Birchwood,Eyeiia birchwoodensis,geologist,3,yes,no,#64918a,#715c26,generated: biome prefix + species word,
+mi.9.0,Barrow Amber,mineral,amber,Rare,20,,,,Bone; Rot,3,,hy0,Birchwood,Disjoopsis birchwoodensis,study,1,yes,no,#64918a,#715c26,generated: biome prefix + species word,
+mi.9.1,Loam Agate,mineral,geode,Uncommon,13,,,,Bone; Rot,1,,hy0,Birchwood,Ylsoaria birchwoodensis,study,1,yes,no,#64918a,#715c26,generated: biome prefix + species word,
+mi.9.2,Mycel Slate,mineral,stone,Rare,19,,,,Bone; Rot,2,,hy0,Birchwood,Stenararia birchwoodensis,study,3,yes,no,#64918a,#715c26,generated: biome prefix + species word,
+mi.9.3,Barrow Fossil,mineral,fossil,Epic,25,,,,Bone; Rot,2,,hy0,Birchwood,Eyeiia birchwoodensis,study,3,yes,no,#64918a,#715c26,generated: biome prefix + species word,
 fl.10.0,Kelp,flora,vine,Epic,25,,,,Bone; Tide,,,hy1,Fjord Shallows,Eybjium fjordshalensis,botanist,3,yes,no,#ede6d6,#af9460,generated: biome prefix + species word,
 fl.10.1,Sea thrift,flora,flower,Rare,20,,,,Bone; Tide,,,hy1,Fjord Shallows,Vigbjium fjordshalensis,botanist,2,yes,no,#ede6d6,#af9460,generated: biome prefix + species word,
 fl.10.2,Halophile mat,flora,moss,Epic,21,,,,Bone; Tide,3,,hy1,Fjord Shallows,Vigdaaria fjordshalensis,botanist,4,yes,no,#5a6a3a,#af9460,generated: biome prefix + species word,
@@ -315,10 +315,10 @@ fa.10.1,Gull Feather,fauna,feather,Rare,16,,,,Bone; Tide,3,,hy1,Fjord Shallows,S
 fa.10.2,Coil Feather,fauna,feather,Rare,15,,,,Bone; Tide,1,,hy1,Fjord Shallows,Eyhaia fjordshalensis,hunter,2,yes,no,#647448,#af9460,generated: biome prefix + species word,
 fa.10.3,Haze Bee,fauna,wing,Uncommon,12,,,,Bone; Tide,,,hy1,Fjord Shallows,Haruopsis fjordshalensis,hunter,3,yes,no,#647448,#af9460,generated: biome prefix + species word,
 fa.10.4,Delta Moth,fauna,wing,Rare,16,,,,Bone; Tide,1,,hy1,Fjord Shallows,Disasella fjordshalensis,hunter,1,yes,no,#9ea587,#af9460,generated: biome prefix + species word,
-mi.10.0,Whalebone,mineral,fossil,Uncommon,11,,,,Bone; Tide,1,,hy1,Fjord Shallows,Yrnjium fjordshalensis,geologist,2,yes,no,#b4b4af,#af9460,generated: biome prefix + species word,
-mi.10.1,Delta Fossil,mineral,fossil,Uncommon,15,,,,Bone; Tide,,,hy1,Fjord Shallows,Haarella fjordshalensis,geologist,2,yes,no,#b4b4af,#af9460,generated: biome prefix + species word,
-mi.10.2,Barrow Slate,mineral,stone,Epic,26,,,,Bone; Tide,3,,hy1,Fjord Shallows,Fromoella fjordshalensis,geologist,3,yes,no,#b4b4af,#af9460,generated: biome prefix + species word,
-mi.10.3,Rune Flint,mineral,stone,Rare,17,,,,Bone; Tide,2,,hy1,Fjord Shallows,Svabrella fjordshalensis,geologist,1,yes,no,#b4b4af,#af9460,generated: biome prefix + species word,
+mi.10.0,Whalebone,mineral,fossil,Uncommon,11,,,,Bone; Tide,1,,hy1,Fjord Shallows,Yrnjium fjordshalensis,study,2,yes,no,#b4b4af,#af9460,generated: biome prefix + species word,
+mi.10.1,Delta Fossil,mineral,fossil,Uncommon,15,,,,Bone; Tide,,,hy1,Fjord Shallows,Haarella fjordshalensis,study,2,yes,no,#b4b4af,#af9460,generated: biome prefix + species word,
+mi.10.2,Barrow Slate,mineral,stone,Epic,26,,,,Bone; Tide,3,,hy1,Fjord Shallows,Fromoella fjordshalensis,study,3,yes,no,#b4b4af,#af9460,generated: biome prefix + species word,
+mi.10.3,Rune Flint,mineral,stone,Rare,17,,,,Bone; Tide,2,,hy1,Fjord Shallows,Svabrella fjordshalensis,study,1,yes,no,#b4b4af,#af9460,generated: biome prefix + species word,
 fl.11.0,Jotun Juniper,flora,berry,Uncommon,13,,,,Stone; Frost,3,,hy2,Pinewood,Vigbjopsis pinewoodensis,botanist,3,yes,no,#c8c0a8,#6c644a,generated: biome prefix + species word,
 fl.11.1,Bilberry,flora,berry,Epic,25,,,,Stone; Frost,1,,hy2,Pinewood,Eifrella pinewoodensis,botanist,2,yes,no,#fe7b29,#6c644a,generated: biome prefix + species word,
 fl.11.2,Jotun Lichen,flora,moss,Legendary,27,,,,Stone; Frost,2,,hy2,Pinewood,Solkoella pinewoodensis,botanist,2,yes,no,#c8c0a8,#6c644a,generated: biome prefix + species word,
@@ -332,10 +332,10 @@ fa.11.1,Giant Feather,fauna,feather,Epic,21,,,,Stone; Frost,2,,hy2,Pinewood,Solk
 fa.11.2,Giant Snail,fauna,shell,Epic,26,,,,Stone; Frost,,,hy2,Pinewood,Grobjopsis pinewoodensis,hunter,2,yes,no,#758d85,#6c644a,generated: biome prefix + species word,
 fa.11.3,Frost Fang,fauna,fang,Uncommon,15,,,,Stone; Frost,,,hy2,Pinewood,Valgeia pinewoodensis,hunter,2,yes,no,#758d85,#6c644a,generated: biome prefix + species word,
 fa.11.4,Crag Beetle,fauna,beetle,Epic,30,,,,Stone; Frost,2,,hy2,Pinewood,Frosoaria pinewoodensis,hunter,4,yes,no,#8b7152,#6c644a,generated: biome prefix + species word,
-mi.11.0,Amber,mineral,amber,Legendary,33,,,,Stone; Frost,1,,hy2,Pinewood,Lifruium pinewoodensis,geologist,4,yes,no,#c48358,#6c644a,generated: biome prefix + species word,
-mi.11.1,Geyser Agate,mineral,geode,Uncommon,15,,,,Stone; Frost,3,,hy2,Pinewood,Grogeopsis pinewoodensis,geologist,2,yes,no,#c48358,#6c644a,generated: biome prefix + species word,
-mi.11.2,Ice Fossil,mineral,fossil,Epic,20,,,,Stone; Frost,,,hy2,Pinewood,Modasaria pinewoodensis,geologist,2,yes,no,#c48358,#6c644a,generated: biome prefix + species word,
-mi.11.3,Heather Slate,mineral,stone,Uncommon,15,,,,Stone; Frost,2,,hy2,Pinewood,Froularia pinewoodensis,geologist,1,yes,no,#c48358,#6c644a,generated: biome prefix + species word,
+mi.11.0,Amber,mineral,amber,Legendary,33,,,,Stone; Frost,1,,hy2,Pinewood,Lifruium pinewoodensis,study,4,yes,no,#c48358,#6c644a,generated: biome prefix + species word,
+mi.11.1,Geyser Agate,mineral,geode,Uncommon,15,,,,Stone; Frost,3,,hy2,Pinewood,Grogeopsis pinewoodensis,study,2,yes,no,#c48358,#6c644a,generated: biome prefix + species word,
+mi.11.2,Ice Fossil,mineral,fossil,Epic,20,,,,Stone; Frost,,,hy2,Pinewood,Modasaria pinewoodensis,study,2,yes,no,#c48358,#6c644a,generated: biome prefix + species word,
+mi.11.3,Heather Slate,mineral,stone,Uncommon,15,,,,Stone; Frost,2,,hy2,Pinewood,Froularia pinewoodensis,study,1,yes,no,#c48358,#6c644a,generated: biome prefix + species word,
 fl.12.0,Sphagnum,flora,moss,Legendary,37,,,,Tide; Blood,,,hy3,Moss Bog,Gunylella mossbogensis,botanist,3,yes,no,#9b6bd6,#3d4d1c,generated: biome prefix + species word,
 fl.12.1,Cotton grass,flora,herb,Rare,31,,,,Tide; Blood,3,,hy3,Moss Bog,Valveopsis mossbogensis,botanist,4,yes,no,#9b6bd6,#3d4d1c,generated: biome prefix + species word,
 fl.12.2,Cloudberry,flora,berry,Rare,32,,,,Tide; Blood,1,,hy3,Moss Bog,Brihaella mossbogensis,botanist,2,yes,no,#7a7a50,#3d4d1c,generated: biome prefix + species word,
@@ -349,10 +349,10 @@ fa.12.1,Reed Dragonfly,fauna,wing,Epic,45,,,,Tide; Blood,3,,hy3,Moss Bog,Sigyrar
 fa.12.2,Wyrm Spider,fauna,beetle,Mythic,46,,,,Tide; Blood,1,,hy3,Moss Bog,Frohaaria mossbogensis,hunter,5,yes,no,#6a5e72,#3d4d1c,generated: biome prefix + species word,
 fa.12.3,Bloom Bee,fauna,wing,Rare,24,,,,Tide; Blood,3,,hy3,Moss Bog,Arasium mossbogensis,hunter,3,yes,no,#5d643d,#3d4d1c,generated: biome prefix + species word,
 fa.12.4,Lily Egg,fauna,egg,Rare,22,,,,Tide; Blood,2,,hy3,Moss Bog,Hildstopsis mossbogensis,hunter,4,yes,no,#5d643d,#3d4d1c,generated: biome prefix + species word,
-mi.12.0,Lily Bog-iron,mineral,stone,Epic,35,,,,Tide; Blood,1,,hy3,Moss Bog,Ketylella mossbogensis,geologist,4,yes,no,#735b88,#3d4d1c,generated: biome prefix + species word,
-mi.12.1,Lily Shard,mineral,crystal,Legendary,52,,,,Tide; Blood,,,hy3,Moss Bog,Halyrium mossbogensis,geologist,3,yes,no,#735b88,#3d4d1c,generated: biome prefix + species word,
-mi.12.2,Wyrm Fossil,mineral,fossil,Rare,28,,,,Tide; Blood,,,hy3,Moss Bog,Svaasium mossbogensis,geologist,2,yes,no,#735b88,#3d4d1c,generated: biome prefix + species word,
-mi.12.3,Lily Flint,mineral,stone,Epic,40,,,,Tide; Blood,,,hy3,Moss Bog,Hildfrella mossbogensis,geologist,4,yes,no,#735b88,#3d4d1c,generated: biome prefix + species word,
+mi.12.0,Lily Bog-iron,mineral,stone,Epic,35,,,,Tide; Blood,1,,hy3,Moss Bog,Ketylella mossbogensis,study,4,yes,no,#735b88,#3d4d1c,generated: biome prefix + species word,
+mi.12.1,Lily Shard,mineral,crystal,Legendary,52,,,,Tide; Blood,,,hy3,Moss Bog,Halyrium mossbogensis,study,3,yes,no,#735b88,#3d4d1c,generated: biome prefix + species word,
+mi.12.2,Wyrm Fossil,mineral,fossil,Rare,28,,,,Tide; Blood,,,hy3,Moss Bog,Svaasium mossbogensis,study,2,yes,no,#735b88,#3d4d1c,generated: biome prefix + species word,
+mi.12.3,Lily Flint,mineral,stone,Epic,40,,,,Tide; Blood,,,hy3,Moss Bog,Hildfrella mossbogensis,study,4,yes,no,#735b88,#3d4d1c,generated: biome prefix + species word,
 fl.13.0,Red Moss,flora,moss,Mythic,49,,,,Rot; Blood,1,,hy4,Myrkviðr,Valsoella myrkvirensis,botanist,4,yes,no,#7a6a3a,#2c1508,generated: biome prefix + species word,
 fl.13.1,Ivy,flora,vine,Legendary,51,,,,Rot; Blood,,,hy4,Myrkviðr,Boasopsis myrkvirensis,botanist,3,yes,no,#7a6a3a,#2c1508,generated: biome prefix + species word,
 fl.13.2,Svepp Chanterelle,flora,mushroom,Legendary,44,,,,Rot; Blood,3,,hy4,Myrkviðr,Ragdiopsis myrkvirensis,botanist,3,yes,no,#e8e0d0,#2c1508,generated: biome prefix + species word,
@@ -366,10 +366,10 @@ fa.13.1,Bloom Moth,fauna,wing,Rare,30,,,,Rot; Blood,2,,hy4,Myrkviðr,Haguia myrk
 fa.13.2,Cap Scale,fauna,scale,Rare,32,,,,Rot; Blood,,,hy4,Myrkviðr,Valinopsis myrkvirensis,hunter,3,yes,no,#7c698d,#2c1508,generated: biome prefix + species word,
 fa.13.3,Svepp Claw,fauna,fang,Epic,33,,,,Rot; Blood,3,,hy4,Myrkviðr,Haviaria myrkvirensis,hunter,5,yes,no,#5d4a47,#2c1508,generated: biome prefix + species word,
 fa.13.4,Slag Fang,fauna,fang,Epic,40,,,,Rot; Blood,2,,hy4,Myrkviðr,Eimoaria myrkvirensis,hunter,5,yes,no,#7c698d,#2c1508,generated: biome prefix + species word,
-mi.13.0,Bloom Slate,mineral,stone,Rare,28,,,,Rot; Blood,2,,hy4,Myrkviðr,Bjoodaria myrkvirensis,geologist,3,yes,no,#897b90,#2c1508,generated: biome prefix + species word,
-mi.13.1,Garm Shard,mineral,crystal,Epic,34,,,,Rot; Blood,3,,hy4,Myrkviðr,Bjoylopsis myrkvirensis,geologist,3,yes,no,#897b90,#2c1508,generated: biome prefix + species word,
-mi.13.2,Spore Amber,mineral,amber,Epic,43,,,,Rot; Blood,1,,hy4,Myrkviðr,Frosvium myrkvirensis,geologist,3,yes,no,#897b90,#2c1508,generated: biome prefix + species word,
-mi.13.3,Bloom Geode,mineral,geode,Rare,26,,,,Rot; Blood,,,hy4,Myrkviðr,Koltoella myrkvirensis,geologist,2,yes,no,#897b90,#2c1508,generated: biome prefix + species word,
+mi.13.0,Bloom Slate,mineral,stone,Rare,28,,,,Rot; Blood,2,,hy4,Myrkviðr,Bjoodaria myrkvirensis,study,3,yes,no,#897b90,#2c1508,generated: biome prefix + species word,
+mi.13.1,Garm Shard,mineral,crystal,Epic,34,,,,Rot; Blood,3,,hy4,Myrkviðr,Bjoylopsis myrkvirensis,study,3,yes,no,#897b90,#2c1508,generated: biome prefix + species word,
+mi.13.2,Spore Amber,mineral,amber,Epic,43,,,,Rot; Blood,1,,hy4,Myrkviðr,Frosvium myrkvirensis,study,3,yes,no,#897b90,#2c1508,generated: biome prefix + species word,
+mi.13.3,Bloom Geode,mineral,geode,Rare,26,,,,Rot; Blood,,,hy4,Myrkviðr,Koltoella myrkvirensis,study,2,yes,no,#897b90,#2c1508,generated: biome prefix + species word,
 fl.14.0,Wild thyme,flora,herb,Rare,27,,,,Bone; Ember,3,,hy5,Ochre Downs,Sigarella ochredownensis,botanist,3,yes,no,#b0643a,#ab7c2c,generated: biome prefix + species word,
 fl.14.1,Ash Fairy-ring champignon,flora,mushroom,Legendary,49,,,,Bone; Ember,1,,hy5,Ochre Downs,Ingasella ochredownensis,botanist,4,yes,no,#efeae0,#ab7c2c,generated: biome prefix + species word,
 fl.14.2,Basalt Giant puffball,flora,mushroom,Legendary,44,,,,Bone; Ember,2,,hy5,Ochre Downs,Gunodium ochredownensis,botanist,5,yes,no,#efeae0,#ab7c2c,generated: biome prefix + species word,
@@ -383,10 +383,10 @@ fa.14.1,Rune Shell,fauna,shell,Epic,36,,,,Bone; Ember,,,hy5,Ochre Downs,Arylium 
 fa.14.2,Scorch Claw,fauna,fang,Epic,45,,,,Bone; Ember,3,,hy5,Ochre Downs,Brikeopsis ochredownensis,hunter,4,yes,no,#b2a77c,#ab7c2c,generated: biome prefix + species word,
 fa.14.3,Basalt Fang,fauna,fang,Rare,34,,,,Bone; Ember,,,hy5,Ochre Downs,Gerdgraria ochredownensis,hunter,2,yes,no,#b9af89,#ab7c2c,generated: biome prefix + species word,
 fa.14.4,Basalt Moth,fauna,wing,Legendary,53,,,,Bone; Ember,,,hy5,Ochre Downs,Bosoaria ochredownensis,hunter,3,yes,no,#99713a,#ab7c2c,generated: biome prefix + species word,
-mi.14.0,Chalk,mineral,stone,Mythic,69,,,,Bone; Ember,3,,hy5,Ochre Downs,Hildulella ochredownensis,geologist,4,yes,no,#efeae0,#ab7c2c,generated: biome prefix + species word,
-mi.14.1,Flint,mineral,stone,Legendary,47,,,,Bone; Ember,2,,hy5,Ochre Downs,Dagdaium ochredownensis,geologist,4,yes,no,#efeae0,#ab7c2c,generated: biome prefix + species word,
-mi.14.2,Glass Bog-iron,mineral,stone,Mythic,63,,,,Bone; Ember,1,,hy5,Ochre Downs,Ragjoia ochredownensis,geologist,4,yes,no,#efeae0,#ab7c2c,generated: biome prefix + species word,
-mi.14.3,Mound Pebble,mineral,stone,Rare,35,,,,Bone; Ember,1,,hy5,Ochre Downs,Areiaria ochredownensis,geologist,2,yes,no,#efeae0,#ab7c2c,generated: biome prefix + species word,
+mi.14.0,Chalk,mineral,stone,Mythic,69,,,,Bone; Ember,3,,hy5,Ochre Downs,Hildulella ochredownensis,study,4,yes,no,#efeae0,#ab7c2c,generated: biome prefix + species word,
+mi.14.1,Flint,mineral,stone,Legendary,47,,,,Bone; Ember,2,,hy5,Ochre Downs,Dagdaium ochredownensis,study,4,yes,no,#efeae0,#ab7c2c,generated: biome prefix + species word,
+mi.14.2,Glass Bog-iron,mineral,stone,Mythic,63,,,,Bone; Ember,1,,hy5,Ochre Downs,Ragjoia ochredownensis,study,4,yes,no,#efeae0,#ab7c2c,generated: biome prefix + species word,
+mi.14.3,Mound Pebble,mineral,stone,Rare,35,,,,Bone; Ember,1,,hy5,Ochre Downs,Areiaria ochredownensis,study,2,yes,no,#efeae0,#ab7c2c,generated: biome prefix + species word,
 fl.15.0,Cave fern,flora,fern,Rare,24,,,,Stone; Tide,3,,hy6,Greyfell,Ingyria greyfellensis,botanist,3,yes,no,#9fe6f0,#9a927e,generated: biome prefix + species word,
 fl.15.1,Delta Foxfire,flora,mushroom,Mythic,44,,,,Stone; Tide,2,,hy6,Greyfell,Valylopsis greyfellensis,botanist,4,yes,no,#9fe6f0,#9a927e,generated: biome prefix + species word,
 fl.15.2,Glowcap,flora,mushroom,Mythic,44,,,,Stone; Tide,2,,hy6,Greyfell,Soleyia greyfellensis,botanist,5,yes,no,#9fe6f0,#9a927e,generated: biome prefix + species word,
@@ -400,10 +400,10 @@ fa.15.1,Delta Egg,fauna,egg,Mythic,59,,,,Stone; Tide,3,,hy6,Greyfell,Ormgeella g
 fa.15.2,Heather Spider,fauna,beetle,Epic,35,,,,Stone; Tide,1,,hy6,Greyfell,Modruaria greyfellensis,hunter,3,yes,no,#6d7767,#9a927e,generated: biome prefix + species word,
 fa.15.3,Marsh Antler,fauna,horn,Rare,35,,,,Stone; Tide,1,,hy6,Greyfell,Briyrella greyfellensis,hunter,4,yes,no,#6d7767,#9a927e,generated: biome prefix + species word,
 fa.15.4,Coil Moth,fauna,wing,Epic,40,,,,Stone; Tide,2,,hy6,Greyfell,Kolveia greyfellensis,hunter,5,yes,no,#769c96,#9a927e,generated: biome prefix + species word,
-mi.15.0,Calcite,mineral,crystal,Rare,26,,,,Stone; Tide,2,,hy6,Greyfell,Jojoia greyfellensis,geologist,4,yes,no,#bcdbd4,#9a927e,generated: biome prefix + species word,
-mi.15.1,Giant Slate,mineral,stone,Legendary,46,,,,Stone; Tide,1,,hy6,Greyfell,Boasopsis greyfellensis,geologist,5,yes,no,#bcdbd4,#9a927e,generated: biome prefix + species word,
-mi.15.2,Marsh Fossil,mineral,fossil,Rare,26,,,,Stone; Tide,3,,hy6,Greyfell,Groulella greyfellensis,geologist,3,yes,no,#bcdbd4,#9a927e,generated: biome prefix + species word,
-mi.15.3,Coil Shard,mineral,crystal,Rare,24,,,,Stone; Tide,2,,hy6,Greyfell,Solularia greyfellensis,geologist,4,yes,no,#bcdbd4,#9a927e,generated: biome prefix + species word,
+mi.15.0,Calcite,mineral,crystal,Rare,26,,,,Stone; Tide,2,,hy6,Greyfell,Jojoia greyfellensis,study,4,yes,no,#bcdbd4,#9a927e,generated: biome prefix + species word,
+mi.15.1,Giant Slate,mineral,stone,Legendary,46,,,,Stone; Tide,1,,hy6,Greyfell,Boasopsis greyfellensis,study,5,yes,no,#bcdbd4,#9a927e,generated: biome prefix + species word,
+mi.15.2,Marsh Fossil,mineral,fossil,Rare,26,,,,Stone; Tide,3,,hy6,Greyfell,Groulella greyfellensis,study,3,yes,no,#bcdbd4,#9a927e,generated: biome prefix + species word,
+mi.15.3,Coil Shard,mineral,crystal,Rare,24,,,,Stone; Tide,2,,hy6,Greyfell,Solularia greyfellensis,study,4,yes,no,#bcdbd4,#9a927e,generated: biome prefix + species word,
 fl.16.0,Svepp Giant puffball,flora,mushroom,Epic,46,,,,Rot; Ember,,,hy7,Spore Barrens,Askasia sporebarrensis,botanist,5,yes,no,#3f8c8a,#a1845c,generated: biome prefix + species word,
 fl.16.1,Glass Puffball,flora,mushroom,Epic,42,,,,Rot; Ember,1,,hy7,Spore Barrens,Orminia sporebarrensis,botanist,4,yes,no,#3f8c8a,#a1845c,generated: biome prefix + species word,
 fl.16.2,Ash Berry,flora,berry,Rare,32,,,,Rot; Ember,3,,hy7,Spore Barrens,Asfraria sporebarrensis,botanist,5,yes,no,#3f8c8a,#a1845c,generated: biome prefix + species word,
@@ -417,10 +417,10 @@ fa.16.1,Ash Egg,fauna,egg,Mythic,65,,,,Rot; Ember,3,,hy7,Spore Barrens,Ylmoopsis
 fa.16.2,Svepp Scale,fauna,scale,Rare,44,,,,Rot; Ember,3,,hy7,Spore Barrens,Asksiaria sporebarrensis,hunter,5,yes,no,#6c816d,#a1845c,generated: biome prefix + species word,
 fa.16.3,Scorch Beetle,fauna,beetle,Rare,45,,,,Rot; Ember,3,,hy7,Spore Barrens,Lifularia sporebarrensis,hunter,4,yes,no,#6c816d,#a1845c,generated: biome prefix + species word,
 fa.16.4,Gill Fang,fauna,fang,Rare,44,,,,Rot; Ember,1,,hy7,Spore Barrens,Gerdmoopsis sporebarrensis,hunter,5,yes,no,#a99976,#a1845c,generated: biome prefix + species word,
-mi.16.0,Scorch Amber,mineral,amber,Mythic,73,,,,Rot; Ember,3,,hy7,Spore Barrens,Ylhaella sporebarrensis,geologist,5,yes,no,#6d8b7a,#a1845c,generated: biome prefix + species word,
-mi.16.1,Basalt Geode,mineral,geode,Rare,34,,,,Rot; Ember,1,,hy7,Spore Barrens,Veararia sporebarrensis,geologist,4,yes,no,#6d8b7a,#a1845c,generated: biome prefix + species word,
-mi.16.2,Svepp Bog-iron,mineral,stone,Rare,31,,,,Rot; Ember,3,,hy7,Spore Barrens,Dagsiopsis sporebarrensis,geologist,5,yes,no,#6d8b7a,#a1845c,generated: biome prefix + species word,
-mi.16.3,Gill Quartz,mineral,crystal,Rare,44,,,,Rot; Ember,1,,hy7,Spore Barrens,Ulfsoium sporebarrensis,geologist,4,yes,no,#6d8b7a,#a1845c,generated: biome prefix + species word,
+mi.16.0,Scorch Amber,mineral,amber,Mythic,73,,,,Rot; Ember,3,,hy7,Spore Barrens,Ylhaella sporebarrensis,study,5,yes,no,#6d8b7a,#a1845c,generated: biome prefix + species word,
+mi.16.1,Basalt Geode,mineral,geode,Rare,34,,,,Rot; Ember,1,,hy7,Spore Barrens,Veararia sporebarrensis,study,4,yes,no,#6d8b7a,#a1845c,generated: biome prefix + species word,
+mi.16.2,Svepp Bog-iron,mineral,stone,Rare,31,,,,Rot; Ember,3,,hy7,Spore Barrens,Dagsiopsis sporebarrensis,study,5,yes,no,#6d8b7a,#a1845c,generated: biome prefix + species word,
+mi.16.3,Gill Quartz,mineral,crystal,Rare,44,,,,Rot; Ember,1,,hy7,Spore Barrens,Ulfsoium sporebarrensis,study,4,yes,no,#6d8b7a,#a1845c,generated: biome prefix + species word,
 fl.17.0,Crag Cave fern,flora,fern,Rare,56,,,,Stone; Blood,,,hy8,Dvergr Holds,Torhaia dvergrholensis,botanist,6,yes,no,#f2b544,#313c52,generated: biome prefix + species word,
 fl.17.1,Slag Lichen,flora,moss,Rare,37,,,,Stone; Blood,2,,hy8,Dvergr Holds,Bokeium dvergrholensis,botanist,4,yes,no,#f2b544,#313c52,generated: biome prefix + species word,
 fl.17.2,Heather Fern,flora,fern,Rare,44,,,,Stone; Blood,,,hy8,Dvergr Holds,Eiasia dvergrholensis,botanist,5,yes,no,#8a90a0,#313c52,generated: biome prefix + species word,
@@ -434,10 +434,10 @@ fa.17.1,Slag Beetle,fauna,beetle,Rare,47,,,,Stone; Blood,,,hy8,Dvergr Holds,Bohi
 fa.17.2,Slag Spider,fauna,beetle,Epic,65,,,,Stone; Blood,1,,hy8,Dvergr Holds,Solkoia dvergrholensis,hunter,5,yes,no,#5a666c,#313c52,generated: biome prefix + species word,
 fa.17.3,Giant Dragonfly,fauna,wing,Legendary,97,,,,Stone; Blood,1,,hy8,Dvergr Holds,Solviaria dvergrholensis,hunter,7,yes,no,#847548,#313c52,generated: biome prefix + species word,
 fa.17.4,Giant Bee,fauna,wing,Legendary,69,,,,Stone; Blood,,,hy8,Dvergr Holds,Kolhaia dvergrholensis,hunter,5,yes,no,#847548,#313c52,generated: biome prefix + species word,
-mi.17.0,Rune Cog,mineral,geode,Legendary,60,,,,Stone; Blood,,,hy8,Dvergr Holds,Eyfraria dvergrholensis,geologist,6,yes,no,#a68d5e,#313c52,generated: biome prefix + species word,
-mi.17.1,Granite,mineral,stone,Epic,74,,,,Stone; Blood,3,,hy8,Dvergr Holds,Briviaria dvergrholensis,geologist,5,yes,no,#a68d5e,#313c52,generated: biome prefix + species word,
-mi.17.2,Garm Agate,mineral,geode,Mythic,116,,,,Stone; Blood,1,,hy8,Dvergr Holds,Dagbria dvergrholensis,geologist,7,yes,no,#a68d5e,#313c52,generated: biome prefix + species word,
-mi.17.3,Giant Bog-iron,mineral,stone,Epic,66,,,,Stone; Blood,1,,hy8,Dvergr Holds,Ketbjium dvergrholensis,geologist,5,yes,no,#a68d5e,#313c52,generated: biome prefix + species word,
+mi.17.0,Rune Cog,mineral,geode,Legendary,60,,,,Stone; Blood,,,hy8,Dvergr Holds,Eyfraria dvergrholensis,study,6,yes,no,#a68d5e,#313c52,generated: biome prefix + species word,
+mi.17.1,Granite,mineral,stone,Epic,74,,,,Stone; Blood,3,,hy8,Dvergr Holds,Briviaria dvergrholensis,study,5,yes,no,#a68d5e,#313c52,generated: biome prefix + species word,
+mi.17.2,Garm Agate,mineral,geode,Mythic,116,,,,Stone; Blood,1,,hy8,Dvergr Holds,Dagbria dvergrholensis,study,7,yes,no,#a68d5e,#313c52,generated: biome prefix + species word,
+mi.17.3,Giant Bog-iron,mineral,stone,Epic,66,,,,Stone; Blood,1,,hy8,Dvergr Holds,Ketbjium dvergrholensis,study,5,yes,no,#a68d5e,#313c52,generated: biome prefix + species word,
 fl.18.0,Glow-moss,flora,moss,Legendary,77,,,,Rot; Gandr,3,,hy9,Glimmerwood,Brikeopsis glimmerwoensis,botanist,7,yes,no,#5fe0d0,#010c37,generated: biome prefix + species word,
 fl.18.1,Dawn Glowcap,flora,mushroom,Rare,58,,,,Rot; Gandr,3,,hy9,Glimmerwood,Svamoium glimmerwoensis,botanist,6,yes,no,#d660b8,#010c37,generated: biome prefix + species word,
 fl.18.2,Lantern cap,flora,mushroom,Rare,40,,,,Rot; Gandr,2,,hy9,Glimmerwood,Hahiaria glimmerwoensis,botanist,6,yes,no,#d660b8,#010c37,generated: biome prefix + species word,
@@ -451,10 +451,10 @@ fa.18.1,Lumen Fang,fauna,fang,Epic,70,,,,Rot; Gandr,2,,hy9,Glimmerwood,Solasia g
 fa.18.2,Gill Beetle,fauna,beetle,Rare,54,,,,Rot; Gandr,2,,hy9,Glimmerwood,Solfraria glimmerwoensis,hunter,4,yes,no,#8fadc6,#010c37,generated: biome prefix + species word,
 fa.18.3,Petal Spider,fauna,beetle,Epic,73,,,,Rot; Gandr,1,,hy9,Glimmerwood,Svasiia glimmerwoensis,hunter,5,yes,no,#5fe0d0,#010c37,generated: biome prefix + species word,
 fa.18.4,Lumen Moth,fauna,wing,Rare,51,,,,Rot; Gandr,3,,hy9,Glimmerwood,Bridaium glimmerwoensis,hunter,6,yes,no,#8fadc6,#010c37,generated: biome prefix + species word,
-mi.18.0,Dawn Quartz,mineral,crystal,Legendary,61,,,,Rot; Gandr,1,,hy9,Glimmerwood,Sigeyium glimmerwoensis,geologist,5,yes,no,#804884,#010c37,generated: biome prefix + species word,
-mi.18.1,Cap Bog-iron,mineral,stone,Rare,47,,,,Rot; Gandr,3,,hy9,Glimmerwood,Leifnjella glimmerwoensis,geologist,6,yes,no,#804884,#010c37,generated: biome prefix + species word,
-mi.18.2,Spore Agate,mineral,geode,Rare,50,,,,Rot; Gandr,1,,hy9,Glimmerwood,Ingyrium glimmerwoensis,geologist,6,yes,no,#804884,#010c37,generated: biome prefix + species word,
-mi.18.3,Svepp Shard,mineral,crystal,Epic,50,,,,Rot; Gandr,3,,hy9,Glimmerwood,Vigviopsis glimmerwoensis,geologist,6,yes,no,#804884,#010c37,generated: biome prefix + species word,
+mi.18.0,Dawn Quartz,mineral,crystal,Legendary,61,,,,Rot; Gandr,1,,hy9,Glimmerwood,Sigeyium glimmerwoensis,study,5,yes,no,#804884,#010c37,generated: biome prefix + species word,
+mi.18.1,Cap Bog-iron,mineral,stone,Rare,47,,,,Rot; Gandr,3,,hy9,Glimmerwood,Leifnjella glimmerwoensis,study,6,yes,no,#804884,#010c37,generated: biome prefix + species word,
+mi.18.2,Spore Agate,mineral,geode,Rare,50,,,,Rot; Gandr,1,,hy9,Glimmerwood,Ingyrium glimmerwoensis,study,6,yes,no,#804884,#010c37,generated: biome prefix + species word,
+mi.18.3,Svepp Shard,mineral,crystal,Epic,50,,,,Rot; Gandr,3,,hy9,Glimmerwood,Vigviopsis glimmerwoensis,study,6,yes,no,#804884,#010c37,generated: biome prefix + species word,
 fl.19.0,Saltwort,flora,herb,Rare,38,,,,Ember; Tide,1,,hy10,Salt Flats,Yrleium saltflatsensis,botanist,4,yes,no,#ff9a6a,#d1c5c2,generated: biome prefix + species word,
 fl.19.1,Haze Halophile mat,flora,moss,Rare,57,,,,Ember; Tide,3,,hy10,Salt Flats,Ingasella saltflatsensis,botanist,6,yes,no,#fe7b29,#d1c5c2,generated: biome prefix + species word,
 fl.19.2,Ember Lichen,flora,moss,Epic,59,,,,Ember; Tide,2,,hy10,Salt Flats,Ingyria saltflatsensis,botanist,6,yes,no,#ffffff,#d1c5c2,generated: biome prefix + species word,
@@ -468,10 +468,10 @@ fa.19.1,Cinder Feather,fauna,feather,Legendary,69,,,,Ember; Tide,2,,hy10,Salt Fl
 fa.19.2,Marsh Moth,fauna,wing,Rare,53,,,,Ember; Tide,3,,hy10,Salt Flats,Frosoia saltflatsensis,hunter,5,yes,no,#de9b75,#d1c5c2,generated: biome prefix + species word,
 fa.19.3,Ember Scale,fauna,scale,Rare,56,,,,Ember; Tide,1,,hy10,Salt Flats,Lifasium saltflatsensis,hunter,6,yes,no,#de9b75,#d1c5c2,generated: biome prefix + species word,
 fa.19.4,Marsh Egg,fauna,egg,Epic,70,,,,Ember; Tide,1,,hy10,Salt Flats,Halgrella saltflatsensis,hunter,6,yes,no,#de9b75,#d1c5c2,generated: biome prefix + species word,
-mi.19.0,Rock Salt,mineral,crystal,Epic,52,,,,Ember; Tide,1,,hy10,Salt Flats,Solliium saltflatsensis,geologist,5,yes,no,#f4bba1,#d1c5c2,generated: biome prefix + species word,
-mi.19.1,Ember Flint,mineral,stone,Rare,53,,,,Ember; Tide,3,,hy10,Salt Flats,Eivaella saltflatsensis,geologist,5,yes,no,#f4bba1,#d1c5c2,generated: biome prefix + species word,
-mi.19.2,Marsh Slate,mineral,stone,Rare,47,,,,Ember; Tide,1,,hy10,Salt Flats,Vigkearia saltflatsensis,geologist,5,yes,no,#f4bba1,#d1c5c2,generated: biome prefix + species word,
-mi.19.3,Ember Pebble,mineral,stone,Rare,57,,,,Ember; Tide,2,,hy10,Salt Flats,Hildboia saltflatsensis,geologist,4,yes,no,#f4bba1,#d1c5c2,generated: biome prefix + species word,
+mi.19.0,Rock Salt,mineral,crystal,Epic,52,,,,Ember; Tide,1,,hy10,Salt Flats,Solliium saltflatsensis,study,5,yes,no,#f4bba1,#d1c5c2,generated: biome prefix + species word,
+mi.19.1,Ember Flint,mineral,stone,Rare,53,,,,Ember; Tide,3,,hy10,Salt Flats,Eivaella saltflatsensis,study,5,yes,no,#f4bba1,#d1c5c2,generated: biome prefix + species word,
+mi.19.2,Marsh Slate,mineral,stone,Rare,47,,,,Ember; Tide,1,,hy10,Salt Flats,Vigkearia saltflatsensis,study,5,yes,no,#f4bba1,#d1c5c2,generated: biome prefix + species word,
+mi.19.3,Ember Pebble,mineral,stone,Rare,57,,,,Ember; Tide,2,,hy10,Salt Flats,Hildboia saltflatsensis,study,4,yes,no,#f4bba1,#d1c5c2,generated: biome prefix + species word,
 fl.20.0,Rime lichen,flora,moss,Rare,39,,,,Frost; Blood,,,hy11,Nifl Rime Wastes,Haruia niflrimewensis,botanist,5,yes,no,#e6d23a,#0c101c,generated: biome prefix + species word,
 fl.20.1,Frost-rime cap,flora,mushroom,Mythic,88,,,,Frost; Blood,2,,hy11,Nifl Rime Wastes,Ulfkeopsis niflrimewensis,botanist,6,yes,no,#e6d23a,#0c101c,generated: biome prefix + species word,
 fl.20.2,Rime Thistle,flora,herb,Legendary,75,,,,Frost; Blood,2,,hy11,Nifl Rime Wastes,Njaldiia niflrimewensis,botanist,7,yes,no,#a9e4ea,#0c101c,generated: biome prefix + species word,
@@ -485,10 +485,10 @@ fa.20.1,Slag Snail,fauna,shell,Rare,43,,,,Frost; Blood,,,hy11,Nifl Rime Wastes,A
 fa.20.2,Rime Antler,fauna,horn,Epic,70,,,,Frost; Blood,2,,hy11,Nifl Rime Wastes,Svanjella niflrimewensis,hunter,6,yes,no,#baaa94,#0c101c,generated: biome prefix + species word,
 fa.20.3,Floe Dragonfly,fauna,wing,Legendary,65,,,,Frost; Blood,2,,hy11,Nifl Rime Wastes,Torruopsis niflrimewensis,hunter,6,yes,no,#baaa94,#0c101c,generated: biome prefix + species word,
 fa.20.4,Bloom Scale,fauna,scale,Rare,55,,,,Frost; Blood,,,hy11,Nifl Rime Wastes,Njalstia niflrimewensis,hunter,6,yes,no,#a1b1da,#0c101c,generated: biome prefix + species word,
-mi.20.0,Black Ice,mineral,crystal,Rare,57,,,,Frost; Blood,,,hy11,Nifl Rime Wastes,Leifdaium niflrimewensis,geologist,5,yes,no,#72919d,#0c101c,generated: biome prefix + species word,
-mi.20.1,Garm Slate,mineral,stone,Rare,49,,,,Frost; Blood,3,,hy11,Nifl Rime Wastes,Valasella niflrimewensis,geologist,4,yes,no,#72919d,#0c101c,generated: biome prefix + species word,
-mi.20.2,Red Bog-iron,mineral,stone,Rare,39,,,,Frost; Blood,2,,hy11,Nifl Rime Wastes,Svahaia niflrimewensis,geologist,5,yes,no,#72919d,#0c101c,generated: biome prefix + species word,
-mi.20.3,Crevasse Shard,mineral,crystal,Legendary,95,,,,Frost; Blood,1,,hy11,Nifl Rime Wastes,Bjoveella niflrimewensis,geologist,6,yes,no,#72919d,#0c101c,generated: biome prefix + species word,
+mi.20.0,Black Ice,mineral,crystal,Rare,57,,,,Frost; Blood,,,hy11,Nifl Rime Wastes,Leifdaium niflrimewensis,study,5,yes,no,#72919d,#0c101c,generated: biome prefix + species word,
+mi.20.1,Garm Slate,mineral,stone,Rare,49,,,,Frost; Blood,3,,hy11,Nifl Rime Wastes,Valasella niflrimewensis,study,4,yes,no,#72919d,#0c101c,generated: biome prefix + species word,
+mi.20.2,Red Bog-iron,mineral,stone,Rare,39,,,,Frost; Blood,2,,hy11,Nifl Rime Wastes,Svahaia niflrimewensis,study,5,yes,no,#72919d,#0c101c,generated: biome prefix + species word,
+mi.20.3,Crevasse Shard,mineral,crystal,Legendary,95,,,,Frost; Blood,1,,hy11,Nifl Rime Wastes,Bjoveella niflrimewensis,study,6,yes,no,#72919d,#0c101c,generated: biome prefix + species word,
 fl.21.0,Magma Ash morel,flora,mushroom,Rare,52,,,,Ember; Stone,3,,hy12,Surtsfell,Bjoodaria surtsfellensis,botanist,4,yes,no,#e8641e,#050c1c,generated: biome prefix + species word,
 fl.21.1,Heat-crust fungus,flora,mushroom,Legendary,72,,,,Ember; Stone,,,hy12,Surtsfell,Lifstella surtsfellensis,botanist,7,yes,no,#1a1a1a,#050c1c,generated: biome prefix + species word,
 fl.21.2,Ridge Sedge,flora,herb,Rare,45,,,,Ember; Stone,3,,hy12,Surtsfell,Hasiopsis surtsfellensis,botanist,4,yes,no,#e8641e,#050c1c,generated: biome prefix + species word,
@@ -502,10 +502,10 @@ fa.21.1,Surt Dragonfly,fauna,wing,Rare,40,,,,Ember; Stone,,,hy12,Surtsfell,Joodo
 fa.21.2,Ridge Feather,fauna,feather,Epic,56,,,,Ember; Stone,2,,hy12,Surtsfell,Torodium surtsfellensis,hunter,7,yes,no,#804125,#050c1c,generated: biome prefix + species word,
 fa.21.3,Ember Fang,fauna,fang,Mythic,114,,,,Ember; Stone,,,hy12,Surtsfell,Toreyopsis surtsfellensis,hunter,7,yes,no,#804125,#050c1c,generated: biome prefix + species word,
 fa.21.4,Scree Spider,fauna,beetle,Rare,37,,,,Ember; Stone,2,,hy12,Surtsfell,Lifyrella surtsfellensis,hunter,5,yes,no,#804125,#050c1c,generated: biome prefix + species word,
-mi.21.0,Ridge Obsidian,mineral,crystal,Legendary,96,,,,Ember; Stone,2,,hy12,Surtsfell,Ulforopsis surtsfellensis,geologist,6,yes,no,#8b4c31,#050c1c,generated: biome prefix + species word,
-mi.21.1,Gale Slate,mineral,stone,Legendary,86,,,,Ember; Stone,3,,hy12,Surtsfell,Odgeia surtsfellensis,geologist,5,yes,no,#8b4c31,#050c1c,generated: biome prefix + species word,
-mi.21.2,Surt Pebble,mineral,stone,Rare,57,,,,Ember; Stone,1,,hy12,Surtsfell,Solinia surtsfellensis,geologist,4,yes,no,#8b4c31,#050c1c,generated: biome prefix + species word,
-mi.21.3,Ember Quartz,mineral,crystal,Rare,47,,,,Ember; Stone,2,,hy12,Surtsfell,Solboium surtsfellensis,geologist,5,yes,no,#8b4c31,#050c1c,generated: biome prefix + species word,
+mi.21.0,Ridge Obsidian,mineral,crystal,Legendary,96,,,,Ember; Stone,2,,hy12,Surtsfell,Ulforopsis surtsfellensis,study,6,yes,no,#8b4c31,#050c1c,generated: biome prefix + species word,
+mi.21.1,Gale Slate,mineral,stone,Legendary,86,,,,Ember; Stone,3,,hy12,Surtsfell,Odgeia surtsfellensis,study,5,yes,no,#8b4c31,#050c1c,generated: biome prefix + species word,
+mi.21.2,Surt Pebble,mineral,stone,Rare,57,,,,Ember; Stone,1,,hy12,Surtsfell,Solinia surtsfellensis,study,4,yes,no,#8b4c31,#050c1c,generated: biome prefix + species word,
+mi.21.3,Ember Quartz,mineral,crystal,Rare,47,,,,Ember; Stone,2,,hy12,Surtsfell,Solboium surtsfellensis,study,5,yes,no,#8b4c31,#050c1c,generated: biome prefix + species word,
 fl.22.0,Coil Reed,flora,herb,Rare,49,,,,Gandr; Tide,2,,hy13,Mímir's Mere,Runraaria mimirsmerensis,botanist,4,yes,no,#c9a24a,#3c4252,generated: biome prefix + species word,
 fl.22.1,Water lily,flora,flower,Rare,51,,,,Gandr; Tide,1,,hy13,Mímir's Mere,Vigsvaria mimirsmerensis,botanist,4,yes,no,#c8c8d8,#3c4252,generated: biome prefix + species word,
 fl.22.2,Gleam Spore,flora,mushroom,Mythic,112,,,,Gandr; Tide,1,,hy13,Mímir's Mere,Daghaium mimirsmerensis,botanist,5,yes,no,#c9a24a,#3c4252,generated: biome prefix + species word,
@@ -519,10 +519,10 @@ fa.22.1,Haze Claw,fauna,fang,Epic,54,,,,Gandr; Tide,3,,hy13,Mímir's Mere,Svavei
 fa.22.2,Crystal Bee,fauna,wing,Mythic,93,,,,Gandr; Tide,,,hy13,Mímir's Mere,Gunulella mimirsmerensis,hunter,6,yes,no,#a35c4c,#3c4252,generated: biome prefix + species word,
 fa.22.3,Sun Moth,fauna,wing,Epic,48,,,,Gandr; Tide,3,,hy13,Mímir's Mere,Brieiia mimirsmerensis,hunter,5,yes,no,#a36c85,#3c4252,generated: biome prefix + species word,
 fa.22.4,Crystal Spider,fauna,beetle,Mythic,86,,,,Gandr; Tide,2,,hy13,Mímir's Mere,Modgeia mimirsmerensis,hunter,6,yes,no,#a36c85,#3c4252,generated: biome prefix + species word,
-mi.22.0,Delta Pebble,mineral,stone,Rare,52,,,,Gandr; Tide,,,hy13,Mímir's Mere,Yldaella mimirsmerensis,geologist,5,yes,no,#a28e69,#3c4252,generated: biome prefix + species word,
-mi.22.1,Delta Shard,mineral,crystal,Rare,37,,,,Gandr; Tide,3,,hy13,Mímir's Mere,Bribjopsis mimirsmerensis,geologist,4,yes,no,#a28e69,#3c4252,generated: biome prefix + species word,
-mi.22.2,Crystal Geode,mineral,geode,Rare,51,,,,Gandr; Tide,,,hy13,Mímir's Mere,Halnjium mimirsmerensis,geologist,6,yes,no,#a28e69,#3c4252,generated: biome prefix + species word,
-mi.22.3,Coil Agate,mineral,geode,Legendary,70,,,,Gandr; Tide,3,,hy13,Mímir's Mere,Njalstia mimirsmerensis,geologist,7,yes,no,#a28e69,#3c4252,generated: biome prefix + species word,
+mi.22.0,Delta Pebble,mineral,stone,Rare,52,,,,Gandr; Tide,,,hy13,Mímir's Mere,Yldaella mimirsmerensis,study,5,yes,no,#a28e69,#3c4252,generated: biome prefix + species word,
+mi.22.1,Delta Shard,mineral,crystal,Rare,37,,,,Gandr; Tide,3,,hy13,Mímir's Mere,Bribjopsis mimirsmerensis,study,4,yes,no,#a28e69,#3c4252,generated: biome prefix + species word,
+mi.22.2,Crystal Geode,mineral,geode,Rare,51,,,,Gandr; Tide,,,hy13,Mímir's Mere,Halnjium mimirsmerensis,study,6,yes,no,#a28e69,#3c4252,generated: biome prefix + species word,
+mi.22.3,Coil Agate,mineral,geode,Legendary,70,,,,Gandr; Tide,3,,hy13,Mímir's Mere,Njalstia mimirsmerensis,study,7,yes,no,#a28e69,#3c4252,generated: biome prefix + species word,
 fl.23.0,Crown blossom,flora,flower,Rare,43,,,,Gandr; Storm,3,,hy14,Canopy Crown,Disbjia canopycroensis,botanist,4,yes,no,#f2c14e,#2ea204,generated: biome prefix + species word,
 fl.23.1,Gleam Fern,flora,fern,Rare,39,,,,Gandr; Storm,,,hy14,Canopy Crown,Gungeopsis canopycroensis,botanist,6,yes,no,#f2c14e,#2ea204,generated: biome prefix + species word,
 fl.23.2,Sun Sedge,flora,herb,Epic,67,,,,Gandr; Storm,2,,hy14,Canopy Crown,Runkeopsis canopycroensis,botanist,6,yes,no,#e0607e,#2ea204,generated: biome prefix + species word,
@@ -536,10 +536,10 @@ fa.23.1,Gleam Dragonfly,fauna,wing,Rare,56,,,,Gandr; Storm,3,,hy14,Canopy Crown,
 fa.23.2,Sky Antler,fauna,horn,Epic,57,,,,Gandr; Storm,2,,hy14,Canopy Crown,Solyrella canopycroensis,hunter,6,yes,no,#e7876b,#2ea204,generated: biome prefix + species word,
 fa.23.3,Horn Fang,fauna,fang,Epic,74,,,,Gandr; Storm,3,,hy14,Canopy Crown,Runtoopsis canopycroensis,hunter,7,yes,no,#e7876b,#2ea204,generated: biome prefix + species word,
 fa.23.4,Crystal Claw,fauna,fang,Rare,37,,,,Gandr; Storm,2,,hy14,Canopy Crown,Stennjium canopycroensis,hunter,5,yes,no,#e0607e,#2ea204,generated: biome prefix + species word,
-mi.23.0,Horn Quartz,mineral,crystal,Epic,60,,,,Gandr; Storm,,,hy14,Canopy Crown,Leifnjaria canopycroensis,geologist,6,yes,no,#cda95f,#2ea204,generated: biome prefix + species word,
-mi.23.1,Sun Shard,mineral,crystal,Rare,40,,,,Gandr; Storm,3,,hy14,Canopy Crown,Ingasella canopycroensis,geologist,6,yes,no,#cda95f,#2ea204,generated: biome prefix + species word,
-mi.23.2,Horn Slate,mineral,stone,Epic,69,,,,Gandr; Storm,,,hy14,Canopy Crown,Hildruium canopycroensis,geologist,5,yes,no,#cda95f,#2ea204,generated: biome prefix + species word,
-mi.23.3,Sky Geode,mineral,geode,Rare,43,,,,Gandr; Storm,2,,hy14,Canopy Crown,Ulfkeium canopycroensis,geologist,4,yes,no,#cda95f,#2ea204,generated: biome prefix + species word,
+mi.23.0,Horn Quartz,mineral,crystal,Epic,60,,,,Gandr; Storm,,,hy14,Canopy Crown,Leifnjaria canopycroensis,study,6,yes,no,#cda95f,#2ea204,generated: biome prefix + species word,
+mi.23.1,Sun Shard,mineral,crystal,Rare,40,,,,Gandr; Storm,3,,hy14,Canopy Crown,Ingasella canopycroensis,study,6,yes,no,#cda95f,#2ea204,generated: biome prefix + species word,
+mi.23.2,Horn Slate,mineral,stone,Epic,69,,,,Gandr; Storm,,,hy14,Canopy Crown,Hildruium canopycroensis,study,5,yes,no,#cda95f,#2ea204,generated: biome prefix + species word,
+mi.23.3,Sky Geode,mineral,geode,Rare,43,,,,Gandr; Storm,2,,hy14,Canopy Crown,Ulfkeium canopycroensis,study,4,yes,no,#cda95f,#2ea204,generated: biome prefix + species word,
 fl.24.0,Pale fern,flora,fern,Legendary,46,,,,Rot; Stone,1,,hy15,Rootdark,Eykoaria rootdarkensis,botanist,4,yes,no,#d99a3a,#3c1d06,generated: biome prefix + species word,
 fl.24.1,Root curtain,flora,root,Rare,32,,,,Rot; Stone,,,hy15,Rootdark,Svaodopsis rootdarkensis,botanist,2,yes,no,#d99a3a,#3c1d06,generated: biome prefix + species word,
 fl.24.2,Thurs Glowcap,flora,mushroom,Mythic,48,,,,Rot; Stone,1,,hy15,Rootdark,Hildgearia rootdarkensis,botanist,4,yes,no,#54d923,#3c1d06,generated: biome prefix + species word,
@@ -553,10 +553,10 @@ fa.24.1,Ridge Shell,fauna,shell,Epic,42,,,,Rot; Stone,2,,hy15,Rootdark,Bjoliopsi
 fa.24.2,Gill Scale,fauna,scale,Legendary,52,,,,Rot; Stone,2,,hy15,Rootdark,Lifdiium rootdarkensis,hunter,3,yes,no,#689f7e,#3c1d06,generated: biome prefix + species word,
 fa.24.3,Spore Bee,fauna,wing,Rare,25,,,,Rot; Stone,3,,hy15,Rootdark,Odyropsis rootdarkensis,hunter,4,yes,no,#649c39,#3c1d06,generated: biome prefix + species word,
 fa.24.4,Scree Moth,fauna,wing,Rare,25,,,,Rot; Stone,1,,hy15,Rootdark,Hildodopsis rootdarkensis,hunter,2,yes,no,#689f7e,#3c1d06,generated: biome prefix + species word,
-mi.24.0,Svepp Quartz,mineral,crystal,Epic,29,,,,Rot; Stone,3,,hy15,Rootdark,Habropsis rootdarkensis,geologist,5,yes,no,#4f8724,#3c1d06,generated: biome prefix + species word,
-mi.24.1,Scree Shard,mineral,crystal,Rare,35,,,,Rot; Stone,,,hy15,Rootdark,Ulfkoia rootdarkensis,geologist,3,yes,no,#4f8724,#3c1d06,generated: biome prefix + species word,
-mi.24.2,Ridge Flint,mineral,stone,Legendary,47,,,,Rot; Stone,,,hy15,Rootdark,Modsoaria rootdarkensis,geologist,5,yes,no,#4f8724,#3c1d06,generated: biome prefix + species word,
-mi.24.3,Spore Pebble,mineral,stone,Epic,32,,,,Rot; Stone,2,,hy15,Rootdark,Dagasia rootdarkensis,geologist,5,yes,no,#4f8724,#3c1d06,generated: biome prefix + species word,
+mi.24.0,Svepp Quartz,mineral,crystal,Epic,29,,,,Rot; Stone,3,,hy15,Rootdark,Habropsis rootdarkensis,study,5,yes,no,#4f8724,#3c1d06,generated: biome prefix + species word,
+mi.24.1,Scree Shard,mineral,crystal,Rare,35,,,,Rot; Stone,,,hy15,Rootdark,Ulfkoia rootdarkensis,study,3,yes,no,#4f8724,#3c1d06,generated: biome prefix + species word,
+mi.24.2,Ridge Flint,mineral,stone,Legendary,47,,,,Rot; Stone,,,hy15,Rootdark,Modsoaria rootdarkensis,study,5,yes,no,#4f8724,#3c1d06,generated: biome prefix + species word,
+mi.24.3,Spore Pebble,mineral,stone,Epic,32,,,,Rot; Stone,2,,hy15,Rootdark,Dagasia rootdarkensis,study,5,yes,no,#4f8724,#3c1d06,generated: biome prefix + species word,
 fl.25.0,Crystal moss,flora,moss,Legendary,50,,,,Gandr; Blood,2,,hy16,Svartalf Deeps,Liffropsis svartalfdensis,botanist,5,yes,no,#8a8ac8,#0d114d,generated: biome prefix + species word,
 fl.25.1,Garm Heat-crust fungus,flora,mushroom,Mythic,88,,,,Gandr; Blood,,,hy16,Svartalf Deeps,Stenkeopsis svartalfdensis,botanist,4,yes,no,#e8752a,#0d114d,generated: biome prefix + species word,
 fl.25.2,Garm Root,flora,root,Legendary,72,,,,Gandr; Blood,,,hy16,Svartalf Deeps,Ormdaia svartalfdensis,botanist,5,yes,no,#e8752a,#0d114d,generated: biome prefix + species word,
@@ -570,10 +570,10 @@ fa.25.1,Crystal Feather,fauna,feather,Rare,43,,,,Gandr; Blood,2,,hy16,Svartalf D
 fa.25.2,Red Antler,fauna,horn,Rare,43,,,,Gandr; Blood,,,hy16,Svartalf Deeps,Leifeyopsis svartalfdensis,hunter,5,yes,no,#5a5a86,#0d114d,generated: biome prefix + species word,
 fa.25.3,Crystal Shell,fauna,shell,Rare,33,,,,Gandr; Blood,1,,hy16,Svartalf Deeps,Bjoasopsis svartalfdensis,hunter,5,yes,no,#805247,#0d114d,generated: biome prefix + species word,
 fa.25.4,Crystal Snail,fauna,shell,Legendary,56,,,,Gandr; Blood,3,,hy16,Svartalf Deeps,Dagsoia svartalfdensis,hunter,4,yes,no,#5a549c,#0d114d,generated: biome prefix + species word,
-mi.25.0,Geode,mineral,geode,Rare,29,,,,Gandr; Blood,1,,hy16,Svartalf Deeps,Hildorella svartalfdensis,geologist,4,yes,no,#625cb8,#0d114d,generated: biome prefix + species word,
-mi.25.1,Garm Flint,mineral,stone,Epic,59,,,,Gandr; Blood,2,,hy16,Svartalf Deeps,Odasopsis svartalfdensis,geologist,4,yes,no,#625cb8,#0d114d,generated: biome prefix + species word,
-mi.25.2,Sun Quartz,mineral,crystal,Mythic,91,,,,Gandr; Blood,,,hy16,Svartalf Deeps,Tortoella svartalfdensis,geologist,4,yes,no,#625cb8,#0d114d,generated: biome prefix + species word,
-mi.25.3,Red Agate,mineral,geode,Rare,37,,,,Gandr; Blood,2,,hy16,Svartalf Deeps,Ketdiia svartalfdensis,geologist,5,yes,no,#625cb8,#0d114d,generated: biome prefix + species word,
+mi.25.0,Geode,mineral,geode,Rare,29,,,,Gandr; Blood,1,,hy16,Svartalf Deeps,Hildorella svartalfdensis,study,4,yes,no,#625cb8,#0d114d,generated: biome prefix + species word,
+mi.25.1,Garm Flint,mineral,stone,Epic,59,,,,Gandr; Blood,2,,hy16,Svartalf Deeps,Odasopsis svartalfdensis,study,4,yes,no,#625cb8,#0d114d,generated: biome prefix + species word,
+mi.25.2,Sun Quartz,mineral,crystal,Mythic,91,,,,Gandr; Blood,,,hy16,Svartalf Deeps,Tortoella svartalfdensis,study,4,yes,no,#625cb8,#0d114d,generated: biome prefix + species word,
+mi.25.3,Red Agate,mineral,geode,Rare,37,,,,Gandr; Blood,2,,hy16,Svartalf Deeps,Ketdiia svartalfdensis,study,5,yes,no,#625cb8,#0d114d,generated: biome prefix + species word,
 fl.26.0,Hush Bog beacon,flora,mushroom,Epic,39,,,,Tide; Rot,2,,hy17,Wisp Hollow,Valinium wispholloensis,botanist,4,yes,no,#9b6bd6,#3c2c4c,generated: biome prefix + species word,
 fl.26.1,Loam Foxfire,flora,mushroom,Mythic,51,,,,Tide; Rot,2,,hy17,Wisp Hollow,Asararia wispholloensis,botanist,5,yes,no,#b88cf0,#3c2c4c,generated: biome prefix + species word,
 fl.26.2,Hush Sphagnum,flora,moss,Rare,33,,,,Tide; Rot,1,,hy17,Wisp Hollow,Dagmoella wispholloensis,botanist,3,yes,no,#9b6bd6,#3c2c4c,generated: biome prefix + species word,
@@ -587,10 +587,10 @@ fa.26.1,Reed Shell,fauna,shell,Rare,29,,,,Tide; Rot,2,,hy17,Wisp Hollow,Valveell
 fa.26.2,Loam Bee,fauna,wing,Epic,40,,,,Tide; Rot,3,,hy17,Wisp Hollow,Halguia wispholloensis,hunter,3,yes,no,#807883,#3c2c4c,generated: biome prefix + species word,
 fa.26.3,Fen Beetle,fauna,beetle,Rare,28,,,,Tide; Rot,1,,hy17,Wisp Hollow,Yldaia wispholloensis,hunter,4,yes,no,#807883,#3c2c4c,generated: biome prefix + species word,
 fa.26.4,Wyrm Moth,fauna,wing,Legendary,42,,,,Tide; Rot,,,hy17,Wisp Hollow,Groviopsis wispholloensis,hunter,5,yes,no,#756b78,#3c2c4c,generated: biome prefix + species word,
-mi.26.0,Mycel Agate,mineral,geode,Rare,25,,,,Tide; Rot,1,,hy17,Wisp Hollow,Joasaria wispholloensis,geologist,2,yes,no,#8168a4,#3c2c4c,generated: biome prefix + species word,
-mi.26.1,Loam Quartz,mineral,crystal,Epic,39,,,,Tide; Rot,3,,hy17,Wisp Hollow,Gunoraria wispholloensis,geologist,4,yes,no,#8168a4,#3c2c4c,generated: biome prefix + species word,
-mi.26.2,Wyrm Slate,mineral,stone,Rare,31,,,,Tide; Rot,2,,hy17,Wisp Hollow,Arvaopsis wispholloensis,geologist,3,yes,no,#8168a4,#3c2c4c,generated: biome prefix + species word,
-mi.26.3,Shelf Fossil,mineral,fossil,Rare,29,,,,Tide; Rot,2,,hy17,Wisp Hollow,Hasoia wispholloensis,geologist,3,yes,no,#8168a4,#3c2c4c,generated: biome prefix + species word,
+mi.26.0,Mycel Agate,mineral,geode,Rare,25,,,,Tide; Rot,1,,hy17,Wisp Hollow,Joasaria wispholloensis,study,2,yes,no,#8168a4,#3c2c4c,generated: biome prefix + species word,
+mi.26.1,Loam Quartz,mineral,crystal,Epic,39,,,,Tide; Rot,3,,hy17,Wisp Hollow,Gunoraria wispholloensis,study,4,yes,no,#8168a4,#3c2c4c,generated: biome prefix + species word,
+mi.26.2,Wyrm Slate,mineral,stone,Rare,31,,,,Tide; Rot,2,,hy17,Wisp Hollow,Arvaopsis wispholloensis,study,3,yes,no,#8168a4,#3c2c4c,generated: biome prefix + species word,
+mi.26.3,Shelf Fossil,mineral,fossil,Rare,29,,,,Tide; Rot,2,,hy17,Wisp Hollow,Hasoia wispholloensis,study,3,yes,no,#8168a4,#3c2c4c,generated: biome prefix + species word,
 fl.27.0,Wolf Ivy,flora,vine,Mythic,68,,,,Blood; Storm,2,,hy18,Hanging Tree,Kolsoella hangingtrensis,botanist,6,yes,no,#e8e0d0,#2c1c12,generated: biome prefix + species word,
 fl.27.1,Gale Moss,flora,moss,Rare,42,,,,Blood; Storm,2,,hy18,Hanging Tree,Daghaium hangingtrensis,botanist,4,yes,no,#e8e0d0,#2c1c12,generated: biome prefix + species word,
 fl.27.2,Horn Tinder fungus,flora,mushroom,Rare,37,,,,Blood; Storm,2,,hy18,Hanging Tree,Yrnjaria hangingtrensis,botanist,3,yes,no,#e8e0d0,#2c1c12,generated: biome prefix + species word,
@@ -604,10 +604,10 @@ fa.27.1,Járn Claw,fauna,fang,Rare,34,,,,Blood; Storm,2,,hy18,Hanging Tree,Solmo
 fa.27.2,Fulgur Fang,fauna,fang,Rare,33,,,,Blood; Storm,,,hy18,Hanging Tree,Dagstopsis hangingtrensis,hunter,4,yes,no,#807670,#2c1c12,generated: biome prefix + species word,
 fa.27.3,Wolf Bee,fauna,wing,Rare,31,,,,Blood; Storm,,,hy18,Hanging Tree,Odularia hangingtrensis,hunter,3,yes,no,#807670,#2c1c12,generated: biome prefix + species word,
 fa.27.4,Horn Feather,fauna,feather,Epic,55,,,,Blood; Storm,,,hy18,Hanging Tree,Asdiaria hangingtrensis,hunter,5,yes,no,#807670,#2c1c12,generated: biome prefix + species word,
-mi.27.0,Rust Bog-iron,mineral,stone,Rare,44,,,,Blood; Storm,,,hy18,Hanging Tree,Sighaium hangingtrensis,geologist,5,yes,no,#a9a298,#2c1c12,generated: biome prefix + species word,
-mi.27.1,Wolf Pebble,mineral,stone,Legendary,69,,,,Blood; Storm,2,,hy18,Hanging Tree,Valsoella hangingtrensis,geologist,5,yes,no,#a9a298,#2c1c12,generated: biome prefix + species word,
-mi.27.2,Rust Flint,mineral,stone,Rare,37,,,,Blood; Storm,,,hy18,Hanging Tree,Vemoia hangingtrensis,geologist,5,yes,no,#a9a298,#2c1c12,generated: biome prefix + species word,
-mi.27.3,Iron Shard,mineral,crystal,Legendary,65,,,,Blood; Storm,2,,hy18,Hanging Tree,Disasaria hangingtrensis,geologist,4,yes,no,#a9a298,#2c1c12,generated: biome prefix + species word,
+mi.27.0,Rust Bog-iron,mineral,stone,Rare,44,,,,Blood; Storm,,,hy18,Hanging Tree,Sighaium hangingtrensis,study,5,yes,no,#a9a298,#2c1c12,generated: biome prefix + species word,
+mi.27.1,Wolf Pebble,mineral,stone,Legendary,69,,,,Blood; Storm,2,,hy18,Hanging Tree,Valsoella hangingtrensis,study,5,yes,no,#a9a298,#2c1c12,generated: biome prefix + species word,
+mi.27.2,Rust Flint,mineral,stone,Rare,37,,,,Blood; Storm,,,hy18,Hanging Tree,Vemoia hangingtrensis,study,5,yes,no,#a9a298,#2c1c12,generated: biome prefix + species word,
+mi.27.3,Iron Shard,mineral,crystal,Legendary,65,,,,Blood; Storm,2,,hy18,Hanging Tree,Disasaria hangingtrensis,study,4,yes,no,#a9a298,#2c1c12,generated: biome prefix + species word,
 fl.28.0,Hoar Saxifrage,flora,flower,Epic,54,,,,Frost; Ember,1,,hy19,Frost Geyser,Torstopsis frostgeysensis,botanist,4,yes,no,#ffffff,#aabac6,generated: biome prefix + species word,
 fl.28.1,Crevasse Fern,flora,fern,Mythic,67,,,,Frost; Ember,1,,hy19,Frost Geyser,Stenkoella frostgeysensis,botanist,5,yes,no,#d98b3a,#aabac6,generated: biome prefix + species word,
 fl.28.2,Basalt Bramble,flora,berry,Epic,62,,,,Frost; Ember,1,,hy19,Frost Geyser,Lifyrella frostgeysensis,botanist,6,yes,no,#ffffff,#aabac6,generated: biome prefix + species word,
@@ -621,10 +621,10 @@ fa.28.1,Glass Fang,fauna,fang,Mythic,63,,,,Frost; Ember,,,hy19,Frost Geyser,Eira
 fa.28.2,Crevasse Claw,fauna,fang,Rare,45,,,,Frost; Ember,1,,hy19,Frost Geyser,Ketasia frostgeysensis,hunter,5,yes,no,#aaa18a,#aabac6,generated: biome prefix + species word,
 fa.28.3,Crevasse Spider,fauna,beetle,Mythic,58,,,,Frost; Ember,3,,hy19,Frost Geyser,Haeiella frostgeysensis,hunter,5,yes,no,#aaa18a,#aabac6,generated: biome prefix + species word,
 fa.28.4,Scorch Snail,fauna,shell,Rare,44,,,,Frost; Ember,2,,hy19,Frost Geyser,Ketkoia frostgeysensis,hunter,4,yes,no,#aaa18a,#aabac6,generated: biome prefix + species word,
-mi.28.0,Geyserite,mineral,crystal,Rare,37,,,,Frost; Ember,3,,hy19,Frost Geyser,Arfrium frostgeysensis,geologist,4,yes,no,#c19265,#aabac6,generated: biome prefix + species word,
-mi.28.1,Rime Pebble,mineral,stone,Rare,35,,,,Frost; Ember,,,hy19,Frost Geyser,Runoropsis frostgeysensis,geologist,3,yes,no,#c19265,#aabac6,generated: biome prefix + species word,
-mi.28.2,Glass Shard,mineral,crystal,Rare,36,,,,Frost; Ember,3,,hy19,Frost Geyser,Bovaopsis frostgeysensis,geologist,4,yes,no,#c19265,#aabac6,generated: biome prefix + species word,
-mi.28.3,Floe Amber,mineral,amber,Rare,36,,,,Frost; Ember,1,,hy19,Frost Geyser,Joeiopsis frostgeysensis,geologist,3,yes,no,#c19265,#aabac6,generated: biome prefix + species word,
+mi.28.0,Geyserite,mineral,crystal,Rare,37,,,,Frost; Ember,3,,hy19,Frost Geyser,Arfrium frostgeysensis,study,4,yes,no,#c19265,#aabac6,generated: biome prefix + species word,
+mi.28.1,Rime Pebble,mineral,stone,Rare,35,,,,Frost; Ember,,,hy19,Frost Geyser,Runoropsis frostgeysensis,study,3,yes,no,#c19265,#aabac6,generated: biome prefix + species word,
+mi.28.2,Glass Shard,mineral,crystal,Rare,36,,,,Frost; Ember,3,,hy19,Frost Geyser,Bovaopsis frostgeysensis,study,4,yes,no,#c19265,#aabac6,generated: biome prefix + species word,
+mi.28.3,Floe Amber,mineral,amber,Rare,36,,,,Frost; Ember,1,,hy19,Frost Geyser,Joeiopsis frostgeysensis,study,3,yes,no,#c19265,#aabac6,generated: biome prefix + species word,
 fl.29.0,Lark Light-bloom,flora,flower,Mythic,89,,,,Gandr; Bone,3,,hy20,Sunwell,Ingnjella sunwellensis,botanist,6,yes,no,#ffffff,#d2c89a,generated: biome prefix + species word,
 fl.29.1,Lark Light cap,flora,mushroom,Rare,30,,,,Gandr; Bone,3,,hy20,Sunwell,Solgrium sunwellensis,botanist,5,yes,no,#f2d16b,#d2c89a,generated: biome prefix + species word,
 fl.29.2,Straw Lichen,flora,moss,Rare,32,,,,Gandr; Bone,3,,hy20,Sunwell,Leifbropsis sunwellensis,botanist,5,yes,no,#6fe3e1,#d2c89a,generated: biome prefix + species word,
@@ -638,10 +638,10 @@ fa.29.1,Gleam Beetle,fauna,beetle,Rare,30,,,,Gandr; Bone,1,,hy20,Sunwell,Stenfri
 fa.29.2,Lark Bee,fauna,wing,Epic,55,,,,Gandr; Bone,2,,hy20,Sunwell,Frobropsis sunwellensis,hunter,4,yes,no,#f7e3a6,#d2c89a,generated: biome prefix + species word,
 fa.29.3,Alf Antler,fauna,horn,Rare,46,,,,Gandr; Bone,,,hy20,Sunwell,Bjoboella sunwellensis,hunter,5,yes,no,#f7e3a6,#d2c89a,generated: biome prefix + species word,
 fa.29.4,Sun Shell,fauna,shell,Epic,44,,,,Gandr; Bone,3,,hy20,Sunwell,Jostaria sunwellensis,hunter,5,yes,no,#f2d16b,#d2c89a,generated: biome prefix + species word,
-mi.29.0,Alf Flint,mineral,stone,Rare,41,,,,Gandr; Bone,2,,hy20,Sunwell,Hildguella sunwellensis,geologist,4,yes,no,#edd99a,#d2c89a,generated: biome prefix + species word,
-mi.29.1,Sun Fossil,mineral,fossil,Rare,34,,,,Gandr; Bone,1,,hy20,Sunwell,Gunasia sunwellensis,geologist,5,yes,no,#edd99a,#d2c89a,generated: biome prefix + species word,
-mi.29.2,Sun Bog-iron,mineral,stone,Rare,37,,,,Gandr; Bone,3,,hy20,Sunwell,Gunkoaria sunwellensis,geologist,4,yes,no,#edd99a,#d2c89a,generated: biome prefix + species word,
-mi.29.3,Straw Shard,mineral,crystal,Rare,37,,,,Gandr; Bone,1,,hy20,Sunwell,Svanjium sunwellensis,geologist,4,yes,no,#edd99a,#d2c89a,generated: biome prefix + species word,
+mi.29.0,Alf Flint,mineral,stone,Rare,41,,,,Gandr; Bone,2,,hy20,Sunwell,Hildguella sunwellensis,study,4,yes,no,#edd99a,#d2c89a,generated: biome prefix + species word,
+mi.29.1,Sun Fossil,mineral,fossil,Rare,34,,,,Gandr; Bone,1,,hy20,Sunwell,Gunasia sunwellensis,study,5,yes,no,#edd99a,#d2c89a,generated: biome prefix + species word,
+mi.29.2,Sun Bog-iron,mineral,stone,Rare,37,,,,Gandr; Bone,3,,hy20,Sunwell,Gunkoaria sunwellensis,study,4,yes,no,#edd99a,#d2c89a,generated: biome prefix + species word,
+mi.29.3,Straw Shard,mineral,crystal,Rare,37,,,,Gandr; Bone,1,,hy20,Sunwell,Svanjium sunwellensis,study,4,yes,no,#edd99a,#d2c89a,generated: biome prefix + species word,
 fl.30.0,Thunder Wind grass,flora,herb,Rare,42,,,,Storm; Ember,2,,hy21,Fulgurite Field,Dagorella fulguriteensis,botanist,5,yes,no,#d8ccff,#6c6c82,generated: biome prefix + species word,
 fl.30.1,Basalt Thistle,flora,herb,Rare,43,,,,Storm; Ember,1,,hy21,Fulgurite Field,Gerdasopsis fulguriteensis,botanist,6,yes,no,#d8ccff,#6c6c82,generated: biome prefix + species word,
 fl.30.2,Basalt Moss,flora,moss,Rare,51,,,,Storm; Ember,,,hy21,Fulgurite Field,Lifliella fulguriteensis,botanist,6,yes,no,#d8ccff,#6c6c82,generated: biome prefix + species word,
@@ -655,10 +655,10 @@ fa.30.1,Thunder Bee,fauna,wing,Rare,48,,,,Storm; Ember,2,,hy21,Fulgurite Field,S
 fa.30.2,Scorch Spider,fauna,beetle,Epic,70,,,,Storm; Ember,,,hy21,Fulgurite Field,Disyrella fulguriteensis,hunter,5,yes,no,#9ca6af,#6c6c82,generated: biome prefix + species word,
 fa.30.3,Basalt Feather,fauna,feather,Legendary,90,,,,Storm; Ember,2,,hy21,Fulgurite Field,Njalgeia fulguriteensis,hunter,7,yes,no,#8c91af,#6c6c82,generated: biome prefix + species word,
 fa.30.4,Storm Moth,fauna,wing,Rare,42,,,,Storm; Ember,,,hy21,Fulgurite Field,Briviella fulguriteensis,hunter,5,yes,no,#9ca6af,#6c6c82,generated: biome prefix + species word,
-mi.30.0,Shield Fulgurite,mineral,crystal,Epic,72,,,,Storm; Ember,2,,hy21,Fulgurite Field,Bobria fulguriteensis,geologist,5,yes,no,#c0b6e4,#6c6c82,generated: biome prefix + species word,
-mi.30.1,Basalt Amber,mineral,amber,Rare,39,,,,Storm; Ember,2,,hy21,Fulgurite Field,Runviella fulguriteensis,geologist,6,yes,no,#c0b6e4,#6c6c82,generated: biome prefix + species word,
-mi.30.2,Storm Slate,mineral,stone,Mythic,108,,,,Storm; Ember,,,hy21,Fulgurite Field,Leifgropsis fulguriteensis,geologist,6,yes,no,#c0b6e4,#6c6c82,generated: biome prefix + species word,
-mi.30.3,Scorch Flint,mineral,stone,Legendary,97,,,,Storm; Ember,1,,hy21,Fulgurite Field,Gerdyria fulguriteensis,geologist,6,yes,no,#c0b6e4,#6c6c82,generated: biome prefix + species word,
+mi.30.0,Shield Fulgurite,mineral,crystal,Epic,72,,,,Storm; Ember,2,,hy21,Fulgurite Field,Bobria fulguriteensis,study,5,yes,no,#c0b6e4,#6c6c82,generated: biome prefix + species word,
+mi.30.1,Basalt Amber,mineral,amber,Rare,39,,,,Storm; Ember,2,,hy21,Fulgurite Field,Runviella fulguriteensis,study,6,yes,no,#c0b6e4,#6c6c82,generated: biome prefix + species word,
+mi.30.2,Storm Slate,mineral,stone,Mythic,108,,,,Storm; Ember,,,hy21,Fulgurite Field,Leifgropsis fulguriteensis,study,6,yes,no,#c0b6e4,#6c6c82,generated: biome prefix + species word,
+mi.30.3,Scorch Flint,mineral,stone,Legendary,97,,,,Storm; Ember,1,,hy21,Fulgurite Field,Gerdyria fulguriteensis,study,6,yes,no,#c0b6e4,#6c6c82,generated: biome prefix + species word,
 fl.31.0,Iron Tinder fungus,flora,mushroom,Rare,44,,,,Blood; Ember,1,,hy22,Verdigris Seep,Boeyopsis verdigrisensis,botanist,5,yes,no,#c8642a,#4c1606,generated: biome prefix + species word,
 fl.31.1,Járn Moss,flora,moss,Rare,53,,,,Blood; Ember,,,hy22,Verdigris Seep,Valnjella verdigrisensis,botanist,4,yes,no,#4f9a8a,#4c1606,generated: biome prefix + species word,
 fl.31.2,Rust Spore,flora,mushroom,Rare,46,,,,Blood; Ember,,,hy22,Verdigris Seep,Runasopsis verdigrisensis,botanist,4,yes,no,#c8642a,#4c1606,generated: biome prefix + species word,
@@ -672,10 +672,10 @@ fa.31.1,Iron Claw,fauna,fang,Rare,39,,,,Blood; Ember,2,,hy22,Verdigris Seep,Askg
 fa.31.2,Glass Antler,fauna,horn,Rare,48,,,,Blood; Ember,,,hy22,Verdigris Seep,Runnjopsis verdigrisensis,hunter,4,yes,no,#72614c,#4c1606,generated: biome prefix + species word,
 fa.31.3,Ash Dragonfly,fauna,wing,Epic,66,,,,Blood; Ember,2,,hy22,Verdigris Seep,Bostaria verdigrisensis,hunter,6,yes,no,#72614c,#4c1606,generated: biome prefix + species word,
 fa.31.4,Iron Fang,fauna,fang,Rare,37,,,,Blood; Ember,,,hy22,Verdigris Seep,Dissoia verdigrisensis,hunter,6,yes,no,#a34b25,#4c1606,generated: biome prefix + species word,
-mi.31.0,Copper Nugget,mineral,stone,Epic,77,,,,Blood; Ember,2,,hy22,Verdigris Seep,Frovaopsis verdigrisensis,geologist,6,yes,no,#557265,#4c1606,generated: biome prefix + species word,
-mi.31.1,Scorch Shard,mineral,crystal,Rare,56,,,,Blood; Ember,3,,hy22,Verdigris Seep,Stendaia verdigrisensis,geologist,4,yes,no,#557265,#4c1606,generated: biome prefix + species word,
-mi.31.2,Wolf Quartz,mineral,crystal,Rare,48,,,,Blood; Ember,2,,hy22,Verdigris Seep,Frohiium verdigrisensis,geologist,6,yes,no,#557265,#4c1606,generated: biome prefix + species word,
-mi.31.3,Járn Slate,mineral,stone,Epic,66,,,,Blood; Ember,3,,hy22,Verdigris Seep,Njaleyaria verdigrisensis,geologist,7,yes,no,#557265,#4c1606,generated: biome prefix + species word,
+mi.31.0,Copper Nugget,mineral,stone,Epic,77,,,,Blood; Ember,2,,hy22,Verdigris Seep,Frovaopsis verdigrisensis,study,6,yes,no,#557265,#4c1606,generated: biome prefix + species word,
+mi.31.1,Scorch Shard,mineral,crystal,Rare,56,,,,Blood; Ember,3,,hy22,Verdigris Seep,Stendaia verdigrisensis,study,4,yes,no,#557265,#4c1606,generated: biome prefix + species word,
+mi.31.2,Wolf Quartz,mineral,crystal,Rare,48,,,,Blood; Ember,2,,hy22,Verdigris Seep,Frohiium verdigrisensis,study,6,yes,no,#557265,#4c1606,generated: biome prefix + species word,
+mi.31.3,Járn Slate,mineral,stone,Epic,66,,,,Blood; Ember,3,,hy22,Verdigris Seep,Njaleyaria verdigrisensis,study,7,yes,no,#557265,#4c1606,generated: biome prefix + species word,
 fl.32.0,Floe Glowcap,flora,mushroom,Rare,40,,,,Frost; Rot,1,,hy23,Glowcap Grotto,Steneiopsis glowcapgrensis,botanist,3,yes,no,#5fe0d0,#1c1006,generated: biome prefix + species word,
 fl.32.1,Loam Pale fern,flora,fern,Legendary,77,,,,Frost; Rot,2,,hy23,Glowcap Grotto,Ketguium glowcapgrensis,botanist,4,yes,no,#d99a3a,#1c1006,generated: biome prefix + species word,
 fl.32.2,Loam Root curtain,flora,root,Epic,47,,,,Frost; Rot,3,,hy23,Glowcap Grotto,Haarium glowcapgrensis,botanist,5,yes,no,#d99a3a,#1c1006,generated: biome prefix + species word,
@@ -689,7 +689,18 @@ fa.32.1,Hoar Dragonfly,fauna,wing,Epic,57,,,,Frost; Rot,1,,hy23,Glowcap Grotto,A
 fa.32.2,Loam Moth,fauna,wing,Epic,47,,,,Frost; Rot,,,hy23,Glowcap Grotto,Veyria glowcapgrensis,hunter,6,yes,no,#5fe0d0,#1c1006,generated: biome prefix + species word,
 fa.32.3,Floe Claw,fauna,fang,Rare,37,,,,Frost; Rot,1,,hy23,Glowcap Grotto,Modinium glowcapgrensis,hunter,3,yes,no,#5fe0d0,#1c1006,generated: biome prefix + species word,
 fa.32.4,Crevasse Snail,fauna,shell,Rare,29,,,,Frost; Rot,3,,hy23,Glowcap Grotto,Inggeia glowcapgrensis,hunter,3,yes,no,#5fe0d0,#1c1006,generated: biome prefix + species word,
-mi.32.0,Loam Pebble,mineral,stone,Rare,41,,,,Frost; Rot,2,,hy23,Glowcap Grotto,Svageella glowcapgrensis,geologist,3,yes,no,#4d8a80,#1c1006,generated: biome prefix + species word,
-mi.32.1,Loam Amber,mineral,amber,Rare,31,,,,Frost; Rot,,,hy23,Glowcap Grotto,Ingdaopsis glowcapgrensis,geologist,5,yes,no,#4d8a80,#1c1006,generated: biome prefix + species word,
-mi.32.2,Mycel Quartz,mineral,crystal,Mythic,76,,,,Frost; Rot,1,,hy23,Glowcap Grotto,Boeyopsis glowcapgrensis,geologist,5,yes,no,#4d8a80,#1c1006,generated: biome prefix + species word,
-mi.32.3,Hush Geode,mineral,geode,Epic,40,,,,Frost; Rot,3,,hy23,Glowcap Grotto,Solinopsis glowcapgrensis,geologist,4,yes,no,#4d8a80,#1c1006,generated: biome prefix + species word,
+mi.32.0,Loam Pebble,mineral,stone,Rare,41,,,,Frost; Rot,2,,hy23,Glowcap Grotto,Svageella glowcapgrensis,study,3,yes,no,#4d8a80,#1c1006,generated: biome prefix + species word,
+mi.32.1,Loam Amber,mineral,amber,Rare,31,,,,Frost; Rot,,,hy23,Glowcap Grotto,Ingdaopsis glowcapgrensis,study,5,yes,no,#4d8a80,#1c1006,generated: biome prefix + species word,
+mi.32.2,Mycel Quartz,mineral,crystal,Mythic,76,,,,Frost; Rot,1,,hy23,Glowcap Grotto,Boeyopsis glowcapgrensis,study,5,yes,no,#4d8a80,#1c1006,generated: biome prefix + species word,
+mi.32.3,Hush Geode,mineral,geode,Epic,40,,,,Frost; Rot,3,,hy23,Glowcap Grotto,Solinopsis glowcapgrensis,study,4,yes,no,#4d8a80,#1c1006,generated: biome prefix + species word,
+mat.bark,Bark,material,log,,2,,,,,,,,,,,,yes,no,#6a4a30,#a07850,fixed,"Stripped from trees as you chop (about half the time). Pigment, fibre and bindings."
+mat.twig,Twigs,material,root,,1,,,,,,,,,,,,yes,no,#8a6a40,#c8a070,fixed,Fall now and then as you chop (about one time in ten). Good fuel for the forge.
+mat.heartsap,Heartsap,material,potion,,14,,,,Spirit; Spirit,,,,,,,,yes,no,#4cd07a,#1f7a44,fixed,"The Ash's own sap, gathered from trees beside a Branch. Quench liquid, essence for enchanting."
+misc.meat,Raw Meat,misc,pelt,,2,,,,,,,,,,,,yes,no,#b8484a,#6a2020,fixed,From beasts you kill. Meat-eaters will take it from your hand (R).
+liq.blood,Blood Flask,material,potion,,5,,,,Blood; Blood,,,,,,,,yes,no,#9a1e1e,#4a0a0a,fixed,Drawn from beasts you kill. A quench liquid that leaves a Blood leaning.
+ore.8,Legendary Iron Ore,ore,ore,Mythic,192,,,,,,,,,,,,yes,no,#58b8a8,#5a5048,fixed,Raw Legendary Iron ore.
+ing.8,Legendary Iron Ingot,ingot,ingot,Mythic,512,,,,,,,,,,,,yes,no,#58b8a8,#d8fff4,fixed,A bar of Legendary Iron.
+ore.9,Mythic Iron Ore,ore,ore,Mythic,243,,,,,,,,,,,,yes,no,#c87a58,#5a5048,fixed,Raw Mythic Iron ore.
+ing.9,Mythic Iron Ingot,ingot,ingot,Mythic,648,,,,,,,,,,,,yes,no,#c87a58,#ffd8c0,fixed,A bar of Mythic Iron.
+ore.10,Supreme Iron Ore,ore,ore,Mythic,300,,,,,,,,,,,,yes,no,#58e0d0,#5a5048,fixed,Raw Supreme Iron ore.
+ing.10,Supreme Iron Ingot,ingot,ingot,Mythic,800,,,,,,,,,,,,yes,no,#58e0d0,#e0fff8,fixed,A bar of Supreme Iron.

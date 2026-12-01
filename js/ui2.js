@@ -9,9 +9,9 @@ let h,makeWin,WINS;const esc=s=>UI.esc(s);
 let tKey='';
 UI.setTarget=function(e){const el=$('hudTarget');if(!el)return;if(!e){if(tKey){tKey='';el.classList.add('emptyT');el.style.visibility='hidden'}return}
  const D=e.custom||SC.monDef(e.def)||{s:'blob',c:['#888','#444'],n:'?'};const key=e.id+':'+e.hp+':'+e.mhp;if(key===tKey)return;tKey=key;el.style.visibility='visible';
- const tamable=!e.owner&&e.hp<=e.mhp*.5&&(G().rules.tameAll||!(SC.isHumanoidShape(D.s)||D.s==='wisp'||e.def>=1000||e.custom));
+ const tamable=!e.owner&&!SC.untameable(D,e.def)&&(G().rules.tameAll||!(SC.isHumanoidShape(D.s)||e.custom));const diet=SC.dietOf(D);const tw=SC.hasAb(G().me.sk,'trueworth');
  const owner=e.owner?(e.owner===G().myId?'Your companion':'Companion of '+UI.esc((G().peers.get(e.owner)||{presence:{}}).presence.n||'someone')):`Level ${e.lvl} · ${SC.TIERS[SC.tierOf(e.lvl)]}`;
- el.innerHTML=`<img src="${SC.portraitURL(D.s,D.c[0],D.c[1],112)}"><div><div class="tn">${esc(e.pname||SC.monName(D,e.lvl))}</div><div class="tl">${owner}${tamable?' · <b style="color:#8af0a0">[R] Tame</b>':''}</div><div class="vbar hp"><i style="width:${Math.max(0,e.hp/e.mhp*100)}%"></i><span>${e.hp} / ${e.mhp}</span></div></div>`;UI.poke('target')};
+ el.innerHTML=`<img src="${SC.portraitURL(D.s,D.c[0],D.c[1],112)}"><div><div class="tn">${esc(e.pname||SC.monName(D,e.lvl))}</div><div class="tl">${owner}${tamable?` · <b style="color:#8af0a0">[R] Feed</b>${tw?` <span class="muted">(${diet==='plant'?'plants':diet==='meat'?'meat':'anything'}, ${SC.tameNeed(e,D,G().me.sk[2])} feeds)</span>`:''}`:''}</div><div class="vbar hp"><i style="width:${Math.max(0,e.hp/e.mhp*100)}%"></i><span>${e.hp} / ${e.mhp}</span></div></div>`;UI.poke('target')};
 
 // ---------- shared pixel editor ----------
 // opts: {size (paint grid), cell (px per pixel), base(draw fn on 32px canvas, given view), region:{x0,y0}, draft (cust), views:[...], onchange}
@@ -61,7 +61,7 @@ function buildLook(){const W=makeWin('lookWin','Appearance',{key:'look',foot:tru
 let petEdit=-1,petDraft=null;
 function buildPets(){const W=makeWin('petWin','Companions',{key:'pets',pos:{left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(720px,96vw)'}});WINS.pets=W;
  W.render=function(){const m=G().me;const b=W.body;b.innerHTML='';
-  b.appendChild(h('div','info',`Wound a creature below half health, face it and press R to tame it. Hunter skill raises your odds. ${G().rules.tameAll?'In this world every creature can be tamed.':'In this world only beasts can be tamed.'} One companion follows you at a time.`));
+  b.appendChild(h('div','info',`Taming takes calm and food: stand close to a creature, face it and press R to feed it from your bag (plant-eaters take plants or bread, meat-eaters take meat or animal specimens). Each feed calms it; bigger and higher-tier creatures need more, and hurting it starts over. Bosses, Mares, Lost Shadows and Vættir can't be tamed. ${G().rules.tameAll?'':'In this world only beasts can be tamed. '}One companion follows you at a time. A Nisse gathers for you instead of fighting: it finds plants, ore and trees nearby, spends 5 seconds collecting, and brings you what that place gives.`));
   if(!m.pets.length){b.appendChild(h('div','muted','No companions yet.'));return}
   if(petEdit>=0&&m.pets[petEdit]){const pt=m.pets[petEdit];const D=SC.P.petShape(pt);const card=h('div','card');card.appendChild(h('h4','sech','Customise '+esc(pt.pn||pt.n)));
    const nm=h('input');nm.value=pt.pn||pt.n;nm.maxLength=20;const nr=h('div','row2');nr.append(h('span','muted','Name '),nm);card.appendChild(nr);
@@ -109,7 +109,7 @@ function panes(){const P=UI._PANES;
   const r2=h('div','card srow');r2.innerHTML='<div><h4>Mute all</h4></div>';r2.appendChild(UI._toggle(!!UI.S.muteAll,on=>{UI.S.muteAll=on;if(SC.Audio)SC.Audio.apply();UI.saveSettings()}));p.appendChild(r2);
   const r4=h('div','card srow');r4.innerHTML='<div><h4>Mute music only</h4></div>';r4.appendChild(UI._toggle(!!UI.S.mute,on=>{UI.S.mute=on;if(SC.Music)SC.Music.muted=on;UI.saveSettings()}));p.appendChild(r4);
   const r3=h('div','card srow');r3.innerHTML=`<div><h4>Now playing</h4><p>${SC.Music&&SC.Music.cur?esc(SC.trackTitle(SC.Music.cur)):'(nothing yet: sound starts after your first click)'} · Ars Sonor</p></div>`;p.appendChild(r3)};
- P.about=function(p){p.appendChild(h('div','info','mAsh · version 0.8.2 · a small browser cousin of Ash · rated 16+ for fantasy violence and blood.'));
+ P.about=function(p){p.appendChild(h('div','info','mAsh · version 0.9.0 · a small browser cousin of Ash · rated 16+ for fantasy violence and blood.'));
   const c=h('div','card');c.innerHTML='<h4 style="margin:0 0 6px">Credits</h4><p class="note">Music: <b>Ars Sonor</b>. Tracks are used as biome ambience; titles appear under Audio → Now playing.</p><p class="note">Sound effects and ambience: the Free Sound Pack and ambience loops supplied for this build.</p><p class="note">Fonts: Averia Serif Libre and MedievalSharp (Google Fonts). Multiplayer: PeerJS / WebRTC.</p>';p.appendChild(c)}}
 
 UI.build2=function(){h=UI._h;makeWin=UI._makeWin;WINS=UI._WINS;buildLook();buildPets();buildRead();panes();

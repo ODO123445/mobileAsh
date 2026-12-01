@@ -138,18 +138,24 @@ const D='Mad:mad|Greedy:greed|Skillful:wise,pride|Wise:wise|Cowardly:fear|Proud:
 SC.DESCRIPTORS=D.split('|').map(s=>{const [w,t]=s.split(':');return {w,t:t.split(',')}});
 SC.TRAITDISP={hostile:2,greed:.5,pride:.3,cunning:.3,strong:.2,mad:.3,kind:-1.6,faith:-.5,fear:-.4,sorrow:-.6,frail:-.3,wise:-.4,mystic:0};
 
-// ---------- 6 skills ----------
+// ---------- Ash's 7 encounter skills (crafting, wizardry, alchemist, study, hunter, botanist, inspect) ----------
 SC.SKILLS=[
  {k:'crafting',n:'Crafting',ic:'⚒',d:'Smelt ore, forge weapons and armour, set gems. Higher levels forge finer metals and appraise items.'},
  {k:'botanist',n:'Botanist',ic:'❦',d:'Identify plants and fungi: their names, Latin names and properties, a little more each level.'},
  {k:'hunter',n:'Hunter',ic:'➶',d:'Identify creatures and specimens, track and tame beasts, and hit harder against monsters.'},
- {k:'geologist',n:'Geologist',ic:'◆',d:'Identify minerals and gems, mine ore, and Dig (level 1). Buried caches glint for experts.'},
+ {k:'study',n:'Study',ic:'◆',d:'Study the land: identify minerals and gems, mine ore, Dig, and read what places and people are made of.'},
  {k:'alchemist',n:'Alchemist',ic:'⚗',d:'Brew potions by dropping one ingredient onto another. Reveals the elements in everything.'},
  {k:'wizardry',n:'Wizardry',ic:'✶',d:'Magic: Blink at level 2, Bamf at level 4. Raises magic and the power of rune-socketed gear.'}];
+SC.SKILLS.push({k:'inspect',n:'Inspect',ic:'⌕',d:'Look closely: an item\'s tier, Level and making, a creature\'s mood, and what hides nearby.'});
+// Ash's seven encounter skills run 1–5. m.sk holds each skill's strength on the old 1–35 scale (level 1 → 1, 2 → 4, 3 → 10, 4 → 20, 5 → 35),
+// so abilities unlock at the same points and their formulas still read it.
+SC.SKEFF=[0,1,4,10,20,35];
+SC.skLv=v=>{v=v|0;let l=0;for(let i=1;i<SC.SKEFF.length;i++)if(v>=SC.SKEFF[i])l=i;return l};
+SC.lvReq=eff=>{for(let i=1;i<SC.SKEFF.length;i++)if(SC.SKEFF[i]>=eff)return i;return 5};
 SC.SKI={};SC.SKILLS.forEach((s,i)=>SC.SKI[s.k]=i);
 SC.xpFor=l=>Math.round(25*Math.pow(l+1,1.6));
 SC.ACTIONS=[
- {k:'dig',n:'Dig',key:'1',sk:'geologist',lv:1,mp:0,d:'Dig the ground you are standing on.'},
+ {k:'dig',n:'Dig',key:'1',sk:'study',lv:1,mp:0,d:'Dig the ground you are standing on.'},
  {k:'blink',n:'Blink',key:'2',sk:'wizardry',lv:2,mp:6,d:'Teleport forward 3–10 tiles (range grows with Wizardry).'},
  {k:'bamf',n:'Bamf',key:'3',sk:'wizardry',lv:4,mp:20,d:'Teleport to anywhere you have explored, taking adjacent players with you.'},
  {k:'potion',n:'Quaff',key:'Q',sk:null,lv:0,mp:0,d:'Drink your best healing potion.'},
@@ -256,7 +262,7 @@ SC.levelAt=(x,y)=>1+Math.floor(SC.dist(x,y)/45);
 (function(){const SC=globalThis.SC;
 const A=(sk,lv,k,n,act,mp,cd,d)=>({sk,lv,k,n,act:!!act,mp:mp||0,cd:cd||0,d});
 SC.ABILITIES=[
- A('crafting',1,'appraise','Appraise',0,0,0,L=>`See the true gold value of items (+${L*3}% when selling).`),
+ A('crafting',1,'appraise','Appraise',0,0,0,L=>`See the true silver value of items (+${L*3}% when selling).`),
  A('crafting',2,'smithing','Smithing',0,0,0,L=>'Smelt ore onto ore into ingots, and forge ingots onto patterns.'),
  A('crafting',4,'salvage','Salvage',0,0,0,L=>'Break weapons and armour back into ingots (button in item details). Any set gem is returned.'),
  A('crafting',6,'gemcutter','Gemcutter',0,0,0,L=>'Setting a gem also raises the item\'s quality by 10.'),
@@ -286,16 +292,16 @@ SC.ABILITIES=[
  A('hunter',20,'volley','Volley',1,6,12,L=>'Strike every monster within 3 tiles for 70% of your attack.'),
  A('hunter',25,'apex','Apex Predator',0,0,0,L=>`+${Math.floor(L/2)} attack.`),
  A('hunter',30,'beastlord','Beastlord',0,0,0,L=>'Monsters five or more levels below you will not attack you.'),
- A('geologist',1,'stonelore','Stone Lore',0,0,0,L=>'Identify minerals and gems. Dig (key 1).'),
- A('geologist',2,'prospector','Prospector',0,0,0,L=>`Buried caches glint from ${1+L*2} tiles away.`),
- A('geologist',4,'stoneskin','Stoneskin',1,6,60,L=>`+${L} armour for 60s.`),
- A('geologist',6,'richveins','Rich Veins',0,0,0,L=>'+1 ore every time you mine.'),
- A('geologist',8,'gemfinder','Gemfinder',0,0,0,L=>`+${L*2}% chance of a gem when mining.`),
- A('geologist',10,'tunnel','Tunnel',1,5,3,L=>'Smash through the rock in front of you.'),
- A('geologist',15,'seismic','Seismic Sense',1,10,60,L=>`Reveal the land within ${12+L} tiles.`),
- A('geologist',20,'transmute','Transmute Stone',0,0,0,L=>'Turn a mineral into another mineral, gem or ore (button in item details).'),
- A('geologist',25,'quake','Earthshaker',1,14,15,L=>`Monsters within 2 tiles take ${Math.round(L*2.5)} damage.`),
- A('geologist',30,'mountainheart','Heart of the Mountain',0,0,0,L=>`+${Math.floor(L/2)} armour.`),
+ A('study',1,'stonelore','Stone Lore',0,0,0,L=>'Identify minerals and gems. Dig (key 1).'),
+ A('study',2,'prospector','Prospector',0,0,0,L=>`Buried caches glint from ${1+L*2} tiles away.`),
+ A('study',4,'stoneskin','Stoneskin',1,6,60,L=>`+${L} armour for 60s.`),
+ A('study',6,'richveins','Rich Veins',0,0,0,L=>'+1 ore every time you mine.'),
+ A('study',8,'gemfinder','Gemfinder',0,0,0,L=>`+${L*2}% chance of a gem when mining.`),
+ A('study',10,'tunnel','Tunnel',1,5,3,L=>'Smash through the rock in front of you.'),
+ A('study',15,'seismic','Seismic Sense',1,10,60,L=>`Reveal the land within ${12+L} tiles.`),
+ A('study',20,'transmute','Transmute Stone',0,0,0,L=>'Turn a mineral into another mineral, gem or ore (button in item details).'),
+ A('study',25,'quake','Earthshaker',1,14,15,L=>`Monsters within 2 tiles take ${Math.round(L*2.5)} damage.`),
+ A('study',30,'mountainheart','Heart of the Mountain',0,0,0,L=>`+${Math.floor(L/2)} armour.`),
  A('alchemist',1,'elementlore','Element Lore',0,0,0,L=>'See the elements in things. Drop one ingredient onto another to brew.'),
  A('alchemist',2,'steadyhands','Steady Hands',0,0,0,L=>`Brews gain +${L*6} quality.`),
  A('alchemist',4,'distill','Distill',0,0,0,L=>'Drop a potion onto an identical potion to distil one stronger potion.'),
@@ -316,6 +322,10 @@ SC.ABILITIES=[
  A('wizardry',25,'chain','Chain Lightning',1,20,8,L=>`Lightning arcs to up to 3 monsters within 5 tiles for ${Math.round(6+L*2.5)} each.`),
  A('wizardry',30,'timeslip','Time Slip',1,15,30,L=>`Move 60% faster for ${10+Math.floor(L/3)} seconds.`),
  A('wizardry',35,'starfall','Starfall',1,35,20,L=>`Stars fall 3 tiles ahead: ${15+L*4} damage to all within 3 tiles.`)];
+SC.ABILITIES.push(A('inspect',1,'keeneye','Keen Eye',0,0,0,L=>'See any item\'s tier, Level, maker and how it was made.'),
+ A('inspect',4,'dangersense','Danger Sense',0,0,0,L=>'Hostile creatures and people nearby show on your minimap.'),
+ A('inspect',10,'secrets','Secrets',0,0,0,L=>`Buried caches show on your minimap within ${2+Math.floor(L/2)} tiles.`),
+ A('inspect',20,'trueworth','True Worth',0,0,0,L=>'See what a creature eats and how many feeds it needs to tame it.'));
 SC.ABI={};SC.ABILITIES.forEach(a=>SC.ABI[a.k]=a);
 SC.hasAb=(sk,k)=>{const a=SC.ABI[k];return a&&(sk[SC.SKI[a.sk]]|0)>=a.lv};
 // ---------- spellcraft aspects (unlocked when every skill is level 2) ----------
@@ -326,7 +336,7 @@ SC.ASPECTS=[
  {k:'bolt',n:'Bolt',cost:5,el:true,d:W=>`Hit the first monster ahead (7 tiles) for ${5+W*2}.`},
  {k:'nova',n:'Nova',cost:8,el:true,d:W=>`Burst for ${Math.round(4+W*1.5)} damage to monsters within 2 tiles.`},
  {k:'bleed',n:'Haemorrhage',cost:4,d:W=>`Your next 2 hits cause bleeding (${(1+W*.5).toFixed(1)}/s).`},
- {k:'haste',n:'Haste',cost:6,d:W=>W>=20?`+${20+W}% speed for 15s, and +1% speed permanently (up to +30%).`:`+${20+W}% speed for 15s. (Permanent gains at Wizardry 20.)`},
+ {k:'haste',n:'Haste',cost:6,d:W=>W>=20?`+${20+W}% speed for 15s, and +1% speed permanently (up to +30%).`:`+${20+W}% speed for 15s. (Permanent gains at Wizardry 4.)`},
  {k:'armour',n:'Ironhide',cost:5,d:W=>`+${2+W} armour for 45s.`},
  {k:'might',n:'Fury',cost:5,d:W=>`+${2+Math.ceil(W/2)} attack for 45s.`},
  {k:'veil',n:'Veil',cost:6,d:W=>`Monsters ignore you for ${20+W}s.`},

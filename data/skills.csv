@@ -2,6 +2,7 @@
 0,crafting,Crafting,⚒,"Smelt ore, forge weapons and armour, set gems. Higher levels forge finer metals and appraise items."
 1,botanist,Botanist,❦,"Identify plants and fungi: their names, Latin names and properties, a little more each level."
 2,hunter,Hunter,➶,"Identify creatures and specimens, track and tame beasts, and hit harder against monsters."
-3,geologist,Geologist,◆,"Identify minerals and gems, mine ore, and Dig (level 1). Buried caches glint for experts."
+3,study,Study,◆,"Study the land: identify minerals and gems, mine ore, Dig, and read what places and people are made of."
 4,alchemist,Alchemist,⚗,Brew potions by dropping one ingredient onto another. Reveals the elements in everything.
 5,wizardry,Wizardry,✶,"Magic: Blink, Bamf, Heal, Mending and spells up to level 35. Raises magic and the power of rune-socketed gear."
+6,inspect,Inspect,⌕,"Look closely: an item's tier, Level and making, a creature's mood, and what hides nearby."

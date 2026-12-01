@@ -2,9 +2,23 @@
 
 A small browser cousin of **Ash**. It borrows Ash's biomes, elements, creatures, folklore beings, flora and per-tier descriptors, and keeps SortCraft's engine: WebGL, a seeded infinite world, and host-run multiplayer by invite code.
 
-You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG about exploring outward, collecting and sorting. The world is generated from a seed and grows forever in every direction. Biomes get stranger, deadlier and richer the farther you go from the World Tree.
+You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG about exploring outward, collecting and sorting. The world is generated from a seed and grows forever in every direction. Biomes get stranger, deadlier and richer the farther you go from the Trunk, ring by ring.
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
+
+## New in 0.9
+
+mAsh now carries Ash's rules for the things it's used to test: items and crafting, colour, narrative and encounters.
+
+- **Crafting without recipes** (K): pick a form, put any suitable material in each part, choose how to work it, and the item's stats come from its materials and processes. Items get a Level from 1 to 800. Enchant with Heartsap and imbue with your Haming.
+- **Golden rings**: Ash's 26 rings, scaled to mAsh's map, set biome bands and the tier of everything you gather (Ash's 22-step scale, Common up to Supreme).
+- **Branches**: the eight spokes from the Trunk are Branches; you travel twice as fast on them.
+- **Taming by feeding** (R), and **Nisse** that gather for you. Every character starts with one, called Chips.
+- **Ash's seven skills** (crafting, wizardry, alchemist, study, hunter, botanist, inspect), levels 1 to 5.
+- **Spirit**, the tenth element. **Silver** replaces gold. Metals are named by tier (Common Iron … Supreme Iron).
+- **Touch sticks** for phones and tablets.
+
+Saves from 0.8 load: skills are converted to the 1–5 scale, Geologist becomes Study, Inspect starts at level 1, and Chips joins you.
 
 ## Play
 
@@ -28,12 +42,13 @@ The world only exists while the host has it open, so keep the host's tab open (a
 | Q | Drink best healing potion |
 | 4–8 | Quick slots (abilities and spells) |
 | G | Tent |
-| R | Tame the creature you face (once it's below half health) |
+| R | Feed the creature you face, to tame it |
 | P | Companions |
 | L | Appearance editor |
 | F5, or click the invisible square in the bottom-left corner | Console (see below) |
 | B | Spellbook |
-| I / J / K / M | Inventory / Compendium / Skills / Map |
+| I / K / J / C / M | Inventory / Crafting / Compendium / Skills / Map |
+| Touch screens | Left stick moves (eight ways); right stick turns you and acts when you let go, with buttons for 1, 2, 3, Q and Feed. ☰ opens the menu. Size, opacity and left-handed layout are under Settings → Controls |
 | U | Pastimes: Tablut and Raakomage |
 | T | Chat |
 | Mouse wheel, + / − | Zoom (default 0.5) |
@@ -42,7 +57,7 @@ The world only exists while the host has it open, so keep the host's tab open (a
 ## Features at a glance
 
 - Infinite seeded world; creature levels run from 1 to 9001, rising with distance from the Trunk. Creatures show Ash's 22-step tier (Common at level 1, up to Supreme) and a descriptor in their name (Dire Wolf, Elder Lindworm).
-- Tame any creature (a host setting), then name it, recolour it and keep up to 12 companions.
+- Tame creatures by feeding them, then name them, recolour them and keep up to 12 companions.
 - Appearance editor: hue, saturation, brightness and pixel painting on front/back/side, up to 3 pixels past the sprite's edge.
 - Readable items (scrolls, journals, Wisppers) with rich text: `[c=#ff8800]colour[/c]`, `[c=red]…[/c]`, `[b]`, `[i]`, `[h]heading[/h]`, `[br]` or new lines. Sign to seal the words forever.
 - Tents with storage furniture inside (chest, crate, barrel, wardrobe).
@@ -53,10 +68,38 @@ The world only exists while the host has it open, so keep the host's tab open (a
 ## Bags and crafting materials
 
 - **Bag slot:** the bag you equip sets how many inventory slots you have. With no bag you have pockets (4 × 4). New characters start with a Hide Satchel (8 × 6); older characters are given one too.
-- **Bags:** Belt Pouch 6 × 4 · Hide Satchel 8 × 6 · Frame Rucksack 8 × 8 · Traveller's Pack 9 × 8 · Delver's Pack 9 × 9 · Jotun Haul-sack 9 × 10 (the maximum). Tinker's Satchel (Crafting 25) adds one more row, up to 10.
-- **Making them:** drag 3 Flax Fibre onto Hide for a Belt Pouch. Then drag materials onto a bag (in your bag or the one you wear) to make the next size: 4 Hide (Crafting 1), 6 Wood (Crafting 3), 8 Flax Fibre (Crafting 5), 10 Hide (Crafting 8), 12 Wood (Crafting 12). A bag that's too small for what you carry can't be equipped.
-- **Materials:** Wood from chopping trees (face one and press Space; three chops fell it), Hide from beasts, Flax Fibre with plants you gather. **+10 materials** in the bag window adds 10 each of Wood, Hide, Flax Fibre, Bronze ore and Iron ore.
-- **Combination glow:** hover an item and everything it can be crafted with lights up. Bright, pulsing glows are the common, useful crafts (smelting, forging, gems, bags); dimmer ones are brews that make a plain tincture, or dyes. The tooltip says how many matches there are.
+- **Bags:** Belt Pouch 6 × 4 · Hide Satchel 8 × 6 · Frame Rucksack 8 × 8 · Traveller's Pack 9 × 8 · Delver's Pack 9 × 9 · Jotun Haul-sack 9 × 10 (the maximum). Tinker's Satchel (Crafting 5) adds one more row, up to 10.
+- **Making them:** drag 3 Flax Fibre onto Hide for a Belt Pouch. Then drag materials onto a bag (in your bag or the one you wear) to make the next size: 4 Hide (Crafting 1), 6 Wood (Crafting 2), 8 Flax Fibre (Crafting 3), 10 Hide (Crafting 3), 12 Wood (Crafting 4). Or make a bag in the Crafting window from hide or fibre and a frame. A bag that's too small for what you carry can't be equipped.
+- **Materials:** chopping a tree (face it and press Space; three chops fell it) gives a log of Wood every time, Bark about half the time and Twigs about one time in ten, after Ash's rule. Trees beside a Branch sometimes weep **Heartsap**. Beasts give Hide, Raw Meat and sometimes a Blood Flask. Flax Fibre comes with plants. Everything you gather carries the tier of the ring it came from. **+10 materials** in the bag window adds 10 each of Wood, Hide, Flax Fibre, Bark, Twigs, Heartsap, Blood Flasks, Common and Fine Iron Ore.
+- **Combination glow:** hover an item and everything it can be crafted with lights up. Bright, pulsing glows are the common, useful crafts (smelting ore on Wood or Twigs, gems, bags); medium glows are two parts that suit a form (drop one on the other to open the Crafting window with both in place); dimmer ones are brews that make a plain tincture, or dyes. The tooltip says how many matches there are.
+
+## Crafting (K)
+
+Ash has no recipes, and neither does mAsh now. Open **Crafting** (K, or the menu button):
+
+1. **Form**: a shape, not a recipe (Blade, Axe, Hammer, Spear, Bow, Staff, Shield, Helm, Armour, Leggings, Cloak, Ring, Pick, Hatchet, Bag).
+2. **Materials**: any material in your bag that suits each part, and how many Units (1 kg, 1 litre, 1 metre or 1 log). A blade takes metal, bone, stone or crystal; its grip takes wood, leather, fibre or bone. Ore is smelted on the way.
+3. **Process** (when the first part is metal or ore): heat and forge (uses 1 Wood or Twigs), fold up to 3 times (tougher, purer, a little lost), and quench in water, a Blood Flask or Heartsap. Quenching hardens but makes it more brittle, and the liquid lends its element. A flask isn't used up, but each use weakens it (100%, 62%, 38%, 24%, 15%, then about 9%). You can also infuse Heartsap for a Spirit leaning.
+4. **Result**: a live preview of the item: its Level (1–800), damage, speed and reach (or armour), durability, elemental leanings, and with **Keen Eye** (Inspect) the full making and the fingerprint. The same choices always make the same item; different ones make different items. Making takes a few seconds that can't be hurried, and finishes even if you close the window.
+
+Select a crafted item in your bag to **Enchant** it (1 Heartsap each; choose the effect and element). Each item has a capacity from its purity and charge; going over risks a side effect that the item's own making decides. **Imbue** it once to give it a name and lore: it's sealed with a fingerprint and gains 5%. Crafting skill cuts waste and instability, never the stats.
+
+This is the first browser version of Ash's crafting rules; what testers find here feeds back into Ash's design.
+
+## Rings, tiers and Branches
+
+- **Rings:** Ash's world is 26 golden-ratio rings around the Trunk. mAsh scales them to its map (ring 1 is the camp, ring 26 starts about 4,000 tiles out). The location plate shows your ring and its material tier.
+- **Tiers:** everything you gather or loot carries the tier of the ring it came from: Common up to ring 7, then one step every two rings, up to Supreme; about one find in seven comes out a tier higher. Creatures show their ring's tier too.
+- **Branches:** the eight roads from the Trunk are its Branches. Walking on one doubles your speed. There's no momentum damage in mAsh.
+
+## Taming and Nisse
+
+- **Taming:** stand close to a creature, face it and press **R** to feed it from your bag. Plant-eaters take plants or bread, meat-eaters take meat or animal specimens, and some take anything. Each feed calms it (it won't attack you while calm, and holds still to eat). Bigger and higher-tier creatures need more feeds; Hunter helps a little. Hurting it starts over. Bosses, Mares, Lost Shadows and Vættir can't be tamed.
+- **Nisse:** small spirits that gather instead of fighting. Summon one in Companions (P) and it looks for plants, ore veins and trees near you, spends 5 seconds collecting, and brings you what that place gives, at that ring's tier. Every character has one called Chips.
+
+## Skills
+
+Ash's seven encounter skills: **Crafting, Wizardry, Alchemist, Study, Hunter, Botanist and Inspect**, each from level 1 to 5. They rise with use and unlock abilities as they go. In encounters, a response tied to a skill gains 6% per level (+30% at level 5). Study takes over from Geologist (minerals, mining, digging). Inspect is new: Keen Eye (an item's tier, Level and making), Danger Sense (hostiles on the minimap), Secrets (buried caches on the minimap) and True Worth (what a creature eats and how many feeds it needs).
 
 ## Command spells
 
@@ -71,7 +114,7 @@ The two table games from Ash. Open **Pastimes** (U, or the menu button) to pract
 
 ## HUD and interface
 
-Health and magic sit in two half-circle orbs anchored to the bottom of the screen, either side of the hotbar, with the numbers shown inside. The hotbar's backdrop runs from Health Red on the far left to Mana Blue on the far right, and each end loses its colour as that pool empties. The top-left plate keeps your name, level, gold and active effects.
+Health and magic sit in two half-circle orbs anchored to the bottom of the screen, either side of the hotbar, with the numbers shown inside. The hotbar's backdrop runs from Health Red on the far left to Mana Blue on the far right, and each end loses its colour as that pool empties. The top-left plate keeps your name, level, silver and active effects.
 
 - **Move, scale and recolour any window or panel** (everything except the hotbar and the health and magic orbs). HUD panels show a faint ✥ (drag to move, mouse wheel to scale) and 🖌 in their corner; windows have 🖌 beside the close button and move by their title bar. The 🖌 editor has scale, opacity, five colours (background, border, accent, text, buttons), **Override all UI** (every window and panel takes this one's colours), **Reset** and **Reset all UI**. Layouts are saved in your browser.
 - **Captions go to chat history:** every message that pops up (loot, warnings, companion speech, encounter results, entering a biome) is also written, with the time, into the chat panel, so you can scroll back if you missed it.
@@ -107,7 +150,7 @@ Cheats affect only you, and the lit flags under the title show which ones are on
 | --- | --- |
 | `god` · `ghost` · `fly` (or `noclip`) · `heal` · `speed <0.25–5>` | Cheats for you: no damage; creatures ignore you; walk over rock, water and walls; full health and magic; walking speed |
 | `give <item> [count] [m=<metal>] [r=<rarity>]` | Items into your bag (`give iron sword`, `give wood 50`) |
-| `raiseskill <skill> <levels>` · `resetskill <skill>` · `pos` · `goto` · `findmobs [radius]` · `wind <0–4>` | Skills; position; teleport; nearby creatures; how hard plants sway |
+| `raiseskill <skill> <levels (1–5 scale)>` · `resetskill <skill>` · `pos` · `goto` · `findmobs [radius]` · `wind <0–4>` | Skills; position; teleport; nearby creatures; how hard plants sway |
 | `terrain <kind \| reset> [radius=<0–12>] [square] [at=<x,z>]` · `undo` · `redo` | Paint tiles (grass, flowers, path, water, deep, tree, rock, lowrock, sand, floor, hole …) |
 | `object <info \| remove \| kill \| heal \| tame \| level=<n> \| health=<n>>` | Acts on the creature under the mouse, faced or beside you; `remove` also clears ore, plants and NPCs |
 | `spawn <creature \| item> [amount] [level]` (also `spawn_object`) · `tame` · `killall [radius]` | Creatures around you, or items into your bag |
@@ -144,6 +187,10 @@ Players find each other through the free public [PeerJS](https://peerjs.com) bro
 - `index.html`, `css/style.css`: page and interface
 - `js/config.js`: network settings
 - `js/core.js`, `js/data.js`, `js/items.js`: utilities, biomes, creatures, encounters, abilities, item database
+- `js/craft.js`: the crafting core (materials, processes, forms, item Level, enchanting, imbuing), pure logic with no page code
+- `js/ash.js`: Ash's rules: rings, tiers, Spirit, skills 1–5, silver, Branches, taming by feeding, Nisse
+- `js/crafting.js`: the Crafting window, crafted items' stats, enchant and imbue
+- `js/joy.js`: touch sticks
 - `js/world.js`, `js/host.js`: infinite world generation and the host simulation
 - `js/icons.js`, `js/render.js`: item icons and the WebGL renderer
 - `js/extras.js`: new creatures, portraits, appearance editing, readable text, mist and music
