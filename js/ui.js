@@ -24,8 +24,8 @@ UI.applyTheme=function(name){const t=UI.THEMES.find(x=>x.n===name)||UI.THEMES[0]
 const HUDKEYS=[['vitals','Character plate','Name, level, silver and active buffs (top left).'],['orbs','Health & magic orbs','The half-circle health and magic gauges either side of the hotbar.'],['party','Party','Other players in your world, with their health.'],['biome','Biome banner','The realm name and danger level when you enter a new biome.'],
  ['mini','Minimap','Round map of explored land around you.'],['menu','Menu buttons','Shortcut buttons for bag, compendium, skills, map and settings.'],['log','Event log','Loot, experience and story messages.'],
  ['chat','Chat','Messages from other players. Press T to type.'],['hot','Action bar','Interact, Dig, Blink, Bamf, Quaff, quick slots 4–8, Tent and Spellbook.'],['prompt','Interaction prompt','Tells you what Space will do right now.'],['target','Target portrait','Portrait, level and health of the creature you face.']];
-UI.DEF={theme:'Ash',hud:{vitals:'show',orbs:'show',party:'show',biome:'auto',mini:'show',menu:'show',log:'auto',chat:'auto',hot:'show',prompt:'show',target:'show'},vol:.15,volV:1,mute:false,master:1,sfx:.7,muteAll:false,secretPaint:false,
- feat:{daynight:true,lights:true,fog:true,dmg:true,names:true,autopick:true,keycheck:true,blood:true,tameall:true,mist:true,camsnap:true,vignette:true},zoom:.5,zoomV:1,autosave:true};
+UI.DEF={theme:'Ash Wood',hud:{vitals:'show',orbs:'show',party:'show',biome:'auto',mini:'show',menu:'show',log:'auto',chat:'auto',hot:'show',prompt:'show',target:'show'},vol:.15,volV:1,mute:false,master:1,sfx:.7,muteAll:false,secretPaint:false,
+ feat:{daynight:true,lights:true,fog:true,dmg:true,names:true,autopick:true,keycheck:true,blood:true,tameall:true,mist:true,camsnap:true,vignette:true,fungi:true,wood:true},zoom:.5,zoomV:1,autosave:true};
 UI.S=JSON.parse(JSON.stringify(UI.DEF));
 UI.loadSettings=function(){try{const s=JSON.parse(localStorage.getItem('mash.settings')||'null');if(s){UI.S=Object.assign(JSON.parse(JSON.stringify(UI.DEF)),s);UI.S.hud=Object.assign({},UI.DEF.hud,s.hud||{});UI.S.feat=Object.assign({},UI.DEF.feat,s.feat||{});if(!s.volV){if(s.vol===.5||s.vol==null)UI.S.vol=.15;UI.S.volV=1}if(!s.zoomV){UI.S.zoom=.5;UI.S.zoomV=1}}}catch(e){}UI.applyTheme(UI.S.theme);UI.applyHud()};
 UI.saveSettings=function(){try{localStorage.setItem('mash.settings',JSON.stringify(UI.S))}catch(e){}};
@@ -198,7 +198,7 @@ function buildInv(){const W=makeWin('invWin','Inventory',{key:'inv',pos:{left:'5
   wrap.appendChild(left);
   // grid
   const mid=h('div');const sb=h('div','bar2');sb.innerHTML='<span class="muted" style="align-self:center">Sort:</span>';
-  [['type','Type'],['rarity','Rarity'],['value','Value'],['realm','Biome'],['name','Name']].forEach(([k,l])=>{const bt=h('button','btn sm'+(m.sortMode===k?' accept':''),l);bt.title='Sort into rows by '+l.toLowerCase()+(m.sortMode===k?' (labels on the left)':'');bt.onclick=()=>game().sortInv(k);sb.appendChild(bt)});
+  [['type','Type'],['rarity','Rarity'],['value','Value'],['realm','Biome'],['name','Name'],['date','Date'],['craft','Craft']].forEach(([k,l])=>{const bt=h('button','btn sm'+(m.sortMode===k?' accept':''),l);bt.title='Sort into rows by '+l.toLowerCase()+(m.sortMode===k?' (labels on the left)':'');bt.onclick=()=>game().sortInv(k);sb.appendChild(bt)});
   const bm=h('button','btn sm','+10 materials');bm.title='Add 10 of each basic crafting material to your bag: '+SC.BASIC_MATS.map(id=>SC.ITEMS[id].name).join(', ');bm.onclick=()=>game().spawnBasics();sb.appendChild(bm);
   const tc=h('button','btn sm','→ Compendium');tc.title='Move every small collectable into your compendium';tc.onclick=()=>game().allToComp();sb.appendChild(tc);mid.appendChild(sb);
   const [bcols,brows]=SC.invDims(m,m.sk);const bagB=m.eq.bag?SC.ITEMS[m.eq.bag.b]:null;mid.appendChild(h('div','note bagnote',`${bagB?esc(bagB.name):'Pockets (no bag)'}: ${bcols} × ${brows} slots · ${m.inv.filter(Boolean).length} used`));
@@ -320,21 +320,27 @@ UI.showEnc=function(e){const W=WINS.enc;const b=W.body;const g=G();const key=e.i
 let mapState={cx:0,cy:0,scale:3,bamf:false};
 function buildMap(){const W=makeWin('mapWin','World Map',{key:'map',pos:{left:'50%',top:'50%',transform:'translate(-50%,-50%)'}});WINS.map=W;
  W.body.innerHTML='<div class="mapwrap"><canvas id="mapCv"></canvas><div class="mapleg" id="mapLeg"></div></div>';const cv=W.body.querySelector('#mapCv');
- W.render=function(){const g=G();if(!mapState.keep){mapState.cx=g.me.x;mapState.cy=g.me.y}mapState.keep=false;drawMap()};W.onclose=()=>{mapState.bamf=false};
+ W.render=function(){const g=G();if(!mapState.keep){mapState.cx=g.me.x;mapState.cy=g.me.y;if(!mapState.user&&g.view)mapState.scale=SC.clamp(16*g.view.zoom/g.view.dpr,4,40)}mapState.keep=false;drawMap()};W.onclose=()=>{mapState.bamf=false};
  let drag=null;cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,cx:mapState.cx,cy:mapState.cy,moved:false};cv.setPointerCapture(e.pointerId)});
  cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>4)drag.moved=true;const r=cv.getBoundingClientRect(),sc=mapState.scale*cv.width/r.width;mapState.cx=drag.cx-dx*(cv.width/r.width)/mapState.scale;mapState.cy=drag.cy-dy*(cv.height/r.height)/mapState.scale;drawMap()});
  cv.addEventListener('pointerup',e=>{if(drag&&!drag.moved&&mapState.bamf){const r=cv.getBoundingClientRect();const x=Math.round(mapState.cx+((e.clientX-r.left)*(cv.width/r.width)-cv.width/2)/mapState.scale),y=Math.round(mapState.cy+((e.clientY-r.top)*(cv.height/r.height)-cv.height/2)/mapState.scale);
   if(game().doBamf(x,y)){mapState.bamf=false;UI.close('map')}}drag=null});
- cv.addEventListener('wheel',e=>{e.preventDefault();mapState.scale=SC.clamp(mapState.scale*(e.deltaY<0?1.25:.8),.5,10);drawMap()},{passive:false})}
+ cv.addEventListener('wheel',e=>{e.preventDefault();mapState.user=1;mapState.scale=SC.clamp(mapState.scale*(e.deltaY<0?1.25:.8),.5,48);drawMap()},{passive:false});
+ // hover: what's on that tile and the biome it's in
+ cv.addEventListener('pointermove',e=>{if(drag&&drag.moved){UI.wtipHide();return}const r=cv.getBoundingClientRect();const x=Math.floor(mapState.cx+((e.clientX-r.left)*(cv.width/r.width)-cv.width/2)/mapState.scale),y=Math.floor(mapState.cy+((e.clientY-r.top)*(cv.height/r.height)-cv.height/2)/mapState.scale);
+  const info=SC.tileInfo&&SC.tileInfo(x,y,true);if(info)UI.wtip(info,e.clientX,e.clientY);else UI.wtipHide()});
+ cv.addEventListener('pointerleave',()=>UI.wtipHide())}
 const chunkImg=new Map();
 function chunkCanvas(cx,cy){const g=G();const k=cx+':'+cy;const ver=g.fog.ver(cx,cy);let c=chunkImg.get(k);if(c&&c.ver===ver)return c.cv;
  const cv=c?c.cv:document.createElement('canvas');cv.width=cv.height=SC.CH;const x=cv.getContext('2d');const img=x.createImageData(SC.CH,SC.CH);
  for(let j=0;j<SC.CH;j++)for(let i=0;i<SC.CH;i++){const X=cx*SC.CH+i,Y=cy*SC.CH+j,o=(j*SC.CH+i)*4;if(!g.fog.isExp(X,Y)){img.data[o+3]=0;continue}const col=SC.rgb(g.world.miniColor(X,Y));img.data[o]=col[0];img.data[o+1]=col[1];img.data[o+2]=col[2];img.data[o+3]=255}
- x.putImageData(img,0,0);chunkImg.set(k,{ver,cv});return cv}
+ SC.sepia(img.data,SC.MAP_SEPIA);x.putImageData(img,0,0);chunkImg.set(k,{ver,cv});return cv}
 function drawMap(){const g=G();const cv=$('mapCv');if(!cv)return;const r=cv.getBoundingClientRect();cv.width=Math.max(200,r.width|0);cv.height=Math.max(200,r.height|0);const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
  c.fillStyle='#050403';c.fillRect(0,0,cv.width,cv.height);const S=mapState.scale,W=cv.width/S,H=cv.height/S;
  const x0=mapState.cx-W/2,y0=mapState.cy-H/2;
- for(const ck of g.fog.chunks()){const [cx,cy]=ck.split(':').map(Number);const px=(cx*SC.CH-x0)*S,py=(cy*SC.CH-y0)*S;if(px>cv.width||py>cv.height||px+SC.CH*S<0||py+SC.CH*S<0)continue;c.drawImage(chunkCanvas(cx,cy),Math.floor(px),Math.floor(py),Math.ceil(SC.CH*S),Math.ceil(SC.CH*S))}
+ if(S>=4&&SC.mapTile){const tx0=Math.floor(x0),ty0=Math.floor(y0),tx1=Math.ceil(x0+W),ty1=Math.ceil(y0+H),seed=g.world.seed;
+  for(let y=ty0;y<=ty1;y++)for(let x=tx0;x<=tx1;x++){if(!g.fog.isExp(x,y))continue;const k=g.world.tile(x,y),bi=g.world.biome(x,y);const v=(SC.h2(x,y,seed^5)*4)|0;const im=SC.mapTile(bi,k,v);if(im)c.drawImage(im,Math.floor((x-x0)*S),Math.floor((y-y0)*S),Math.ceil(S)+1,Math.ceil(S)+1)}}
+ else for(const ck of g.fog.chunks()){const [cx,cy]=ck.split(':').map(Number);const px=(cx*SC.CH-x0)*S,py=(cy*SC.CH-y0)*S;if(px>cv.width||py>cv.height||px+SC.CH*S<0||py+SC.CH*S<0)continue;c.drawImage(chunkCanvas(cx,cy),Math.floor(px),Math.floor(py),Math.ceil(SC.CH*S),Math.ceil(SC.CH*S))}
  const P=(x,y)=>[(x-x0)*S,(y-y0)*S];
  const [tx,ty]=P(0,0);c.fillStyle='#ffd060';c.font='16px MedievalSharp, serif';c.fillText('✦ The Trunk',tx-6,ty+5);
  for(const p of g.peerList){const [x,y]=P(p.x,p.y);c.fillStyle='#000';c.fillRect(x-4,y-4,8,8);c.fillStyle=p.me?'#fff':SC.PCOL[p.col%8][0];c.fillRect(x-3,y-3,6,6);c.fillStyle='#fff';c.font='13px Averia Serif Libre, serif';c.fillText(p.n,x+6,y-4)}
@@ -354,10 +360,10 @@ const PANES={
  overview(p){p.appendChild(h('div','info','Switch features on or off right here.'));const g=h('div','cards2');
   const F=[['daynight','Day and night','The sky darkens and brightens over a 12-minute day. Lanterns matter at night.'],['lights','Dynamic lighting','Lanterns, campfires, lava and crystals cast real light (WebGL).'],
    ['fog','Fog of war','Unexplored land stays hidden. Explored land you can\'t currently see is shown faded.'],['dmg','Damage numbers','Floating numbers for hits, loot and level-ups.'],
-   ['names','Name labels','Names over players, NPCs and monsters.'],['autopick','Auto-pickup','Walking over a collectable picks it up.'],['blood','Blood effects','Blood sprays and stains from wounds (16+). Off shows sparks only.'],['mist','Biome mist','Drifting mist and haze in each biome, fading between them as you travel.'],['vignette','Vignette and edge blur','A soft oval darkening and a gentle focus blur towards the edges of the screen.'],['camsnap','Camera snaps back','After dragging the view with the middle mouse button, moving your character glides the camera back to you. Off: the view stays where you left it until you middle-click or press Home.'],['tameall','Every creature is tamable','When you host, any wounded creature can be tamed, even humanoids, wisps and elementals. Off: beasts only.']];
+   ['names','Name labels','Names over players, NPCs and monsters.'],['autopick','Auto-pickup','Walking over a collectable picks it up.'],['blood','Blood effects','Blood sprays and stains from wounds (16+). Off shows sparks only.'],['fungi','Fungal glow','Spore-violet and sulphur fungi glow dully on the ground, and now and then one flares bright.'],['wood','Wood panels','Windows and panels on wood grain, framed by branches, with rough plank buttons (any theme).'],['mist','Biome mist','Drifting mist and haze in each biome, fading between them as you travel.'],['vignette','Vignette and edge blur','A soft oval darkening and a gentle focus blur towards the edges of the screen.'],['camsnap','Camera snaps back','After dragging the view with the middle mouse button, moving your character glides the camera back to you. Off: the view stays where you left it until you middle-click or press Home.'],['tameall','Every creature is tamable','When you host, any wounded creature can be tamed, even humanoids, wisps and elementals. Off: beasts only.']];
   for(const [k,t,d] of F){const c=h('div','card fcard');const top=h('div','top');top.appendChild(h('h4','',t));top.appendChild(toggleEl(UI.S.feat[k],v=>{UI.S.feat[k]=v;UI.saveSettings()}));c.append(top,h('p','',d));g.appendChild(c)}
   p.appendChild(g)},
- theme(p){p.appendChild(h('div','info','Choose a colour theme. Seidr is the default.'));const g=h('div','themes');
+ theme(p){p.appendChild(h('div','info','Choose a colour theme. Ash Wood is the default; wood panels can go on any theme (Overview → Wood panels).'));const g=h('div','themes');
   for(const t of UI.THEMES){const c=h('div','tcard'+(UI.S.theme===t.n?' on':''));c.style.background=t.bg;c.style.borderColor=t.line;
    c.innerHTML=`<div class="tn" style="color:${t.gold}">${esc(t.n)}</div><div class="tp" style="border-color:${t.line};background:${t.panel}"><div style="color:${t.gold};font-weight:700">Section heading</div><div style="color:${t.ink}">Normal text</div><div style="color:${t.muted}">dim hint text</div></div><div class="tb"><span style="background:${t.btn};color:${t.ink}">Button</span><span style="background:${t.accept};color:#fff">Accept</span><span style="background:${t.close};color:#fff">Close</span></div>`;
    c.onclick=()=>{UI.S.theme=t.n;UI.applyTheme(t.n);UI.saveSettings();WINS.settings.render()};g.appendChild(c)}p.appendChild(g)},

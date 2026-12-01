@@ -106,21 +106,48 @@ SC.NISSE_RANGE=9;                // how far from you it will look
 const CATL={weapon:'Weapons',armor:'Armour',bag:'Bags',potion:'Potions',gem:'Gems',rare:'Rare elements',material:'Materials',ore:'Ore',ingot:'Ingots',pattern:'Patterns',relic:'Relics',flora:'Flora',fauna:'Fauna',mineral:'Minerals',misc:'Supplies'};
 const ORD=['weapon','armor','bag','potion','gem','rare','material','ore','ingot','pattern','relic','flora','fauna','mineral','misc'];
 const VAL=[[10,'Under 10 silver'],[50,'10–49 silver'],[200,'50–199 silver'],[1000,'200–999 silver'],[Infinity,'1,000+ silver']];
-SC.SORTMODES={type:'Type',rarity:'Rarity',value:'Value',realm:'Biome',name:'Name'};
+SC.SORTMODES={type:'Type',rarity:'Rarity',value:'Value',realm:'Biome',name:'Name',date:'Date',craft:'Craft'};
+// Date: newest first, in bands by how long ago it went into the bag
+const AGE=[[5*60e3,'Last 5 minutes'],[60*60e3,'Last hour'],[24*3600e3,'Last day'],[7*24*3600e3,'Last week'],[Infinity,'Earlier']];
+// Craft: which part of a form it suits (from the crafting core's forms), or what else it does at the forge
+const CRAFTSPECIAL={fuel:[1,'Fuel (heat and forge)'],liquid:[20,'Quench liquids'],essence:[21,'Essence (infuse, enchant)'],herb:[22,'Brewing']};
+let partsByCat=null;
+function partsFor(cat){if(!partsByCat){partsByCat={};const F=SC.Craft.FORMS;for(const f in F)for(const [pn,cats] of F[f].parts)for(const c of cats){(partsByCat[c]=partsByCat[c]||[]);if(!partsByCat[c].includes(pn))partsByCat[c].push(pn)}}return partsByCat[cat]||[]}
+const CATORD=['metal','stone','bone','gem','wood','hide','fibre'];
 // → [group order, group label]
 SC.sortGroup=function(it,mode){const B=SC.ITEMS[it.b]||{};const s=SC.stats(it);
  if(mode==='rarity'){const r=it.r|0;return [r,SC.RARITY[r]]}
  if(mode==='value'){const v=s.val*(it.k||1);const i=VAL.findIndex(b=>v<b[0]);return [i,VAL[i][1]]}
  if(mode==='realm'){const bi=B.bi;return bi===undefined?[999,'No biome of origin']:[bi,SC.BIOMES[bi].name]}
  if(mode==='name'){const c=(s.name||'?')[0].toUpperCase();return [c.charCodeAt(0),c]}
+ if(mode==='date'){if(!it.at)return [AGE.length,'Unknown'];const age=Date.now()-it.at;const i=AGE.findIndex(a=>age<a[0]);return [i,AGE[i][1]]}
+ if(mode==='craft'){if(it.x&&it.x.L)return [30,'Crafted items'];const k=SC.craftKind(it);if(!k)return [40,'Not a crafting part'];const c=k==='ore'?'metal':SC.Craft.KINDS[k].cat;
+  if(CRAFTSPECIAL[c])return CRAFTSPECIAL[c];const P=partsFor(c).map(p=>p[0].toUpperCase()+p.slice(1));const o=CATORD.indexOf(c);const MN={metal:'Metal',stone:'Stone',bone:'Bone',gem:'Crystal',wood:'Wood',hide:'Hide',fibre:'Fibre'}[c]||SC.cap(c);return [2+(o<0?9:o),MN+': '+P.slice(0,3).join(', ')+(P.length>3?' …':'')]}
  const o=ORD.indexOf(B.cat);return [o<0?99:o,CATL[B.cat]||'Other']};
 // lay sorted items into n slots of `cols` per row
 SC.sortLayout=function(items,mode,n,cols){const rows=Math.ceil(n/cols);
- const withG=items.map(it=>({it,g:SC.sortGroup(it,mode),s:SC.stats(it).name})).sort((a,b)=>a.g[0]-b.g[0]||(SC.ITEMS[a.it.b].cat<SC.ITEMS[b.it.b].cat?-1:SC.ITEMS[a.it.b].cat>SC.ITEMS[b.it.b].cat?1:0)||(a.s<b.s?-1:a.s>b.s?1:0));
+ const withG=items.map(it=>({it,g:SC.sortGroup(it,mode),s:SC.stats(it).name})).sort((a,b)=>a.g[0]-b.g[0]||(mode==='date'?(b.it.at||0)-(a.it.at||0):0)||(SC.ITEMS[a.it.b].cat<SC.ITEMS[b.it.b].cat?-1:SC.ITEMS[a.it.b].cat>SC.ITEMS[b.it.b].cat?1:0)||(a.s<b.s?-1:a.s>b.s?1:0));
  const out=new Array(n).fill(null);let pos=0,left=withG.length,prev=null;
  for(const x of withG){if(prev!==null&&x.g[0]!==prev&&pos%cols){const start=Math.ceil(pos/cols)*cols;if(Math.ceil((start+left)/cols)<=rows)pos=start}
   if(pos>=n)break;out[pos++]=x.it;left--;prev=x.g[0]}
  return out};
 // what a row holds, as a label
 SC.rowLabel=function(row,mode){const seen=[];for(const it of row){if(!it)continue;const l=SC.sortGroup(it,mode)[1];if(!seen.includes(l))seen.push(l)}return seen};
+})();
+
+// ---------- 0.10 movement pace: a walk to a spot 1–3 tiles away is slow (half speed), rising to full speed for 7 tiles or more ----------
+(function(){const SC=globalThis.SC;SC.pathPace=len=>len<=3?.5:len>=7?1:.5+(len-3)*.125})();
+
+// ---------- 0.10 tile info: what a tile holds (for hover tooltips in the world and on the map) and the biome it's in ----------
+(function(){const SC=globalThis.SC;
+SC.tileInfo=function(x,y,always){const g=SC.G;if(!g||!g.world||!g.fog||!g.fog.isExp(x,y))return null;const W=g.world,TK=SC.TK;const k=W.tile(x,y),po=W.poi(x,y);let title=null;const lines=[];
+ const nearBranch=()=>{for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)if(W.tile(x+i,y+j)===TK.PATH)return true;return false};
+ if(po&&po.k==='col'){const it=SC.mkItem(po.id);const B=SC.ITEMS[po.id];title=SC.dispName(it,g.me.sk);lines.push((B.cat==='flora'?'Plant':B.cat==='fauna'?'Animal specimen':'Mineral')+' · pick up with Space, or walk over it');if(B.cat==='flora')lines.push('Your Nisse can gather it')}
+ else if(po&&po.k==='ore'){const M=SC.METALS[po.tier]||{};title=(M.short||'Iron')+' vein';lines.push('Mine with Space · Ore for smelting')}
+ else if(k===TK.TREE&&!W.tentAt(x,y)){title='Tree';lines.push('Chop with Space: Wood every time, Bark about half the time, Twigs now and then');if(nearBranch())lines.push('Beside a Branch: sometimes weeps Heartsap');lines.push('Your Nisse can gather it')}
+ if(!title&&!always)return null;
+ if(!title){title=k===TK.PATH?'Branch':k===TK.WATER||k===TK.DEEP?'Water':k===TK.ROCK||k===TK.LOWROCK?'Rock':k===TK.FLOOR?'The Trunk\'s floor':null;if(k===TK.PATH)lines.push('Travel twice as fast along it')}
+ const bi=W.biome(x,y),B=SC.BIOMES[bi],ring=SC.ringAt(x,y);
+ const biome={name:B.name,sub:B.sub,ring,tier:SC.TIERS[SC.Craft.tierForRing(ring)],el:B.el!=null?SC.ELEMENTS[B.el]:null,danger:SC.levelAt(x,y)};
+ return {title,lines,biome,x,y}};
 })();

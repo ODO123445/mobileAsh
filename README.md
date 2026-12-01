@@ -6,6 +6,23 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.10.1
+
+- **Ash Wood theme** (the new default; players on the old blue Ash theme are moved to it once): panels on wood grain, windows framed by branches with knotted corners, rough plank buttons. A green glow marks the most important button in a window and a blue glow the second (chosen tabs and sort, the selected slot). Wood panels can be put on any of the other themes too (Settings → Overview → Wood panels).
+- **Fungal glow in the world:** spore-violet and sulphur-yellow fungi grow on open ground: rare in most places, common in Sveppwood, Glowcap Grotto, Spore Barrens, Moss Bog and the caves, scarce in the cold. They glow dully all the time, and now and then one flares bright for a few seconds (with real light at night), so a bright one is in view only part of the time. Settings → Overview → Fungal glow turns them off.
+- **Mushroom title screen:** big spotted caps with gills under them, slime mould creeping in from the corners with beaded rivulets, and translucent spores drifting up, all glowing violet and sulphur.
+- **Two new sorts:** **Date** (newest at the top, in rows: last 5 minutes, last hour, last day, last week, earlier) and **Craft** (rows by which part of a form a material suits: Metal for blades, heads and points; Wood for grips, hafts and shafts; Hide and Fibre for grips, strings and linings; plus fuel, quench liquids, essence, brewing, crafted items, and things that aren't crafting parts).
+
+## New in 0.10
+
+- **Movement:** base walking speed is half what it was. Walking to a spot 1–3 tiles away is slower still (half speed), rising to full speed for trips of 7 tiles or more. Branches still double it.
+- **Trace a path:** hold the right mouse button and draw the route you want to take; let go and you walk it. Only explored, walkable ground counts.
+- **Attack aims itself:** Space turns you to the most dangerous creature you can reach (the one that hits hardest, then the nearest) and strikes it.
+- **Digging** takes 5 seconds (a ring shows the progress); moving stops it.
+- **World map (M):** opens at the same scale as play and, zoomed in, shows the game's own tiles; zoomed out, the colour overview. Both are toned toward sepia. Hover any explored tile for its biome (ring, tier, element, danger) and, on plants, ore veins and trees, what you can gather there.
+- **Hover tooltips in the world:** plants, ore veins and trees show what they give, with the biome.
+- **Edit the hotbar and orbs:** they now have ✥ and 🖌 like every other panel (moving one lifts it out of the bottom row; Reset puts it back). The 🖌 editor window can be dragged by its title.
+
 ## New in 0.9.1
 
 - **Inventory:** the details panel is half as wide again, and you can resize it from its bottom-right corner (it remembers the width). Sorting now lays your bag out in rows: each row is a group (least rare at the top for Rarity; the biome of origin for Biome; type, value band or first letter for the others), labelled on the left. A big group runs over several rows (the labels after the first are dimmed); when there isn't room for every group to have its own row, small groups share one.
@@ -44,9 +61,10 @@ The world only exists while the host has it open, so keep the host's tab open (a
 | --- | --- |
 | WASD / arrows | Move; hold two keys (e.g. W + D) to walk diagonally. Walk into a low rock to jump over it |
 | Left click | Walk to a tile; clicking a creature, NPC, chest, ore or tent walks there and uses it |
+| Right button, hold and drag | Draw a path; let go to walk it |
 | Middle-drag | Pan the view (middle-click or Home to recentre) |
-| Space or E | Talk, attack, open, mine, pick up, enter tents, chop trees (for Wood) |
-| 1 / 2 / 3 | Dig / Blink / Bamf |
+| Space or E | Attack (turns you to the most dangerous creature in reach), talk, open, mine, pick up, enter tents, chop trees |
+| 1 / 2 / 3 | Dig (5 seconds) / Blink / Bamf |
 | Q | Drink best healing potion |
 | 4–8 | Quick slots (abilities and spells) |
 | G | Tent |
@@ -125,7 +143,7 @@ The two table games from Ash. Open **Pastimes** (U, or the menu button) to pract
 
 Health and magic sit in two half-circle orbs anchored to the bottom of the screen, either side of the hotbar, with the numbers shown inside. The hotbar's backdrop runs from Health Red on the far left to Mana Blue on the far right, and each end loses its colour as that pool empties. The top-left plate keeps your name, level, silver and active effects.
 
-- **Move, scale and recolour any window or panel** (everything except the hotbar and the health and magic orbs). HUD panels show a faint ✥ (drag to move, mouse wheel to scale) and 🖌 in their corner; windows have 🖌 beside the close button and move by their title bar. The 🖌 editor has scale, opacity, five colours (background, border, accent, text, buttons), **Override all UI** (every window and panel takes this one's colours), **Reset** and **Reset all UI**. Layouts are saved in your browser.
+- **Move, scale and recolour any window or panel** (the hotbar and the health and magic orbs too). HUD panels show a faint ✥ (drag to move, mouse wheel to scale) and 🖌 in their corner; windows have 🖌 beside the close button and move by their title bar. The 🖌 editor has scale, opacity, five colours (background, border, accent, text, buttons), **Override all UI** (every window and panel takes this one's colours), **Reset** and **Reset all UI**. Layouts are saved in your browser.
 - **Captions go to chat history:** every message that pops up (loot, warnings, companion speech, encounter results, entering a biome) is also written, with the time, into the chat panel, so you can scroll back if you missed it.
 - **Screen effects:** a subtle oval vignette and a gentle focus blur toward the edges (Settings → Features → Vignette and edge blur).
 - **Wind:** trees, flowers and grasses in every biome sway, each at its own phase; exposed places (Valkyr Heights, the Glacier, the Jotun Highlands) sway faster and sheltered ones (Sveppwood, Glimmerwood, the caves) slower.

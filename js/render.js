@@ -61,6 +61,34 @@ class Atlas{constructor(gl){this.gl=gl;this.size=2048;this.cell=CELL;this.per=Ma
 function mkpx(g){return (c,a,b,w,h)=>{g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle=c;const x0=Math.round(a*K),y0=Math.round(b*K);g.fillRect(x0,y0,Math.max(1,Math.round((a+(w||1))*K)-x0),Math.max(1,Math.round((b+(h||1))*K)-y0));g.restore()}}
 const nat=(g,c,x,y,w,h)=>{g.save();g.setTransform(1,0,0,1,0,0);g.fillStyle=c;g.fillRect(x,y,w||1,h||1);g.restore()};
 
+// ---------- 0.10.1 fungal glow (Ash, 24 Nov): spore violet and sulphur yellow fungi; about 20% bright, 80% dull baked glow ----------
+// Fungi are seeded on open ground: rare in most places, common in the fungal biomes, scarce in the cold. Each one glows dully all the time
+// and now and then flares bright for a few seconds, so a bright one is in view roughly a fifth of the time.
+const FUNGAL={'Sveppwood':6,'Glowcap Grotto':7,'Moss Bog':3.5,'Spore Barrens':5,'Myrkviðr':2.5,'Rootdark':4,'Svartalf Deeps':3,'Wisp Hollow':3,'Lindworm Fens':2,'Glimmerwood':2.5,'Frostmark Glacier':.25,'Nifl Rime Wastes':.3,'Valkyr Heights':.4,'Salt Flats':.2};
+SC.FUNGUS_RATE=1/150;SC.FUNGUS_BRIGHT=.022;
+SC.fungusAt=function(x,y,bi,kind,seed){if(kind!==TK.G&&kind!==TK.G2&&kind!==TK.DET)return null;if(x*x+y*y<144)return null;const B=SC.BIOMES[bi];
+ const r=SC.h2(x,y,seed^0x5f3);const m=FUNGAL[B.name]||1;if(r>=SC.FUNGUS_RATE*m)return null;
+ const h=SC.h2(x,y,seed^0x6a1);return {v:(h*6)|0,sul:h>.7,ph:SC.h2(x,y,seed^0x7b2),per:38+SC.h2(x,y,seed^0x8c3)*44}};
+SC.FUNGUS_COL=[['#b070ff','#6a3aa8','#e8d0ff'],['#e8e040','#9a8a20','#fffac0']];   // spore violet, sulphur yellow: [glow, shade, highlight]
+// brightness 0..1 at time t (seconds): a short flare once a cycle
+SC.fungusBright=(f,t)=>{const p=((t/f.per+f.ph)%1+1)%1;const w=SC.FUNGUS_BRIGHT;if(p>w)return 0;const q=p/w;return Math.sin(q*Math.PI)};
+function paintFungus(g,v,sul){g.scale(K,K);const [glow,shade,hi]=SC.FUNGUS_COL[sul?1:0];const r=i=>SC.h3(v,sul?1:0,i,4401);const px=mkpx(g);
+ const n=2+((r(1)*2)|0);
+ for(let i=0;i<n;i++){const cx=3+((r(i*3+2)*10)|0),base=12+((r(i*3+3)*3)|0),hgt=2+((r(i*3+4)*3)|0),w=2+((r(i*3+5)*2)|0);
+  px('#d8ccb0',cx,base-hgt,1,hgt);px(shade,cx-w,base-hgt-1,w*2+1,1);              // stem, gill line under the cap
+  px(SC.mix(glow,'#3a2a20',.35),cx-w,base-hgt-2,w*2+1,1);px(SC.mix(glow,'#3a2a20',.2),cx-w+1,base-hgt-3,w*2-1,1); // cap, dulled toward earth
+  px(hi,cx-w+1+((r(i+30)*w)|0),base-hgt-3,1,1);                                    // a spot
+  if(r(i+40)<.5)px('rgba(255,255,255,.35)',cx+1,base-hgt-5,1,1)}                  // a drifting spore
+}
+SC._fungusCell=(Rn,v,sul)=>Rn.atlas.get('fg'+v+'_'+(sul?1:0),g=>paintFungus(g,v,sul));
+// ---------- 2D tile images for the world map: the game's own tile painting, toned toward sepia ----------
+const MAPT=new Map();
+SC.sepia=function(d,amt){for(let o=0;o<d.length;o+=4){const r=d[o],g=d[o+1],b=d[o+2];const sr=.393*r+.769*g+.189*b,sg=.349*r+.686*g+.168*b,sb=.272*r+.534*g+.131*b;
+ d[o]=Math.min(255,r+(sr*.92-r)*amt);d[o+1]=Math.min(255,g+(sg*.9-g)*amt);d[o+2]=Math.min(255,b+(sb*.85-b)*amt)}};
+SC.mapTile=function(bi,kind,v){const k=bi+'_'+kind+'_'+v;let c=MAPT.get(k);if(c)return c;if(typeof document==='undefined')return null;
+ c=document.createElement('canvas');c.width=c.height=CELL;const g=c.getContext('2d');g.imageSmoothingEnabled=false;paintTile(g,bi,kind,v);g.setTransform(1,0,0,1,0,0);
+ const im=g.getImageData(0,0,CELL,CELL);SC.sepia(im.data,SC.MAP_SEPIA);g.putImageData(im,0,0);if(MAPT.size>3000)MAPT.clear();MAPT.set(k,c);return c};
+SC.MAP_SEPIA=.6;
 // ---------- tile painting ----------
 function paintTile(g,bi,kind,v,layer){const B=SC.BIOMES[bi],P=B.pal;const r=i=>SC.h3(bi*13+kind,v,i,991);g.scale(K,K);
  const px=mkpx(g);

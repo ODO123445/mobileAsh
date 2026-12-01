@@ -312,7 +312,7 @@ SC.sortItems=function(items,mode){const ord=['weapon','armor','bag','potion','ge
   if(mode==='rarity')return [-(it.r|0),ord.indexOf(B.cat),s.name];if(mode==='value')return [-s.val*it.k,s.name];if(mode==='name')return [s.name];
   if(mode==='realm')return [B.bi===undefined?99:B.bi,ord.indexOf(B.cat),s.name];return [ord.indexOf(B.cat),-(it.r|0),s.name]};
  // merge stacks first
- const out=[];for(const it of items){const t=out.find(o=>SC.canStack(o,it)&&o.k<SC.MAXSTACK);if(t)t.k+=it.k;else out.push(SC.clone(it))}
+ const out=[];for(const it of items){const t=out.find(o=>SC.canStack(o,it)&&o.k<SC.MAXSTACK);if(t){t.k+=it.k;if((it.at||0)>(t.at||0))t.at=it.at}else out.push(SC.clone(it))}
  return out.sort((a,b)=>{const A=k(a),B=k(b);for(let i=0;i<A.length;i++){if(A[i]<B[i])return -1;if(A[i]>B[i])return 1}return 0})};
 // fit host presence under the platform's 4 KiB limit
 const enc=typeof TextEncoder!=='undefined'?new TextEncoder():null;

@@ -3,7 +3,7 @@
 'use strict';
 const SC=globalThis.SC=globalThis.SC||{};
 SC.CH=32;                 // chunk size in tiles
-SC.STEP=150;              // ms per tile step
+SC.STEP=300;              // ms per tile step (halved base speed in 0.10)
 SC.DX=[0,-1,1,0];SC.DY=[1,0,0,-1]; // down,left,right,up
 SC.hashStr=function(s){let h=2166136261>>>0;s=String(s);for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0};
 SC.rng=function(a){a=a>>>0;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}};

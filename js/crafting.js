@@ -171,3 +171,13 @@ function imbue(it,name,lore){name=String(name||'').replace(/[^\w \-'.]/g,'').tri
 const oldBuild=UI.build;UI.build=function(){oldBuild();buildCraft()};
 const oldRef=UI.refresh;UI.refresh=function(){oldRef();if(UI.isOpen('craft')&&WINS&&WINS.craft&&!document.activeElement.closest('#craftWin'))WINS.craft.render()};
 })();
+// ---------- 0.10 world and map hover tooltip ----------
+(function(){const SC=globalThis.SC,UI=SC.UI;let el=null;
+UI.wtip=function(info,x,y){if(!el){el=document.createElement('div');el.id='wtip';document.body.appendChild(el)}const b=info.biome,e=UI.esc;
+ el.innerHTML=`${info.title?`<h4>${e(info.title)}</h4>`:''}${info.lines.map(l=>`<div>${e(l)}</div>`).join('')}<div class="wtb"><b>${e(b.name)}</b> · Ring ${b.ring} (${e(b.tier)})${b.el?` · <span class="elchip" style="background:${SC.ELCOL[SC.ELEMENTS.indexOf(b.el)]}">${e(b.el)}</span>`:''}<br><span class="muted">${e(b.sub)} · Danger ${b.danger}</span></div>`;
+ el.style.display='block';const r=el.getBoundingClientRect();el.style.left=Math.min(innerWidth-r.width-8,x+16)+'px';el.style.top=Math.min(innerHeight-r.height-8,y+16)+'px'};
+UI.wtipHide=function(){if(el)el.style.display='none'};
+// in the world: only tiles you can gather from
+addEventListener('mousemove',e=>{const g=SC.G;if(!g||!g.inGame||g.inside||g.rdraw||e.target.id!=='gl'){if(el&&e.target.id!=='mapCv')UI.wtipHide();return}
+ const c=g.cursor;if(!c){UI.wtipHide();return}const info=SC.tileInfo(c[0],c[1],false);if(info)UI.wtip(info,e.clientX,e.clientY);else UI.wtipHide()});
+})();

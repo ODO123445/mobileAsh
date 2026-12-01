@@ -1,12 +1,18 @@
-// mAsh — movable, scalable, recolourable UI: every window and HUD panel except the hotbar and the health/magic orbs
+// mAsh — movable, scalable, recolourable UI: every window and HUD panel, the hotbar and the health/magic orbs included (0.10)
 (function(){
 'use strict';
 const SC=globalThis.SC,UI=SC.UI;const $=id=>document.getElementById(id);
 const E=UI.Edit={els:new Map(),L:{els:{},override:null}};
 const KEY='mash.ui';
-const NAMES={hudVitals:'Character plate',hudParty:'Party',hudBiome:'Biome banner',hudMini:'Minimap',hudLog:'Captions',hudChat:'Chat',hudPrompt:'Action prompt',hudMenu:'Menu buttons',hudTarget:'Target',
+const NAMES={hudVitals:'Character plate',hudParty:'Party',hudBiome:'Biome banner',hudMini:'Minimap',hudLog:'Captions',hudChat:'Chat',hudPrompt:'Action prompt',hudMenu:'Menu buttons',hudTarget:'Target',hudHot:'Hotbar',orbHp:'Health orb',orbMp:'Magic orb',
  invWin:'Bag',chestWin:'Chest',compWin:'Compendium',skillWin:'Skills',bookWin:'Spellbook',tentWin:'Tent',encWin:'Encounter',mapWin:'Map',setWin:'Settings',lookWin:'Appearance',petWin:'Companions',readWin:'Read',gameWin:'Pastimes'};
-const EXCLUDE=new Set(['hudHot','orbHp','orbMp','hudBottom']);
+const EXCLUDE=new Set(['hudBottom']);
+// the hotbar and orbs sit in a centred row at the bottom; moving one lifts it out of the row (resetting puts it back in its place)
+const ROW=['orbHp','hudHot','orbMp'];
+function detach(el){if(!el.parentElement||el.parentElement.id!=='hudBottom')return;const r=el.getBoundingClientRect();$('hud').appendChild(el);el.classList.add('detached');
+ Object.assign(el.style,{position:'absolute',margin:'0',left:r.left+'px',top:r.top+'px',right:'auto',bottom:'auto',transform:'none'})}
+function reattach(el){const hb=$('hudBottom');if(!hb||el.parentElement===hb)return;const i=ROW.indexOf(el.id);let next=null;for(const id of ROW.slice(i+1)){const n=$(id);if(n&&n.parentElement===hb){next=n;break}}
+ hb.insertBefore(el,next);el.classList.remove('detached');for(const p of ['position','margin'])el.style[p]=''}
 const COLS=[['bg','Background'],['line','Border'],['gold','Accent'],['ink','Text'],['btn','Buttons']];
 const POSP=['left','top','right','bottom','transform'];
 function load(){try{const o=JSON.parse(localStorage.getItem(KEY)||'null');if(o&&o.els)E.L=o}catch(e){}}
@@ -21,7 +27,7 @@ function current(el){const cs=getComputedStyle(el);const o={};for(const [k] of C
 function entry(id){return E.L.els[id]||(E.L.els[id]={})}
 // ---------- apply saved layout ----------
 function applyOne(id){const R=E.els.get(id);if(!R)return;const el=R.el,d=E.L.els[id]||{};
- if(d.x!=null){el.style.left=Math.round(SC.clamp(d.x,0,.98)*innerWidth)+'px';el.style.top=Math.round(SC.clamp(d.y,0,.98)*innerHeight)+'px';el.style.right='auto';el.style.bottom='auto';el.style.transform='none'}
+ if(d.x!=null){if(ROW.includes(id))detach(el);el.style.left=Math.round(SC.clamp(d.x,0,.98)*innerWidth)+'px';el.style.top=Math.round(SC.clamp(d.y,0,.98)*innerHeight)+'px';el.style.right='auto';el.style.bottom='auto';el.style.transform='none'}
  if(d.s&&d.s!==1){el.style.scale='';const r=el.getBoundingClientRect();const cx=r.left+r.width/2,cy=r.top+r.height/2;
   // grow from the nearest screen corner, so a scaled panel stays on screen
   el.style.transformOrigin=R.isWin?'top left':(cx>innerWidth/2?'right':'left')+' '+(cy>innerHeight/2?'bottom':'top');el.style.scale=String(d.s)}else{el.style.scale='';el.style.transformOrigin=''}el.style.opacity=d.o!=null&&d.o<1?String(d.o):'';
@@ -35,7 +41,7 @@ function register(el){const id=el.id;if(!id||EXCLUDE.has(id)||E.els.has(id))retu
  else{const tools=document.createElement('div');tools.className='uitools';tools.innerHTML='<span class="uig" title="Drag to move · wheel to scale">✥</span><span class="uib2" title="Edit (move, scale, colours)">🖌</span>';el.appendChild(tools);
   new MutationObserver(()=>{if(tools.parentNode!==el)el.appendChild(tools)}).observe(el,{childList:true});
   tools.querySelector('.uib2').onclick=e=>{e.stopPropagation();E.open(id,tools)};
-  const g=tools.querySelector('.uig');g.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();const ox=e.clientX-el.offsetLeft,oy=e.clientY-el.offsetTop;g.setPointerCapture(e.pointerId);
+  const g=tools.querySelector('.uig');g.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(ROW.includes(id))detach(el);const ox=e.clientX-el.offsetLeft,oy=e.clientY-el.offsetTop;g.setPointerCapture(e.pointerId);
    el.style.right='auto';el.style.bottom='auto';el.style.transform='none';
    const mv=m=>{el.style.left=SC.clamp(m.clientX-ox,0,innerWidth-30)+'px';el.style.top=SC.clamp(m.clientY-oy,0,innerHeight-20)+'px'};const up=()=>{g.removeEventListener('pointermove',mv);g.removeEventListener('pointerup',up);remember(id)};
    g.addEventListener('pointermove',mv);g.addEventListener('pointerup',up)});
@@ -43,7 +49,7 @@ function register(el){const id=el.id;if(!id||EXCLUDE.has(id)||E.els.has(id))retu
  applyOne(id)}
 function remember(id){const R=E.els.get(id);if(!R)return;const el=R.el;if(el.classList.contains('hidden'))return;const r=el.getBoundingClientRect();if(!r.width)return;const d=entry(id);
  const lx=R.isWin?r.left:el.offsetLeft,ly=R.isWin?r.top:el.offsetTop;d.x=lx/innerWidth;d.y=ly/innerHeight;save();applyOne(id)}
-E.reset=function(id){const R=E.els.get(id);if(!R)return;delete E.L.els[id];if(E.L.override&&E.L.override.id===id){E.L.override=null;UI.applyTheme(UI.S.theme)}
+E.reset=function(id){const R=E.els.get(id);if(!R)return;delete E.L.els[id];if(ROW.includes(id))reattach(R.el);if(E.L.override&&E.L.override.id===id){E.L.override=null;UI.applyTheme(UI.S.theme)}
  for(const p of POSP)R.el.style[p]=R.orig[p]||'';R.el.style.scale='';R.el.style.opacity='';R.el.style.transformOrigin='';clearVars(R.el.style);save();if(E.cur===id)E.render()};
 E.resetAll=function(){for(const id of [...E.els.keys()])E.reset(id);E.L={els:{},override:null};UI.applyTheme(UI.S.theme);save();E.close()};
 // "Override all UI": this element's colours become everyone's
@@ -52,7 +58,7 @@ E.setOverride=function(id,on){const R=E.els.get(id);if(!R)return;
  else{E.L.override=null;UI.applyTheme(UI.S.theme)}save();E.render()};
 // ---------- the editor popover ----------
 E.open=function(id,anchor){E.cur=id;let p=$('uiEdit');if(!p){p=document.createElement('div');p.id='uiEdit';p.className='frame';document.body.appendChild(p)}
- p.classList.remove('hidden');E.render();const r=(anchor||E.els.get(id).el).getBoundingClientRect();const w=p.offsetWidth||300,h=p.offsetHeight||340;
+ p.classList.remove('hidden');E.render();const w=p.offsetWidth||300,h=p.offsetHeight||340;if(E._pos){p.style.left=SC.clamp(E._pos[0],0,innerWidth-60)+'px';p.style.top=SC.clamp(E._pos[1],0,innerHeight-40)+'px';return}const r=(anchor||E.els.get(id).el).getBoundingClientRect();
  p.style.left=SC.clamp(r.right-w,8,innerWidth-w-8)+'px';p.style.top=SC.clamp(r.bottom+6,8,innerHeight-h-8)+'px'};
 E.close=function(){const p=$('uiEdit');if(p)p.classList.add('hidden');E.cur=null};
 E.render=function(){const p=$('uiEdit');const id=E.cur;const R=E.els.get(id);if(!p||!R)return;const d=E.L.els[id]||{};const c=d.c||current(R.el);const ov=!!(E.L.override&&E.L.override.id===id);
@@ -63,6 +69,8 @@ E.render=function(){const p=$('uiEdit');const id=E.cur;const R=E.els.get(id);if(
    <label class="ueov" title="Sets the colours of every window and panel to this one's"><input type="checkbox" data-a="ov" ${ov?'checked':''}><span>Override all UI</span></label></div>
   <div class="note">Move: ${R.isWin?'drag the title bar':'drag ✥'}. ${R.isWin?'':'Wheel over ✥ also scales. '}</div>
   <div class="uebtns"><button class="btn" data-a="reset">Reset</button><button class="btn" data-a="resetall" title="Every window and panel back to default">Reset all UI</button><button class="btn accept" data-a="x">Done</button></div>`;
+ {const hd=p.querySelector('.uehead');hd.title='Drag to move';hd.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;e.preventDefault();const r=p.getBoundingClientRect();const ox=e.clientX-r.left,oy=e.clientY-r.top;hd.setPointerCapture(e.pointerId);
+  const mv=m=>{const x=SC.clamp(m.clientX-ox,0,innerWidth-60),y=SC.clamp(m.clientY-oy,0,innerHeight-40);p.style.left=x+'px';p.style.top=y+'px';E._pos=[x,y]};const up=()=>{hd.removeEventListener('pointermove',mv);hd.removeEventListener('pointerup',up)};hd.addEventListener('pointermove',mv);hd.addEventListener('pointerup',up)})}
  p.querySelectorAll('[data-a=x]').forEach(b=>b.onclick=()=>E.close());p.querySelector('[data-a=reset]').onclick=()=>E.reset(id);p.querySelector('[data-a=resetall]').onclick=()=>{if(confirmAll())E.resetAll()};
  p.querySelector('[data-a=ov]').onchange=e=>E.setOverride(id,e.target.checked);
  p.querySelectorAll('input[type=range]').forEach(inp=>inp.oninput=()=>{const e=entry(id);const v=+inp.value/100;e[inp.dataset.k]=v;inp.nextElementSibling.textContent=inp.value+'%';applyOne(id);save()});
@@ -71,7 +79,7 @@ E.render=function(){const p=$('uiEdit');const id=E.cur;const R=E.els.get(id);if(
 function confirmAll(){const p=$('uiEdit');const b=p.querySelector('[data-a=resetall]');if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='Click again to reset all';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Reset all UI'}},3000);return false}
 // ---------- start ----------
 E.init=function(){load();
- for(const id of ['hudVitals','hudParty','hudBiome','hudMini','hudLog','hudChat','hudPrompt','hudMenu','hudTarget'])if($(id))register($(id));
+ for(const id of ['hudVitals','hudParty','hudBiome','hudMini','hudLog','hudChat','hudPrompt','hudMenu','hudTarget','hudHot','orbHp','orbMp'])if($(id))register($(id));
  document.querySelectorAll('#wins .win').forEach(register);
  E.applyAll();
  const th=UI.applyTheme;UI.applyTheme=function(n){th(n);if(E.L.override&&E.L.override.c)setVars(document.documentElement.style,E.L.override.c)};

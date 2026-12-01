@@ -359,3 +359,33 @@ body.novig #fxBlur,body.novig #fxVig,body.ontitle #fxBlur,body.ontitle #fxVig{di
 #hudMenu .btn.mico{width:34px;height:28px;padding:0;font-size:16px;line-height:26px;text-align:center}
 #hudHot{margin-bottom:48px}
 @media (max-width:760px){#hud #hudMenu{gap:2px}#hudMenu .btn.mico{width:30px;height:26px;font-size:14px;line-height:24px}#hudHot{margin-bottom:4px!important}#hud #hudBottom{bottom:34px}}
+/* ---------- 0.10 tile tooltip ---------- */
+#wtip{position:fixed;z-index:71;pointer-events:none;display:none;max-width:300px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;font-size:13px;box-shadow:0 8px 20px rgba(0,0,0,.6);color:var(--ink)}
+#wtip h4{margin:0 0 3px;font-family:var(--tfont);font-weight:400;font-size:16px;color:var(--gold)}
+#wtip .wtb{margin-top:5px;padding-top:5px;border-top:1px solid color-mix(in srgb,var(--line) 50%,transparent)}
+/* ---------- 0.10 editable hotbar and orbs; movable editor ---------- */
+#uiEdit .uehead{cursor:move;user-select:none}
+.orb>.uitools{top:10px;right:50%;transform:translateX(50%)}
+#hudHot.detached,.orb.detached{pointer-events:auto;z-index:4}
+#hud>.orb.detached,#hud>#hudHot.detached{position:absolute}
+/* ---------- 0.10.1 Ash Wood: wood-grain panels, branch frames, plank buttons, green and blue highlight glows ---------- */
+body.wood .frame,body.wood .hpanel{background-color:var(--bg);background-image:var(--woodgrain);background-size:320px 320px}
+body.wood .card{background-color:var(--panel);background-image:var(--woodgrain2);background-size:240px 240px}
+body.wood .frame{border:18px solid transparent;border-image:var(--branch) 30 round;border-radius:0;box-shadow:0 20px 60px rgba(0,0,0,.7);background-clip:padding-box}
+body.wood .frame::before{inset:-2px;border:1px solid color-mix(in srgb,var(--line) 35%,transparent);border-radius:2px}
+body.wood .win.frame .x{right:6px;top:2px}
+body.wood .btn{background-color:var(--btn);background-image:var(--plank);background-size:100% 100%;border:1.5px solid color-mix(in srgb,var(--line) 55%,#1a0e06);
+ border-radius:3px 6px 4px 7px/6px 3px 7px 4px;text-shadow:0 1px 1px rgba(0,0,0,.7);box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)}
+body.wood .btn:hover{border-color:var(--gold)}
+/* green: the most important control in a window */
+body.wood .btn.accept{background-color:var(--accept);border-color:#7ae08a;box-shadow:0 0 10px rgba(94,224,138,.45),inset 0 -2px 0 rgba(0,0,0,.25)}
+/* blue: the second, or several of equal weight (selected slots, chosen tabs) */
+body.wood .btn.sm.accept{border-color:#7ab8ff;box-shadow:0 0 8px rgba(110,170,255,.45),inset 0 -2px 0 rgba(0,0,0,.25);background-color:color-mix(in srgb,#2a4a7a 60%,var(--btn))}
+body.wood .slot.sel{box-shadow:0 0 0 2px #7ab8ff,0 0 10px rgba(110,170,255,.55)}
+body.wood .slot{background-color:#140d08;background-image:var(--woodgrain2);background-size:120px 120px}
+/* toggles stay orange when on */
+body.wood .tog.on,body.wood .toggle.on{background:var(--line)}
+/* the title screen: mushrooms, slime mould and spores behind a wood card */
+#titleFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#title>.frame{position:relative;z-index:1}
+body.wood .titlecard{box-shadow:0 20px 70px rgba(0,0,0,.8),0 0 60px rgba(176,112,255,.12)}

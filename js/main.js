@@ -141,8 +141,8 @@ function freeSlots(){return G.me.inv.filter(x=>!x).length}
 
 // ---------- items ----------
 function addItem(it,quiet){const m=G.me;if(!it)return;const B=SC.ITEMS[it.b];
- for(const s of m.inv)if(s&&SC.canStack(s,it)&&s.k<SC.MAXSTACK){const take=Math.min(it.k,SC.MAXSTACK-s.k);s.k+=take;it.k-=take;if(!it.k)break}
- if(it.k>0){const i=m.inv.indexOf(null);if(i>=0)m.inv[i]=it;else if(B&&SC.SMALLCATS.includes(B.cat))toCompItem(it);else{m.over.push(it);UI.log('Your bag is full!','bad')}}
+ const T=Date.now();for(const s of m.inv)if(s&&SC.canStack(s,it)&&s.k<SC.MAXSTACK){const take=Math.min(it.k,SC.MAXSTACK-s.k);s.k+=take;it.k-=take;s.at=T;if(!it.k)break}
+ if(it.k>0){it.at=T;const i=m.inv.indexOf(null);if(i>=0)m.inv[i]=it;else if(B&&SC.SMALLCATS.includes(B.cat))toCompItem(it);else{m.over.push(it);UI.log('Your bag is full!','bad')}}
  UI.refresh()}
 game.itemAt=function(src){const m=G.me;if(!src)return null;if(src.c==='inv')return m.inv[src.i];if(src.c==='eq')return m.eq[src.i];if(src.c==='chest')return G.chest&&G.chest.items?G.chest.items[src.i]:null;if(src.c==='comp')return m.comp[src.i];return null};
 function toCompItem(it){const m=G.me;const ex=m.comp[it.b];if(ex){ex.k+=it.k;ex.q=Math.max(ex.q,it.q);ex.r=Math.max(ex.r,it.r)}else{m.comp[it.b]=SC.clone(it);const B=SC.ITEMS[it.b];UI.log('New compendium entry: '+SC.dispName(it,m.sk),'good');if(B.idSk)addXP(B.idSk,3)}}
@@ -297,7 +297,8 @@ function onStep(force){const m=G.me;if(!force)stepSound();const n=G.fog.reveal(m
  if(force||n)G.miniDirty=true}
 function locked(){return !G.inGame||document.activeElement===$('chatIn')||(UI.isOpen('games')&&SC.Games&&SC.Games.cur&&!SC.Games.cur.done)||(UI.isOpen('enc')&&!$('encWin').querySelector('.res'))}
 function updateMove(dt){const m=G.me;m.mcd-=dt;let d=held.length?held[held.length-1]:tdir;if(locked())d=-1;const onBranch=!G.inside&&G.world&&G.world.tile(m.x,m.y)===TK.PATH;if(onBranch!==G.onBranch){G.onBranch=onBranch;if(onBranch&&(!G._brMsg||now()-G._brMsg>60000)){G._brMsg=now();UI.caption('On a Branch: you travel twice as fast','biome')}}
- const step=Math.max(25,SC.STEP/((G.derived.speed||1)*((SC.Console&&SC.Console.speedK)||1)*(onBranch?SC.BRANCH_SPEED:1)));
+ const step=Math.max(25,SC.STEP/((G.derived.speed||1)*((SC.Console&&SC.Console.speedK)||1)*(onBranch?SC.BRANCH_SPEED:1)*((G.path&&!held.length&&tdir<0&&G.pathLen)?SC.pathPace(G.pathLen):1)));
+ if(G.digging)digTick(m);
  if(d>=0)G.path=null;else if(G.path&&!locked()&&m.mcd<=0)d=pathDir();
  if(G.inside){const I=G.inside;if(d>=0&&m.mcd<=0){m.mcd=Math.max(m.mcd,-60)+step;const ox=I.x,oy=I.y;SC.P.insideStep(d);if(G.inside&&(I.x!==ox||I.y!==oy))SC.sfx('step_wood',{vol:.28,gap:90});if(G.path&&G.inside&&I.x===ox&&I.y===oy)pathBump()}if(G.inside){const sp=dt/step*1.06;const ox=I.rx,oy=I.ry;I.rx+=SC.clamp(I.x-I.rx,-sp,sp);I.ry+=SC.clamp(I.y-I.ry,-sp,sp);if(ox!==I.rx||oy!==I.ry)I.walk=now()}if(G.path&&!G.path.length&&m.mcd<=0)pathArrive();return}
  // eight-way movement: the newest horizontal and vertical keys combine into a diagonal
@@ -331,6 +332,14 @@ function nbOut(x,y,out){const me=G.me;
   if(c===4){const jx=nx+SC.DX[d],jy=ny+SC.DY[d],c2=terr(jx,jy);if(c2&&c2!==4&&G.fog.isExp(jx,jy)&&!monAt(jx,jy))out.push(jx,jy,2.2+(c2===3?7:c2===2?1:0))}
   else if(c&&G.fog.isExp(nx,ny)&&!monAt(nx,ny))out.push(nx,ny,c===1?1:c===2?2:9)}}
 function nbIn(x,y,out){for(let d=0;d<4;d++){const nx=x+SC.DX[d],ny=y+SC.DY[d];if(SC.P.interiorFree(nx,ny))out.push(nx,ny,1)}}
+function digTick(m){const D=G.digging;if(m.x!==D.x||m.y!==D.y||G.inside){G.digging=null;UI.log('You stop digging.');return}const el=now()-D.t0;
+ if(Math.floor(el/1000)>D.n){D.n=Math.floor(el/1000);m.swingT=now();SC.sfx('dig',{vol:.7,gap:300})}
+ if(el>=SC.DIG_MS){G.digging=null;game.pushReq(['dig',m.x,m.y])}}
+SC.DIG_MS=5000;
+// the attack action turns you to the most dangerous creature you can reach (most damage per hit, then nearest)
+function dangerTarget(){const m=G.me,r=G.derived.reach;let best=null,bs=-1;
+ for(let d=0;d<4;d++)for(let k=1;k<=r;k++){const x=m.x+SC.DX[d]*k,y=m.y+SC.DY[d]*k;const mo=monAt(x,y);if(mo){if(!mo.owner){const D=mo.custom||SC.monDef(mo.def)||{atk:1};const s=(D.atk||1)*(1+mo.lvl*.24)*(mo.hp>0?1:0)-k*.01;if(s>bs){bs=s;best=[mo,d]}}break}if(G.world.solid(x,y))break}
+ return best}
 function dirTo(ax,ay,bx,by){const dx=bx-ax,dy=by-ay;if(Math.abs(dx)>=Math.abs(dy)&&dx)return dx<0?1:2;return dy<0?3:0}
 function planTo(tx,ty,replan){const m=G.me;G.path=null;G.pathGoal=null;
  if(G.inside){const I=G.inside,L=I.lay;if(tx<0||ty<0||tx>=L.W||ty>=L.H)return;const free=SC.P.interiorFree(tx,ty);const k=L.t[ty*L.W+tx];
@@ -347,7 +356,7 @@ function planTo(tx,ty,replan){const m=G.me;G.path=null;G.pathGoal=null;
  if(!goals.length){if(!replan)UI.log('No way to reach that spot.','bad');return}
  const here=goals.some(g=>g[0]===m.x&&g[1]===m.y);const p=here?[]:astar(m.x,m.y,goals,nbOut,7000);
  if(!p){if(!replan)UI.log('No path through the land you\'ve explored.','bad');return}
- G.path=p;G.pathGoal={x:tx,y:ty,act,fails:0,replans:replan||0}}
+ G.path=p;G.pathGoal={x:tx,y:ty,act,fails:0,replans:replan||0};if(!replan)G.pathLen=Math.max(p.length,G.pathGoal.act?1:p.length)}
 function pathDir(){const m=G.me,I=G.inside;const px=I?I.x:m.x,py=I?I.y:m.y;while(G.path.length&&G.path[0].x===px&&G.path[0].y===py)G.path.shift();if(!G.path.length)return -1;const n=G.path[0];return dirTo(px,py,n.x,n.y)}
 function pathBump(){const g=G.pathGoal;if(!g){G.path=null;return}if(++g.fails<3)return;if(!G.inside&&(g.replans|0)<4){planTo(g.x,g.y,(g.replans|0)+1);return}G.path=null;G.pathGoal=null}
 function pathArrive(){const g=G.pathGoal,m=G.me;G.path=null;G.pathGoal=null;if(!g||!g.act)return;
@@ -356,7 +365,7 @@ function pathArrive(){const g=G.pathGoal,m=G.me;G.path=null;G.pathGoal=null;if(!
  if(g.act.face)m.d=dirTo(m.x,m.y,g.x,g.y);G.dirty=true;interact()}
 function facing(){const m=G.me;return [m.x+SC.DX[m.d],m.y+SC.DY[m.d]]}
 function targetMon(){const m=G.me,r=G.derived.reach;for(let k=1;k<=r;k++){const x=m.x+SC.DX[m.d]*k,y=m.y+SC.DY[m.d]*k;const mo=monAt(x,y);if(mo&&mo.owner)return null;if(mo)return mo;if(G.world.solid(x,y))break}return null}
-function interact(){const m=G.me;if(G.inside)return SC.P.insideAct();const [fx,fy]=facing();const mo=targetMon();if(mo)return attack(mo);
+function interact(){const m=G.me;if(G.inside)return SC.P.insideAct();G.digging=null;{const dt=dangerTarget();if(dt){if(m.d!==dt[1]){m.d=dt[1];G.dirty=true}return attack(dt[0])}}const [fx,fy]=facing();const mo=targetMon();if(mo)return attack(mo);
  let po=G.world.poi(fx,fy)||G.world.poi(m.x,m.y);if(!po){const p2=G.world.poi(fx+SC.DX[m.d],fy+SC.DY[m.d]);if(p2&&p2.k==='npc'&&!G.world.solid(fx,fy))po=p2}if(!po){m.swingT=now();if(G.world.tile(fx,fy)===SC.TK.TREE&&!G.world.tentAt(fx,fy)){SC.sfx('chest_close',{vol:.7});game.pushReq(['chop',fx,fy])}return}
  if(po.k==='tent'){if(po.door||(fx===po.x&&fy===po.y+(po.size-1)/2)){SC.P.enter(po);return}UI.log(po.name?po.name+'\'s tent. The way in is the flap at the front.':'A tent.');return}
  if(po.k==='chest'){SC.sfx('chest_open');G.chest={key:po.key,x:po.x,y:po.y,camp:!!po.camp,storage:!!(po.storage||po.camp),kind:po.sk||'misc.chest',items:null,t0:now()};game.pushReq(['open',po.key]);UI.open('inv');UI.open('chest');return}
@@ -369,7 +378,7 @@ function attack(mo){const m=G.me,D=G.derived,t=now();if(t-m.lastAtk<D.cd)return;
 game.action=function(a){const m=G.me;if(!G.inGame)return;const lv=k=>m.sk[SC.SKI[k]];
  switch(a){
  case'act':return interact();
- case'dig':if(lv('study')<1)return UI.log('Dig unlocks at Study 1.','bad');m.swingT=now();SC.sfx('dig');return game.pushReq(['dig',m.x,m.y]);
+ case'dig':if(lv('study')<1)return UI.log('Dig unlocks at Study 1.','bad');if(G.digging)return;G.path=null;G.digging={t0:now(),x:m.x,y:m.y,n:0};m.swingT=now();SC.sfx('dig');UI.log('Digging… (5 seconds; moving stops it)');return;
  case'blink':{if(lv('wizardry')<2)return UI.log('Blink unlocks at Wizardry 2.','bad');if(m.mp<6)return UI.log('Not enough magic.','bad');const range=Math.min(10,3+lv('wizardry')-2);let best=null;
   for(let k=range;k>=2;k--){const x=m.x+SC.DX[m.d]*k,y=m.y+SC.DY[m.d]*k;if(!blocked(x,y)){best=[x,y];break}}if(!best)return UI.log('Nowhere to blink to.','bad');
   m.mp-=6;SC.sfx('teleport',{vol:.6});float(m.x,m.y,'✧','#b8a0ff');m.x=best[0];m.y=best[1];onStep(true);addXP('wizardry',2);return}
@@ -433,6 +442,10 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1);const w=Math.round(
   else R.quad(R.tileCell(bi,k,v),x*16,y*16,16,16,1,1,1,SC.tileFlag(bi,k));
   const lc=SC.tileLight(bi,k);if(lc&&em<90&&G.fog.isExp(x,y)&&((x*7+y*13)&1)===0){em++;const c=SC.rgb(lc);R.addLight(x*16+8,y*16+8,38,[c[0]/255,c[1]/255,c[2]/255],.42)}}
  for(const q of sway)R.quadSway(q[0],q[1],q[2],16,16,q[3],q[4]);
+ // fungal glow: dull baked glow always, a bright flare now and then (with real light when lights are on)
+ if(UI.S.feat.fungi!==false)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=W.tile(x,y);if(k!==TKs.G&&k!==TKs.G2&&k!==TKs.DET)continue;const bi=W.biome(x,y);const f=SC.fungusAt(x,y,bi,k,seed);if(!f)continue;
+  const b=SC.fungusBright(f,tw);const tint=.6+.4*b;R.quad(SC._fungusCell(R,f.v,f.sul),x*16,y*16,16,16,tint,tint,tint,1);
+  if(b>.05&&em<90&&G.fog.isExp(x,y)){em++;const c=SC.rgb(SC.FUNGUS_COL[f.sul?1:0][0]);R.addLight(x*16+8,y*16+10,30+18*b,[c[0]/255,c[1]/255,c[2]/255],.25+.55*b)}}
  SC.P.renderDecals(R);
  // entities
  const ents=[];const tx=Math.round(m.rx),ty=Math.round(m.ry);const rng=Math.ceil(Math.max(hw,hh)/16)+2;const geo=m.sk[3];
@@ -494,7 +507,10 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1);const w=Math.round(
  if(G.speech){const sp=G.speech;const el=now()-sp.t0;const idx=Math.floor(el/2800);if(idx>=sp.lines.length)G.speech=null;else{const [sx,sy]=S(m.rx+.5,m.ry-.6);oc.font=`italic ${fs}px Averia Serif Libre, serif`;const txt=sp.lines[idx];const tw=Math.min(oc.measureText(txt).width,w*.6);oc.fillStyle='rgba(10,20,30,.78)';oc.fillRect(sx-tw/2-10,sy-fs*1.6,tw+20,fs*1.9);oc.fillStyle='#c8f0ff';oc.fillText(txt,sx,sy-fs*.3,w*.6)}}
  if(now()-m.swingT<160){const [sx,sy]=S(m.rx+.5+SC.DX[m.d]*.7,m.ry+.5+SC.DY[m.d]*.7);oc.strokeStyle='rgba(255,240,200,.8)';oc.lineWidth=3*dpr;oc.beginPath();oc.arc(sx,sy,10*dpr,0,Math.PI*2*(now()-m.swingT)/160);oc.stroke()}
  function label(x,y,s,col){const tw=oc.measureText(s).width;oc.fillStyle='rgba(10,7,5,.65)';oc.fillRect(x-tw/2-5,y-fs,tw+10,fs+4);oc.fillStyle=col;oc.fillText(s,x,y)}}
-function drawPath(S,zoom,dpr){if(!G.path||!G.pathGoal)return;const P=G.path;oc.fillStyle='rgba(255,226,140,.8)';for(let i=0;i<P.length;i++){const [sx,sy]=S(P[i].x+.5,P[i].y+.5);const r=Math.max(2,zoom*1.4);oc.globalAlpha=.35+.5*(i===P.length-1?1:0);oc.beginPath();oc.arc(sx,sy,r,0,Math.PI*2);oc.fill()}oc.globalAlpha=1;
+function drawPath(S,zoom,dpr){
+ if(G.rdraw&&G.rdraw.pts.length){const P=G.rdraw.pts;oc.strokeStyle='rgba(255,226,140,.85)';oc.lineWidth=3*dpr;oc.setLineDash([6*dpr,5*dpr]);oc.beginPath();const [ax,ay]=S(G.me.rx+.5,G.me.ry+.5);oc.moveTo(ax,ay);for(const p of P){const [sx,sy]=S(p[0]+.5,p[1]+.5);oc.lineTo(sx,sy)}oc.stroke();oc.setLineDash([])}
+ if(G.digging){const f=Math.min(1,(now()-G.digging.t0)/SC.DIG_MS);const [sx,sy]=S(G.me.rx+.5,G.me.ry-.35);oc.lineWidth=4*dpr;oc.strokeStyle='rgba(0,0,0,.6)';oc.beginPath();oc.arc(sx,sy,9*dpr,0,Math.PI*2);oc.stroke();oc.strokeStyle='#e8c070';oc.beginPath();oc.arc(sx,sy,9*dpr,-Math.PI/2,-Math.PI/2+Math.PI*2*f);oc.stroke()}
+ if(!G.path||!G.pathGoal)return;const P=G.path;oc.fillStyle='rgba(255,226,140,.8)';for(let i=0;i<P.length;i++){const [sx,sy]=S(P[i].x+.5,P[i].y+.5);const r=Math.max(2,zoom*1.4);oc.globalAlpha=.35+.5*(i===P.length-1?1:0);oc.beginPath();oc.arc(sx,sy,r,0,Math.PI*2);oc.fill()}oc.globalAlpha=1;
  const g=G.pathGoal;const [gx,gy]=S(g.x,g.y);const s=16*zoom;oc.strokeStyle=g.act?'rgba(255,200,90,.95)':'rgba(255,240,200,.85)';oc.lineWidth=2*dpr;const pulse=(Math.sin(now()/160)+1)*.5*2*dpr;oc.strokeRect(gx+pulse,gy+pulse,s-pulse*2,s-pulse*2)}
 function targetFrame(){const m=G.me;for(let k=1;k<=3;k++){const e=monAt(m.x+SC.DX[m.d]*k,m.y+SC.DY[m.d]*k);if(e)return e}let best=null,bd=3;for(const e of G.mons.values()){const d=Math.abs(e.tx-m.x)+Math.abs(e.ty-m.y);if(d<bd){bd=d;best=e}}return best}
 function promptText(){const m=G.me;if(locked())return'';if(G.inside){const I=G.inside;const L=I.lay;const k=L.t[(I.y+SC.DY[I.d])*L.W+I.x+SC.DX[I.d]];return k==='bed'?'<kbd>Space</kbd> Rest on the bedroll':k==='lamp'?'<kbd>Space</kbd> Tent settings':'Walk out through the flap to leave'}const mo=targetMon();if(mo){const D2=mo.custom||SC.monDef(mo.def);return `<kbd>Space</kbd> Attack ${UI.esc(SC.monName(D2,mo.lvl))}`}
@@ -519,7 +535,7 @@ const KD={ArrowDown:0,s:0,S:0,ArrowLeft:1,a:1,A:1,ArrowRight:2,d:2,D:2,ArrowUp:3
 addEventListener('keydown',e=>{if(e.key==='F5'){e.preventDefault();if(SC.Console)SC.Console.toggle();return}if(SC.Console&&SC.Console.open&&e.key==='Escape'){SC.Console.toggle();return}if(!G.inGame)return;const ae=document.activeElement;
  if(e.key==='Escape'){if(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA')){ae.blur();return}if(!UI.closeTop())UI.toggle('settings');return}
  if(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.tagName==='SELECT'))return;
- if(e.key in KD){const d=KD[e.key];if(!held.includes(d))held.push(d);G.path=null;G.pathGoal=null;e.preventDefault();return}
+ if(e.key in KD){const d=KD[e.key];if(!held.includes(d))held.push(d);G.path=null;G.pathGoal=null;G.pathLen=0;e.preventDefault();return}
  if(e.key==='Home'){G.cam.x=G.cam.y=0;G.camSnap=false;return}
  if(e.repeat)return;const k=e.key.toLowerCase();
  if(k===' '||k==='e'||k==='enter'){e.preventDefault();const enc=$('encWin');if(UI.isOpen('enc')&&enc.querySelector('.res')){enc.querySelector('.res').nextSibling.click();return}game.action('act')}
@@ -531,7 +547,19 @@ addEventListener('keyup',e=>{if(e.key in KD){const i=held.indexOf(KD[e.key]);if(
 addEventListener('blur',()=>{held.length=0;tdir=-1});
 let pan=null;
 function scrTile(e){const V=G.view;if(!V)return null;const r=glc.getBoundingClientRect();const sx=(e.clientX-r.left)*V.dpr,sy=(e.clientY-r.top)*V.dpr;return [Math.floor(((sx-V.w/2)/V.zoom+V.cx)/16),Math.floor(((sy-V.h/2)/V.zoom+V.cy)/16)]}
+glc.addEventListener('contextmenu',e=>e.preventDefault());
+function rdAdd(t){const D=G.rdraw;if(!D||!t)return;const l=D.pts[D.pts.length-1];if(l&&l[0]===t[0]&&l[1]===t[1])return;D.pts.push(t);if(D.pts.length>400)D.pts.shift()}
+function rdFinish(){const D=G.rdraw;G.rdraw=null;if(!D||!D.pts.length)return;const m=G.me;let cx=m.x,cy=m.y,path=[];
+ const pts=D.pts.filter(p=>G.fog.isExp(p[0],p[1])&&(()=>{const c=terr(p[0],p[1]);return c&&c!==4})());
+ // keep every waypoint at least 2 tiles apart (fewer searches), always keeping the last one
+ const way=[];for(const p of pts){const l=way[way.length-1];if(!l||Math.max(Math.abs(p[0]-l[0]),Math.abs(p[1]-l[1]))>=2)way.push(p)}const last=pts[pts.length-1];if(last&&(!way.length||way[way.length-1]!==last))way.push(last);
+ for(const w of way){if(w[0]===cx&&w[1]===cy)continue;const seg=astar(cx,cy,[w],nbOut,2500);if(!seg)continue;path=path.concat(seg);cx=w[0];cy=w[1]}
+ if(!path.length){UI.log('No way along that line through the land you\'ve explored.','bad');return}
+ G.path=path;G.pathGoal={x:cx,y:cy,act:null,fails:0,replans:9};G.pathLen=path.length}
+addEventListener('mouseup',e=>{if(e.button===2&&G.rdraw)rdFinish()});
+glc.addEventListener('mousemove',e=>{if(G.rdraw)rdAdd(scrTile(e))});
 glc.addEventListener('mousedown',e=>{if(!G.inGame)return;
+ if(e.button===2){e.preventDefault();if(G.inside||locked()||(SC.Console&&SC.Console.open))return;G.digging=null;G.rdraw={pts:[]};rdAdd(scrTile(e));return}
  if(e.button===1){e.preventDefault();if(G.inside)return;pan={x:e.clientX,y:e.clientY,moved:0};G.camSnap=false;glc.style.cursor='grabbing';return}
  if(e.button===0){if(locked()||(SC.Console&&SC.Console.open))return;const ae=document.activeElement;if(ae&&ae.blur&&ae!==document.body)ae.blur();const tl=scrTile(e);if(tl)planTo(tl[0],tl[1])}});
 addEventListener('mousemove',e=>{if(!pan||!G.view)return;const V=G.view;const dx=e.clientX-pan.x,dy=e.clientY-pan.y;pan.x=e.clientX;pan.y=e.clientY;pan.moved+=Math.abs(dx)+Math.abs(dy);
