@@ -3,7 +3,7 @@
 (function(){
 'use strict';
 const SC=globalThis.SC;
-const DIR='img/icons/',V='?v=0.11.6';
+const DIR='img/icons/',V='?v=0.11.7';
 const IMG={};
 const url=k=>DIR+k+'.webp'+V;
 function load(k){if(IMG[k]||typeof Image==='undefined')return IMG[k];const im=new Image();IMG[k]=im;

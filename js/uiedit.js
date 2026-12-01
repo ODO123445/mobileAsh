@@ -77,6 +77,28 @@ E.render=function(){const p=$('uiEdit');const id=E.cur;const R=E.els.get(id);if(
  p.querySelectorAll('input[type=color]').forEach(inp=>inp.oninput=()=>{const e=entry(id);e.c=Object.assign({},current(R.el),e.c||{});e.c[inp.dataset.c]=inp.value;applyOne(id);
   if(E.L.override&&E.L.override.id===id){E.L.override.c=e.c;setVars(document.documentElement.style,e.c)}save()})};
 function confirmAll(){const p=$('uiEdit');const b=p.querySelector('[data-a=resetall]');if(b.dataset.sure)return true;b.dataset.sure=1;b.textContent='Click again to reset all';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='Reset all UI'}},3000);return false}
+// ---------- scale from Settings → HUD ----------
+E.scaleOf=id=>(E.L.els[id]&&E.L.els[id].s)||1;
+E.setScale=function(id,s){if(!E.els.has(id))return;const d=entry(id);d.s=SC.clamp(s,.5,2);applyOne(id);save();if(E.cur===id)E.render()};
+// ---------- Edit windows (layout mode): every panel and open window moves by dragging anywhere on it ----------
+function dragEl(id,e){const R=E.els.get(id);if(!R)return;const el=R.el;e.preventDefault();e.stopPropagation();if(ROW.includes(id))detach(el);
+ const r=el.getBoundingClientRect();let ox,oy;
+ if(R.isWin){el.style.left=r.left+'px';el.style.top=r.top+'px';ox=e.clientX-r.left;oy=e.clientY-r.top}else{ox=e.clientX-el.offsetLeft;oy=e.clientY-el.offsetTop}
+ el.style.right='auto';el.style.bottom='auto';el.style.transform='none';el.classList.add('uidrag');
+ const mv=m=>{el.style.left=SC.clamp(m.clientX-ox,0,innerWidth-30)+'px';el.style.top=SC.clamp(m.clientY-oy,0,innerHeight-20)+'px'};
+ const up=()=>{removeEventListener('pointermove',mv,true);removeEventListener('pointerup',up,true);el.classList.remove('uidrag');remember(id)};
+ addEventListener('pointermove',mv,true);addEventListener('pointerup',up,true)}
+function layoutDown(e){if(!E.layout)return;if(e.target.closest('#uiLayoutBar,#uiEdit'))return;const el=e.target.closest('.hudel,.win');if(!el||!E.els.has(el.id))return;
+ if(el.classList.contains('win')&&el.classList.contains('hidden'))return;dragEl(el.id,e)}
+function layoutWheel(e){if(!E.layout||e.target.closest('#uiLayoutBar,#uiEdit'))return;const el=e.target.closest('.hudel,.win');if(!el||!E.els.has(el.id))return;e.preventDefault();e.stopPropagation();
+ E.setScale(el.id,Math.round((E.scaleOf(el.id)+(e.deltaY<0?.05:-.05))*100)/100)}
+function layoutBlock(e){if(E.layout&&!e.target.closest('#uiLayoutBar,#uiEdit')&&e.target.closest('.hudel,.win')){e.preventDefault();e.stopPropagation()}}
+E.layoutMode=function(on){E.layout=!!on;document.body.classList.toggle('uilayout',E.layout);
+ for(const [id,R] of E.els){let t=R.el.querySelector(':scope > .uiname');if(E.layout&&!t){t=document.createElement('div');t.className='uiname';t.textContent=NAMES[id]||id;R.el.appendChild(t);if(R.el.getBoundingClientRect().top<24)t.classList.add('in')}else if(!E.layout&&t)t.remove()}
+ let b=$('uiLayoutBar');if(E.layout){if(!b){b=document.createElement('div');b.id='uiLayoutBar';b.className='frame';document.body.appendChild(b)}
+  b.innerHTML='<b>Editing windows</b><span>Drag any panel or open window to move it · mouse wheel over it to scale</span><button class="btn accept" data-a="done">Done</button>';
+  b.querySelector('[data-a=done]').onclick=()=>E.layoutMode(false);b.classList.remove('hidden')}else if(b)b.classList.add('hidden');
+ if(UI.refresh)try{UI.refresh()}catch(err){}};
 // ---------- start ----------
 E.init=function(){load();
  for(const id of ['hudVitals','hudParty','hudBiome','hudMini','hudLog','hudChat','hudPrompt','hudMenu','hudTarget','hudHot','orbHp','orbMp'])if($(id))register($(id));
@@ -84,5 +106,8 @@ E.init=function(){load();
  E.applyAll();
  const th=UI.applyTheme;UI.applyTheme=function(n){th(n);if(E.L.override&&E.L.override.c)setVars(document.documentElement.style,E.L.override.c)};
  addEventListener('resize',()=>{clearTimeout(E._rt);E._rt=setTimeout(()=>{for(const id of E.els.keys())if(E.L.els[id]&&E.L.els[id].x!=null)applyOne(id)},150)});
+ addEventListener('pointerdown',layoutDown,true);addEventListener('wheel',layoutWheel,{capture:true,passive:false});
+ for(const ev of ['click','dblclick','contextmenu'])addEventListener(ev,layoutBlock,true);
+ addEventListener('keydown',e=>{if(E.layout&&e.key==='Escape'){e.stopPropagation();E.layoutMode(false)}},true);
  addEventListener('pointerdown',e=>{const p=$('uiEdit');if(p&&!p.classList.contains('hidden')&&!p.contains(e.target)&&!e.target.closest('.uib,.uib2'))E.close()},true)};
 })();

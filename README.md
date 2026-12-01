@@ -6,6 +6,12 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.11.7
+- Ailment chance now scales with lost health: 0% at full health, up to 11% as health nears zero (checked after the hit).
+- Music is another 33% quieter: tracks now play at half the slider's value.
+- Settings → HUD → **✥ Edit windows**: every button on the HUD and open windows greys out, and any panel or window can be dragged by clicking anywhere on it (mouse wheel over it scales it). Hidden panels show as outlines so they can be placed too. Done or Esc ends it.
+- Settings → HUD: a Scale slider (50–200%) on each element's row.
+
 ## New in 0.11.6
 - Lingering ailments. A creature's hit has a 15% chance to leave one, set by the element of the biome you're in: Ember → Burning (4 s), Rot → Poisoned (6 s), Frost → Chilled (4 s, 30% slower), Blood → Bleeding (5 s). Lava also leaves Burning (3 s). Damaging ailments take 1.5–2% of your health each second. They show as red-bordered condition icons and clear when you fall.
 - Seventh boot upgrade, the Mercury's Treads analogue: drop Bark onto plain boots (Crafting 3) for **Barkwarden Treads**: +12% speed, and ailments last half as long.

@@ -426,3 +426,20 @@ body.wood .titlecard{box-shadow:0 20px 70px rgba(0,0,0,.8),0 0 60px rgba(176,112
 .eqgrid::before{content:'';position:absolute;inset:-6px -14px;background:url(../img/gui/silhouette.webp) center/contain no-repeat;opacity:.2;filter:invert(1) sepia(1);mix-blend-mode:screen;z-index:2;pointer-events:none}
 /* 0.11.6 ailments: same chip, red border so harm reads apart from help */
 .cond.ail{border-color:#c84038;box-shadow:0 0 0 1px rgba(0,0,0,.7),0 0 6px rgba(220,60,50,.45)}
+/* 0.11.7 Settings → HUD: scale per element */
+.sright{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.hscale{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)}
+.hscale input{width:140px;accent-color:var(--gold)}
+.hscale em{font-style:normal;min-width:38px;text-align:right;color:var(--ink)}
+/* 0.11.7 Edit windows (layout mode) */
+body.uilayout .hudel,body.uilayout .win:not(.hidden){outline:2px dashed var(--gold);outline-offset:2px;cursor:move!important}
+body.uilayout .hudel *,body.uilayout .win *{cursor:move!important}
+body.uilayout .hudel button,body.uilayout .hudel input,body.uilayout .hudel .hs,body.uilayout .hudel canvas,body.uilayout .hudel .uitools,
+body.uilayout .win button,body.uilayout .win input,body.uilayout .win select,body.uilayout .win .slot,body.uilayout .win canvas{filter:grayscale(1);opacity:.4}
+body.uilayout .hudel.off,body.uilayout #hudPrompt.isempty,body.uilayout #hudPrompt:empty{display:block!important;opacity:.55;min-width:120px;min-height:34px}
+body.uilayout #hudTarget{visibility:visible!important;min-height:40px}
+body.uilayout .uidrag{outline-style:solid}
+.uiname{position:absolute;left:0;top:-20px;font-size:11px;letter-spacing:.06em;padding:1px 7px;background:var(--gold);color:#1a1208;border-radius:3px;white-space:nowrap;pointer-events:none;z-index:5;filter:none!important;opacity:1!important}
+#uiLayoutBar{position:fixed;left:50%;top:28%;transform:translateX(-50%);z-index:9000;display:flex;align-items:center;gap:14px;padding:8px 14px}
+#uiLayoutBar span{font-size:13px;color:var(--muted)}
+.uiname.in{top:2px;left:2px}
