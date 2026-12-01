@@ -33,7 +33,7 @@ P.cast=function(k){const m=G().me;const A=SC.ABI[k];if(!A)return;const L=lv(A.sk
  const left=P.cdLeft(k);if(left>0){UI().log(`${A.n} is ready in ${Math.ceil(left/1000)}s.`,'bad');return}
  if(m.mp<A.mp){UI().log('Not enough magic.','bad');return}
  const ok=EFFECTS[k]?EFFECTS[k](L,m):false;if(ok===false)return;
- m.mp-=A.mp;P.cd[k]=now()+A.cd*1000;g().addXP(A.sk,2+Math.round(A.mp/4));g().done()};
+ m.mp-=A.mp;P.cd[k]=now()+A.cd*1000*(1-SC.bootCdr(m));g().addXP(A.sk,2+Math.round(A.mp/4));g().done()};
 const EFFECTS={
  poultice(L,m){const i=m.inv.findIndex(it=>it&&SC.ITEMS[it.b].cat==='flora');if(i<0){UI().log('You need a plant in your bag.','bad');return false}g().consume(i);m.hp=Math.min(m.mhp,m.hp+6+L*3);g().float(m.x,m.y,'+'+(6+L*3),'#70f090')},
  thornward(L,m){buff({thorns:Math.ceil(L/2)},60);UI().log('Thorns bristle across your skin.','good')},
@@ -64,7 +64,7 @@ P.castSpell=function(i){const m=G().me;const sp=m.spells[i];if(!sp)return;const 
  if(P.cdLeft(key)>0){UI().log(`${sp.n} is ready in ${Math.ceil(P.cdLeft(key)/1000)}s.`,'bad');return}
  const cost=P.spellCost(sp);if(m.mp<cost){UI().log('Not enough magic.','bad');return}
  if(sp.a.includes('mana')&&m.hp<=4+W/2+1){UI().log('Too weak to draw aether from your own blood.','bad');return}
- m.mp-=cost;P.cd[key]=now()+2500;const sel=UI().sel?g().itemAt(UI().sel):null;
+ m.mp-=cost;P.cd[key]=now()+2500*(1-SC.bootCdr(m));const sel=UI().sel?g().itemAt(UI().sel):null;
  sp.a.forEach((a,j)=>{const el=sp.el?sp.el[j]:-1;const col=el>=0?SC.ELCOL[el]:'#c0a8ff';switch(a){
   case'heal':m.hp=Math.min(m.mhp,m.hp+6+W*2);g().float(m.x,m.y,'+'+(6+W*2),'#70f090');break;
   case'mana':m.mp=Math.min(m.mmp,m.mp+4+W);m.hp-=Math.round(4+W/2);g().float(m.x,m.y,'-'+Math.round(4+W/2),'#ff6060');P.bleed(m.x,m.y,4,'red');break;
@@ -111,7 +111,7 @@ P.setLight=function(v){G().me.tent.light=SC.clamp(v|0,0,100);clearTimeout(P._lt)
 P.isConsumable=it=>{const B=SC.ITEMS[it.b];return B&&(B.cat==='potion'||B.cat==='flora'||B.cat==='fauna'||it.b==='misc.bread'||it.b==='misc.mead')};
 P.enlargePreview=function(ci,oi){const m=G().me,c=m.inv[ci],o=m.inv[oi];if(!c||!o||!P.isConsumable(c)||SC.ITEMS[o.b].cat!=='ore')return null;
  const B=SC.ITEMS[c.b];const bt=B.bi!==undefined?SC.BIOMES[B.bi].tier:0;const score=SC.ITEMS[o.b].tier+(c.r|0)+bt;const size=Math.min(13,3+2*Math.floor(score/3),P.tentCap());return {size,score}};
-P.enlarge=function(ci,oi){const m=G().me;if(!has('tentcraft')){UI().log('Tentcraft unlocks at Wizardry 3.','bad');return}const pv=P.enlargePreview(ci,oi);if(!pv){UI().log('Choose one consumable and one ore.','bad');return}
+P.enlarge=function(ci,oi){const m=G().me;if(!has('tentcraft')){UI().log('Tentcraft unlocks at Wizardry 4.','bad');return}const pv=P.enlargePreview(ci,oi);if(!pv){UI().log('Choose one consumable and one ore.','bad');return}
  if(pv.size<=m.tent.size){UI().log(`These would only make a ${pv.size}×${pv.size} tent. Use ore from farther out, a rarer consumable from a later biome, or raise Wizardry (cap ${P.tentCap()}×${P.tentCap()}).`,'bad');return}
  const a=Math.max(ci,oi),b=Math.min(ci,oi);g().consume(a);g().consume(b);m.tent.size=pv.size;g().addXP('wizardry',10+pv.size*2);UI().log(`Your tent is now ${pv.size}×${pv.size}.`,'xp');
  const t=P.myTent();if(t)g().pushReq(['pitch',t.x,t.y,pv.size,m.tent.hue,m.tent.light,m.cid,G().name]);g().done()};
@@ -124,6 +124,8 @@ P.insideStep=function(d){const I=G().inside;const nx=I.x+SC.DX[d],ny=I.y+SC.DY[d
  if(k==='door'){P.exit();return true}if(L.solid(k)||k==='bed')return false;const F=P.furn(I);if(F&&F.has(nx+','+ny))return false;I.x=nx;I.y=ny;G().dirty=true;return true};
 P.insideAct=function(){const I=G().inside,m=G().me;const fx=I.x+SC.DX[I.d],fy=I.y+SC.DY[I.d];const L=I.lay;const k=L.t[fy*L.W+fx];const F=P.furn(I);const t=G().world.tents.get(I.key)||I.t;
  if(F&&F.has(fx+','+fy)){const kind=F.get(fx+','+fy);const key='tent:'+t.cid+'@'+fx+','+fy;G().chest={key,tent:I.key,ix:fx,iy:fy,storage:true,kind,items:null,t0:performance.now()};g().pushReq(['open',key]);UI().open('inv');UI().open('chest');return}
+ if(k==='chest'){const key='tent:'+t.cid+'@'+fx+','+fy;G().chest={key,tent:I.key,ix:fx,iy:fy,storage:true,kind:'misc.chest',items:null,t0:performance.now()};g().pushReq(['open',key]);UI().open('inv');UI().open('chest');return}
+ if(k==='table'||k==='stool'||k==='shelf'){UI().log(k==='shelf'?'A shelf of odds and ends.':k==='table'?'A small camp table.':'A stool to sit on.');return}
  if(k==='bed'){m.hp=m.mhp;m.mp=m.mmp;g().float(m.x,m.y,'Rested','#ffd860');UI().log('You sleep a while on the bedroll, and wake restored.','good');return}
  if(k==='lamp'){UI().toggle('tent');return}if(k==='door'){P.exit()}};
 P.renderInterior=function(R,t,w,h,zoom){const I=G().inside,m=G().me;const tent=G().world.tents.get(I.key)||I.t;I.t=tent;const hue=tent.hue,light=tent.light/100;

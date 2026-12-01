@@ -9,11 +9,11 @@ let h,makeWin,WINS;
 
 // ---------- crafted item bases ----------
 const BASE={blade:['weapon','sword','sword'],axe:['weapon','axe','axe'],hammer:['weapon','hammer','hammer'],spear:['weapon','spear','spear'],bow:['weapon','bow','bow'],staff:['weapon','staff','staff'],
- pick:['weapon','hammer','hammer'],hatchet:['weapon','axe','axe'],shield:['armor','shield',null,'shield'],helm:['armor','helm',null,'head'],armour:['armor','body',null,'body'],legs:['armor','legs',null,'legs'],
+ pick:['weapon','hammer','hammer'],hatchet:['weapon','axe','axe'],shield:['armor','shield',null,'shield'],helm:['armor','helm',null,'head'],armour:['armor','body',null,'body'],legs:['armor','legs',null,'legs'],gloves:['armor','gloves',null,'hands'],boots:['armor','boots',null,'feet'],
  cloak:['armor','cloak',null,'cloak'],ring:['armor','ring',null,'trinket'],bag:['bag','bag',null,'bag']};
 for(const f in BASE){const [cat,icon,wt,slot]=BASE[f];const F=Craft.FORMS[f];
  SC.ITEMS['cr.'+f]={id:'cr.'+f,name:F.n,cat,icon,wt:wt||undefined,slot:slot||'weapon',stack:false,val:10,crafted:1,desc:`Crafted without a recipe: its stats come from its materials and how they were worked.`}}
-const MASS={weapon:3,shield:4,head:3,body:5,legs:4,cloak:3,trinket:1,bag:3};
+const MASS={weapon:3,shield:4,head:3,body:5,legs:4,hands:1,feet:2,cloak:3,trinket:1,bag:3};
 const CATNAME={metal:'Iron',wood:'Wood',hide:'Leather',fibre:'Linen',bone:'Bone',stone:'Stone',gem:'Crystal'};
 const partCat=it=>{const k=SC.craftKind(it);if(!k)return null;return k==='ore'?'metal':Craft.KINDS[k].cat};
 
@@ -22,7 +22,7 @@ const ENFX={onhit:['atk',10,'Element on hit'],aura:['magic',8,'Aura'],ward:['arm
 SC.craftedStats=function(it,B){const x=it.x,im=x.im?1.05:1;const s={name:'',cat:B.cat,atk:0,arm:0,mc:0,val:1,mp:0,hp:0,magic:0,find:0,light:0,r:it.r|0,crafted:1,L:x.L};
  const F=Craft.FORMS[x.f]||{n:B.name};
  if(B.cat==='weapon'){s.atk=Math.round((x.d||0)/10*im);s.magic=Math.round((x.pw||0)/6*im)}
- else if(B.cat==='armor'){s.arm=Math.round((x.ar||0)/6*im);if(x.pw){s.mp=Math.round(x.pw/5*im);s.magic=Math.round(x.pw/12*im)}}
+ else if(B.cat==='armor'){s.arm=Math.round((x.ar||0)/6*im);if(x.f==='gloves')s.gath=6+Math.floor((x.L||1)/80);if(x.pw){s.mp=Math.round(x.pw/5*im);s.magic=Math.round(x.pw/12*im)}}
  for(const e of x.en||[]){const E=ENFX[e.e];if(E)s[E[0]]+=Math.max(1,Math.round(e.m*E[1]))}
  s.mc=s.magic?Math.ceil(s.magic/3):0;
  s.val=Math.round((6+(x.L||1)*.8)*(1+(x.en||[]).length*.3)*(x.im?1.5:1));
@@ -71,12 +71,13 @@ function plan(){const F=Craft.FORMS[cs.form];const c=ctx();const used=[],parts={
  let item;try{item=Craft.assemble(cs.form,parts,cs.dims,c)}catch(e){return {err:e.message}}
  steps.push('assemble');
  const wait=SC.clamp(Math.round(Craft.totalWait(item.graph)/5),2000,20000);
- return {item,used,quenchI,steps,wait,mainSel:cs.parts[main]}}
+ return {item,used,quenchI,steps,wait,mainSel:cs.parts[main],dims:Object.assign({},cs.dims)}}
 
 // the crafting core's result → a mAsh item
 function toItem(p){const R=p.item,st=R.stats,F=Craft.FORMS[R.form];const m=G().me;const mainIt=inv()[p.mainSel.i];const mc=partCat(mainIt);
  const x={f:R.form,L:R.level,t:R.tier,du:st.durability,gh:R.graphHash,mk:G().name,mn:SC.TIERS[SC.itemTier(mainIt)]+' '+(CATNAME[mc]||'Wood'),st:p.steps,
   p:{c:R.v.p.cond,u:R.v.p.pure,h:R.v.p.charge},en:[]};
+ if(p.dims&&p.dims.length!=null)x.ln=Math.round(p.dims.length*100)/100;
  if(st.damage!=null){x.d=st.damage;x.sp=st.speed;x.rc=st.reach}if(st.armour!=null)x.ar=st.armour;if(st.power)x.pw=st.power;if(st.cols){x.co=st.cols;x.ro=st.rows}
  x.el=(st.elements||[]).map(e=>[SC.CRAFT2EL[Craft.ELEMENTS.indexOf(e.el)],e.v]);
  const it=SC.mkItem('cr.'+R.form,{q:Math.round(R.quality*99),r:SC.clamp(Math.floor(R.level/140),0,5),m:SC.metalOfTier(R.tier),c:G().name,cl:true,x});
@@ -104,12 +105,12 @@ function renderFossils(b,W){const m=G().me,FS=SC.Fossil;const sk=m.sk,L=FS.know(
  // result
  right.appendChild(h('h4','sech','Result'));
  if(cs.target==null){right.appendChild(h('div','muted','Choose some bones to see what they make.'));return}
- const D=SC.monDef(cs.target);const nm=t=>L>=3?SC.monDef(t).n:'an unknown creature';
+ const D=SC.monDef(cs.target);const nm=t=>L>=5?SC.monDef(t).n:'an unknown creature';
  if(cands.length>1){const r=h('div','cpart');r.appendChild(h('span','','Skeleton of '));const ts=h('select');cands.forEach(t=>{const o=h('option','',nm(t));o.value=t;ts.appendChild(o)});ts.value=cs.target;ts.onchange=()=>{cs.target=+ts.value;W.render()};r.appendChild(ts);right.appendChild(r)}
  const A=FS.assess(slotIt,cs.target);const img=h('img');img.src=SC.portraitURL(D.s,cs.hp>=40?D.c[0]:FS.BONECOL[0],cs.hp>=40?D.c[1]:FS.BONECOL[1],96);img.className='fosport';right.appendChild(img);
  right.appendChild(h('div','',`<b>${cs.hp>=40?'':'Skeletal '}${esc(nm(cs.target))}</b>`));
  const rows=[['Bones',`${plan.length-A.missing.length} of ${plan.length}`+(A.missing.length?` · missing: ${A.missing.map(k=>FS.BN[k]).join(', ')}`:' ✓')]];
- if(A.tier!=null)rows.push(['Tier',L>=3?SC.TIERS[A.tier]:'?'],['Level',A.lvl],['Hit points',`${Math.round(A.hp*100)}% (${A.cond})`],['Speed',`${A.size} bones: ${A.spd<1?'quick':A.spd>1?'slow':'steady'}`]);
+ if(A.tier!=null)rows.push(['Tier',L>=5?SC.TIERS[A.tier]:'?'],['Level',A.lvl],['Hit points',`${Math.round(A.hp*100)}% (${A.cond})`],['Speed',`${A.size} bones: ${A.spd<1?'quick':A.spd>1?'slow':'steady'}`]);
  right.appendChild(h('div','',rows.map(([a,v])=>`<div class="st"><b>${a}</b><span>${esc(String(v))}</span></div>`).join('')));
  const hs=findItem('mat.heartsap',[]);
  const r2=h('div','cpart');r2.appendChild(h('span','','Health to give: '));const sl=h('input');sl.type='range';sl.min=10;sl.max=40;sl.step=1;sl.value=cs.hp;const sv=h('b','',String(cs.hp));
@@ -201,7 +202,7 @@ function enchant(it,effect,el){const m=G().me;const hi=findItem('mat.heartsap',[
  const ess=SC.craftMaterial(inv()[hi]);const pot=ess.p.charge*ess.p.pure;const mag=Math.round(pot*Math.max(.1,x.p.c)*1000)/1000;
  const cap=Craft.capacity({v:{p:{pure:x.p.u,charge:x.p.h}}});const load=(x.en||[]).reduce((a,e)=>a+e.m,0)+mag;
  game().consume(hi,1);x.en=(x.en||[]).concat([{e:effect,el,m:mag}]);x.gh=Craft.hash(x.gh+'|en|'+effect+'|'+el+'|'+mag);
- const over=load-cap,cut=1-.12*(SC.skLv(m.sk[5])-1);
+ const over=load-cap,cut=1-.06*(SC.skLv(m.sk[5])-1);
  if(over>0&&!x.side&&Craft.unit(x.gh+':unstable')<Math.min(.95,over*1.5*cut)){x.side=Craft.SIDE[Math.floor(Craft.unit(x.gh+':side')*Craft.SIDE.length)];if(x.side.startsWith('brittle'))x.du=Math.round(x.du*.75);UI.log(`The enchantment takes, but the item turns unstable: ${x.side}.`,'bad')}
  else UI.log(`${SC.stats(it).name} is enchanted: ${ENFX[effect][2]} (${SC.ELEMENTS[el]}).`,'good');
  game().addXP('wizardry',4);SC.sfx('cast');game().recompute();game().done();UI.refresh()}

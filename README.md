@@ -6,9 +6,51 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.11.6
+- Lingering ailments. A creature's hit has a 15% chance to leave one, set by the element of the biome you're in: Ember → Burning (4 s), Rot → Poisoned (6 s), Frost → Chilled (4 s, 30% slower), Blood → Bleeding (5 s). Lava also leaves Burning (3 s). Damaging ailments take 1.5–2% of your health each second. They show as red-bordered condition icons and clear when you fall.
+- Seventh boot upgrade, the Mercury's Treads analogue: drop Bark onto plain boots (Crafting 3) for **Barkwarden Treads**: +12% speed, and ailments last half as long.
+
+## New in 0.11.5 — boots, League of Legends style
+- Any boots: +8% speed (shown on the item). One pair is worn at a time, so boot bonuses never stack.
+- With Crafting 3, drop one material onto plain boots (in the bag or worn) to make an upgraded pair. Each upgrade is final:
+
+| Drop on | Becomes | Effect |
+| --- | --- | --- |
+| Ingot | Ironshod Boots | +12% speed, +3 armour (+1 per metal tier), creature hits deal 10% less |
+| Blood Flask | Berserker's Greaves | +12% speed, attacks 12% faster |
+| Potion | Seidr Shoes | +12% speed, +5 magic |
+| Mineral | Runic Boots | +12% speed, ability and spell cooldowns 15% shorter |
+| Leather | Fleet Boots | +18% speed, thickets and water slow you half as much |
+| Heartsap | Wayfarer's Boots | +8% speed, or +30% with no wild creature within 7 tiles and no damage taken for 6 seconds |
+
+- Each upgrade has its own painted icon. Wayfarer's bonus shows as a Boots condition while it's active.
+
+## New in 0.11.4
+- Two new equipment slots, Hands (Gloves) and Feet (Boots). Both drop as loot and can be crafted in the Crafting window (Gloves: shell + lining; Boots: shell + sole).
+- Gloves help gathering: +6% (+3% per rarity step; crafted gloves +6% plus 1% per 80 Levels, total capped at 60%). That is the chance of one extra item from every pick, ore vein and tree chop, and digging that much faster.
+- Leather and Linen: drop Bark onto Hide to tan Leather; drop 2 Flax Fibre onto Twigs (kept) to weave Linen. Drop a plant or animal specimen onto Linen to dye it. Both are better crafting stock than raw hide and fibre.
+- Condition icons under the character plate, gold-bordered, with time left: Boots when you're faster (haste or a Branch), crossed-out Boots when a thicket or water slows you, Gloves while worn gear helps gathering, Shoulder or Slash when emboldened, Cloak when unseen, and others as glyphs. Hover for what each does.
+
+## New in 0.11.3
+- Painted icons (img/icons, about 450 KB of 128 px WebP) for weapons, armour, ores and ingots, hides, meat, potions, flowers, the seven skills, many abilities, spells, hotbar actions and four menu buttons.
+- Armour art follows what it is made of (plate, leather or cloth) and switches to the Epic set at Epic rarity and above. Long crafted blades show the longsword, long axes the greataxe, Spirit- or Blood-leaning staffs the priest staff.
+- Ores and ingots above Bronze, potions, Blood Flasks and flowers are tinted from one painting to their own colour.
+- Anything without a painting keeps its procedural icon; items lying in the world keep their pixel sprites. `SC.paintedIcons=false` in the console switches back.
+
+## New in 0.11.2
+
+- **Every HUD element is shown by default.** Anything you had set to "hide after 3 seconds" is switched to shown once; anything you hid stays hidden.
+- **Music** plays 25% quieter at every volume setting.
+- **Chat** can be resized: drag its bottom-right corner (⤡) to show more lines. It remembers the size.
+- **Tents are bigger inside than out:** the room is two tiles larger each way than the tent, so a 3×3 tent holds a 5×5 room. Every tent comes with a bedroll, a lamp, a storage chest (24 slots), a table with a stool, and a shelf, plus a rug; larger tents add more lamps and a centre pole.
+
+## New in 0.11.1
+
+- **Skills are back to levels 1–10**, as in Ash: about one ability unlocks at each level, and an encounter response tied to a skill gains 3% per level (+30% at level 10). Nothing is lost: each skill keeps its strength and only the level number changes (a level 3 skill from 0.9–0.11 shows as level 6). Fossils now tell their size and condition at Study 3 and their creature at Study 5.
+
 ## New in 0.11
 
-- **Fossils:** bones from Ash's creatures: Radius & Ulna, Humerus, Femur, Left and Right Foot, Left and Right Claw, Pelvis, Spine & Scapula, Head, Wings and Tail, each Small, Medium or Large, and Near Perfect, Lightly, Moderately or Heavily Weathered, or Damaged. Dig for them (about one dig in three), find them now and then when mining, or pick them up from fossil beds (about one area in seven). **Study** decides what you can tell: level 1 the bone, 2 its size and condition, 3 the creature it came from and its tier.
+- **Fossils:** bones from Ash's creatures: Radius & Ulna, Humerus, Femur, Left and Right Foot, Left and Right Claw, Pelvis, Spine & Scapula, Head, Wings and Tail, each Small, Medium or Large, and Near Perfect, Lightly, Moderately or Heavily Weathered, or Damaged. Dig for them (about one dig in three), find them now and then when mining, or pick them up from fossil beds (about one area in seven). **Study** decides what you can tell: level 1 the bone, 3 its size and condition, 5 the creature it came from and its tier.
 - **Bringing them back** (Crafting → 🦴 Fossils): the left two-thirds are the twelve bones, the right third the creature they make. A skeleton needs the bones of its body plan (a wolf needs nine; a serpent three). Bones from similar creatures fit (any beast's femur can finish a wolf), and the result takes their average tier. Size sets its speed, condition its hit points. Spend 1 Heartsap and some of your own health: 10 raises it as skeletal undead, 40 or more brings it back as it lived. It joins your companions.
 - **Several Nisse at once:** up to six can gather together (Companions → Send out to gather). Wild Nisse now turn up, rarely, in wooded lands; feed one to tame it.
 - **Tents** are stopped only by mountains (Greyfell, Dvergr Holds, Surtsfell), water, the Void, Mist and hostile creatures. Trees, rocks and the camp no longer get in the way.
@@ -47,11 +89,11 @@ mAsh now carries Ash's rules for the things it's used to test: items and craftin
 - **Golden rings**: Ash's 26 rings, scaled to mAsh's map, set biome bands and the tier of everything you gather (Ash's 22-step scale, Common up to Supreme).
 - **Branches**: the eight spokes from the Trunk are Branches; you travel twice as fast on them.
 - **Taming by feeding** (R), and **Nisse** that gather for you. Every character starts with one, called Chip.
-- **Ash's seven skills** (crafting, wizardry, alchemist, study, hunter, botanist, inspect), levels 1 to 5.
+- **Ash's seven skills** (crafting, wizardry, alchemist, study, hunter, botanist, inspect), levels 1 to 10 (since 0.11.1).
 - **Spirit**, the tenth element. **Silver** replaces gold. Metals are named by tier (Common Iron … Supreme Iron).
 - **Touch sticks** for phones and tablets.
 
-Saves from 0.8 load: skills are converted to the 1–5 scale, Geologist becomes Study, Inspect starts at level 1, and Chip joins you.
+Saves from 0.8 load: skills are converted to the 1–10 scale, Geologist becomes Study, Inspect starts at level 1, and Chip joins you.
 
 ## Play
 
@@ -134,7 +176,7 @@ This is the first browser version of Ash's crafting rules; what testers find her
 
 ## Skills
 
-Ash's seven encounter skills: **Crafting, Wizardry, Alchemist, Study, Hunter, Botanist and Inspect**, each from level 1 to 5. They rise with use and unlock abilities as they go. In encounters, a response tied to a skill gains 6% per level (+30% at level 5). Study takes over from Geologist (minerals, mining, digging). Inspect is new: Keen Eye (an item's tier, Level and making), Danger Sense (hostiles on the minimap), Secrets (buried caches on the minimap) and True Worth (what a creature eats and how many feeds it needs).
+Ash's seven encounter skills: **Crafting, Wizardry, Alchemist, Study, Hunter, Botanist and Inspect**, each from level 1 to 10, as in Ash. They rise with use and unlock an ability at about every level. In encounters, a response tied to a skill gains 3% per level (+30% at level 10). Study takes over from Geologist (minerals, mining, digging). Inspect is new: Keen Eye (an item's tier, Level and making), Danger Sense (hostiles on the minimap), Secrets (buried caches on the minimap) and True Worth (what a creature eats and how many feeds it needs).
 
 ## Command spells
 
@@ -185,7 +227,7 @@ Cheats affect only you, and the lit flags under the title show which ones are on
 | --- | --- |
 | `god` · `ghost` · `fly` (or `noclip`) · `heal` · `speed <0.25–5>` | Cheats for you: no damage; creatures ignore you; walk over rock, water and walls; full health and magic; walking speed |
 | `give <item> [count] [m=<metal>] [r=<rarity>]` | Items into your bag (`give iron sword`, `give wood 50`) |
-| `raiseskill <skill> <levels (1–5 scale)>` · `resetskill <skill>` · `pos` · `goto` · `findmobs [radius]` · `wind <0–4>` | Skills; position; teleport; nearby creatures; how hard plants sway |
+| `raiseskill <skill> <levels (1–10)>` · `resetskill <skill>` · `pos` · `goto` · `findmobs [radius]` · `wind <0–4>` | Skills; position; teleport; nearby creatures; how hard plants sway |
 | `terrain <kind \| reset> [radius=<0–12>] [square] [at=<x,z>]` · `undo` · `redo` | Paint tiles (grass, flowers, path, water, deep, tree, rock, lowrock, sand, floor, hole …) |
 | `object <info \| remove \| kill \| heal \| tame \| level=<n> \| health=<n>>` | Acts on the creature under the mouse, faced or beside you; `remove` also clears ore, plants and NPCs |
 | `spawn <creature \| item> [amount] [level]` (also `spawn_object`) · `tame` · `killall [radius]` | Creatures around you, or items into your bag |
@@ -223,7 +265,7 @@ Players find each other through the free public [PeerJS](https://peerjs.com) bro
 - `js/config.js`: network settings
 - `js/core.js`, `js/data.js`, `js/items.js`: utilities, biomes, creatures, encounters, abilities, item database
 - `js/craft.js`: the crafting core (materials, processes, forms, item Level, enchanting, imbuing), pure logic with no page code
-- `js/ash.js`: Ash's rules: rings, tiers, Spirit, skills 1–5, silver, Branches, taming by feeding, Nisse
+- `js/ash.js`: Ash's rules: rings, tiers, Spirit, skills 1–10, silver, Branches, taming by feeding, Nisse
 - `js/crafting.js`: the Crafting window, crafted items' stats, enchant and imbue
 - `js/joy.js`: touch sticks
 - `js/world.js`, `js/host.js`: infinite world generation and the host simulation

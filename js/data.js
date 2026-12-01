@@ -147,11 +147,13 @@ SC.SKILLS=[
  {k:'alchemist',n:'Alchemist',ic:'⚗',d:'Brew potions by dropping one ingredient onto another. Reveals the elements in everything.'},
  {k:'wizardry',n:'Wizardry',ic:'✶',d:'Magic: Blink at level 2, Bamf at level 4. Raises magic and the power of rune-socketed gear.'}];
 SC.SKILLS.push({k:'inspect',n:'Inspect',ic:'⌕',d:'Look closely: an item\'s tier, Level and making, a creature\'s mood, and what hides nearby.'});
-// Ash's seven encounter skills run 1–5. m.sk holds each skill's strength on the old 1–35 scale (level 1 → 1, 2 → 4, 3 → 10, 4 → 20, 5 → 35),
-// so abilities unlock at the same points and their formulas still read it.
-SC.SKEFF=[0,1,4,10,20,35];
+// Ash's seven encounter skills run 1–10, as in the GDD. m.sk holds each skill's strength on the 1–35 ability scale
+// (level 1 → 1, 2 → 2, 3 → 4, 4 → 6, 5 → 8, 6 → 10, 7 → 15, 8 → 20, 9 → 25, 10 → 35), so abilities unlock about one per level
+// and their formulas still read it.
+SC.SKMAX=10;
+SC.SKEFF=[0,1,2,4,6,8,10,15,20,25,35];
 SC.skLv=v=>{v=v|0;let l=0;for(let i=1;i<SC.SKEFF.length;i++)if(v>=SC.SKEFF[i])l=i;return l};
-SC.lvReq=eff=>{for(let i=1;i<SC.SKEFF.length;i++)if(SC.SKEFF[i]>=eff)return i;return 5};
+SC.lvReq=eff=>{for(let i=1;i<SC.SKEFF.length;i++)if(SC.SKEFF[i]>=eff)return i;return SC.SKMAX};
 SC.SKI={};SC.SKILLS.forEach((s,i)=>SC.SKI[s.k]=i);
 SC.xpFor=l=>Math.round(25*Math.pow(l+1,1.6));
 SC.ACTIONS=[
@@ -336,7 +338,7 @@ SC.ASPECTS=[
  {k:'bolt',n:'Bolt',cost:5,el:true,d:W=>`Hit the first monster ahead (7 tiles) for ${5+W*2}.`},
  {k:'nova',n:'Nova',cost:8,el:true,d:W=>`Burst for ${Math.round(4+W*1.5)} damage to monsters within 2 tiles.`},
  {k:'bleed',n:'Haemorrhage',cost:4,d:W=>`Your next 2 hits cause bleeding (${(1+W*.5).toFixed(1)}/s).`},
- {k:'haste',n:'Haste',cost:6,d:W=>W>=20?`+${20+W}% speed for 15s, and +1% speed permanently (up to +30%).`:`+${20+W}% speed for 15s. (Permanent gains at Wizardry 4.)`},
+ {k:'haste',n:'Haste',cost:6,d:W=>W>=20?`+${20+W}% speed for 15s, and +1% speed permanently (up to +30%).`:`+${20+W}% speed for 15s. (Permanent gains at Wizardry 8.)`},
  {k:'armour',n:'Ironhide',cost:5,d:W=>`+${2+W} armour for 45s.`},
  {k:'might',n:'Fury',cost:5,d:W=>`+${2+Math.ceil(W/2)} attack for 45s.`},
  {k:'veil',n:'Veil',cost:6,d:W=>`Monsters ignore you for ${20+W}s.`},

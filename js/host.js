@@ -16,7 +16,7 @@ class Host{
  updatePlayer(id,pr){if(!pr)return;let p=this.players.get(id);
   if(!p){p={id,lastSeq:-1,seen:false};this.players.set(id,p)}
   p.name=String(pr.n||'Traveler').slice(0,16);p.x=pr.x|0;p.y=pr.y|0;p.sk=Array.isArray(pr.sk)?pr.sk.map(v=>SC.clamp(v|0,0,30)):[0,0,0,0,0,0];
-  p.atk=SC.clamp(pr.atk|0,0,90000);p.th=SC.clamp(pr.th|0,0,200);p.bl=pr.bl|0;p.inTent=!!pr.in;p.inTentKey=pr.in?String(pr.in):null;p.ix=pr.ix|0;p.iy=pr.iy|0;p.lvl=pr.lv|0;p.arm=SC.clamp(pr.arm|0,0,400);p.gold=Math.max(0,pr.gold|0);p.hp=pr.hp|0;p.stealth=!!pr.st;p.free=pr.free|0;p.dead=(pr.hp|0)<=0;
+  p.atk=SC.clamp(pr.atk|0,0,90000);p.th=SC.clamp(pr.th|0,0,200);p.bl=pr.bl|0;p.inTent=!!pr.in;p.inTentKey=pr.in?String(pr.in):null;p.ix=pr.ix|0;p.iy=pr.iy|0;p.lvl=pr.lv|0;p.arm=SC.clamp(pr.arm|0,0,400);p.ga=SC.clamp(pr.ga|0,0,60)/100;p.gold=Math.max(0,pr.gold|0);p.hp=pr.hp|0;p.stealth=!!pr.st;p.free=pr.free|0;p.dead=(pr.hp|0)<=0;
   const q=Array.isArray(pr.q)?pr.q:[];
   if(!p.seen){p.seen=true;p.lastSeq=q.reduce((m,a)=>Math.max(m,Array.isArray(a)?+a[0]||0:0),-1)}
   for(const a of q){if(!Array.isArray(a))continue;const s=+a[0];if(s>p.lastSeq){p.lastSeq=s;try{this.req(p,a)}catch(e){console.warn('req',a,e)}}}}
@@ -27,8 +27,10 @@ class Host{
  // ---------- storage, addressed by key: "x,y" in the world, or "tent:<cid>@ix,iy" inside a tent ----------
  tentOf(cid){for(const t of this.w.tents.values())if(t.cid===cid)return t;return null}
  chestFor(p,key,opening){key=String(key);
-  if(key.startsWith('tent:')){const at=key.indexOf('@');const cid=key.slice(5,at),ixy=key.slice(at+1);const F=this.tentF.get(cid);if(!F||!F.has(ixy))return null;const t=this.tentOf(cid);if(!t||p.inTentKey!==t.key)return null;
-   let c=this.chests.get(key);if(!c){c={type:'s',items:new Array(SC.STORE[F.get(ixy)]||24).fill(null),viewers:new Set()};this.chests.set(key,c)}if(!c.viewers)c.viewers=new Set();return c}
+  if(key.startsWith('tent:')){const at=key.indexOf('@');const cid=key.slice(5,at),ixy=key.slice(at+1);const F=this.tentF.get(cid);const t=this.tentOf(cid);if(!t||p.inTentKey!==t.key)return null;
+   // placed furniture, or the tent's own built-in chest
+   let kind=F&&F.has(ixy)?F.get(ixy):null;if(!kind){const L=SC.TentLayout(t.size);const [ix,iy]=ixy.split(',').map(Number);if(L.t[iy*L.W+ix]==='chest')kind='misc.chest'}if(!kind)return null;
+   let c=this.chests.get(key);if(!c){c={type:'s',items:new Array(SC.STORE[kind]||24).fill(null),viewers:new Set()};this.chests.set(key,c)}if(!c.viewers)c.viewers=new Set();return c}
   const [x,y]=key.split(',').map(Number);const po=this.w.poi(x,y);if(!po||po.k!=='chest'||!this.near(p,x,y,1))return null;
   let c=this.chests.get(po.key);if(!c){c={type:po.storage||po.camp?'s':'t',items:null,viewers:new Set()};this.chests.set(po.key,c)}if(!c.viewers)c.viewers=new Set();
   if(!c.items){c.items=new Array(po.storage?SC.STORE[po.sk]||24:24).fill(null);
@@ -47,10 +49,11 @@ class Host{
    if(B.cat==='fossil'){const f=SC.Fossil.roll(SC.rng(SC.hseed(this.w.seed,'fos',x,y)),x,y,this.w.biome(x,y),B.bone);this.send(p.id,{it:[SC.pack(f)],xp:[['study',4]],msg:'You lift a fossil from the ground.'});return}
    const it=SC.mkItem(po.id,{r:Math.min(6,r),q:Math.floor(R()*100),tr:SC.tierAt(x,y,R)});
    if(B.cat==='flora'&&(p.sk[1]|0)>=2&&R()<.2+(p.sk[1]|0)*.02)it.k=2;
+   if(p.ga&&B.cat!=='fossil'&&R()<p.ga)it.k=(it.k|0)+1;   // gloves that help gathering
    const out=[SC.pack(it)];if(B.cat==='flora'&&R()<.55){const f=SC.mkItem('mat.fibre',{q:Math.floor(R()*100),tr:it.tr});f.k=1+(R()<.3?1:0);out.push(SC.pack(f))}
    this.send(p.id,{it:out,xp:[[B.idSk,2+(B.rar|0)*2]]});return}
   case 'mine':{const x=a[2]|0,y=a[3]|0;const po=this.w.poi(x,y);if(!po||po.k!=='ore'||!this.near(p,x,y,1))return;
-   this.w.setDelta(po.key,'m');const R=this.R,n=1+Math.floor(R()*2+(p.sk[3]|0)/4)+((p.sk[3]|0)>=6?1:0);const g=[[SC.pack(SC.mkItem('ore.'+po.tier,{k:n,q:Math.floor(R()*100)}))]];
+   this.w.setDelta(po.key,'m');const R=this.R,n=1+Math.floor(R()*2+(p.sk[3]|0)/4)+((p.sk[3]|0)>=6?1:0)+(p.ga&&R()<p.ga?1:0);const g=[[SC.pack(SC.mkItem('ore.'+po.tier,{k:n,q:Math.floor(R()*100)}))]];
    const extra=R()<.12+(p.sk[3]|0)*((p.sk[3]|0)>=8?.04:.02)?SC.mkItem('gem.'+SC.GEMS[Math.floor(R()*Math.min(16,4+po.tier*2))][0],{q:Math.floor(R()*100)}):null;
    if(SC.Fossil&&R()<.06)g.push(SC.pack(SC.Fossil.roll(R,x,y,this.w.biome(x,y))));
    this.send(p.id,{it:g.concat(extra?[SC.pack(extra)]:[]).map(x=>Array.isArray(x[0])?x[0]:x),xp:[['study',4+po.tier*2]]});return}
@@ -105,7 +108,7 @@ class Host{
   case 'choose':{this.choose(p,a[2]|0,String(a[3]),a[4]);return}
   case 'dev':{this.dev(p,a.slice(2));return}
   case 'chop':{const x=a[2]|0,y=a[3]|0;if(!this.near(p,x,y,1)||this.w.tile(x,y)!==SC.TK.TREE)return;const k=x+','+y;this.chops=this.chops||new Map();const n=(this.chops.get(k)||0)+1;const R=this.R;
-   const out=this.chopYield(x,y,R);if(n>=3){this.chops.delete(k);this.edit(k,'k0');this.fx(x,y,'Timber!',3)}else{this.chops.set(k,n);this.fx(x,y,'Chop',0)}
+   const out=this.chopYield(x,y,R);if(p.ga&&R()<p.ga)out.push(SC.mkItem('mat.wood',{q:Math.floor(R()*100),tr:out[0].tr}));if(n>=3){this.chops.delete(k);this.edit(k,'k0');this.fx(x,y,'Timber!',3)}else{this.chops.set(k,n);this.fx(x,y,'Chop',0)}
    this.send(p.id,{it:out.map(SC.pack),xp:[['crafting',1]]});return}
   case 'gamestart':{const e=this.enc.get(a[2]|0);if(e&&e.by===p.id&&!e.res){e.game=1;e.t=this.time}return}
   case 'tunnel':{const x=a[2]|0,y=a[3]|0;if(!this.near(p,x,y,1)||(p.sk[3]|0)<10)return;const t=this.w.tile(x,y);if(t!==SC.TK.ROCK&&t!==SC.TK.LOWROCK&&!(t===SC.TK.SP&&this.w.solid(x,y)&&!this.w.poi(x,y))){this.msg(p.id,'Only rock gives way to your tunnelling.');return}

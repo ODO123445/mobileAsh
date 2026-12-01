@@ -97,3 +97,9 @@ function loop(){T.raf=requestAnimationFrame(loop);const scr=document.getElementB
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',()=>{apply();setupTitle()});else{apply();setupTitle()}
 SC.Look={apply};
 })();
+
+// ---------- 0.11.2 chat panel: remember the size it was dragged to ----------
+(function(){const SC=globalThis.SC;const go=()=>{const c=document.getElementById('hudChat');if(!c||c._sz)return;c._sz=1;
+ try{const v=JSON.parse(localStorage.getItem('mash.chatSize')||'null');if(v&&v.w>=220&&v.h>=120){c.style.width=v.w+'px';c.style.height=v.h+'px'}}catch(e){}
+ if(window.ResizeObserver)new ResizeObserver(()=>{if(!c.style.height)return;const r=c.getBoundingClientRect();try{localStorage.setItem('mash.chatSize',JSON.stringify({w:Math.round(r.width),h:Math.round(r.height)}))}catch(e){}const L=document.getElementById('chatLines');if(L)L.scrollTop=L.scrollHeight}).observe(c)};
+ if(document.readyState==='loading')addEventListener('DOMContentLoaded',go);else go()})();

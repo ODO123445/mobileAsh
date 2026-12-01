@@ -178,7 +178,8 @@ if(typeof document!=='undefined'){
   if(same){same.target=1;if(same.a.paused){try{await same.a.play()}catch(e){}}return}
   const fresh=Mu.els.slice().sort((a,b)=>a.g-b.g)[0];fresh.target=0;
   const url=await Mu.url(name);if(Mu.cur!==name)return;fresh.name=name;fresh.g=0;fresh.a.volume=0;fresh.a.src=url;fresh.a.currentTime=0;fresh.target=1;try{await fresh.a.play()}catch(e){}};
- Mu.tick=function(){const v=Mu.muted?0:Mu.vol*Mu.duckTo*(Mu.masterK!=null?Mu.masterK:1);const st=1/Mu.fadeT;for(const e of Mu.els){e.g=SC.clamp(e.g+SC.clamp(e.target-e.g,-st,st),0,1);e.a.volume=SC.clamp(e.g*v,0,1);if(e.target===0&&e.g<=0.001&&!e.a.paused)e.a.pause()}};
+ Mu.GAIN=.75;   // music tracks sit 25% lower than the slider (0.11.2)
+ Mu.tick=function(){const v=Mu.muted?0:Mu.vol*Mu.GAIN*Mu.duckTo*(Mu.masterK!=null?Mu.masterK:1);const st=1/Mu.fadeT;for(const e of Mu.els){e.g=SC.clamp(e.g+SC.clamp(e.target-e.g,-st,st),0,1);e.a.volume=SC.clamp(e.g*v,0,1);if(e.target===0&&e.g<=0.001&&!e.a.paused)e.a.pause()}};
  Mu.setVolume=v=>{Mu.vol=SC.clamp(v,0,1)};
 }
 
@@ -242,7 +243,7 @@ if(typeof document!=='undefined'){
  C.cmds.fps=()=>C.print('~{'+Math.round(1000/((G()&&G()._dt)||16))+'} fps');
  C.cmds.zoom=a=>{const n=+a[0];if(!(n>=.35&&n<=2.5))return C.print('zoom takes a number from 0.35 to 2.5'+(a[0]?'; got '+a[0]:''),'c-err');if(G())G().zoomMul=n;C.print('Zoom {'+n+'}')};
  C.cmds.volume=a=>{const K={master:'master',music:'vol',effects:'sfx',sfx:'sfx'};let key='vol',val=a[0];if(K[String(a[0]).toLowerCase()]){key=K[a[0].toLowerCase()];val=a[1]}const n=Math.round(+val);if(!(n>=0&&n<=100))return C.print('volume takes [master | music | effects] and a whole number from 0 to 100'+(val?'; got '+val:''),'c-err');if(SC.UI){SC.UI.S[key]=n/100;SC.UI.saveSettings()}if(SC.Audio)SC.Audio.apply();C.print(({master:'Master',vol:'Music',sfx:'Effects'})[key]+' volume {'+n+'%}')};
- C.cmds.version=()=>C.print('mAsh {0.11.0}');
+ C.cmds.version=()=>C.print('mAsh {0.11.6}');
  C.cmds.console=()=>C.second();
  // cheats
  C.cmds.exploremap=a=>{const v=boolArg(a[0],C.flags.exploremap);if(v===null)return C.print('exploremap takes on, off or toggle; got '+a[0],'c-err');C.flags.exploremap=v;if(G())G().miniDirty=true;C.print(v?'The whole map is revealed (view only; nothing is saved).':'The map shows only what you have explored.','c-good')};

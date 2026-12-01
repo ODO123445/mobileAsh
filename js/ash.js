@@ -1,5 +1,5 @@
 // mAsh — Ash's rules brought into the browser game (v0.9): golden rings, 22-step material tiers, the seven
-// encounter skills at levels 1–5, Spirit, Branches, taming by feeding, Nisse, and the crafting core's items.
+// encounter skills at levels 1–10, Spirit, Branches, taming by feeding, Nisse, and the crafting core's items.
 (function(){
 'use strict';
 const SC=globalThis.SC,Craft=SC.Craft;
@@ -24,12 +24,12 @@ SC.tierWord=t=>SC.TIERS[SC.clamp(t|0,0,21)];
 // ---------- Spirit, the tenth element ----------
 SC.ELEMENTS.push('Spirit');SC.ELCOL.push('#4cd07a');
 
-// ---------- skills: Ash's seven, levels 1–5 ----------
-// m.sk keeps each skill's strength on the old scale, so abilities and formulas still read it; the level you see is 1–5.
+// ---------- skills: Ash's seven, levels 1–10 ----------
+// m.sk keeps each skill's strength on the ability scale, so abilities and formulas still read it; the level you see is 1–10.
 // Level 1 → 1, 2 → 4, 3 → 10, 4 → 20, 5 → 35 (the old ability thresholds fall neatly between them).
 // XP from one level to the next = what the old 1–35 ladder needed across that span
-SC.xpNeed=lv=>{if(lv>=5)return Infinity;let t=0;for(let l=SC.SKEFF[lv];l<SC.SKEFF[lv+1];l++)t+=SC.xpFor(l);return Math.max(25,t)};
-SC.SKBONUS=.06;                                                 // encounter success per level (level 5 = +30%, as in Ash)
+SC.xpNeed=lv=>{if(lv>=SC.SKMAX)return Infinity;let t=0;for(let l=SC.SKEFF[lv];l<SC.SKEFF[lv+1];l++)t+=SC.xpFor(l);return Math.max(25,t)};
+SC.SKBONUS=.03;                                                 // encounter success per level (level 10 = +30%, as in Ash)
 SC.normSkills=function(sk,xp){sk=(sk||[]).slice(0,7).map(v=>v|0);xp=(xp||[]).slice(0,7).map(v=>v|0);while(sk.length<7)sk.push(1);while(xp.length<7)xp.push(0);
  for(let i=0;i<7;i++){sk[i]=SC.SKEFF[Math.max(1,SC.skLv(sk[i]))];xp[i]=Math.max(0,Math.min(xp[i],SC.xpNeed(SC.skLv(sk[i]))-1))}return [sk,xp]};
 
@@ -53,6 +53,8 @@ SC.metalOfTier=t=>SC.clamp((t|0)-8,1,SC.MAXMETAL);
 const add=o=>{SC.ITEMS[o.id]=o;return o};
 add({id:'mat.bark',name:'Bark',cat:'material',icon:'log',col:['#6a4a30','#a07850'],stack:true,val:2,desc:'Stripped from trees as you chop (about half the time). Pigment, fibre and bindings.'});
 add({id:'mat.twig',name:'Twigs',cat:'material',icon:'root',col:['#8a6a40','#c8a070'],stack:true,val:1,desc:'Fall now and then as you chop (about one time in ten). Good fuel for the forge.'});
+add({id:'mat.leather',name:'Leather',cat:'material',icon:'pelt',col:['#8a5a34','#5a3a20'],stack:true,val:6,desc:'Hide tanned with bark (drop Bark onto Hide). Tougher and more supple than raw hide: armour, gloves, boots, bags.'});
+add({id:'mat.linen',name:'Linen',cat:'material',icon:'fibre',col:['#d8cfb0','#a89870'],stack:true,val:5,desc:'Flax spun and woven (drop 2 Flax Fibre onto Twigs, which you keep). Lighter, finer cloth: cloaks, linings, gloves. Drop a plant onto it to dye it.'});
 add({id:'mat.heartsap',name:'Heartsap',cat:'material',icon:'potion',col:['#4cd07a','#1f7a44'],stack:true,val:14,el:[9,9],desc:'The Ash\'s own sap, gathered from trees beside a Branch. Quench liquid, essence for enchanting.'});
 add({id:'misc.meat',name:'Raw Meat',cat:'misc',icon:'pelt',col:['#b8484a','#6a2020'],stack:true,val:2,food:'meat',desc:'From beasts you kill. Meat-eaters will take it from your hand (R).'});
 add({id:'liq.blood',name:'Blood Flask',cat:'material',icon:'potion',col:['#9a1e1e','#4a0a0a'],stack:true,val:5,el:[7,7],desc:'Drawn from beasts you kill. A quench liquid that leaves a Blood leaning.'});
@@ -66,7 +68,7 @@ for(const id in SC.ITEMS)if(SC.ITEMS[id].cat==='pattern')SC.ITEMS[id].desc='An o
 
 // what the crafting core calls each mAsh item
 SC.craftKind=function(it){const B=SC.ITEMS[it.b];if(!B)return null;const id=it.b;
- if(id==='mat.wood')return 'wood';if(id==='mat.bark')return 'bark';if(id==='mat.twig')return 'twig';if(id==='mat.hide')return 'hide';if(id==='mat.fibre')return 'fibre';
+ if(id==='mat.wood')return 'wood';if(id==='mat.bark')return 'bark';if(id==='mat.twig')return 'twig';if(id==='mat.hide')return 'hide';if(id==='mat.fibre')return 'fibre';if(id==='mat.leather')return 'leather';if(id==='mat.linen')return 'linen';
  if(id==='mat.heartsap')return 'essence';if(id==='liq.blood')return 'liquid';
  if(B.cat==='ore')return 'ore';if(B.cat==='ingot')return 'ingot';if(B.cat==='gem'||B.cat==='rare')return 'crystal';
  if(B.cat==='flora')return /cap|mushroom|fung|spore|mould|bolete|puffball|agaric|morel|chanterelle|bracket/i.test(B.name)?'fungus':'herb';
@@ -90,7 +92,7 @@ SC.foodOf=function(it){const B=SC.ITEMS[it&&it.b];if(!B)return null;if(B.food===
 SC.eats=(diet,food)=>!!food&&(diet==='any'||diet===food);
 SC.untameable=(D,def)=>def>=1000||!D||/Mare|Vætt|Shadow/i.test(D.n);
 // how many feeds it takes: more for bigger and higher-tier creatures; Hunter helps a little
-SC.tameNeed=(m,D,hunterEff)=>Math.max(1,2+Math.max(0,SC.tierOf(m.lvl)-9)+((D.hp|0)>=20?2:(D.hp|0)>=12?1:0)-Math.floor(SC.skLv(hunterEff)/2));
+SC.tameNeed=(m,D,hunterEff)=>Math.max(1,2+Math.max(0,SC.tierOf(m.lvl)-9)+((D.hp|0)>=20?2:(D.hp|0)>=12?1:0)-Math.floor(SC.skLv(hunterEff)/4));
 
 // ---------- Nisse ----------
 SC.NISSE=SC.MONSTERS.length;

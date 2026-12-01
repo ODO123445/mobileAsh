@@ -97,10 +97,10 @@ mat.wood,Wood,material,log,,2,,,,,,,,,,,,yes,no,#8a5a30,#c8925a,fixed,Chop trees
 mat.hide,Hide,material,pelt,,3,,,,,,,,,,,,yes,no,#a8784a,#6a4628,fixed,Taken from beasts you kill. Leather for bags.
 mat.fibre,Flax Fibre,material,fibre,,2,,,,,,,,,,,,yes,no,#d8c890,#a89860,fixed,Gathered along with plants. Thread and cloth for bags.
 bag.1,Belt Pouch,bag,bag,Common,12,bag,,,,,,,,,,,no,no,#8a5a30,#c8a060,fixed,A bag of 6 × 4 slots (24). Equip it in the Bag slot. Drag 4 Hide onto it to make a Hide Satchel (Crafting 1).
-bag.2,Hide Satchel,bag,bag,Common,30,bag,,,,,,,,,,,no,no,#8a5a30,#c8a060,fixed,A bag of 8 × 6 slots (48). Equip it in the Bag slot. Drag 6 Wood onto it to make a Frame Rucksack (Crafting 2).
-bag.3,Frame Rucksack,bag,bag,Uncommon,60,bag,,,,,,,,,,,no,no,#8a5a30,#c8a060,fixed,A bag of 8 × 8 slots (64). Equip it in the Bag slot. Drag 8 Flax Fibre onto it to make a Traveller's Pack (Crafting 3).
-bag.4,Traveller's Pack,bag,bag,Rare,102,bag,,,,,,,,,,,no,no,#8a5a30,#c8a060,fixed,A bag of 9 × 8 slots (72). Equip it in the Bag slot. Drag 10 Hide onto it to make a Delver's Pack (Crafting 3).
-bag.5,Delver's Pack,bag,bag,Epic,156,bag,,,,,,,,,,,no,no,#8a5a30,#c8a060,fixed,A bag of 9 × 9 slots (81). Equip it in the Bag slot. Drag 12 Wood onto it to make a Jotun Haul-sack (Crafting 4).
+bag.2,Hide Satchel,bag,bag,Common,30,bag,,,,,,,,,,,no,no,#8a5a30,#c8a060,fixed,A bag of 8 × 6 slots (48). Equip it in the Bag slot. Drag 6 Wood onto it to make a Frame Rucksack (Crafting 3).
+bag.3,Frame Rucksack,bag,bag,Uncommon,60,bag,,,,,,,,,,,no,no,#8a5a30,#c8a060,fixed,A bag of 8 × 8 slots (64). Equip it in the Bag slot. Drag 8 Flax Fibre onto it to make a Traveller's Pack (Crafting 4).
+bag.4,Traveller's Pack,bag,bag,Rare,102,bag,,,,,,,,,,,no,no,#8a5a30,#c8a060,fixed,A bag of 9 × 8 slots (72). Equip it in the Bag slot. Drag 10 Hide onto it to make a Delver's Pack (Crafting 5).
+bag.5,Delver's Pack,bag,bag,Epic,156,bag,,,,,,,,,,,no,no,#8a5a30,#c8a060,fixed,A bag of 9 × 9 slots (81). Equip it in the Bag slot. Drag 12 Wood onto it to make a Jotun Haul-sack (Crafting 7).
 bag.6,Jotun Haul-sack,bag,bag,Legendary,222,bag,,,,,,,,,,,no,no,#8a5a30,#c8a060,fixed,A bag of 9 × 10 slots (90). Equip it in the Bag slot. The largest bag there is.
 misc.torch,Torch,misc,torch,,3,trinket,,,,,,,,,,,yes,no,#6b4423,#ff9a30,fixed,Equip as a trinket to light the way (+3 sight).
 misc.bread,Hearth Bread,misc,bread,,4,,,,,,,,,,,,yes,no,#c88a40,#f0c070,fixed,Double-click to eat. Restores 8 health.

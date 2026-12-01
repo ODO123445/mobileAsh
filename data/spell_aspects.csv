@@ -4,7 +4,7 @@ mana,Draw Aether,0,,Restore 14 magic (but costs health instead).
 bolt,Bolt,5,,Hit the first monster ahead (7 tiles) for 25.
 nova,Nova,8,,Burst for 19 damage to monsters within 2 tiles.
 bleed,Haemorrhage,4,,Your next 2 hits cause bleeding (6.0/s).
-haste,Haste,6,,+30% speed for 15s. (Permanent gains at Wizardry 4.)
+haste,Haste,6,,+30% speed for 15s. (Permanent gains at Wizardry 8.)
 armour,Ironhide,5,,+12 armour for 45s.
 might,Fury,5,,+7 attack for 45s.
 veil,Veil,6,,Monsters ignore you for 30s.

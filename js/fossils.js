@@ -31,12 +31,12 @@ F.roll=function(R,x,y,bi,bone){let pool=SC.monstersFor(bi).filter(fossilizable);
  bone=bone||SC.pick(R,plan);const u=R(),v=R();
  const sz=u<.5?0:u<.85?1:2,cd=v<.08?0:v<.28?1:v<.6?2:v<.85?3:4;
  return SC.mkItem('fos.'+bone,{q:Math.round((4-cd)*24),r:cd===0?2:cd===1?1:0,x:{fo:1,c:def,t:SC.tierAt(x,y,R),sz,cd}})};
-// what the player can tell: Study 1 the bone, 2 its size and condition, 3 the creature and tier
+// what the player can tell: Study 1 the bone, 3 its size and condition, 5 the creature and tier
 F.know=sk=>SC.skLv((sk||[])[3]|0);
 F.name=function(it,sk){const x=it.x||{},L=F.know(sk);const bn=F.BN[SC.ITEMS[it.b].bone]||'bone';
- if(L<2)return 'Fossil '+bn;let s=`${F.SIZES[x.sz|0]} ${bn}, ${F.CONDS[x.cd|0]}`;if(L>=3){const D=SC.monDef(x.c);if(D)s+=` · ${D.n} (${SC.TIERS[x.t|0]})`}return s};
-F.rows=function(it,R,sk){const x=it.x||{},L=F.know(sk);R('Bone',F.BN[SC.ITEMS[it.b].bone]);R('Size',L>=2?F.SIZES[x.sz|0]:'? (Study 2)');R('Condition',L>=2?F.CONDS[x.cd|0]:'? (Study 2)');
- const D=SC.monDef(x.c);R('Creature',L>=3&&D?D.n:'? (Study 3)');R('Tier',L>=3?SC.TIERS[x.t|0]:'? (Study 3)');if(L>=3&&D)R('Fits',`${D.n} and similar ${F.FAMILY[D.s]==='beast'?'beasts':F.FAMILY[D.s]==='biped'?'two-legged creatures':F.FAMILY[D.s]==='winged'?'winged creatures':'serpents'}`)};
+ if(L<3)return 'Fossil '+bn;let s=`${F.SIZES[x.sz|0]} ${bn}, ${F.CONDS[x.cd|0]}`;if(L>=5){const D=SC.monDef(x.c);if(D)s+=` · ${D.n} (${SC.TIERS[x.t|0]})`}return s};
+F.rows=function(it,R,sk){const x=it.x||{},L=F.know(sk);R('Bone',F.BN[SC.ITEMS[it.b].bone]);R('Size',L>=3?F.SIZES[x.sz|0]:'? (Study 3)');R('Condition',L>=3?F.CONDS[x.cd|0]:'? (Study 3)');
+ const D=SC.monDef(x.c);R('Creature',L>=5&&D?D.n:'? (Study 5)');R('Tier',L>=5?SC.TIERS[x.t|0]:'? (Study 5)');if(L>=5&&D)R('Fits',`${D.n} and similar ${F.FAMILY[D.s]==='beast'?'beasts':F.FAMILY[D.s]==='biped'?'two-legged creatures':F.FAMILY[D.s]==='winged'?'winged creatures':'serpents'}`)};
 // stats: name by what you know
 const st=SC.stats;SC.stats=function(it){const s=st(it);const B=SC.ITEMS[it.b];if(B&&B.cat==='fossil'&&it.x){const sk=SC.G&&SC.G.me?SC.G.me.sk:[0,0,0,3];s.name=F.name(it,sk);s.val=Math.round(12*(1+(it.x.sz|0)*.6)*(1+(4-(it.x.cd|0))*.3)*Math.pow(1.25,(it.x.t|0)-9))}return s};
 // ---------- skeletons ----------

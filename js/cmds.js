@@ -70,7 +70,7 @@ C.cmds.noclip=C.cmds.fly;
 C.cmds.heal=()=>{if(!inWorld())return;const m=G().me;m.hp=m.mhp;m.mp=m.mmp;P('Healed.','c-good')};
 C.cmds.speed=(a)=>{const n=+a[0];if(!(n>=.25&&n<=5))return P('speed takes 0.25 to 5 (1 is normal)','c-err');C.speedK=n;P(`Speed {${n}}×.`,'c-good')};
 const skillOf=q=>{q=String(q||'').toLowerCase();return SC.SKILLS.findIndex(s=>s.k===q||s.n.toLowerCase().startsWith(q))};
-C.cmds.raiseskill=(a)=>{if(!inWorld())return;const i=skillOf(a[0]);if(i<0)return P('raiseskill takes a skill ('+SC.SKILLS.map(s=>s.k).join(', ')+') and a number of levels','c-err');const n=SC.clamp(+a[1]||1,-5,5);const m=G().me;const L=SC.clamp(SC.skLv(m.sk[i])+n,1,5);m.sk[i]=SC.SKEFF[L];m.xp[i]=0;game().recompute();game().done();P(`${SC.SKILLS[i].n} is now level {${L}} of 5.`,'c-good')};
+C.cmds.raiseskill=(a)=>{if(!inWorld())return;const i=skillOf(a[0]);if(i<0)return P('raiseskill takes a skill ('+SC.SKILLS.map(s=>s.k).join(', ')+') and a number of levels','c-err');const n=SC.clamp(+a[1]||1,-10,10);const m=G().me;const L=SC.clamp(SC.skLv(m.sk[i])+n,1,SC.SKMAX);m.sk[i]=SC.SKEFF[L];m.xp[i]=0;game().recompute();game().done();P(`${SC.SKILLS[i].n} is now level {${L}} of 10.`,'c-good')};
 C.cmds.resetskill=(a)=>{if(!inWorld())return;const i=skillOf(a[0]);if(i<0)return P('resetskill takes a skill name','c-err');const m=G().me;m.sk[i]=1;m.xp[i]=0;game().recompute();game().done();P(`${SC.SKILLS[i].n} reset.`,'c-good')};
 C.cmds.pos=()=>{if(!inWorld())return;const m=G().me;P(`{${m.x}, ${-m.y}}`)};
 C.cmds.goto=(a,rest)=>C.cmds.tp(a,rest);

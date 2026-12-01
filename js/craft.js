@@ -39,6 +39,8 @@ C.KINDS={
  twig:  {n:'Twigs',cat:'fuel', v:[.15,.25,.15,.55,.10,.10,.10],el:{ember:.05},unit:'kg'},
  hide:  {n:'Hide',cat:'hide',  v:[.20,.70,.30,.75,.10,.20,.10],el:{blood:.10},unit:'kg'},
  fibre: {n:'Flax Fibre',cat:'fibre',v:[.10,.50,.10,.85,.10,.25,.10],el:{},unit:'m'},
+ leather:{n:'Leather',cat:'hide',v:[.25,.82,.35,.72,.10,.35,.10],el:{blood:.05},unit:'kg'},
+ linen: {n:'Linen',cat:'fibre',v:[.12,.62,.12,.92,.10,.40,.10],el:{},unit:'m'},
  bone:  {n:'Bone',cat:'bone',  v:[.55,.35,.45,.20,.20,.25,.25],el:{bone:.35},unit:'kg'},
  stone: {n:'Stone',cat:'stone',v:[.70,.25,.75,.05,.10,.20,.05],el:{stone:.30},unit:'kg'},
  ore:   {n:'Ore',cat:'ore',    v:[.55,.30,.80,.10,.45,.15,.10],el:{stone:.10},unit:'kg'},
@@ -74,9 +76,9 @@ C.stock=function(mat,units){const s=copyV(mat);s.units=q(units!=null?units:mat.u
 function step(s,op,args,ctx){const st={op,args:args||{}};if(ctx&&ctx.tile)st.at=ctx.tile;if(ctx&&ctx.t!=null){st.t0=ctx.t;st.t1=ctx.t+(args&&args.wait||0)}s.graph.steps.push(st);return s}
 
 // ---------- processes ----------
-// Each takes stock (+ inputs) and a ctx {skill 1–5, tile:[x,y], field:{ember,ley…}, t: game-clock ms}.
+// Each takes stock (+ inputs) and a ctx {skill 1–10, tile:[x,y], field:{ember,ley…}, t: game-clock ms}.
 // Skills only reduce waste and instability; they never touch the property formulas.
-const waste=(base,ctx)=>q(base*(1-.15*((ctx&&ctx.skill||1)-1)));     // level 5 cuts waste by 60%
+const waste=(base,ctx)=>q(base*(1-.06*((ctx&&ctx.skill||1)-1)));     // level 10 cuts waste by 54%
 C.WAIT_CAP={heat:30000,forge:20000,quench:8000,refine:6000,brew:10000,enchant:12000};
 
 C.refine=function(s,ctx){const out=Object.assign(copyV(s),{units:q(s.units*(1-waste(.25,ctx))),tier:s.tier,cat:s.cat,kind:s.kind,heat:s.heat,graph:JSON.parse(JSON.stringify(s.graph))});
@@ -145,6 +147,8 @@ C.FORMS={
  helm: {n:'Helm',slot:'head',parts:[['shell',['metal','hide','bone'],.8],['lining',['fibre','hide'],.2]],dims:[['cover',.3,1,.6]]},
  armour:{n:'Armour',slot:'body',parts:[['shell',['metal','hide','fibre','bone'],.8],['lining',['fibre','hide'],.2]],dims:[['cover',.3,1,.6]]},
  legs: {n:'Leggings',slot:'legs',parts:[['shell',['metal','hide','fibre'],.8],['lining',['fibre','hide'],.2]],dims:[['cover',.3,1,.6]]},
+ gloves:{n:'Gloves',slot:'hands',parts:[['shell',['hide','fibre','metal'],.8],['lining',['fibre','hide'],.2]],dims:[['cover',.3,1,.5]]},
+ boots:{n:'Boots',slot:'feet',parts:[['shell',['hide','metal','fibre'],.8],['sole',['hide','wood','bone'],.2]],dims:[['cover',.3,1,.6]]},
  cloak:{n:'Cloak',slot:'cloak',parts:[['cloth',['fibre','hide'],1]],dims:[['length',.5,1.2,.9]]},
  ring: {n:'Ring',slot:'trinket',parts:[['band',['metal','bone','wood'],.6],['setting',['gem','metal'],.4]],dims:[]},
  pick: {n:'Pick',slot:'weapon',parts:[['head',['metal','stone'],.6],['haft',['wood','bone'],.4]],dims:[['length',.6,1.2,.8]],dmg:'pierce',tool:'mine'},
@@ -201,7 +205,7 @@ C.enchant=function(it,effect,essence,elIdx,ctx){if(!C.EFFECTS[effect])throw new 
  out.graph.steps.push({op:'enchant',effect,el:elIdx,pot,ley:q(ley),at:ctx&&ctx.tile||null});
  out.graphHash=C.hash(canon(out.graph));out.load=load;out.cap=cap;
  // overloading risks instability; the outcome comes from the graph's hash, so the same graph always gives the same result.
- const over=load-cap;const skillCut=1-.12*((ctx&&ctx.skill||1)-1);
+ const over=load-cap;const skillCut=1-.06*((ctx&&ctx.skill||1)-1);
  if(over>0){const roll=C.unit(out.graphHash+':unstable');if(roll<Math.min(.95,over*1.5*skillCut)){const side=C.SIDE[Math.floor(C.unit(out.graphHash+':side')*C.SIDE.length)];out.unstable=side;if(side.startsWith('brittle'))out.stats.durability=Math.round(out.stats.durability*.75)}}
  return out};
 

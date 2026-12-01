@@ -268,11 +268,19 @@ function interior(g,kind,hue,v){const base=SC.hsl(hue,.38,.42),dark=SC.hsl(hue,.
  case'chest':P('#6a5640',0,0,CELL,CELL);P('#140e0a',3,6,14,12);P('#a86e34',4,7,12,5);P('#8a5228',4,12,12,5);P('#e8c050',4,11,12,1);P('#e8c050',9,7,2,10);break
  case'crate':P('#6a5640',0,0,CELL,CELL);P('#140e0a',3,4,14,14);P('#a07a48',4,5,12,12);P('#6a4a24',4,5,12,2);P('#6a4a24',4,15,12,2);P('#6a4a24',4,5,2,12);P('#6a4a24',14,5,2,12);P('#c09a68',7,8,6,1);break;
  case'barrel':P('#6a5640',0,0,CELL,CELL);P('#140e0a',4,3,12,16);P('#8a5a30',5,4,10,14);P('#5a5a60',5,6,10,2);P('#5a5a60',5,14,10,2);P('#a87040',6,4,2,14);P('#3a2414',7,4,6,1);break;
+ case'table':P('#6a5640',0,0,CELL,CELL);P('rgba(0,0,0,.3)',3,15,15,3);P('#140e0a',2,5,16,9);P('#a07040',3,6,14,6);P('#c08a50',3,6,14,1);P('#5a3a20',4,12,2,6);P('#5a3a20',14,12,2,6);P('#e8e0d0',6,7,3,2);P('#c8a060',11,7,3,3);break;
+ case'stool':P('#6a5640',0,0,CELL,CELL);P('rgba(0,0,0,.3)',5,15,10,3);P('#140e0a',5,7,10,5);P('#a07040',6,8,8,3);P('#5a3a20',6,11,2,6);P('#5a3a20',12,11,2,6);break;
+ case'shelf':P('#6a5640',0,0,CELL,CELL);P('#140e0a',2,1,16,18);P('#7a5230',3,2,14,16);P('#4a3018',3,7,14,1);P('#4a3018',3,12,14,1);P('#c8a060',4,4,3,3);P('#6a8a3a',8,4,2,3);P('#b8484a',11,9,3,3);P('#e8e0d0',5,9,4,3);P('#8a7a62',12,14,3,3);break;
  case'wardrobe':P('#6a5640',0,0,CELL,CELL);P('#140e0a',2,1,16,18);P('#6a4428',3,2,14,16);P('#3a2414',9,3,1,14);P('#e8c050',7,10,1,2);P('#e8c050',11,10,1,2);P('#8a5a38',2,1,16,2);break}}
-SC.TentLayout=function(size){const W=size+4,H=size+2;const t=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){let k='floor';if(y===0||x===0||x===W-1||y===H-1)k='wall';t.push(k)}
- const at=(x,y,k)=>t[y*W+x]=k;const door=[Math.floor(W/2),H-1];at(door[0],door[1],'door');at(1,1,'bed');at(W-2,1,'lamp');if(size>=5){at(1,H-2,'lamp');at(W-2,H-2,'lamp')}
- if(size>=5)for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++)at(x,y,(y===2||y===H-3||x===2||x===W-3)?'rugb':'rug');if(size>=7)at(Math.floor(W/2),Math.floor(H/2)-1,'pole');at(W-3,1,'chest');
- t[(1)*W+(W-3)]=t[(1)*W+(W-3)]==='chest'?'floor':t[(1)*W+(W-3)];return {W,H,t,door,solid:k=>k==='wall'||k==='lamp'||k==='pole'}};
+// the room inside is always two tiles bigger each way than the tent outside: a 3×3 tent holds a 5×5 room (0.11.2)
+SC.TentLayout=function(size){const N=size+2,W=N+2,H=N+2;const t=[];for(let y=0;y<H;y++)for(let x=0;x<W;x++){let k='floor';if(y===0||x===0||x===W-1||y===H-1)k='wall';t.push(k)}
+ const at=(x,y,k)=>t[y*W+x]=k;const door=[Math.floor(W/2),H-1];at(door[0],door[1],'door');
+ // a rug in the middle
+ for(let y=2;y<H-2;y++)for(let x=2;x<W-2;x++)at(x,y,(y===2||y===H-3||x===2||x===W-3)?'rugb':'rug');
+ // basic furniture: bedroll, lamp, a storage chest, a table with a stool, a shelf
+ at(1,1,'bed');at(W-2,1,'lamp');at(W-3,1,'chest');at(1,H-3,'table');at(2,H-3,'stool');at(W-2,H-3,'shelf');
+ if(size>=5){at(1,H-2,'lamp');at(W-2,H-2,'lamp')}if(size>=7)at(Math.floor(W/2),Math.floor(H/2)-1,'pole');
+ return {W,H,t,door,solid:k=>k==='wall'||k==='lamp'||k==='pole'||k==='chest'||k==='table'||k==='stool'||k==='shelf'}};
 SC.Renderer=class{
  constructor(canvas){const gl=canvas.getContext('webgl2',{antialias:false,alpha:false,premultipliedAlpha:false,preserveDrawingBuffer:false});if(!gl)throw new Error('WebGL2 is not available in this browser.');
   this.gl=gl;this.cv=canvas;this.scene=prog(gl,VS_SCENE,FS_SCENE);this.light=prog(gl,VS_LIGHT,FS_LIGHT);this.comp=prog(gl,VS_FULL,FS_COMP);

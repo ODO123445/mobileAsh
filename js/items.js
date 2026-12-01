@@ -14,8 +14,9 @@ SC.WEAPONS={sword:{n:'Sword',atk:6,mc:0,mag:0},axe:{n:'Axe',atk:7,mc:0,mag:0},sp
  dagger:{n:'Dagger',atk:4,mc:0,mag:0},bow:{n:'Bow',atk:5,mc:0,mag:0},staff:{n:'Staff',atk:3,mc:3,mag:6},hammer:{n:'Hammer',atk:9,mc:0,mag:0},
  scythe:{n:'Scythe',atk:8,mc:0,mag:0},atgeir:{n:'Atgeir',atk:7,mc:0,mag:0}};
 SC.ARMORS={head:{n:'Helm',arm:2,mp:0,ic:'helm'},body:{n:'Cuirass',arm:4,mp:0,ic:'body'},legs:{n:'Greaves',arm:3,mp:0,ic:'legs'},
+ hands:{n:'Gloves',arm:1,mp:0,ic:'gloves',gath:6},feet:{n:'Boots',arm:1,mp:0,ic:'boots'},
  shield:{n:'Shield',arm:3,mp:0,ic:'shield'},cloak:{n:'Cloak',arm:1,mp:4,ic:'cloak'},trinket:{n:'Amulet',arm:0,mp:6,ic:'amulet'}};
-SC.EQSLOTS=['weapon','head','body','legs','shield','cloak','trinket','bag'];
+SC.EQSLOTS=['weapon','head','body','legs','hands','feet','shield','cloak','trinket','bag'];
 
 // gems
 SC.GEMS=[
@@ -147,7 +148,7 @@ SC.SMALLCATS=['flora','fauna','mineral','gem','rare'];
 // ---------- instances ----------
 SC.mkItem=function(b,o){const it=Object.assign({b,k:1,r:0,q:50},o||{});const base=ITEMS[b];if(base&&base.rar!==undefined&&o&&o.r===undefined)it.r=base.rar;if(base&&base.read&&typeof it.t!=='string')it.t='';return it};
 SC.clone=it=>JSON.parse(JSON.stringify(it));
-SC.canStack=(a,b)=>a&&b&&a.b===b.b&&ITEMS[a.b]&&ITEMS[a.b].stack&&a.r===b.r&&a.t===b.t&&(a.tr|0)===(b.tr|0)&&!a.x&&!b.x&&(a.b!=='pot'||(a.e&&b.e&&a.e[0]===b.e[0]&&a.e[1]===b.e[1]&&Math.abs(a.q-b.q)<8));
+SC.canStack=(a,b)=>a&&b&&a.b===b.b&&ITEMS[a.b]&&ITEMS[a.b].stack&&a.r===b.r&&a.t===b.t&&(a.tr|0)===(b.tr|0)&&a.h===b.h&&!a.x&&!b.x&&(a.b!=='pot'||(a.e&&b.e&&a.e[0]===b.e[0]&&a.e[1]===b.e[1]&&Math.abs(a.q-b.q)<8));
 SC.MAXSTACK=50;
 const UNI1=['Skull','Frost','Dawn','Storm','Grave','Wolf','Raven','Doom','Star','Ash','Shade','Rune','Oath','Thunder','Ember','Night','Gold','Bone','Wyrm','Sun'];
 const UNI2=['splitter','bite','bringer','song','breaker','fang','wing','reaver','fall','brand','caller','keeper','biter','ward','howl','shard','maw','seeker','cleaver','light'];
@@ -172,7 +173,7 @@ SC.stats=function(it){const B=ITEMS[it.b];if(!B)return {name:'???',atk:0,arm:0,m
   s.name=it.n?`${it.n}`:`${G?G.adj+' ':''}${M.short||M.n} ${W.n}`;s.sub=it.n?`${G?G.adj+' ':''}${M.short||M.n} ${W.n}`:'';}
  else if(B.cat==='armor'){const A=SC.ARMORS[B.slot],M=SC.METALS[it.m||1];
   s.arm=Math.round(A.arm*M.mul*rm*qm)+(gf.arm||0);s.mp=Math.round(A.mp*rm)+(gf.mp||0);s.hp=gf.hp||0;s.atk=gf.atk||0;s.magic=gf.magic||0;s.find=gf.find||0;s.light=gf.light||0;
-  s.mc=s.magic?Math.ceil(s.magic/3):0;s.val=Math.round(10*(A.arm+1)*Math.pow(M.mul,1.4)*rm*rm*qm+(G?G.val:0));
+  if(A.gath)s.gath=A.gath+3*(it.r|0);s.mc=s.magic?Math.ceil(s.magic/3):0;s.val=Math.round(10*(A.arm+1)*Math.pow(M.mul,1.4)*rm*rm*qm+(G?G.val:0));
   s.name=it.n||`${G?G.adj+' ':''}${M.short||M.n} ${A.n}`;s.sub=it.n?`${G?G.adj+' ':''}${M.short||M.n} ${A.n}`:''}
  else if(B.cat==='potion'){const fx=SC.potionFx(it);s.name=SC.potionName(it.e||[2,2]);s.val=Math.round(8+it.q/4+(fx.hp||0)/2);s.fx=fx;s.mc=0}
  else if(B.cat==='gem'||B.cat==='rare'){Object.assign(s,{atk:B.fx.atk||0,arm:B.fx.arm||0,mp:B.fx.mp||0,hp:B.fx.hp||0,magic:B.fx.magic||0,find:B.fx.find||0,light:B.fx.light||0});s.val=Math.round(B.val*rm*qm);s.mc=Math.ceil((B.fx.magic||0)/2)}
@@ -204,19 +205,25 @@ SC.combine=function(a,b,sk,who){if(!a||!b)return null;const A=ITEMS[a.b],B=ITEMS
  const fuelOf=(x,X)=>x.b==='mat.wood'||x.b==='mat.twig';
  if((A.cat==='ore'&&fuelOf(b))||(B.cat==='ore'&&fuelOf(a))){const ore=A.cat==='ore'?[a,A]:[b,B];const t=ore[1].tier;const need=Math.max(0,t-2)*2;if(craft<need)return {kind:'forge',err:`Needs Crafting ${SC.lvReq(need)}.`};
   return {kind:'forge',useB:true,skill:'crafting',xp:3+t*2,make:()=>SC.mkItem('ing.'+t,{q:Math.min(99,Math.round(ore[0].q*.8+craft*.6+10)),r:ore[1].rar||0})}}
+ // tan: bark onto hide (either way round) makes leather; weave: 2 flax fibre onto twigs makes linen (the twigs are the spindle and stay)
+ if((a.b==='mat.bark'&&b.b==='mat.hide')||(a.b==='mat.hide'&&b.b==='mat.bark')){const hi=a.b==='mat.hide'?a:b;
+  return {kind:'anvil',useB:true,skill:'crafting',xp:3,make:()=>SC.mkItem('mat.leather',{q:Math.min(99,Math.round(((a.q|0)+(b.q|0))/2+craft*2)),r:hi.r|0,tr:hi.tr|0})}}
+ if(a.b==='mat.fibre'&&b.b==='mat.twig'){if((a.k|0)<2)return {kind:'anvil',err:'Needs 2 Flax Fibre.'};
+  return {kind:'anvil',useB:false,cost:2,skill:'crafting',xp:2,make:()=>SC.mkItem('mat.linen',{q:Math.min(99,(a.q|0)+craft*2),r:a.r|0,tr:a.tr|0})}}
+ if(SC.ORGANIC.includes(A.cat)&&b.b==='mat.linen'&&A.col){return {kind:'dye',useB:true,skill:'botanist',xp:2,make:()=>{const r=SC.clone(b);r.k=1;r.h=SC.hueOf(A.col[0]);r.hs=Math.min(.95,.45+bot*.025+(has('masterdyer')?.15:0));return r}}}
  // two parts that together suit a form open the Crafting window with both in place
  if(SC.formFor&&!isGear(A)&&!isGear(B)){const f=SC.formFor(a,b);if(f)return {kind:'anvil',open:f,skill:'crafting',xp:0,make:()=>null}}
  // smelt
  if(A.cat==='ore'&&B.cat==='ore'&&A.tier===B.tier){const need=A.tier-1;if(craft<need)return {kind:'forge',err:`Needs Crafting ${SC.lvReq(need)}.`};
   return {kind:'forge',useB:true,skill:'crafting',xp:3+A.tier*2,make:()=>SC.mkItem('ing.'+A.tier,{q:Math.round((a.q+b.q)/2),r:A.rar||0})}}
  // alloy two different ingots
- if(A.cat==='ingot'&&B.cat==='ingot'&&A.tier!==B.tier){if(!has('alloying'))return {kind:'forge',err:'Needs Alloying (Crafting 4).'};const t=Math.min(7,Math.max(A.tier,B.tier)+1);
+ if(A.cat==='ingot'&&B.cat==='ingot'&&A.tier!==B.tier){if(!has('alloying'))return {kind:'forge',err:'Needs Alloying (Crafting 8).'};const t=Math.min(7,Math.max(A.tier,B.tier)+1);
   return {kind:'forge',useB:true,skill:'crafting',xp:10+t*3,make:()=>SC.mkItem('ing.'+t,{q:Math.round((a.q+b.q)/2),r:ITEMS['ing.'+t].rar})}}
  // transmute ore with a potion
- if(A.cat==='ore'&&B.cat==='potion'){if(!has('transmutation'))return {kind:'cauldron',err:'Needs Transmutation (Alchemist 3).'};const t=Math.min(7,A.tier+1);
+ if(A.cat==='ore'&&B.cat==='potion'){if(!has('transmutation'))return {kind:'cauldron',err:'Needs Transmutation (Alchemist 6).'};const t=Math.min(7,A.tier+1);
   return {kind:'cauldron',useB:true,skill:'alchemist',xp:8+t*2,make:()=>SC.mkItem('ore.'+t,{q:a.q,k:1})}}
  // distil two identical potions
- if(A.cat==='potion'&&B.cat==='potion'){if(!has('distill'))return {kind:'cauldron',err:'Needs Distill (Alchemist 2).'};
+ if(A.cat==='potion'&&B.cat==='potion'){if(!has('distill'))return {kind:'cauldron',err:'Needs Distill (Alchemist 3).'};
   if(!(a.e&&b.e&&a.e[0]===b.e[0]&&a.e[1]===b.e[1]))return {kind:'cauldron',err:'Only identical potions can be distilled.'};
   return {kind:'cauldron',useB:true,skill:'alchemist',xp:6,make:()=>SC.mkItem('pot',{e:a.e.slice(),q:Math.min(99,Math.max(a.q,b.q)+25),r:Math.min(6,Math.max(a.r,b.r)+1)})}}
  // forge from a pattern
