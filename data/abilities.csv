@@ -61,5 +61,5 @@ timeslip,Time Slip,wizardry,30,yes,15,30,Move 60% faster for 20 seconds.
 starfall,Starfall,wizardry,35,yes,35,20,Stars fall 3 tiles ahead: 155 damage to all within 3 tiles.
 keeneye,Keen Eye,inspect,1,passive,0,0,"See any item's tier, Level, maker and how it was made."
 dangersense,Danger Sense,inspect,4,passive,0,0,Hostile creatures and people nearby show on your minimap.
-secrets,Secrets,inspect,10,passive,0,0,Buried caches glint from 7 tiles away.
-trueworth,True Worth,inspect,20,passive,0,0,"Sell for 15% more, and see a creature's diet and how many feeds it needs."
+secrets,Secrets,inspect,10,passive,0,0,Buried caches show on your minimap within 7 tiles.
+trueworth,True Worth,inspect,20,passive,0,0,See what a creature eats and how many feeds it needs to tame it.

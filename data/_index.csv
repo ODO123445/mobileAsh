@@ -1,6 +1,6 @@
 ﻿file,rows,contents
 biomes.csv,33,"Every biome setting: palette, terrain amounts, mist, music, spawns"
-items.csv,705,"All 685 base items, incl. relics, rare elements and the 561 collectable species"
+items.csv,717,"All 685 base items, incl. relics, rare elements and the 561 collectable species"
 species_words.csv,39,Words combined with biome prefixes to name species
 metals.csv,10,"Metal tiers for ore, ingots, weapons, armour"
 weapon_types.csv,10,Base weapon shapes

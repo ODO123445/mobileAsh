@@ -44,6 +44,7 @@ class Host{
    if(m.hp<=0)this.kill(m,p);return}
   case 'take':{const x=a[2]|0,y=a[3]|0;const po=this.w.poi(x,y);if(!po||po.k!=='col'||!this.near(p,x,y,1))return;
    this.w.setDelta(po.key,'t');const R=this.R,B=SC.ITEMS[po.id];const r=Math.max(B.rar|0,SC.rollRarity(R,SC.dist(x,y),0));
+   if(B.cat==='fossil'){const f=SC.Fossil.roll(SC.rng(SC.hseed(this.w.seed,'fos',x,y)),x,y,this.w.biome(x,y),B.bone);this.send(p.id,{it:[SC.pack(f)],xp:[['study',4]],msg:'You lift a fossil from the ground.'});return}
    const it=SC.mkItem(po.id,{r:Math.min(6,r),q:Math.floor(R()*100),tr:SC.tierAt(x,y,R)});
    if(B.cat==='flora'&&(p.sk[1]|0)>=2&&R()<.2+(p.sk[1]|0)*.02)it.k=2;
    const out=[SC.pack(it)];if(B.cat==='flora'&&R()<.55){const f=SC.mkItem('mat.fibre',{q:Math.floor(R()*100),tr:it.tr});f.k=1+(R()<.3?1:0);out.push(SC.pack(f))}
@@ -51,13 +52,15 @@ class Host{
   case 'mine':{const x=a[2]|0,y=a[3]|0;const po=this.w.poi(x,y);if(!po||po.k!=='ore'||!this.near(p,x,y,1))return;
    this.w.setDelta(po.key,'m');const R=this.R,n=1+Math.floor(R()*2+(p.sk[3]|0)/4)+((p.sk[3]|0)>=6?1:0);const g=[[SC.pack(SC.mkItem('ore.'+po.tier,{k:n,q:Math.floor(R()*100)}))]];
    const extra=R()<.12+(p.sk[3]|0)*((p.sk[3]|0)>=8?.04:.02)?SC.mkItem('gem.'+SC.GEMS[Math.floor(R()*Math.min(16,4+po.tier*2))][0],{q:Math.floor(R()*100)}):null;
+   if(SC.Fossil&&R()<.06)g.push(SC.pack(SC.Fossil.roll(R,x,y,this.w.biome(x,y))));
    this.send(p.id,{it:g.concat(extra?[SC.pack(extra)]:[]).map(x=>Array.isArray(x[0])?x[0]:x),xp:[['study',4+po.tier*2]]});return}
   case 'dig':{const x=a[2]|0,y=a[3]|0;if(!this.near(p,x,y,1))return;if((p.sk[3]|0)<1)return this.msg(p.id,'You need Study 1 to dig.');
    if(this.w.solid(x,y))return;const k=x+','+y,cur=this.w.deltas.get(k);if(cur==='d')return this.msg(p.id,'Already dug here.');
    const po=this.w.poi(x,y);if(po&&po.k!=='dig')return;
    this.w.setDelta(k,'d');const R=this.R;
    if(po&&po.k==='dig'){const items=SC.loot(R,x,y,this.w.biome(x,y),1+Math.floor(R()*2),1);this.send(p.id,{it:items.map(SC.pack),gold:3+Math.floor(R()*SC.levelAt(x,y)*4),xp:[['study',10]],msg:'You unearth a buried cache!'});this.fx(x,y,'Cache!',3)}
-   else{const g=R()<.35?[SC.pack(SC.mkItem(SC.speciesRoll(R,this.w.biome(x,y),'mineral'),{q:Math.floor(R()*100)}))]:[];this.send(p.id,{it:g,xp:[['study',2]],msg:g.length?'You dig up a stone.':'Just dirt.'})}
+   else{const u=R();if(u<.3&&SC.Fossil){const f=SC.Fossil.roll(R,x,y,this.w.biome(x,y));this.send(p.id,{it:[SC.pack(f)],xp:[['study',5]],msg:'You dig up a fossil bone!'});this.fx(x,y,'Fossil!',3);return}
+    const g=u<.6?[SC.pack(SC.mkItem(SC.speciesRoll(R,this.w.biome(x,y),'mineral'),{q:Math.floor(R()*100)}))]:[];this.send(p.id,{it:g,xp:[['study',2]],msg:g.length?'You dig up a stone.':'Just dirt.'})}
    return}
   case 'open':{const c=this.chestFor(p,a[2],true);if(c)c.viewers.add(p.id);return}
   case 'close':{const c=this.chests.get(String(a[2]));if(c&&c.viewers)c.viewers.delete(p.id);return}
@@ -91,10 +94,12 @@ class Host{
    if(m.tame.n>=need){this.mons.delete(m.id);if(m.spawn)this.killed.set(m.spawn,this.time);this.fx(m.x,m.y,'Tamed!',2);
     this.send(p.id,{pet:{def:m.def,lvl:m.lvl,n:D.n,custom:m.custom?{n:m.custom.n,s:m.custom.s,c:m.custom.c}:null},xp:[['hunter',10+Math.min(400,m.lvl)]],msg:`${D.n} eats from your hand and follows you now.`})}
    else{this.fx(m.x,m.y,`Calmer ${m.tame.n}/${need}`,2);this.msg(p.id,`${D.n} eats. It calms a little (${m.tame.n} of ${need}). Stay close and feed it again.`);this.send(p.id,{xp:[['hunter',2]]})}return}
-  case 'summon':{for(const m of [...this.mons.values()])if(m.owner===p.id)this.mons.delete(m.id);const pt=a[2];if(!pt||typeof pt!=='object')return;
-   const def=pt.def|0;const custom=pt.custom&&pt.custom.s?{n:String(pt.custom.n||'Beast').slice(0,24),s:String(pt.custom.s),c:[String(pt.custom.c[0]),String(pt.custom.c[1])],hp:14,atk:5,spd:500}:null;
-   if(!custom&&!SC.monDef(def))return;let x=p.x,y=p.y+1;for(let r=1;r<4;r++){let found=false;for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1],[1,1],[-1,1]]){const X=p.x+dx*r,Y=p.y+dy*r;if(!this.w.solid(X,Y)&&!this.monAt(X,Y)){x=X;y=Y;found=true;break}}if(found)break}
-   const m=this.spawnMon(def,x,y,SC.clamp(pt.lvl|0,1,SC.MAXLVL),null,custom);m.owner=p.id;m.pname=String(pt.pn||'').slice(0,20);m.cust=String(pt.cu||'').slice(0,1600);m.spd=Math.min(m.spd,420);return}
+  case 'summon':{for(const m of [...this.mons.values()])if(m.owner===p.id)this.mons.delete(m.id);const list=Array.isArray(a[2])?a[2].slice(0,8):a[2]?[a[2]]:[];
+   for(const pt of list){if(!pt||typeof pt!=='object')continue;const def=pt.def|0;const base=SC.monDef(def);
+    const custom=pt.custom&&pt.custom.s?{n:String(pt.custom.n||'Beast').slice(0,24),s:String(pt.custom.s),c:[String(pt.custom.c[0]),String(pt.custom.c[1])],hp:base?base.hp:14,atk:base?base.atk:5,spd:base?base.spd:500}:null;
+    if(!custom&&!base)continue;let x=p.x,y=p.y+1;for(let r=1;r<5;r++){let found=false;for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const X=p.x+dx*r,Y=p.y+dy*r;if(!this.w.solid(X,Y)&&!this.monAt(X,Y)){x=X;y=Y;found=true;break}}if(found)break}
+    const m=this.spawnMon(def,x,y,SC.clamp(pt.lvl|0,1,SC.MAXLVL),null,custom);m.owner=p.id;m.pname=String(pt.pn||'').slice(0,20);m.cust=String(pt.cu||'').slice(0,1600);m.spd=Math.min(m.spd,420);
+    if(pt.fx&&typeof pt.fx==='object'){const hp=SC.clamp(+pt.fx.hp||1,.2,1.2),sp=SC.clamp(+pt.fx.spd||1,.6,1.6);m.mhp=Math.max(1,Math.round(m.mhp*hp));m.hp=m.mhp;m.spd=Math.round(m.spd*sp)}}return}
   case 'dismiss':{for(const m of [...this.mons.values()])if(m.owner===p.id)this.mons.delete(m.id);return}
   case 'talk':{const x=a[2]|0,y=a[3]|0;const po=this.w.poi(x,y);if(!po||po.k!=='npc'||!this.near(p,x,y,2))return;this.startEnc(p,po);return}
   case 'choose':{this.choose(p,a[2]|0,String(a[3]),a[4]);return}
@@ -106,7 +111,7 @@ class Host{
   case 'tunnel':{const x=a[2]|0,y=a[3]|0;if(!this.near(p,x,y,1)||(p.sk[3]|0)<10)return;const t=this.w.tile(x,y);if(t!==SC.TK.ROCK&&t!==SC.TK.LOWROCK&&!(t===SC.TK.SP&&this.w.solid(x,y)&&!this.w.poi(x,y))){this.msg(p.id,'Only rock gives way to your tunnelling.');return}
    this.w.setDelta(x+','+y,'r');this.fx(x,y,'Crack!',3);const R=this.R;if(R()<.4)this.send(p.id,{it:[SC.pack(SC.mkItem(SC.speciesRoll(R,this.w.biome(x,y),'mineral'),{q:Math.floor(R()*100)}))],xp:[['study',3]]});else this.send(p.id,{xp:[['study',3]]});return}
   case 'pitch':{const x=a[2]|0,y=a[3]|0,size=SC.clamp(a[4]|0,3,13)|1,hue=(a[5]|0)%360,light=SC.clamp(a[6]|0,0,100),cid=String(a[7]||'').slice(0,16),name=String(a[8]||'').replace(/\|/g,'').slice(0,16);const hh=(size-1)/2;
-   if(!cid)return;for(let j=-hh;j<=hh;j++)for(let i=-hh;i<=hh;i++){const X=x+i,Y=y+j;const pp=this.w.poi(X,Y);const mo=this.monAt(X,Y);if(this.w.solid(X,Y)&&!(pp&&pp.k==='tent'&&pp.cid===cid)||(pp&&!(pp.k==='tent'&&pp.cid===cid)&&pp.k!=='dig')||(mo&&!mo.owner)||SC.dist(X,Y)<7){this.msg(p.id,'There isn\'t room to pitch your tent there.');return}}
+   if(!cid)return;for(let j=-hh;j<=hh;j++)for(let i=-hh;i<=hh;i++){const X=x+i,Y=y+j;const why=SC.tentBlock(this.w,X,Y,cid,(a,b)=>this.monAt(a,b));if(why){this.msg(p.id,`Can't pitch your tent there: ${why} is in the way.`);return}}
    for(const t of [...this.w.tents.values()])if(t.cid===cid){this.w.setDelta(t.key,'-');(this.dels=this.dels||[]).push(t.key)}
    this.w.setDelta(x+','+y,['T',size,hue,light,cid,name].join('|'));this.send(p.id,{msg:'Tent pitched.',tent:[x,y]});return}
   case 'pack':{const k=(a[2]|0)+','+(a[3]|0);const t=this.w.tents.get(k);if(!t||t.cid!==String(a[4]))return;this.w.setDelta(k,'-');(this.dels=this.dels||[]).push(k);this.send(p.id,{msg:'Tent packed away.'});return}
@@ -173,7 +178,7 @@ class Host{
   for(const m of this.mons.values()){m.cd-=dt;m.acd-=dt;
    if(m.owner){this.petStep(m);continue}
    if(m.tame&&this.time-m.tame.t>45000)m.tame=null;
-   let tgt=null,bd=99;for(const p of this.players.values()){if(p.dead||p.stealth||p.inTent||(p.bl&&m.lvl<=p.bl-5)||(m.calm&&m.calm[p.id]>this.time))continue;const d=Math.abs(p.x-m.x)+Math.abs(p.y-m.y);if(d<bd){bd=d;tgt=p}}
+   let tgt=null,bd=99;const passive=SC.isNisse(m.def);for(const p of this.players.values()){if(passive||p.dead||p.stealth||p.inTent||(p.bl&&m.lvl<=p.bl-5)||(m.calm&&m.calm[p.id]>this.time))continue;const d=Math.abs(p.x-m.x)+Math.abs(p.y-m.y);if(d<bd){bd=d;tgt=p}}
    if(tgt&&bd===1){if(m.acd<=0){m.acd=1100;const dmg=Math.max(1,m.atk-Math.floor(tgt.arm/2)+Math.floor(this.R()*3)-1);this.send(tgt.id,{hp:-dmg,from:m.id});this.fx(tgt.x,tgt.y,String(dmg),1);if(tgt.th){m.hp-=tgt.th;this.fx(m.x,m.y,String(tgt.th),0);if(m.hp<=0){this.kill(m,tgt);continue}}}continue}
    if(m.cd>0)continue;m.cd=m.spd*(0.8+this.R()*0.4);if(m.tame&&this.time-m.tame.t<10000)continue;let mx=0,my=0;
    if(tgt&&bd<=6){const ax=tgt.x-m.x,ay=tgt.y-m.y;const o=Math.abs(ax)>Math.abs(ay)?[[Math.sign(ax),0],[0,Math.sign(ay)]]:[[0,Math.sign(ay)],[Math.sign(ax),0]];

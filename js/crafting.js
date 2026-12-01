@@ -44,7 +44,7 @@ SC.formFor=function(a,b){const ca=partCat(a),cb=partCat(b);if(!ca||!cb)return nu
 
 // ---------- the crafting state ----------
 let cs=null;
-function fresh(form){const F=Craft.FORMS[form];const o={form,parts:{},heat:true,folds:0,quench:'water',infuse:false,dims:{}};
+function fresh(form){if(form==='fossil')return {form:'fossil',slots:{},target:null,hp:10};const F=Craft.FORMS[form];const o={form,parts:{},heat:true,folds:0,quench:'water',infuse:false,dims:{}};
  for(const [dn,,,def] of F.dims)o.dims[dn]=def;return o}
 function inv(){return G().me.inv}
 function fitting(part){const F=Craft.FORMS[cs.form];const P=F.parts.find(p=>p[0]===part);const out=[];inv().forEach((it,i)=>{if(!it)return;const c=partCat(it);if(c&&P[1].includes(c))out.push(i)});return out}
@@ -83,6 +83,46 @@ function toItem(p){const R=p.item,st=R.stats,F=Craft.FORMS[R.form];const m=G().m
  if(mc!=='metal'){const hue={wood:28,hide:24,fibre:45,bone:40,stone:30,gem:R.hue}[mc];it.h=hue==null?30:hue;it.hs=mc==='gem'?.6:mc==='bone'||mc==='stone'?.12:.45}
  return it}
 
+// ---------- Fossils: the left two-thirds are the twelve bones, the right third the creature they make ----------
+function renderFossils(b,W){const m=G().me,FS=SC.Fossil;const sk=m.sk,L=FS.know(sk);
+ b.appendChild(h('div','info','Put a fossil in each bone the creature needs. Bones from similar creatures fit too (a wolf\'s femur can finish a hound), and the result takes the bones\' average tier. Size sets its speed, condition its hit points. Then spend 1 Heartsap and some of your own health: 10 raises it as skeletal undead, 40 brings it back as it lived. Study tells you more about each bone.'));
+ // drop slots whose item has gone
+ for(const k in cs.slots){const it=inv()[cs.slots[k]];if(!it||SC.ITEMS[it.b].bone!==k)delete cs.slots[k]}
+ const slotIt=Object.fromEntries(Object.entries(cs.slots).map(([k,i])=>[k,inv()[i]]));
+ const cands=[...new Set(Object.values(slotIt).map(it=>it.x.c))];if(cs.target==null||!cands.includes(cs.target))cs.target=FS.guess(slotIt);
+ const plan=cs.target!=null?FS.plan(cs.target)||[]:[];
+ const cols=h('div','fcols');b.appendChild(cols);const left=h('div','fleft'),right=h('div','fright card');cols.append(left,right);
+ const grid=h('div','fosgrid');left.appendChild(grid);
+ for(const [bone,bn] of FS.BONES){const card=h('div','foscard');const need=cs.target!=null&&plan.includes(bone),cur=slotIt[bone],fits=cur&&cs.target!=null&&FS.fits(cur,cs.target);
+  card.classList.toggle('need',need);card.classList.toggle('ok',!!fits);card.classList.toggle('bad',!!cur&&cs.target!=null&&!fits);
+  const top=h('div','fostop');if(cur){const img=h('img');img.src=SC.iconURL(cur,40);top.appendChild(img)}else top.appendChild(h('div','fosnone','🦴'));
+  top.appendChild(h('div','',`<b>${esc(bn)}</b><br><span class="muted">${cs.target==null?'':need?(fits?'✓ in place':cur?'✗ doesn\'t fit':'needed'):'not part of this skeleton'}</span>`));card.appendChild(top);
+  const sel=h('select');const o0=h('option','','— none —');o0.value='';sel.appendChild(o0);
+  inv().forEach((it,i)=>{if(it&&SC.ITEMS[it.b].bone===bone&&it.x){const o=h('option','',FS.name(it,sk));o.value=i;sel.appendChild(o)}});
+  if(cs.slots[bone]!=null)sel.value=cs.slots[bone];if(sel.options.length===1){sel.disabled=true;o0.textContent='— none in your bag —'}
+  sel.onchange=()=>{if(sel.value==='')delete cs.slots[bone];else cs.slots[bone]=+sel.value;W.render()};card.appendChild(sel);grid.appendChild(card)}
+ // result
+ right.appendChild(h('h4','sech','Result'));
+ if(cs.target==null){right.appendChild(h('div','muted','Choose some bones to see what they make.'));return}
+ const D=SC.monDef(cs.target);const nm=t=>L>=3?SC.monDef(t).n:'an unknown creature';
+ if(cands.length>1){const r=h('div','cpart');r.appendChild(h('span','','Skeleton of '));const ts=h('select');cands.forEach(t=>{const o=h('option','',nm(t));o.value=t;ts.appendChild(o)});ts.value=cs.target;ts.onchange=()=>{cs.target=+ts.value;W.render()};r.appendChild(ts);right.appendChild(r)}
+ const A=FS.assess(slotIt,cs.target);const img=h('img');img.src=SC.portraitURL(D.s,cs.hp>=40?D.c[0]:FS.BONECOL[0],cs.hp>=40?D.c[1]:FS.BONECOL[1],96);img.className='fosport';right.appendChild(img);
+ right.appendChild(h('div','',`<b>${cs.hp>=40?'':'Skeletal '}${esc(nm(cs.target))}</b>`));
+ const rows=[['Bones',`${plan.length-A.missing.length} of ${plan.length}`+(A.missing.length?` · missing: ${A.missing.map(k=>FS.BN[k]).join(', ')}`:' ✓')]];
+ if(A.tier!=null)rows.push(['Tier',L>=3?SC.TIERS[A.tier]:'?'],['Level',A.lvl],['Hit points',`${Math.round(A.hp*100)}% (${A.cond})`],['Speed',`${A.size} bones: ${A.spd<1?'quick':A.spd>1?'slow':'steady'}`]);
+ right.appendChild(h('div','',rows.map(([a,v])=>`<div class="st"><b>${a}</b><span>${esc(String(v))}</span></div>`).join('')));
+ const hs=findItem('mat.heartsap',[]);
+ const r2=h('div','cpart');r2.appendChild(h('span','','Health to give: '));const sl=h('input');sl.type='range';sl.min=10;sl.max=40;sl.step=1;sl.value=cs.hp;const sv=h('b','',String(cs.hp));
+ sl.oninput=()=>{cs.hp=+sl.value;sv.textContent=sl.value};sl.onchange=()=>W.render();r2.append(sl,sv);right.appendChild(r2);
+ right.appendChild(h('div','note',cs.hp>=40?'40 or more: it comes back as it lived.':'Under 40: it rises as skeletal undead. Give 40 to bring it back as it lived.'));
+ const why=!A.ok?'The skeleton isn\'t complete.':hs<0?'You need 1 Heartsap.':m.hp<=cs.hp?`You need more than ${cs.hp} health.`:m.pets.length>=12?'You have 12 companions already.':'';
+ const go=h('button','btn accept','Bring to life');go.disabled=!!why;right.appendChild(go);if(why)right.appendChild(h('div','note',why));
+ go.onclick=()=>{if(why)return;const skel=cs.hp<40;const name=(skel?'Skeletal ':'')+D.n;
+  const idx=Object.values(cs.slots).filter((i,k,a)=>a.indexOf(i)===k).sort((a,b)=>b-a);for(const i of idx)game().consume(i,1);game().consume(findItem('mat.heartsap',[]),1);
+  m.hp=Math.max(1,m.hp-cs.hp);const pt={def:cs.target,lvl:A.lvl,n:D.n,pn:name.slice(0,20),cu:'',fx:{hp:A.hp,spd:A.spd,skel:skel?1:0},custom:skel?{n:name,s:D.s,c:FS.BONECOL.slice()}:null};
+  m.pets.push(pt);if(m.pet<0){m.pet=m.pets.length-1}SC.P.summon();game().addXP('study',12);game().addXP('wizardry',6);SC.sfx('tame');
+  UI.log(`${name} rises${skel?' from its bones':', alive again'}. It follows you now (Companions, P).`,'loot');cs={form:'fossil',slots:{},target:null,hp:cs.hp};game().done();W.render()}}
+
 // ---------- the window ----------
 function buildCraft(){h=UI._h;makeWin=UI._makeWin;WINS=UI._WINS;
  const W=makeWin('craftWin','Crafting',{key:'craft',pos:{left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(900px,97vw)'}});WINS.craft=W;
@@ -90,7 +130,9 @@ function buildCraft(){h=UI._h;makeWin=UI._makeWin;WINS=UI._WINS;
   b.appendChild(h('div','info','No recipes. Pick a form (a shape, not a recipe), put any suitable material in each part, choose how to work it, and watch the result change. Better materials and careful work give a higher Level (1–800). Hover an item in your bag to see what it combines with.'));
   // 1 form
   const fr=h('div','cfstep');fr.appendChild(h('h4','sech','1 · Form'));const fb=h('div','cforms');
-  for(const f in Craft.FORMS){const bt=h('button','btn sm'+(f===cs.form?' accept':''),Craft.FORMS[f].n);bt.onclick=()=>{cs=fresh(f);W.render()};fb.appendChild(bt)}fr.appendChild(fb);b.appendChild(fr);
+  for(const f in Craft.FORMS){const bt=h('button','btn sm'+(f===cs.form?' accept':''),Craft.FORMS[f].n);bt.onclick=()=>{cs=fresh(f);W.render()};fb.appendChild(bt)}
+  {const bt=h('button','btn sm'+(cs.form==='fossil'?' accept':''),'🦴 Fossils');bt.title='Assemble a skeleton from fossil bones and bring it back to life';bt.onclick=()=>{cs={form:'fossil',slots:{},target:null,hp:10};W.render()};fb.appendChild(bt)}
+  fr.appendChild(fb);b.appendChild(fr);if(cs.form==='fossil'){renderFossils(b,W);return}
   const cols=h('div','ccols');b.appendChild(cols);const left=h('div','ccol'),right=h('div','ccol');cols.append(left,right);
   // 2 materials
   const mr=h('div','cfstep');mr.appendChild(h('h4','sech','2 · Materials'));

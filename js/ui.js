@@ -115,11 +115,11 @@ UI.slotEl=function(it,src,opts){opts=opts||{};const s=h('div','slot');s._src=src
  return s};
 UI.statsHTML=function(it,full){const g=G(),sk=g.me.sk;const B=SC.ITEMS[it.b]||{};const s=SC.stats(it);const kn=SC.known(it,sk);const name=SC.dispName(it,sk);
  const rows=[];const R=(a,b)=>rows.push(`<div class="st"><b>${a}</b><span>${b}</span></div>`);
- const cat={bag:'Bag',material:'Crafting material',weapon:'Weapon',armor:'Armour · '+(SC.ARMORS[B.slot]||{}).n,flora:'Flora',fauna:'Fauna specimen',mineral:'Mineral',gem:'Gem',rare:'Rare element',ore:'Ore',ingot:'Ingot',pattern:'Smithing pattern',potion:'Potion',relic:'Relic',misc:'Supplies'}[B.cat]||'';
+ const cat={bag:'Bag',material:'Crafting material',weapon:'Weapon',armor:'Armour · '+(SC.ARMORS[B.slot]||{}).n,flora:'Flora',fauna:'Fauna specimen',mineral:'Mineral',gem:'Gem',rare:'Rare element',ore:'Ore',ingot:'Ingot',pattern:'Smithing pattern',potion:'Potion',relic:'Relic',misc:'Supplies',fossil:'Fossil'}[B.cat]||'';
  R('Rarity',`<span style="color:${SC.RARCOL[it.r|0]}">${SC.RARITY[it.r|0]}</span>`);
  const hide=kn===0;
  R('Attack',hide?'?':s.atk||'—');R('Armour',hide?'?':s.arm||'—');R('Magic cost',hide?'?':(s.mc?s.mc+' MP':'—'));
- const appr=(sk[0]|0)>=1||kn>0;R('Value',appr?Math.round(s.val*(1+(sk[0]|0)*.03))+' silver':'?');if(s.tier!=null)R('Tier',SC.TIERS[s.tier]);if(it.x&&it.x.L&&SC.craftRows)SC.craftRows(it,R,sk);if(it.x&&it.x.w)R('Worn',`used ${it.x.w}× (each quench is weaker)`);
+ const appr=(sk[0]|0)>=1||kn>0;R('Value',appr?Math.round(s.val*(1+(sk[0]|0)*.03))+' silver':'?');if(s.tier!=null)R('Tier',SC.TIERS[s.tier]);if(it.x&&it.x.L&&SC.craftRows)SC.craftRows(it,R,sk);if(B.cat==='fossil'&&it.x&&SC.Fossil)SC.Fossil.rows(it,R,sk);if(it.x&&it.x.w)R('Worn',`used ${it.x.w}× (each quench is weaker)`);
  if((B.cat==='weapon'||B.cat==='armor')&&!it.x){R('Metal',(SC.METALS[it.m||1]||{}).n);R('Gem',s.gem||'none set');if(s.magic)R('Magic power',s.magic);if(s.mp)R('Max magic','+'+s.mp);if(s.hp)R('Max health','+'+s.hp);if(s.find)R('Fortune','+'+s.find);if(s.light)R('Light','+'+s.light)}
  if(B.cat==='gem'||B.cat==='rare'){const f=B.fx;R('When set',Object.keys(f).map(k=>({atk:'ATK',arm:'ARM',mp:'MP',hp:'HP',magic:'Magic',find:'Fortune',light:'Light'}[k])+' +'+f[k]).join(', '))}
  if(B.cat==='potion'){const fx=SC.potionFx(it);R('Effect',Object.entries(fx).filter(([k])=>k!=='buff').map(([k,v])=>({hp:'Heal',mp:'Magic',atk:'ATK',arm:'ARM',reveal:'Reveal',stealth:'Stealth s',xp:'XP boost'}[k]||k)+' '+(k==='xp'?'+'+Math.round(v*100)+'%':(v>0?'+':'')+v)).join(', '))}

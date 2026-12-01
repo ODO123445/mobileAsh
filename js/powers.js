@@ -97,12 +97,11 @@ P.thorns=()=>{let t=0;for(const b of G().me.buffs)if(b.thorns&&b.until>now())t+=
 // ---------- tents ----------
 P.myTent=function(){const m=G().me;for(const t of G().world.tents.values())if(t.cid===m.cid)return t;return null};
 P.tentCap=()=>3+2*Math.max(0,Math.floor((lv('wizardry')-2)/4));
-P.tentFootprintFree=function(cx,cy,size){const W=G().world,h=(size-1)/2,mine=P.myTent();
- for(let j=-h;j<=h;j++)for(let i=-h;i<=h;i++){const x=cx+i,y=cy+j;const po=W.poi(x,y);const own=po&&po.k==='tent'&&mine&&po.cid===mine.cid;
-  const mo=g().monAt(x,y);if((W.solid(x,y)&&!own)||(po&&!own&&po.k!=='dig')||(mo&&!mo.owner)||SC.dist(x,y)<7)return false}return true};
+P.tentFootprintFree=function(cx,cy,size){const W=G().world,h=(size-1)/2;P._why=null;
+ for(let j=-h;j<=h;j++)for(let i=-h;i<=h;i++){const why=SC.tentBlock(W,cx+i,cy+j,G().me.cid,(a,b)=>g().monAt(a,b));if(why){P._why=why;return false}}return true};
 P.pitch=function(){const m=G().me,T=m.tent;const h=(T.size-1)/2;let cx=m.x,cy=m.y;
  if(m.d===3)cy=m.y-1-h;else if(m.d===0)cy=m.y+1+h;else if(m.d===1)cx=m.x-1-h;else cx=m.x+1+h;
- if(!P.tentFootprintFree(cx,cy,T.size)){UI().log(`No room: a ${T.size}×${T.size} tent needs clear, flat ground in front of you (and not inside the camp).`,'bad');return}
+ if(!P.tentFootprintFree(cx,cy,T.size)){UI().log(`No room for a ${T.size}×${T.size} tent in front of you: ${P._why||'something'} is in the way. Only mountains, water, the Void, Mist and hostile creatures stop a tent.`,'bad');return}
  SC.sfx('tent');g().pushReq(['pitch',cx,cy,T.size,T.hue,T.light,m.cid,G().name])};
 P.pack=function(){const t=P.myTent();if(!t){UI().log('Your tent is not pitched.');return}SC.sfx('tent');if(G().inside&&G().inside.key===t.key)P.exit();g().pushReq(['pack',t.x,t.y,G().me.cid])};
 P.sync=function(){const t=P.myTent(),T=G().me.tent;if(t)g().pushReq(['tset',t.x,t.y,G().me.cid,T.hue,T.light,T.size])};
@@ -160,10 +159,16 @@ P.renderParts=function(R,dt){const t=now(),f=dt/1000;for(let i=parts.length-1;i>
 
 // ---------- companions ----------
 (function(){const SC=globalThis.SC,P=SC.P,G=()=>SC.G,g=()=>SC.game,UI=()=>SC.UI;
- P.summon=function(){const m=G().me;if(!G().inGame||!m)return;const pt=m.pets[m.pet];if(!pt){g().pushReq(['dismiss']);return}
-  g().pushReq(['summon',{def:pt.def,lvl:pt.lvl,custom:pt.custom||null,pn:pt.pn||pt.n,cu:pt.cu||''}])};
- P.setPet=function(i){const m=G().me;m.pet=(i===m.pet)?-1:i;P.summon();UI().refresh()};
- P.release=function(i){const m=G().me;const pt=m.pets[i];if(!pt)return;m.pets.splice(i,1);if(m.pet===i){m.pet=-1;P.summon()}else if(m.pet>i)m.pet--;UI().log(`${pt.pn||pt.n} returns to the wild.`);UI().refresh()};
+ // one companion follows you, and any number of Nisse (up to 6) gather at once (0.11)
+ P.MAXNISSE=6;
+ P.out=function(){const m=G().me;const list=[];if(m.pets[m.pet]&&!SC.isNisse(m.pets[m.pet].def))list.push(m.pets[m.pet]);for(const i of m.nisse||[])if(m.pets[i])list.push(m.pets[i]);return list};
+ P.summon=function(){const m=G().me;if(!G().inGame||!m)return;const L=P.out();if(!L.length){g().pushReq(['dismiss']);return}
+  g().pushReq(['summon',L.map(pt=>({def:pt.def,lvl:pt.lvl,custom:pt.custom||null,pn:pt.pn||pt.n,cu:pt.cu||'',fx:pt.fx||null}))])};
+ P.setPet=function(i){const m=G().me;const pt=m.pets[i];if(pt&&SC.isNisse(pt.def)){m.nisse=m.nisse||[];const k=m.nisse.indexOf(i);if(k>=0)m.nisse.splice(k,1);else{if(m.nisse.length>=P.MAXNISSE){UI().log(`At most ${P.MAXNISSE} Nisse can gather at once.`,'bad');return}m.nisse.push(i)}}
+  else m.pet=(i===m.pet)?-1:i;P.summon();UI().refresh()};
+ P.isOut=i=>{const m=G().me;return i===m.pet||(m.nisse||[]).includes(i)};
+ P.release=function(i){const m=G().me;const pt=m.pets[i];if(!pt)return;m.pets.splice(i,1);if(m.pet===i)m.pet=-1;else if(m.pet>i)m.pet--;
+  m.nisse=(m.nisse||[]).filter(k=>k!==i).map(k=>k>i?k-1:k);P.summon();UI().log(`${pt.pn||pt.n} returns to the wild.`);UI().refresh()};
  P.petShape=pt=>{const D=pt.custom||SC.monDef(pt.def)||{s:'blob',c:['#888','#444'],n:'?'};return D};
  // a Wispper speaks its words aloud, one line at a time
  P.speak=function(it){const r=SC.readText(it.t);const lines=r.text.split(/\n|\[br\]/).map(s=>s.replace(/\[[^\]]*\]/g,'').trim()).filter(Boolean).slice(0,12);if(!lines.length){UI().log('The wisp flickers, silent.');return}

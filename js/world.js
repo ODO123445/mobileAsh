@@ -31,7 +31,7 @@ class World{
   for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++){const X=cx+i,Y=cy+j;const px=(X+SC.h2(X,Y,this.seed^11))*C,py=(Y+SC.h2(X,Y,this.seed^12))*C;const dd=(px-wx)*(px-wx)+(py-wy)*(py-wy);if(dd<best){best=dd;bb=this.cellBiome(X,Y)}}
   return bb}
  onRoad(x,y){const r=SC.dist(x,y);if(r<5)return false;let th=Math.atan2(y,x)-this.spokeOff;const n=8,seg=Math.PI*2/n;
-    let a=((th%seg)+seg)%seg;if(a>seg/2)a-=seg;const off=Math.abs(a*r+(SC.fbm(this.nR,r/35,a>0?3:7,2)-.5)*Math.min(14,r/8));return off<0.9}
+    let a=((th%seg)+seg)%seg;if(a>seg/2)a-=seg;const off=Math.abs(a*r+(SC.fbm(this.nR,r/35,a>0?3:7,2)-.5)*Math.min(14,r/8));return off<SC.BRANCH_HALF}
  genTile(x,y,bi){const B=SC.BIOMES[bi],s=this.seed,d=SC.dist(x,y);
   if(d<6.5)return TK.FLOOR;
   if(d<10)return SC.h2(x,y,s)<.12?TK.DET:TK.G;
@@ -90,10 +90,12 @@ class World{
    const name=SC.pname(R);const dw=desc.map(i=>SC.DESCRIPTORS[i].w);
    const title=K.t==='str'?`${name}, the ${dw.join(', ')} ${K.n}`:`${name} the ${dw.join(', ')} ${K.n}`;
    put({k:'npc',x:p[0],y:p[1],kind:ki,t:K.t,name,title,desc,disp,lvl:SC.levelAt(p[0],p[1]),solid:1})}}
+  // fossil beds (0.11): their own random stream, so nothing else in an existing world moves
+  if(SC.Fossil){const F=SC.rng(SC.hseed(this.seed,'fosbed',c.cx,c.cy));if(F()<.15&&cdist>=12){for(let n=0;n<10;n++){const i=Math.floor(F()*CH),j=Math.floor(F()*CH);if(free(i,j)){put({k:'col',x:x0+i,y:y0+j,id:'fos.'+SC.pick(F,SC.Fossil.BONES)[0]});break}}}}
   // monster spawn points (used by the host)
   const nM=Math.min(4,Math.floor(R()*2.4+cdist/260));
   for(let n=0;n<nM;n++){const p=spot(10);if(!p)continue;const bi=c.b[(p[1]-y0)*CH+(p[0]-x0)];const ms=SC.monstersFor(bi);
-   c.spawns.push({x:p[0],y:p[1],mon:SC.wpick(R,ms,m=>m>=1000?.25:1),key:c.cx+':'+c.cy+':'+n})}
+   c.spawns.push({x:p[0],y:p[1],mon:SC.wpick(R,ms,m=>m>=1000?.25:SC.isNisse&&SC.isNisse(m)?.3:1),key:c.cx+':'+c.cy+':'+n})}
  }
  tile(x,y){const c=this.chunk(SC.cof(x),SC.cof(y));const i=(y-c.cy*CH)*CH+(x-c.cx*CH);const d=this.deltas.get(x+','+y);if(d==='d')return TK.HOLE;if(d==='r')return TK.G;if(d&&d[0]==='k')return +d.slice(1)|0;return c.t[i]}
  tentAt(x,y){for(const t of this.tents.values()){const h=(t.size-1)/2;if(Math.abs(x-t.x)<=h&&Math.abs(y-t.y)<=h)return t}return null}

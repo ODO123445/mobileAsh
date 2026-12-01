@@ -3,7 +3,7 @@
 globalThis.window = globalThis;
 const path = require('path'), fs = require('fs');
 const ROOT = path.join(__dirname, '..');
-for (const f of ['config', 'core', 'craft', 'data', 'items', 'extras', 'ash', 'world']) require(path.join(ROOT, 'js', f + '.js'));
+for (const f of ['config', 'core', 'craft', 'data', 'items', 'extras', 'ash', 'fossils', 'world']) require(path.join(ROOT, 'js', f + '.js'));
 const SC = globalThis.SC;
 const OUT = path.join(ROOT, 'data');
 fs.mkdirSync(OUT, { recursive: true });

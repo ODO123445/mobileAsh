@@ -38,6 +38,7 @@ SC.MONEY='silver';
 
 // ---------- Branches: the 8 spokes from the Trunk; a flat speed boost, no momentum damage ----------
 SC.BRANCH_SPEED=2;
+SC.BRANCH_HALF=1.45;   // half-width of a Branch in tiles: at least 2 tiles wide everywhere, even on the diagonals (0.11; was 0.9)
 
 // ---------- metals: one metal named by Ash's tier (no Bronze → Odonaterium ladder) ----------
 // metal tier m (1–10) is the material tier Common (m 1) up to Supreme (m 10)
@@ -93,7 +94,7 @@ SC.tameNeed=(m,D,hunterEff)=>Math.max(1,2+Math.max(0,SC.tierOf(m.lvl)-9)+((D.hp|
 
 // ---------- Nisse ----------
 SC.NISSE=SC.MONSTERS.length;
-SC.MONSTERS.push({n:'Nisse',s:'wisp',c:['#e8d070','#8a6a30'],hp:12,atk:0,spd:300,r:-1,re:[-1],nisse:1});
+SC.MONSTERS.push({n:'Nisse',s:'wisp',c:['#e8d070','#8a6a30'],hp:12,atk:0,spd:300,r:0,re:[0,1,2,6,7],nisse:1});   // wild Nisse: rare in wooded biomes (0.11)
 SC.isNisse=def=>def===SC.NISSE;
 SC.NISSE_GATHER=30000;           // 30 s to collect
 SC.NISSE_RANGE=9;                // how far from you it will look
@@ -103,8 +104,8 @@ SC.NISSE_RANGE=9;                // how far from you it will look
 // Each sort mode puts things in groups (rows). Groups start on a fresh row while there's room;
 // when there isn't, small groups share a row. Row labels are worked out from what's actually in each row.
 (function(){const SC=globalThis.SC;
-const CATL={weapon:'Weapons',armor:'Armour',bag:'Bags',potion:'Potions',gem:'Gems',rare:'Rare elements',material:'Materials',ore:'Ore',ingot:'Ingots',pattern:'Patterns',relic:'Relics',flora:'Flora',fauna:'Fauna',mineral:'Minerals',misc:'Supplies'};
-const ORD=['weapon','armor','bag','potion','gem','rare','material','ore','ingot','pattern','relic','flora','fauna','mineral','misc'];
+const CATL={weapon:'Weapons',armor:'Armour',bag:'Bags',potion:'Potions',gem:'Gems',rare:'Rare elements',material:'Materials',ore:'Ore',ingot:'Ingots',pattern:'Patterns',relic:'Relics',flora:'Flora',fauna:'Fauna',mineral:'Minerals',misc:'Supplies',fossil:'Fossils'};
+const ORD=['weapon','armor','bag','potion','gem','rare','material','ore','ingot','pattern','relic','fossil','flora','fauna','mineral','misc'];
 const VAL=[[10,'Under 10 silver'],[50,'10–49 silver'],[200,'50–199 silver'],[1000,'200–999 silver'],[Infinity,'1,000+ silver']];
 SC.SORTMODES={type:'Type',rarity:'Rarity',value:'Value',realm:'Biome',name:'Name',date:'Date',craft:'Craft'};
 // Date: newest first, in bands by how long ago it went into the bag
@@ -121,7 +122,7 @@ SC.sortGroup=function(it,mode){const B=SC.ITEMS[it.b]||{};const s=SC.stats(it);
  if(mode==='realm'){const bi=B.bi;return bi===undefined?[999,'No biome of origin']:[bi,SC.BIOMES[bi].name]}
  if(mode==='name'){const c=(s.name||'?')[0].toUpperCase();return [c.charCodeAt(0),c]}
  if(mode==='date'){if(!it.at)return [AGE.length,'Unknown'];const age=Date.now()-it.at;const i=AGE.findIndex(a=>age<a[0]);return [i,AGE[i][1]]}
- if(mode==='craft'){if(it.x&&it.x.L)return [30,'Crafted items'];const k=SC.craftKind(it);if(!k)return [40,'Not a crafting part'];const c=k==='ore'?'metal':SC.Craft.KINDS[k].cat;
+ if(mode==='craft'){if(it.x&&it.x.L)return [30,'Crafted items'];if(B.cat==='fossil')return [25,'Fossils (skeletons)'];const k=SC.craftKind(it);if(!k)return [40,'Not a crafting part'];const c=k==='ore'?'metal':SC.Craft.KINDS[k].cat;
   if(CRAFTSPECIAL[c])return CRAFTSPECIAL[c];const P=partsFor(c).map(p=>p[0].toUpperCase()+p.slice(1));const o=CATORD.indexOf(c);const MN={metal:'Metal',stone:'Stone',bone:'Bone',gem:'Crystal',wood:'Wood',hide:'Hide',fibre:'Fibre'}[c]||SC.cap(c);return [2+(o<0?9:o),MN+': '+P.slice(0,3).join(', ')+(P.length>3?' …':'')]}
  const o=ORD.indexOf(B.cat);return [o<0?99:o,CATL[B.cat]||'Other']};
 // lay sorted items into n slots of `cols` per row
@@ -150,4 +151,13 @@ SC.tileInfo=function(x,y,always){const g=SC.G;if(!g||!g.world||!g.fog||!g.fog.is
  const bi=W.biome(x,y),B=SC.BIOMES[bi],ring=SC.ringAt(x,y);
  const biome={name:B.name,sub:B.sub,ring,tier:SC.TIERS[SC.Craft.tierForRing(ring)],el:B.el!=null?SC.ELEMENTS[B.el]:null,danger:SC.levelAt(x,y)};
  return {title,lines,biome,x,y}};
+})();
+
+// ---------- 0.11 tents: only mountains, water, void, mist and hostile creatures stop a tent ----------
+(function(){const SC=globalThis.SC;
+SC.MOUNTAINS=['Greyfell','Dvergr Holds','Surtsfell'];   // Ash's three mountain biomes
+// why a tile can't hold a tent, or null; otherTent(cid) tells whether someone else's tent is there
+SC.tentBlock=function(W,x,y,cid,monAt){const TK=SC.TK,B=SC.BIOMES[W.biome(x,y)];const k=W.tile(x,y);
+ if(SC.MOUNTAINS.includes(B.name))return 'mountain';if(k===TK.WATER||k===TK.DEEP)return 'water';if(B.void)return 'the Void';if(B.mist)return 'Mist';
+ const t=W.tents.size?W.tentAt(x,y):null;if(t&&t.cid!==cid)return 'another tent';const mo=monAt(x,y);if(mo&&!mo.owner)return 'a hostile creature';return null};
 })();

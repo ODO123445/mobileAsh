@@ -6,6 +6,14 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.11
+
+- **Fossils:** bones from Ash's creatures: Radius & Ulna, Humerus, Femur, Left and Right Foot, Left and Right Claw, Pelvis, Spine & Scapula, Head, Wings and Tail, each Small, Medium or Large, and Near Perfect, Lightly, Moderately or Heavily Weathered, or Damaged. Dig for them (about one dig in three), find them now and then when mining, or pick them up from fossil beds (about one area in seven). **Study** decides what you can tell: level 1 the bone, 2 its size and condition, 3 the creature it came from and its tier.
+- **Bringing them back** (Crafting → 🦴 Fossils): the left two-thirds are the twelve bones, the right third the creature they make. A skeleton needs the bones of its body plan (a wolf needs nine; a serpent three). Bones from similar creatures fit (any beast's femur can finish a wolf), and the result takes their average tier. Size sets its speed, condition its hit points. Spend 1 Heartsap and some of your own health: 10 raises it as skeletal undead, 40 or more brings it back as it lived. It joins your companions.
+- **Several Nisse at once:** up to six can gather together (Companions → Send out to gather). Wild Nisse now turn up, rarely, in wooded lands; feed one to tame it.
+- **Tents** are stopped only by mountains (Greyfell, Dvergr Holds, Surtsfell), water, the Void, Mist and hostile creatures. Trees, rocks and the camp no longer get in the way.
+- **Branches** are at least 2 tiles wide everywhere.
+
 ## New in 0.10.1
 
 - **Ash Wood theme** (the new default; players on the old blue Ash theme are moved to it once): panels on wood grain, windows framed by branches with knotted corners, rough plank buttons. A green glow marks the most important button in a window and a blue glow the second (chosen tabs and sort, the selected slot). Wood panels can be put on any of the other themes too (Settings → Overview → Wood panels).

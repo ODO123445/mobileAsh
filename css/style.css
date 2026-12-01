@@ -389,3 +389,15 @@ body.wood .tog.on,body.wood .toggle.on{background:var(--line)}
 #titleFx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
 #title>.frame{position:relative;z-index:1}
 body.wood .titlecard{box-shadow:0 20px 70px rgba(0,0,0,.8),0 0 60px rgba(176,112,255,.12)}
+/* ---------- 0.11 fossils in the Crafting window ---------- */
+#craftWin .fcols{display:flex;gap:12px;align-items:flex-start}
+#craftWin .fleft{flex:2 1 0;min-width:0}#craftWin .fright{flex:1 1 0;min-width:220px}
+#craftWin .fosgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#craftWin .foscard{border:1px solid color-mix(in srgb,var(--line) 45%,transparent);border-radius:8px;padding:6px 8px;opacity:.7}
+#craftWin .foscard.need{opacity:1;border-color:var(--line)}#craftWin .foscard.ok{border-color:#7ae08a;box-shadow:0 0 6px rgba(94,224,138,.35)}#craftWin .foscard.bad{border-color:#e06050}
+#craftWin .fostop{display:flex;gap:6px;align-items:center;margin-bottom:4px;font-size:13px}#craftWin .fostop img{width:40px;height:40px;image-rendering:pixelated}
+#craftWin .fosnone{width:40px;height:40px;display:flex;align-items:center;justify-content:center;opacity:.35;font-size:22px}
+#craftWin .foscard select{width:100%;font-size:12px}
+#craftWin .fosport{width:96px;height:96px;image-rendering:pixelated;display:block;margin:4px auto}
+#craftWin .fright .st{display:flex;justify-content:space-between;gap:8px;font-size:13px;border-bottom:1px dotted rgba(255,255,255,.08);padding:2px 0}
+@media (max-width:760px){#craftWin .fcols{flex-direction:column}#craftWin .fosgrid{grid-template-columns:repeat(2,1fr)}}
