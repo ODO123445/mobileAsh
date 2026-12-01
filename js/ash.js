@@ -95,6 +95,32 @@ SC.tameNeed=(m,D,hunterEff)=>Math.max(1,2+Math.max(0,SC.tierOf(m.lvl)-9)+((D.hp|
 SC.NISSE=SC.MONSTERS.length;
 SC.MONSTERS.push({n:'Nisse',s:'wisp',c:['#e8d070','#8a6a30'],hp:12,atk:0,spd:300,r:-1,re:[-1],nisse:1});
 SC.isNisse=def=>def===SC.NISSE;
-SC.NISSE_GATHER=5000;            // 5 s to collect
+SC.NISSE_GATHER=30000;           // 30 s to collect
 SC.NISSE_RANGE=9;                // how far from you it will look
+})();
+
+// ---------- inventory sorting into labelled rows ----------
+// Each sort mode puts things in groups (rows). Groups start on a fresh row while there's room;
+// when there isn't, small groups share a row. Row labels are worked out from what's actually in each row.
+(function(){const SC=globalThis.SC;
+const CATL={weapon:'Weapons',armor:'Armour',bag:'Bags',potion:'Potions',gem:'Gems',rare:'Rare elements',material:'Materials',ore:'Ore',ingot:'Ingots',pattern:'Patterns',relic:'Relics',flora:'Flora',fauna:'Fauna',mineral:'Minerals',misc:'Supplies'};
+const ORD=['weapon','armor','bag','potion','gem','rare','material','ore','ingot','pattern','relic','flora','fauna','mineral','misc'];
+const VAL=[[10,'Under 10 silver'],[50,'10–49 silver'],[200,'50–199 silver'],[1000,'200–999 silver'],[Infinity,'1,000+ silver']];
+SC.SORTMODES={type:'Type',rarity:'Rarity',value:'Value',realm:'Biome',name:'Name'};
+// → [group order, group label]
+SC.sortGroup=function(it,mode){const B=SC.ITEMS[it.b]||{};const s=SC.stats(it);
+ if(mode==='rarity'){const r=it.r|0;return [r,SC.RARITY[r]]}
+ if(mode==='value'){const v=s.val*(it.k||1);const i=VAL.findIndex(b=>v<b[0]);return [i,VAL[i][1]]}
+ if(mode==='realm'){const bi=B.bi;return bi===undefined?[999,'No biome of origin']:[bi,SC.BIOMES[bi].name]}
+ if(mode==='name'){const c=(s.name||'?')[0].toUpperCase();return [c.charCodeAt(0),c]}
+ const o=ORD.indexOf(B.cat);return [o<0?99:o,CATL[B.cat]||'Other']};
+// lay sorted items into n slots of `cols` per row
+SC.sortLayout=function(items,mode,n,cols){const rows=Math.ceil(n/cols);
+ const withG=items.map(it=>({it,g:SC.sortGroup(it,mode),s:SC.stats(it).name})).sort((a,b)=>a.g[0]-b.g[0]||(SC.ITEMS[a.it.b].cat<SC.ITEMS[b.it.b].cat?-1:SC.ITEMS[a.it.b].cat>SC.ITEMS[b.it.b].cat?1:0)||(a.s<b.s?-1:a.s>b.s?1:0));
+ const out=new Array(n).fill(null);let pos=0,left=withG.length,prev=null;
+ for(const x of withG){if(prev!==null&&x.g[0]!==prev&&pos%cols){const start=Math.ceil(pos/cols)*cols;if(Math.ceil((start+left)/cols)<=rows)pos=start}
+  if(pos>=n)break;out[pos++]=x.it;left--;prev=x.g[0]}
+ return out};
+// what a row holds, as a label
+SC.rowLabel=function(row,mode){const seen=[];for(const it of row){if(!it)continue;const l=SC.sortGroup(it,mode)[1];if(!seen.includes(l))seen.push(l)}return seen};
 })();

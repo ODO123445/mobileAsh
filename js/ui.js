@@ -39,7 +39,8 @@ UI.initHud=function(){['hudVitals','hudParty','hudMini','hudChat','hudHot','hudP
  const hot=$('hudHot');hot.innerHTML='';
  const slots=[['act','Space','⚔','Act'],['dig','1','⛏','Dig'],['blink','2','✧','Blink'],['bamf','3','✺','Bamf'],['potion','Q','⚗','Quaff'],['q0','4','',''],['q1','5','',''],['q2','6','',''],['q3','7','',''],['q4','8','',''],['tame','R','🐾','Feed'],['tent','G','⛺','Tent'],['book','B','📖','Spells']];
  for(const s of slots){const b=h('div','hs'+(s[0][0]==='q'&&s[0].length===2?' quick':''));b.dataset.a=s[0];b.innerHTML=`<span class="k">${s[1]}</span><span class="g">${s[2]}</span><span class="c"></span><span class="nm">${s[3]}</span><i class="cdv"></i>`;b.addEventListener('click',()=>game().action(s[0]));hot.appendChild(b)}
- const menu=$('hudMenu');menu.innerHTML='';[['Bag','inv','I'],['Crafting','craft','K'],['Compendium','comp','J'],['Skills','skills','C'],['Spells','book','B'],['Tent','tent','G'],['Pets','pets','P'],['Look','look','L'],['Map','map','M'],['Pastimes','games','U'],['⚙','settings','Esc']].forEach(m=>{const b=h('button','btn',m[0]);b.title=m[0]+' ('+m[2]+')';b.onclick=()=>UI.toggle(m[1]);menu.appendChild(b)});
+ const menu=$('hudMenu');menu.innerHTML='';[['Bag','inv','I','🎒'],['Crafting','craft','K','⚒'],['Compendium','comp','J','❦'],['Skills','skills','C','✦'],['Spells','book','B','✶'],['Tent','tent','G','⛺'],['Companions','pets','P','🐾'],['Appearance','look','L','☺'],['Map','map','M','🗺'],['Pastimes','games','U','♟'],['Settings','settings','Esc','⚙']].forEach(m=>{const b=h('button','btn mico',m[3]);b.title=m[0]+' ('+m[2]+')';b.setAttribute('aria-label',m[0]);b.onclick=()=>UI.toggle(m[1]);menu.appendChild(b)});
+ try{if(!localStorage.getItem('mash.menu091')){const o=JSON.parse(localStorage.getItem('mash.ui')||'null');if(o&&o.els&&o.els.hudMenu){delete o.els.hudMenu;localStorage.setItem('mash.ui',JSON.stringify(o))}localStorage.setItem('mash.menu091','1')}}catch(e){}
  $('chatForm').addEventListener('submit',e=>{e.preventDefault();const v=$('chatIn').value.trim();if(v)game().say(v);$('chatIn').value='';$('chatIn').blur()});
  $('chatIn').addEventListener('focus',()=>UI.poke('chat'));
 };
@@ -72,11 +73,13 @@ UI.setBiome=function(b,lvl){const m=G().me,ring=m?SC.ringAt(m.x,m.y):1,tw=SC.TIE
 let lastPrompt='';UI.prompt=function(html){if(html===lastPrompt)return;lastPrompt=html;$('hudPrompt').innerHTML=html;$('hudPrompt').classList.toggle('isempty',!html);if(html)UI.poke('prompt')};
 
 // minimap
-UI.drawMini=function(){const g=G();if(!g.world)return;const cv=$('mini'),c=cv.getContext('2d');const R=30,S=3,px=g.me.x,py=g.me.y;
- if(!UI._mimg)UI._mimg=c.createImageData(R*2,R*2);const img=UI._mimg,d=img.data;
+UI.MINIZ=[[90,1],[60,1.5],[45,2],[30,3],[18,5],[12,7.5]];UI.miniZ=3;try{const v=localStorage.getItem('mash.miniZ');const z=+v;if(v!==null&&v!==''&&z>=0&&z<UI.MINIZ.length)UI.miniZ=z}catch(e){}
+UI.zoomMini=function(d){UI.miniZ=SC.clamp(UI.miniZ+d,0,UI.MINIZ.length-1);try{localStorage.setItem('mash.miniZ',UI.miniZ)}catch(e){}UI._mimg=null;UI._mcv=null;UI.drawMini();UI.poke('mini')};
+UI.drawMini=function(){const g=G();if(!g.world)return;const cv=$('mini'),c=cv.getContext('2d');const [R,S]=UI.MINIZ[UI.miniZ],px=g.me.x,py=g.me.y;
+ if(!UI._mimg||UI._mimg.width!==R*2)UI._mimg=c.createImageData(R*2,R*2);const img=UI._mimg,d=img.data;
  for(let j=0;j<R*2;j++)for(let i=0;i<R*2;i++){const x=px-R+i,y=py-R+j,o=(j*R*2+i)*4;if(!g.fog.isExp(x,y)){d[o]=8;d[o+1]=6;d[o+2]=5;d[o+3]=255;continue}
   const col=SC.rgb(g.world.miniColor(x,y));d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=255}
- if(!UI._mcv){UI._mcv=document.createElement('canvas');UI._mcv.width=UI._mcv.height=R*2}UI._mcv.getContext('2d').putImageData(img,0,0);
+ if(!UI._mcv||UI._mcv.width!==R*2){UI._mcv=document.createElement('canvas');UI._mcv.width=UI._mcv.height=R*2}UI._mcv.getContext('2d').putImageData(img,0,0);
  c.imageSmoothingEnabled=false;c.clearRect(0,0,180,180);c.drawImage(UI._mcv,0,0,180,180);
  const dot=(x,y,col,r)=>{c.fillStyle='#000';c.fillRect(90+(x-px)*S-r-1,90+(y-py)*S-r-1,r*2+2,r*2+2);c.fillStyle=col;c.fillRect(90+(x-px)*S-r,90+(y-py)*S-r,r*2,r*2)};
  for(const p of g.peerList)if(!p.me)dot(p.x,p.y,SC.PCOL[p.col%8][0],2);
@@ -185,7 +188,7 @@ function endDrag(e){const D=UI.drag;if(!D)return;const t=targetAt(e.clientX,e.cl
 // ---------- inventory window ----------
 UI.sel=null;
 UI.select=function(src){UI.sel=src;if(UI.isOpen('inv'))WINS.inv.renderDetails();document.querySelectorAll('.slot.sel').forEach(x=>x.classList.remove('sel'))};
-function buildInv(){const W=makeWin('invWin','Inventory',{key:'inv',pos:{left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(1060px,98vw)'}});WINS.inv=W;
+function buildInv(){const W=makeWin('invWin','Inventory',{key:'inv',pos:{left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'auto'}});WINS.inv=W;
  W.render=function(){const g=G(),m=g.me;const b=W.body;b.innerHTML='';const wrap=h('div','invwrap');
   // equipment
   const left=h('div');left.appendChild(h('div','muted','<b style="color:var(--gold);font-weight:400;font-family:var(--tfont)">Equipped</b>'));
@@ -195,14 +198,14 @@ function buildInv(){const W=makeWin('invWin','Inventory',{key:'inv',pos:{left:'5
   wrap.appendChild(left);
   // grid
   const mid=h('div');const sb=h('div','bar2');sb.innerHTML='<span class="muted" style="align-self:center">Sort:</span>';
-  [['type','Type'],['rarity','Rarity'],['value','Value'],['realm','Biome'],['name','Name']].forEach(([k,l])=>{const bt=h('button','btn sm',l);bt.onclick=()=>game().sortInv(k);sb.appendChild(bt)});
+  [['type','Type'],['rarity','Rarity'],['value','Value'],['realm','Biome'],['name','Name']].forEach(([k,l])=>{const bt=h('button','btn sm'+(m.sortMode===k?' accept':''),l);bt.title='Sort into rows by '+l.toLowerCase()+(m.sortMode===k?' (labels on the left)':'');bt.onclick=()=>game().sortInv(k);sb.appendChild(bt)});
   const bm=h('button','btn sm','+10 materials');bm.title='Add 10 of each basic crafting material to your bag: '+SC.BASIC_MATS.map(id=>SC.ITEMS[id].name).join(', ');bm.onclick=()=>game().spawnBasics();sb.appendChild(bm);
   const tc=h('button','btn sm','→ Compendium');tc.title='Move every small collectable into your compendium';tc.onclick=()=>game().allToComp();sb.appendChild(tc);mid.appendChild(sb);
   const [bcols,brows]=SC.invDims(m,m.sk);const bagB=m.eq.bag?SC.ITEMS[m.eq.bag.b]:null;mid.appendChild(h('div','note bagnote',`${bagB?esc(bagB.name):'Pockets (no bag)'}: ${bcols} × ${brows} slots · ${m.inv.filter(Boolean).length} used`));
-  const gr=h('div','grid');gr.style.setProperty('--cols',bcols);m.inv.forEach((it,i)=>{const s=UI.slotEl(it,{c:'inv',i});if(UI.sel&&UI.sel.c==='inv'&&UI.sel.i===i)s.classList.add('sel');bindSlot(s);gr.appendChild(s)});mid.appendChild(gr);
+  const gr=h('div','grid'+(m.sortMode?' lbl':''));gr.style.setProperty('--cols',bcols);let prevL='';m.inv.forEach((it,i)=>{if(m.sortMode&&i%bcols===0){const L=SC.rowLabel(m.inv.slice(i,i+bcols),m.sortMode);const t=L.join(' · ');const lb=h('div','rowlbl'+(t&&t===prevL?' cont':''),t?esc(t):'');lb.title=t;gr.appendChild(lb);if(t)prevL=t}const s=UI.slotEl(it,{c:'inv',i});if(UI.sel&&UI.sel.c==='inv'&&UI.sel.i===i)s.classList.add('sel');bindSlot(s);gr.appendChild(s)});mid.appendChild(gr);
   if(m.over.length){const ov=h('div','note',`Overflow (${m.over.length}): your bag is full. `);const bt=h('button','btn sm','Retry');bt.onclick=()=>game().retryOverflow();ov.appendChild(bt);mid.appendChild(ov)}
   mid.appendChild(h('div','note','Drag one item onto another and hold for 2 seconds to craft. Hold a gem over gear to set it; hold a plant or animal specimen over gear (even worn gear) to dye it. Double-click or right-click to use. Shift-click to move.'));
-  wrap.appendChild(mid);const det=h('div','card details');W.det=det;wrap.appendChild(det);b.appendChild(wrap);W.renderDetails()};
+  wrap.appendChild(mid);const det=h('div','card details');try{const w=+localStorage.getItem('mash.detW');if(w>=260&&w<=900)det.style.width=w+'px'}catch(e){}if(window.ResizeObserver){const ro=new ResizeObserver(()=>{const w=Math.round(det.getBoundingClientRect().width);if(w>=260)try{localStorage.setItem('mash.detW',w)}catch(e){}});ro.observe(det)}W.det=det;wrap.appendChild(det);b.appendChild(wrap);W.renderDetails()};
  W.renderDetails=function(){const d=W.det;if(!d)return;const it=UI.sel?game().itemAt(UI.sel):null;if(!it){d.innerHTML='<div class="muted">Select an item to see its details.</div>';return}
   const S=UI.statsHTML(it,true);d.innerHTML=`<img class="big" src="${SC.iconURL(it,72)}"><h3 style="color:${SC.RARCOL[it.r|0]}">${esc(S.name)}</h3><div class="sub">${S.cat}${it.k>1?' · ×'+it.k:''}${S.s.sub?'<br>'+esc(S.s.sub):''}</div>${S.rows}<div class="desc">${esc(S.desc)}</div>`;
   const acts=h('div','bar2');const B=SC.ITEMS[it.b];
@@ -364,7 +367,7 @@ const PANES={
   const allA=h('button','btn sm','Everything auto-hides');allA.onclick=()=>{for(const [k] of HUDKEYS)UI.S.hud[k]='auto';UI.saveSettings();UI.applyHud();WINS.settings.render()};pre.append(simple,modern,allA);p.appendChild(pre);
   for(const [k,t,d] of HUDKEYS){const r=h('div','card srow');const l=h('div');l.innerHTML=`<h4>${t}</h4><p>${d}</p>`;const seg=h('div','seg');
    [['show','Show'],['auto','Hide after 3s'],['hide','Hidden']].forEach(([v,lbl])=>{const bt=h('button',UI.S.hud[k]===v?'on':'',lbl);bt.onclick=()=>{UI.S.hud[k]=v;UI.saveSettings();UI.applyHud();WINS.settings.render()};seg.appendChild(bt)});r.append(l,seg);p.appendChild(r)}},
- keys(p){p.appendChild(h('div','info','Keyboard controls. On touch screens, use the two sticks: the left one moves you, the right one turns you and acts when you let go.'));const K=[['WASD / Arrows','Move'],['Space or E','Talk, attack, open, mine, pick up'],['1','Dig (Study 1)'],['2','Blink (Wizardry 2)'],['3','Bamf (Wizardry 2)'],['Q','Drink best healing potion'],['4–8','Quick slots (abilities and spells)'],['G','Tent'],['B','Spellbook'],['R','Feed the creature you face, to tame it'],['K','Crafting'],['C','Skills'],['P','Companions'],['L','Appearance'],['F5','Console'],['I','Inventory'],['J','Compendium'],['M','Map'],['T','Chat'],['Mouse wheel, + / −','Zoom'],['Esc','Close window / settings']];
+ keys(p){p.appendChild(h('div','info','Keyboard controls. On touch screens, use the two sticks: the left one moves you, the right one turns you and acts when you let go.'));const K=[['WASD / Arrows','Move'],['Space or E','Talk, attack, open, mine, pick up'],['1','Dig (Study 1)'],['2','Blink (Wizardry 2)'],['3','Bamf (Wizardry 2)'],['Q','Drink best healing potion'],['4–8','Quick slots (abilities and spells)'],['G','Tent'],['B','Spellbook'],['R','Feed the creature you face, to tame it'],['K','Crafting'],['C','Skills'],['P','Companions'],['L','Appearance'],['F5','Console'],['I','Inventory'],['J','Compendium'],['M','Map'],['T','Chat'],['Mouse wheel, + / −','Zoom'],[', / .','Minimap zoom in / out'],['Esc','Close window / settings']];
   for(const [k,d] of K){const r=h('div','card srow');r.innerHTML=`<h4>${d}</h4><span class="help"><kbd>${k}</kbd></span>`;p.appendChild(r)}},
  graphics(p){p.appendChild(h('div','info','Zoom with the mouse wheel in game. This sets the default.'));
   const r=h('div','card srow');r.innerHTML='<div><h4>Default zoom</h4><p>1.0 is the standard view. Higher values are closer.</p></div>';const inp=h('input');inp.type='range';inp.min=.35;inp.max=2.5;inp.step=.05;inp.value=UI.S.zoom;const v=h('span','',(+UI.S.zoom).toFixed(2));

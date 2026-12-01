@@ -101,16 +101,16 @@ const roomName=code=>'sc-'+SC.hashStr(code).toString(36)+SC.hashStr('x'+code).to
 // ---------- character ----------
 function newChar(){const inv=new Array(48).fill(null);const kit=SC.starterKit(G.name);
  const me={x:0,y:1,d:0,rx:0,ry:1,mcd:0,hp:40,mhp:40,mp:12,mmp:12,gold:15,sk:[1,1,1,1,1,1,1],xp:[0,0,0,0,0,0,0],inv,eq:{},comp:{},over:[],buffs:[],lastHurt:0,hitT:0,lastAtk:0,swingT:0,
-  cid:rid()+rid(),tent:{size:3,hue:30,light:70},cust:SC.custBlank(),pets:[{def:SC.NISSE,lvl:1,n:'Nisse',pn:'Chips',cu:''}],pet:0,quick:['heal','mending','poultice','stoneskin',''],spells:[],hots:[],permSpeed:0,ward:0,bleedHits:0};
+  cid:rid()+rid(),tent:{size:3,hue:30,light:70},cust:SC.custBlank(),pets:[{def:SC.NISSE,lvl:1,n:'Nisse',pn:'Chip',cu:''}],pet:0,quick:['heal','mending','poultice','stoneskin',''],spells:[],hots:[],permSpeed:0,ward:0,bleedHits:0};
  me.eq.weapon=kit[0];me.eq.cloak=kit[1];me.eq.bag=kit[2];kit.slice(3).forEach((it,i)=>inv[i]=it);me.bagV=1;return me}
 function charSave(){const m=G.me;const P=SC.pack;const eq={};for(const k in m.eq)if(m.eq[k])eq[k]=P(m.eq[k]);const comp={};for(const k in m.comp)comp[k]=P(m.comp[k]);
- return {v:2,bagV:1,name:G.name,col:G.col,sk:m.sk,xp:m.xp,inv:m.inv.map(P),eq,comp,over:m.over.map(P),gold:m.gold,hp:Math.ceil(m.hp),mp:Math.floor(m.mp),cid:m.cid,tent:m.tent,quick:m.quick,spells:m.spells,ps:m.permSpeed,cu:SC.custPack(m.cust),pets:m.pets,pet:m.pet,job:m.job?{it:P(m.job.it),left:Math.max(0,m.job.at-Date.now()),dur:m.job.dur,xp:m.job.xp}:null}}
+ return {v:2,bagV:1,name:G.name,col:G.col,sk:m.sk,xp:m.xp,inv:m.inv.map(P),eq,comp,over:m.over.map(P),gold:m.gold,hp:Math.ceil(m.hp),mp:Math.floor(m.mp),cid:m.cid,tent:m.tent,quick:m.quick,spells:m.spells,ps:m.permSpeed,cu:SC.custPack(m.cust),pets:m.pets,pet:m.pet,sm:m.sortMode||'',job:m.job?{it:P(m.job.it),left:Math.max(0,m.job.at-Date.now()),dur:m.job.dur,xp:m.job.xp}:null}}
 function charLoad(s){const m=newChar();if(!s)return m;try{const U=SC.unpack;m.sk=(s.sk||m.sk).map(v=>v|0);m.xp=(s.xp||m.xp).map(v=>v|0);
  m.inv=new Array(Math.max(16,Math.min(90,(s.inv||[]).length))).fill(null);(s.inv||[]).slice(0,90).forEach((a,i)=>m.inv[i]=U(a));if(s.cid)m.cid=String(s.cid).slice(0,16);if(s.tent)m.tent={size:SC.clamp(s.tent.size|0,3,13)|1,hue:(s.tent.hue|0)%360,light:SC.clamp(s.tent.light|0,0,100)};
  if(Array.isArray(s.quick))m.quick=s.quick.slice(0,5).map(String);while(m.quick.length<5)m.quick.push('');if(Array.isArray(s.spells))m.spells=s.spells.slice(0,8).filter(x=>x&&Array.isArray(x.a)).map(x=>{const o={n:String(x.n||'Spell').slice(0,20),a:x.a.filter(a=>SC.ASI[a]).slice(0,3),el:Array.isArray(x.el)?x.el.slice(0,3).map(v=>v|0):[-1,-1,-1]};if(x.cmd)o.cmd=String(x.cmd).slice(0,240);return o});m.permSpeed=SC.clamp(+s.ps||0,0,.3);if(s.cu)m.cust=SC.custUnpack(s.cu);if(Array.isArray(s.pets))m.pets=s.pets.slice(0,12).filter(p=>p&&typeof p==='object');m.pet=Math.min(m.pets.length-1,s.pet|0);if(!m.pets.length)m.pet=-1;m.eq={};for(const k in s.eq||{})m.eq[k]=U(s.eq[k]);m.comp={};for(const k in s.comp||{}){const it=U(s.comp[k]);if(it)m.comp[k]=it}
  m.over=(s.over||[]).map(U).filter(Boolean);
  // characters from before bags existed get the satchel that matches their old 48 slots
- if(!s.bagV&&!m.eq.bag){m.eq.bag=SC.mkItem(m.inv.length>48?'bag.3':'bag.2',{q:40})}m.bagV=1;if(s.job&&s.job.it){const it=U(s.job.it);if(it)m.job={it,at:Date.now()+SC.clamp(+s.job.left||0,0,20000),dur:SC.clamp(+s.job.dur||1000,1000,20000),xp:SC.clamp(s.job.xp|0,0,60)}}{const N=SC.normSkills(m.sk,m.xp);m.sk=N[0];m.xp=N[1]}if(!m.pets.some(p=>p.def===SC.NISSE)&&m.pets.length<12){m.pets.push({def:SC.NISSE,lvl:1,n:'Nisse',pn:'Chips',cu:''});UI.log('A Nisse called Chips has found you. Pick it in Companions (P) and it will gather for you.','good')}m.gold=s.gold|0;m.hp=s.hp||40;m.mp=s.mp||10;if(s.name)G.name=clean(s.name);if(s.col!==undefined)G.col=(s.col|0)%8}catch(e){console.warn('char load',e)}return m}
+ if(!s.bagV&&!m.eq.bag){m.eq.bag=SC.mkItem(m.inv.length>48?'bag.3':'bag.2',{q:40})}m.bagV=1;if(s.sm&&SC.SORTMODES[s.sm])m.sortMode=s.sm;if(s.job&&s.job.it){const it=U(s.job.it);if(it)m.job={it,at:Date.now()+SC.clamp(+s.job.left||0,0,20000),dur:SC.clamp(+s.job.dur||1000,1000,20000),xp:SC.clamp(s.job.xp|0,0,60)}}{const N=SC.normSkills(m.sk,m.xp);m.sk=N[0];m.xp=N[1]}for(const p of m.pets)if(p.def===SC.NISSE&&p.pn==='Chips')p.pn='Chip';if(!m.pets.some(p=>p.def===SC.NISSE)&&m.pets.length<12){m.pets.push({def:SC.NISSE,lvl:1,n:'Nisse',pn:'Chip',cu:''});UI.log('A Nisse called Chip has found you. Pick it in Companions (P) and it will gather for you.','good')}m.gold=s.gold|0;m.hp=s.hp||40;m.mp=s.mp||10;if(s.name)G.name=clean(s.name);if(s.col!==undefined)G.col=(s.col|0)%8}catch(e){console.warn('char load',e)}return m}
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 function worldKey(){return 'mash.world.'+G.world.seedStr}
 game.saveNow=function(){if(!G.inGame)return;LS.set('mash.char',charSave());const ws=LS.get(worldKey())||{};ws.fog=G.fog.save();ws.pos=[G.me.x,G.me.y];if(G.isHost){ws.host=G.host.save();LS.set('mash.last',G.world.seedStr)}LS.set(worldKey(),ws)};
@@ -193,7 +193,7 @@ game.craft=function(s,d,combo){const m=G.me;if(combo&&combo.open){if(UI.openCraf
  if(!m.inv[d.i])m.inv[d.i]=res;else addItem(res);addXP(combo.skill,combo.xp);
  SC.sfx(combo.kind==='brew'||combo.kind==='distill'?'brew':combo.kind==='dye'?'bottle':'craft');UI.log((combo.kind==='dye'?'Dyed ':'Crafted ')+SC.stats(res).name+(res.r?' ['+SC.RARITY[res.r]+']':'')+'!','loot');UI.select({c:'inv',i:m.inv.indexOf(res)>=0?m.inv.indexOf(res):d.i});done()};
 game.spawnBasics=function(){for(const id of SC.BASIC_MATS)addItem(SC.mkItem(id,{k:10,q:50}),true);SC.sfx('loot');UI.log('+10 each of '+SC.BASIC_MATS.map(id=>SC.ITEMS[id].name).join(', ')+'.','loot');done()};
-game.sortInv=function(mode){const m=G.me;const s=SC.sortItems(m.inv.filter(Boolean),mode);const n=m.inv.length;m.inv=s.concat(new Array(Math.max(0,n-s.length)).fill(null)).slice(0,n);UI.sel=null;done()};
+game.sortInv=function(mode){const m=G.me;const s=SC.sortItems(m.inv.filter(Boolean),mode);const n=m.inv.length;const cols=SC.invDims(m,m.sk)[0];m.inv=SC.sortLayout(s,mode,n,cols);m.sortMode=mode;UI.sel=null;done()};
 game.allToComp=function(){const m=G.me;let n=0;m.inv.forEach((it,i)=>{if(it&&SC.SMALLCATS.includes(SC.ITEMS[it.b].cat)){m.inv[i]=null;toCompItem(it);n++}});UI.log(n?`Filed ${n} stack${n>1?'s':''} into the compendium.`:'Nothing to file.');done()};
 game.split=function(s){const m=G.me,it=m.inv[s.i];if(!it||it.k<2)return;const j=m.inv.indexOf(null);if(j<0)return UI.log('No room to split.','bad');const half=Math.floor(it.k/2);it.k-=half;const n=SC.clone(it);n.k=half;m.inv[j]=n;done()};
 game.discard=function(s){const m=G.me,it=m.inv[s.i];if(!it)return;m.inv[s.i]=null;UI.sel=null;UI.log('Discarded '+SC.dispName(it,m.sk)+'.');done()};
@@ -219,8 +219,8 @@ function sendPresence(force){if(!G.roomH)return;const t=now();if(!force&&(!G.dir
 
 // ---------- incoming world state ----------
 function grant(p){const m=G.me;
- if(p.it)for(const a of p.it){const it=SC.unpack(a);if(!it)continue;const nm=SC.dispName(it,m.sk);addItem(it);SC.sfx((it.r|0)>=3?'rare':'loot',{gap:120});UI.log('+ '+(it.k>1?it.k+'× ':'')+nm+(it.r?' ['+SC.RARITY[it.r]+']':''),'loot')}
- if(p.gold){m.gold=Math.max(0,m.gold+p.gold);if(p.gold>0)SC.sfx('coins',{vol:.7});UI.log((p.gold>0?'+':'')+p.gold+' gold',p.gold>0?'loot':'bad')}
+ if(p.it)for(const a of p.it){const it=SC.unpack(a);if(!it)continue;const nm=SC.dispName(it,m.sk);addItem(it);SC.sfx((it.r|0)>=3?'rare':'loot',{gap:120,vol:p.nis?.75:1});UI.log('+ '+(it.k>1?it.k+'× ':'')+nm+(it.r?' ['+SC.RARITY[it.r]+']':''),'loot')}
+ if(p.gold){m.gold=Math.max(0,m.gold+p.gold);if(p.gold>0)SC.sfx('coins',{vol:.7});UI.log((p.gold>0?'+':'')+p.gold+' silver',p.gold>0?'loot':'bad')}
  if(p.xp)for(const [k,n] of p.xp)addXP(k,n);
  if(p.hp){if(p.hp<0)hurt(-p.hp);else{m.hp=Math.min(m.mhp,m.hp+p.hp);float(m.x,m.y,'+'+p.hp,'#70f090')}}
  if(p.mp)m.mp=SC.clamp(m.mp+p.mp,0,m.mmp);
@@ -526,7 +526,7 @@ addEventListener('keydown',e=>{if(e.key==='F5'){e.preventDefault();if(SC.Console
  else if(k>='4'&&k<='8')game.action('q'+(+k-4));else if(k==='r')game.action('tame');else if(k==='l')UI.toggle('look');else if(k==='p')UI.toggle('pets');else if(k==='g')UI.toggle('tent');else if(k==='b')UI.toggle('book');else if(k==='u')UI.toggle('games');
  else if(k==='1')game.action('dig');else if(k==='2')game.action('blink');else if(k==='3')game.action('bamf');else if(k==='q')game.action('potion');
  else if(k==='i')UI.toggle('inv');else if(k==='j')UI.toggle('comp');else if(k==='c')UI.toggle('skills');else if(k==='k')UI.toggle('craft');else if(k==='m')UI.toggle('map');
- else if(k==='t'){e.preventDefault();UI.poke('chat');$('chatIn').focus()}else if(k==='+'||k==='='){G.zoomMul=SC.clamp(G.zoomMul*1.15,.35,2.5)}else if(k==='-'){G.zoomMul=SC.clamp(G.zoomMul/1.15,.35,2.5)}});
+ else if(k==='t'){e.preventDefault();UI.poke('chat');$('chatIn').focus()}else if(k===','){UI.zoomMini(1)}else if(k==='.'){UI.zoomMini(-1)}else if(k==='+'||k==='='){G.zoomMul=SC.clamp(G.zoomMul*1.15,.35,2.5)}else if(k==='-'){G.zoomMul=SC.clamp(G.zoomMul/1.15,.35,2.5)}});
 addEventListener('keyup',e=>{if(e.key in KD){const i=held.indexOf(KD[e.key]);if(i>=0)held.splice(i,1)}});
 addEventListener('blur',()=>{held.length=0;tdir=-1});
 let pan=null;

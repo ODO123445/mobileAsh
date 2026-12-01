@@ -196,12 +196,12 @@ class Host{
  chopYield(x,y,R){const tr=SC.tierAt(x,y,R),q=()=>Math.floor(R()*100);const out=[SC.mkItem('mat.wood',{q:q(),tr})];if(R()<.5)out.push(SC.mkItem('mat.bark',{q:q(),tr}));if(R()<.1)out.push(SC.mkItem('mat.twig',{q:q(),tr,k:1+(R()<.5?1:0)}));
   let br=false;for(let j=-2;j<=2&&!br;j++)for(let i=-2;i<=2;i++)if(this.w.tile(x+i,y+j)===SC.TK.PATH){br=true;break}if(br&&R()<.3)out.push(SC.mkItem('mat.heartsap',{q:q(),tr}));return out}
  // ---------- Nisse: seek a gatherable, spend 5 s collecting, bring it back ----------
- // state: idle → seek (walk to a plant, ore vein or tree near you) → work (5 s) → back (carry it to you) → idle
+ // state: idle → seek (walk to a tree or a plant near you) → work (30 s) → back (carry it to you) → idle
  nisseStep(m,o){const W=this.w,now=this.time;m.ns=m.ns||{st:'idle',skip:new Map()};const N=m.ns;
   const dO=Math.max(Math.abs(o.x-m.x),Math.abs(o.y-m.y));
   if(dO>20||o.inTent){if(!o.inTent){for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]])if(!W.solid(o.x+dx,o.y+dy)&&!this.monAt(o.x+dx,o.y+dy)){m.x=o.x+dx;m.y=o.y+dy;break}}if(N.st!=='back'){N.st='idle';N.tgt=null}return}
   const claimed=k=>{for(const e of this.mons.values())if(e!==m&&e.ns&&e.ns.tgt&&e.ns.tgt.key===k)return true;return false};
-  const valid=t=>{if(t.k==='tree')return W.tile(t.x,t.y)===SC.TK.TREE;const po=W.poi(t.x,t.y);return !!(po&&po.k===t.k)};
+  const valid=t=>{if(t.k==='tree')return W.tile(t.x,t.y)===SC.TK.TREE;if(t.k==='ore')return false;const po=W.poi(t.x,t.y);return !!(po&&po.k===t.k)};
   if(N.st==='idle'){if(dO>2)return this.petWalk(m,o.x,o.y,o);if(!N.next||now>=N.next){N.next=now+1500;const t=this.nisseFind(m,o,claimed);if(t){N.tgt=t;N.st='seek';N.since=now;this.fx(m.x,m.y,'!',2)}}return}
   if(N.st==='seek'){const t=N.tgt;if(!t||!valid(t)){N.st='idle';N.tgt=null;return}
    if(Math.max(Math.abs(t.x-m.x),Math.abs(t.y-m.y))<=1){N.st='work';N.until=now+SC.NISSE_GATHER;this.fx(m.x,m.y,'…',2);return}
@@ -210,18 +210,17 @@ class Host{
   if(N.st==='work'){const t=N.tgt;if(!t||!valid(t)){N.st='idle';N.tgt=null;return}if(now<N.until)return;
    N.load=this.nisseHarvest(t,m);N.st='back';N.tgt=null;return}
   if(N.st==='back'){if(dO<=1){if(N.load&&N.load.length){const names=N.load.map(it=>SC.stats(it).name+(it.k>1?' ×'+it.k:'')).join(', ');
-     this.send(o.id,{it:N.load.map(SC.pack),xp:[['botanist',1]],msg:`${m.pname||'Your Nisse'} brings you ${names}.`});this.fx(m.x,m.y,'♦',3)}N.load=null;N.st='idle';N.next=now+800;return}
+     this.send(o.id,{nis:1,it:N.load.map(SC.pack),xp:[['botanist',1]],msg:`${m.pname||'Your Nisse'} brings you ${names}.`});this.fx(m.x,m.y,'♦',3)}N.load=null;N.st='idle';N.next=now+800;return}
    return this.petWalk(m,o.x,o.y,o)}}
  nisseFind(m,o,claimed){const W=this.w,N=m.ns,r=SC.NISSE_RANGE,now=this.time;let best=null,bd=1e9;
   const ok=k=>!(N.skip.get(k)>now)&&!claimed(k);
-  for(const po of W.nearbyPois(o.x,o.y,r)){if((po.k!=='col'&&po.k!=='ore')||!ok(po.key))continue;const d=Math.abs(po.x-m.x)+Math.abs(po.y-m.y);if(d<bd){bd=d;best={k:po.k,x:po.x,y:po.y,key:po.key}}}
+  for(const po of W.nearbyPois(o.x,o.y,r)){if(po.k!=='col'||SC.ITEMS[po.id].cat!=='flora'||!ok(po.key))continue;const d=Math.abs(po.x-m.x)+Math.abs(po.y-m.y);if(d<bd){bd=d;best={k:po.k,x:po.x,y:po.y,key:po.key}}}
   if(!best||bd>6)for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){const x=o.x+i,y=o.y+j;if(W.tile(x,y)!==SC.TK.TREE)continue;const k=x+','+y;if(!ok(k))continue;const d=Math.abs(x-m.x)+Math.abs(y-m.y)+3;if(d<bd){bd=d;best={k:'tree',x,y,key:k}}}
   return best}
  nisseHarvest(t,m){const W=this.w,R=this.R,q=()=>Math.floor(R()*100);
   if(t.k==='tree')return this.chopYield(t.x,t.y,R);
   const po=W.poi(t.x,t.y);if(!po)return [];
   if(po.k==='col'){W.setDelta(po.key,'t');const B=SC.ITEMS[po.id];const it=SC.mkItem(po.id,{r:Math.min(6,Math.max(B.rar|0,SC.rollRarity(R,SC.dist(t.x,t.y),0))),q:q(),tr:SC.tierAt(t.x,t.y,R)});const out=[it];if(B.cat==='flora'&&R()<.4)out.push(SC.mkItem('mat.fibre',{q:q(),tr:it.tr}));return out}
-  if(po.k==='ore'){W.setDelta(po.key,'m');return [SC.mkItem('ore.'+po.tier,{k:1+Math.floor(R()*2),q:q()})]}
   return []}
  petWalk(m,gx,gy,o){if(m.cd>0)return;m.cd=m.spd;const ax=gx-m.x,ay=gy-m.y;if(!ax&&!ay)return;
   const sx=Math.sign(ax),sy=Math.sign(ay);const opts=Math.abs(ax)>Math.abs(ay)?[[sx,0],[0,sy],[0,sy||1],[0,-(sy||1)]]:[[0,sy],[sx,0],[sx||1,0],[-(sx||1),0]];

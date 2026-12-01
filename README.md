@@ -6,6 +6,14 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.9.1
+
+- **Inventory:** the details panel is half as wide again, and you can resize it from its bottom-right corner (it remembers the width). Sorting now lays your bag out in rows: each row is a group (least rare at the top for Rarity; the biome of origin for Biome; type, value band or first letter for the others), labelled on the left. A big group runs over several rows (the labels after the first are dimmed); when there isn't room for every group to have its own row, small groups share one.
+- **Menu bar:** one row of icons along the bottom centre, under the hotbar (hover for the name and key).
+- **Minimap zoom:** comma zooms in, full stop zooms out.
+- **Chip** (the starting Nisse, formerly Chips) now spends 30 seconds on each gather, and only gathers from trees and plants. Its deliveries play the pickup sound 25% quieter.
+- **Branches** show raised roots and veins in their tiles, joining from tile to tile, with the odd green glint of the tree's magic.
+
 ## New in 0.9
 
 mAsh now carries Ash's rules for the things it's used to test: items and crafting, colour, narrative and encounters.
@@ -13,12 +21,12 @@ mAsh now carries Ash's rules for the things it's used to test: items and craftin
 - **Crafting without recipes** (K): pick a form, put any suitable material in each part, choose how to work it, and the item's stats come from its materials and processes. Items get a Level from 1 to 800. Enchant with Heartsap and imbue with your Haming.
 - **Golden rings**: Ash's 26 rings, scaled to mAsh's map, set biome bands and the tier of everything you gather (Ash's 22-step scale, Common up to Supreme).
 - **Branches**: the eight spokes from the Trunk are Branches; you travel twice as fast on them.
-- **Taming by feeding** (R), and **Nisse** that gather for you. Every character starts with one, called Chips.
+- **Taming by feeding** (R), and **Nisse** that gather for you. Every character starts with one, called Chip.
 - **Ash's seven skills** (crafting, wizardry, alchemist, study, hunter, botanist, inspect), levels 1 to 5.
 - **Spirit**, the tenth element. **Silver** replaces gold. Metals are named by tier (Common Iron … Supreme Iron).
 - **Touch sticks** for phones and tablets.
 
-Saves from 0.8 load: skills are converted to the 1–5 scale, Geologist becomes Study, Inspect starts at level 1, and Chips joins you.
+Saves from 0.8 load: skills are converted to the 1–5 scale, Geologist becomes Study, Inspect starts at level 1, and Chip joins you.
 
 ## Play
 
@@ -52,6 +60,7 @@ The world only exists while the host has it open, so keep the host's tab open (a
 | U | Pastimes: Tablut and Raakomage |
 | T | Chat |
 | Mouse wheel, + / − | Zoom (default 0.5) |
+| , / . | Minimap zoom in / out |
 | Esc | Close windows / Settings |
 
 ## Features at a glance
@@ -95,7 +104,7 @@ This is the first browser version of Ash's crafting rules; what testers find her
 ## Taming and Nisse
 
 - **Taming:** stand close to a creature, face it and press **R** to feed it from your bag. Plant-eaters take plants or bread, meat-eaters take meat or animal specimens, and some take anything. Each feed calms it (it won't attack you while calm, and holds still to eat). Bigger and higher-tier creatures need more feeds; Hunter helps a little. Hurting it starts over. Bosses, Mares, Lost Shadows and Vættir can't be tamed.
-- **Nisse:** small spirits that gather instead of fighting. Summon one in Companions (P) and it looks for plants, ore veins and trees near you, spends 5 seconds collecting, and brings you what that place gives, at that ring's tier. Every character has one called Chips.
+- **Nisse:** small spirits that gather instead of fighting. Summon one in Companions (P) and it looks for trees and plants near you, spends 30 seconds collecting from a tree or plant, and brings you what that place gives, at that ring's tier. Every character has one called Chip.
 
 ## Skills
 

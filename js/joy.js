@@ -32,10 +32,8 @@ function build(){const old=document.getElementById('touch');if(old)old.remove();
  const ring=document.createElement('div');ring.className='jbtns';
  [['1','dig','Dig'],['2','blink','Blink'],['3','bamf','Bamf'],['Q','potion','Quaff your best healing potion'],['R','tame','Feed the creature you face, to tame it']].forEach(([l,k,t])=>ring.appendChild(btn(l==='R'?'🐾':l,k,t,()=>game().action(k))));
  R.z.appendChild(ring);
- const menu=document.getElementById('hudMenu');if(menu&&!menu.querySelector('.jmenu')){const b=document.createElement('button');b.className='btn jmenu';b.textContent='☰';b.title='Menu';b.onclick=()=>document.body.classList.toggle('jmenuopen');menu.prepend(b);
-  menu.addEventListener('click',e=>{if(e.target.classList.contains('btn')&&!e.target.classList.contains('jmenu'))document.body.classList.remove('jmenuopen')})}
  apply()}
-function apply(){if(!root)return;const show=coarse()||S.force;document.body.classList.toggle('jcompact',show&&innerWidth<900);root.style.setProperty('--js',S.size+'px');root.style.setProperty('--jop',S.op);root.classList.toggle('swap',!!S.swap);root.classList.toggle('show',coarse()||S.force)}
+function apply(){if(!root)return;const show=coarse()||S.force;root.style.setProperty('--js',S.size+'px');root.style.setProperty('--jop',S.op);root.classList.toggle('swap',!!S.swap);root.classList.toggle('show',coarse()||S.force)}
 // settings: a card under Settings → Controls
 const PANES=UI._PANES;
 function settingsCard(p){const h=UI._h;const c=h('div','card');c.innerHTML='<h4 class="sech" style="margin:0 0 6px">Touch sticks</h4>';

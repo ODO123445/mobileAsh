@@ -73,7 +73,20 @@ function paintTile(g,bi,kind,v,layer){const B=SC.BIOMES[bi],P=B.pal;const r=i=>S
  switch(kind){
  case TK.G:ground(0);break;case TK.G2:ground(1);break;
  case TK.DET:ground(0);for(let i=0;i<3;i++){const a=2+((r(i+20)*14)|0),b=2+((r(i+30)*14)|0),c=P.det[(r(i+60)*3)|0];nat(g,c,a,b+1,3,1);nat(g,c,a+1,b,1,3);nat(g,SC.shade(c,-50),a+1,b+1);nat(g,'#3f7a2c',a+1,b+3,1,2)}break;
- case TK.PATH:speck(P.path,[SC.shade(P.path,-16),SC.shade(P.path,12),SC.shade(P.path,-26)],22);for(let i=0;i<3;i++)nat(g,SC.shade(P.path,-38),(r(i+70)*18)|0,(r(i+73)*18)|0,2,1);break;
+ case TK.PATH:speck(P.path,[SC.shade(P.path,-16),SC.shade(P.path,12),SC.shade(P.path,-26)],22);for(let i=0;i<3;i++)nat(g,SC.shade(P.path,-38),(r(i+70)*18)|0,(r(i+73)*18)|0,2,1);
+  { // Branch: raised root veins in the bark (ports at 5 and 11 on every edge, so veins meet across tiles), a knot, and a rare green glint of the tree's magic
+   const PT=[[0,5],[0,11],[16,5],[16,11],[5,0],[11,0],[5,16],[11,16]];const dark=SC.mix(SC.shade(P.path,-52),'#3a2414',.55),hi=SC.mix(SC.shade(P.path,22),'#a07848',.4);
+   const vein=(a,b,w)=>{const A=PT[a],B=PT[b];const mx=(A[0]+B[0])/2+(r(a*7+b)-.5)*6,my=(A[1]+B[1])/2+(r(a*5+b+3)-.5)*6;
+    g.lineCap='round';g.strokeStyle='rgba(20,10,4,.35)';g.lineWidth=w+1.2;g.beginPath();g.moveTo(A[0]+.6,A[1]+.8);g.quadraticCurveTo(mx+.6,my+.8,B[0]+.6,B[1]+.8);g.stroke();   // shadow: the root stands proud
+    g.strokeStyle=dark;g.lineWidth=w;g.beginPath();g.moveTo(A[0],A[1]);g.quadraticCurveTo(mx,my,B[0],B[1]);g.stroke();
+    g.strokeStyle=hi;g.lineWidth=Math.max(.5,w*.35);g.beginPath();g.moveTo(A[0]-.5,A[1]-.6);g.quadraticCurveTo(mx-.5,my-.7,B[0]-.5,B[1]-.6);g.stroke();
+    // rootlets: short curls off the middle of the vein
+    for(let q=0;q<2;q++)if(r(a*3+b+q*11)<.7){const t=.3+r(a+b*5+q)*.4,sx=(1-t)*(1-t)*A[0]+2*(1-t)*t*mx+t*t*B[0],sy=(1-t)*(1-t)*A[1]+2*(1-t)*t*my+t*t*B[1];
+     const ex=sx+(r(a*9+q)-.5)*9,ey=sy+(r(b*9+q)-.5)*9;g.strokeStyle=dark;g.lineWidth=w*.45;g.beginPath();g.moveTo(sx,sy);g.quadraticCurveTo((sx+ex)/2+(r(q+a)-.5)*3,(sy+ey)/2,ex,ey);g.stroke()}};
+   const n=2+(r(90)<.3?1:0);for(let k=0;k<n;k++){const a=(r(91+k)*8)|0;let b=(r(95+k)*8)|0;if(Math.floor(a/2)===Math.floor(b/2))b=(b+2)%8;vein(a,b,2.6-k*.6)}
+   if(r(99)<.35){const x=3+((r(100)*10)|0),y=3+((r(101)*10)|0);nat(g,dark,x*K,y*K,3,2);nat(g,hi,x*K+1,y*K,1,1)}
+   if(r(102)<.18){const x=2+((r(103)*12)|0),y=2+((r(104)*12)|0);nat(g,'#5ee08a',x*K,y*K,2,2);nat(g,'#c8ffd8',x*K,y*K,1,1)}}
+  break;
  case TK.FLOOR:speck('#9a8e7a',['#8a7e6a','#aa9e8a','#928672'],12);px('#6e6454',0,15,16,1);px('#6e6454',15,0,1,16);px('#6e6454',0,7,16,1);px('#6e6454',7,0,1,7);break;
  case TK.SHORE:speck(P.shore,[SC.shade(P.shore,-12),SC.shade(P.shore,14)],20);break;
  case TK.WATER:water(P.water,SC.shade(P.water,45));break;
