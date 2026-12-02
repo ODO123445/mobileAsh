@@ -13,5 +13,11 @@
  //  - TURN: fixed servers, e.g. [{urls:'turn:your.turn.server:3478',username:'user',credential:'pass'}]
  // Players can also add their own relay in the game: title screen → Network settings, or Settings → Multiplayer.
  SC.TURN_API='';
- SC.TURN=[];
+ SC.TURN=[
+  {urls:'stun:stun.relay.metered.ca:80'},
+  {urls:'turn:global.relay.metered.ca:80',username:'0681a4d9c60bddf2772d8190',credential:'6o/MJI4aQ2u4EAVj'},
+  {urls:'turn:global.relay.metered.ca:80?transport=tcp',username:'0681a4d9c60bddf2772d8190',credential:'6o/MJI4aQ2u4EAVj'},
+  {urls:'turn:global.relay.metered.ca:443',username:'0681a4d9c60bddf2772d8190',credential:'6o/MJI4aQ2u4EAVj'},
+  {urls:'turns:global.relay.metered.ca:443?transport=tcp',username:'0681a4d9c60bddf2772d8190',credential:'6o/MJI4aQ2u4EAVj'}
+ ];
 })();
