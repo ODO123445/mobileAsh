@@ -90,7 +90,7 @@ SC.dietOf=function(D){if(!D)return 'any';if(PLANT.test(D.n))return 'plant';if(D.
  if(D.s==='quad'||D.s==='serpent'||D.s==='bird'||D.s==='bat'||D.s==='lizard'||D.s==='lakeserp'||D.s==='bunyip')return 'meat';return 'any'};
 SC.foodOf=function(it){const B=SC.ITEMS[it&&it.b];if(!B)return null;if(B.food==='meat'||B.cat==='fauna')return 'meat';if(B.cat==='flora'||it.b==='misc.bread'||it.b==='mat.heartsap')return 'plant';return null};
 SC.eats=(diet,food)=>!!food&&(diet==='any'||diet===food);
-SC.untameable=(D,def)=>def>=1000||!D||/Mare|Vætt|Shadow/i.test(D.n);
+SC.untameable=(D,def)=>def>=1000||!D||!!D.dragon||/Mare|Vætt|Shadow/i.test(D.n);
 // how many feeds it takes: more for bigger and higher-tier creatures; Hunter helps a little
 SC.tameNeed=(m,D,hunterEff)=>Math.max(1,2+Math.max(0,SC.tierOf(m.lvl)-9)+((D.hp|0)>=20?2:(D.hp|0)>=12?1:0)-Math.floor(SC.skLv(hunterEff)/4));
 
@@ -163,3 +163,5 @@ SC.tentBlock=function(W,x,y,cid,monAt){const TK=SC.TK,B=SC.BIOMES[W.biome(x,y)];
  if(SC.MOUNTAINS.includes(B.name))return 'mountain';if(k===TK.WATER||k===TK.DEEP)return 'water';if(B.void)return 'the Void';if(B.mist)return 'Mist';
  const t=W.tents.size?W.tentAt(x,y):null;if(t&&t.cid!==cid)return 'another tent';const mo=monAt(x,y);if(mo&&!mo.owner)return 'a hostile creature';return null};
 })();
+// aggressive creatures keep this many tiles (metres) from NPCs and encounter creatures, so talking is safe (0.11.8; host.js)
+globalThis.SC.SAFE_R=10;

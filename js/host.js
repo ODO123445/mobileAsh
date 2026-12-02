@@ -5,7 +5,7 @@ const SC=globalThis.SC;
 const CH=SC.CH;
 class Host{
  constructor(world){this.w=world;this.time=0;this.players=new Map();this.mons=new Map();this.monId=1;this.spawned=new Map();this.killed=new Map();
-  this.chests=new Map();this.enc=new Map();this.encId=1;this.ev=[];this.evId=1;this.R=Math.random;this.tentF=new Map();this.rules={tameAll:true};this.dels=[];}
+  this.chests=new Map();this.enc=new Map();this.fled=new Map();this.encId=1;this.ev=[];this.evId=1;this.R=Math.random;this.tentF=new Map();this.rules={tameAll:true};this.dels=[];}
  // ---------- persistence (host's world state) ----------
  save(){const ch={};for(const [k,c] of this.chests)ch[k]={t:c.type,i:c.items?c.items.map(SC.pack):null,g:c.gold?1:0};
   const tf={};for(const [cid,m] of this.tentF)tf[cid]=[...m];return {deltas:[...this.w.deltas],chests:ch,time:this.time,tf}}
@@ -16,7 +16,7 @@ class Host{
  updatePlayer(id,pr){if(!pr)return;let p=this.players.get(id);
   if(!p){p={id,lastSeq:-1,seen:false};this.players.set(id,p)}
   p.name=String(pr.n||'Traveler').slice(0,16);p.x=pr.x|0;p.y=pr.y|0;p.sk=Array.isArray(pr.sk)?pr.sk.map(v=>SC.clamp(v|0,0,30)):[0,0,0,0,0,0];
-  p.atk=SC.clamp(pr.atk|0,0,90000);p.th=SC.clamp(pr.th|0,0,200);p.bl=pr.bl|0;p.inTent=!!pr.in;p.inTentKey=pr.in?String(pr.in):null;p.ix=pr.ix|0;p.iy=pr.iy|0;p.lvl=pr.lv|0;p.arm=SC.clamp(pr.arm|0,0,400);p.ga=SC.clamp(pr.ga|0,0,60)/100;p.gold=Math.max(0,pr.gold|0);p.hp=pr.hp|0;p.stealth=!!pr.st;p.free=pr.free|0;p.dead=(pr.hp|0)<=0;
+  p.atk=SC.clamp(pr.atk|0,0,90000);p.th=SC.clamp(pr.th|0,0,200);p.bl=pr.bl|0;p.inTent=!!pr.in;p.inTentKey=pr.in?String(pr.in):null;p.ix=pr.ix|0;p.iy=pr.iy|0;p.lvl=pr.lv|0;p.arm=SC.clamp(pr.arm|0,0,400);p.cn=Array.isArray(pr.cn)?pr.cn.filter(k=>SC.CONDITIONS&&SC.CONDITIONS[k]).slice(0,12):[];p.ga=SC.clamp(pr.ga|0,0,60)/100;p.gold=Math.max(0,pr.gold|0);p.hp=pr.hp|0;p.stealth=!!pr.st;p.free=pr.free|0;p.dead=(pr.hp|0)<=0;
   const q=Array.isArray(pr.q)?pr.q:[];
   if(!p.seen){p.seen=true;p.lastSeq=q.reduce((m,a)=>Math.max(m,Array.isArray(a)?+a[0]||0:0),-1)}
   for(const a of q){if(!Array.isArray(a))continue;const s=+a[0];if(s>p.lastSeq){p.lastSeq=s;try{this.req(p,a)}catch(e){console.warn('req',a,e)}}}}
@@ -125,7 +125,7 @@ class Host{
   }
  }
  // ---------- monsters ----------
- monAt(x,y){for(const m of this.mons.values())if(m.x===x&&m.y===y)return m;return null}
+ monAt(x,y,not){for(const m of this.mons.values()){if(m===not)continue;if(m.x===x&&m.y===y)return m;if(m.big&&SC.covers(m,x,y,m.x,m.y))return m}return null}
  // ---------- world-edit and dev commands (the host's own player, or anyone while the host allows it) ----------
  edit(k,v){if(v==='-')this.w.setDelta(k,'-');else this.w.setDelta(k,v);(this.recentDl=this.recentDl||[]).push([k,this.time]);if(this.recentDl.length>600)this.recentDl.splice(0,this.recentDl.length-600);if(v==='-'){(this.dels=this.dels||[]).push(k)}}
  dev(p,a){const isHost=SC.G&&p.id===SC.G.myId;if(!isHost&&!this.rules.devAll){this.msg(p.id,'The host has not allowed world-edit and dev commands for guests.');return}
@@ -133,7 +133,7 @@ class Host{
   switch(op){
   case 'tiles':{const list=Array.isArray(a[1])?a[1].slice(0,900):[];for(const c of list){if(!Array.isArray(c))continue;const x=c[0]|0,y=c[1]|0,v=String(c[2]);if(!/^(-|r|d|k\d{1,2})$/.test(v))continue;const k=x+','+y;const cur=this.w.deltas.get(k);if(cur&&!/^(r|d|k\d+)$/.test(cur))continue;this.edit(k,v)}return}
   case 'spawn':{const def=num(1),n=SC.clamp(num(2)||1,1,30),lvl=SC.clamp(num(3)||SC.levelAt(p.x,p.y),1,SC.MAXLVL);if(!SC.monDef(def))return;let made=0;
-   for(let r=1;r<8&&made<n;r++)for(let j=-r;j<=r&&made<n;j++)for(let i=-r;i<=r&&made<n;i++){const x=p.x+i,y=p.y+j;if(Math.max(Math.abs(i),Math.abs(j))!==r||this.w.solid(x,y)||this.monAt(x,y))continue;this.spawnMon(def,x,y,lvl,null,null);made++}
+   for(let r=1;r<8&&made<n;r++)for(let j=-r;j<=r&&made<n;j++)for(let i=-r;i<=r&&made<n;i++){const x=p.x+i,y=p.y+j;if(Math.max(Math.abs(i),Math.abs(j))!==r||this.w.solid(x,y)||this.monAt(x,y))continue;this.spawnMon(def,x,y,lvl,null,null).enc=1;made++}   // console spawns ignore safe ground, for testing
    this.msg(p.id,`Spawned ${made} × ${SC.monName(SC.monDef(def),lvl)} (level ${lvl}).`);return}
   case 'killall':{const r=SC.clamp(num(1)||20,1,80);let n=0;for(const m of nearM(p.x,p.y,r)){this.mons.delete(m.id);this.fx(m.x,m.y,'✝',1);n++}this.msg(p.id,`Removed ${n} creature${n===1?'':'s'}.`);return}
   case 'mon':{const m=this.mons.get(num(1));if(!m){this.msg(p.id,'That creature is gone.');return}const what=String(a[2]),D=m.custom||SC.monDef(m.def)||{};
@@ -148,17 +148,28 @@ class Host{
   case 'rule':{if(!isHost)return;if(a[1]==='devAll')this.rules.devAll=!!a[2];this.msg(p.id,`Guests ${this.rules.devAll?'may':'may not'} use world-edit and dev commands.`);return}
   }}
  kill(m,p){this.mons.delete(m.id);if(m.spawn)this.killed.set(m.spawn,this.time);const R=this.R;const lvl=m.lvl;
-  const gold=Math.floor(lvl*2+R()*lvl*3);const it=[];const bi=this.w.biome(m.x,m.y);
+  const gold=Math.floor((lvl*2+R()*lvl*3)*(m.big?4:1));const it=[];const bi=this.w.biome(m.x,m.y);
   if(R()<.4+(p.sk[2]>=4?p.sk[2]*.02:0))it.push(SC.mkItem(SC.speciesRoll(R,bi,'fauna'),{q:Math.floor(R()*100),r:SC.rollRarity(R,SC.dist(m.x,m.y),0)}));
   {const D=m.custom||SC.monDef(m.def)||{};const tr=SC.tierAt(m.x,m.y,R);if(['quad','bunyip','yeti','ape','pangolin','wolper','kappa'].includes(D.s)&&R()<.65){const hd=SC.mkItem('mat.hide',{q:Math.floor(R()*100),tr});hd.k=1+(R()<.35?1:0);it.push(hd)}
    if(['quad','bunyip','yeti','ape','pangolin','wolper','kappa','bird','serpent','lizard','lakeserp'].includes(D.s)){if(R()<.6)it.push(SC.mkItem('misc.meat',{k:1+(R()<.3?1:0)}));if(R()<.25)it.push(SC.mkItem('liq.blood',{q:Math.floor(R()*100),tr}))}}
   if(R()<.12||m.def>=1000)it.push(...SC.loot(R,m.x,m.y,bi,1,m.def>=1000?2:0));
+  if(m.big){const tr=SC.tierAt(m.x,m.y,R);it.push(...SC.loot(R,m.x,m.y,bi,2,2.5));it.push(SC.mkItem('liq.blood',{q:Math.floor(R()*100),tr}));const hd=SC.mkItem('mat.hide',{q:Math.floor(R()*100),tr,r:3});hd.k=3;it.push(hd)}
   if(m.def>=1000&&R()<.6)it.push(SC.mkItem('rare.'+(m.def-1000-9),{q:Math.floor(R()*100)}));
   if(R()<.03){const D=m.custom||SC.monDef(m.def);const sc=SC.mkItem('misc.scroll');sc.t=SC.signText(SC.writeLore(R,{kind:'bestiary',realm:SC.BIOMES[bi].name,by:SC.pname(R),creature:D.n,lvl:m.lvl}),'a dead traveller');it.push(sc)}
   this.send(p.id,{gold,it:it.map(SC.pack),xp:[['hunter',4+lvl*2]]});this.fx(m.x,m.y,`+${gold} silver`,3)}
  spawnMon(def,x,y,lvl,spawn,custom){const D=custom||SC.monDef(def);const mhp=Math.round(D.hp*(1+lvl*.32));
-  const m={id:this.monId++,def,x,y,hx:x,hy:y,hp:mhp,mhp,atk:Math.round(D.atk*(1+lvl*.24)),lvl,spd:D.spd,cd:this.R()*800,acd:0,spawn,custom,hit:0};this.mons.set(m.id,m);return m}
- blockedFor(m,x,y){if(this.w.solid(x,y))return true;if(SC.dist(x,y)<8)return true;if(this.monAt(x,y))return true;for(const p of this.players.values())if(p.x===x&&p.y===y)return true;return false}
+  const m={id:this.monId++,def,x,y,hx:x,hy:y,hp:mhp,mhp,atk:Math.round(D.atk*(1+lvl*.24)),lvl,spd:D.spd,cd:this.R()*800,acd:0,spawn,custom,hit:0};if(!custom&&(D.size|0)>1)m.big=1;this.mons.set(m.id,m);return m}
+ // ---- safe ground around people and creatures you can talk to (0.11.8): aggressive creatures keep 10 m (tiles) away ----
+ npcsIn(cx,cy){const k=cx+':'+cy;const c=this._npcC||(this._npcC=new Map());let l=c.get(k);if(!l){if(c.size>4000)c.clear();l=this.w.chunk(cx,cy).pois.filter(p=>p.k==='npc');c.set(k,l)}return l}
+ // distance² to the nearest NPC or encounter creature still standing within the safe radius, or Infinity
+ safeD2(x,y){const r=SC.SAFE_R;let best=Infinity;for(let cy=SC.cof(y-r);cy<=SC.cof(y+r);cy++)for(let cx=SC.cof(x-r);cx<=SC.cof(x+r);cx++)for(const p of this.npcsIn(cx,cy)){
+  const d2=(p.x-x)*(p.x-x)+(p.y-y)*(p.y-y);if(d2<r*r&&d2<best&&this.w.poi(p.x,p.y))best=d2}return best}
+ inSafe(x,y){return this.safeD2(x,y)<Infinity}
+ keepsAway(m){return !m.owner&&!m.enc&&!SC.isNisse(m.def)}
+ blockedFor(m,x,y){if(m.big){const D=SC.monDef(m.def)||{};const n=D.size||2;   // a dragon: 2×2, flying (the fly command's rules: rock, water and walls don't stop it)
+   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const tx=x+i,ty=y+j;if(!D.fly&&this.w.solid(tx,ty))return true;if(SC.dist(tx,ty)<8)return true;if(this.monAt(tx,ty,m))return true;for(const p of this.players.values())if(p.x===tx&&p.y===ty)return true}
+   if(this.keepsAway(m)){const d=this.safeD2(x,y);if(d<Infinity&&d<=this.safeD2(m.x,m.y))return true}return false}
+  if(this.w.solid(x,y))return true;if(this.keepsAway(m)){const d=this.safeD2(x,y);if(d<Infinity&&d<=this.safeD2(m.x,m.y))return true}if(SC.dist(x,y)<8)return true;if(this.monAt(x,y))return true;for(const p of this.players.values())if(p.x===x&&p.y===y)return true;return false}
  activeChunks(){const set=new Set();for(const p of this.players.values()){const cx=SC.cof(p.x),cy=SC.cof(p.y);for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)set.add((cx+i)+':'+(cy+j))}return set}
  step(dt){this.time+=dt;const now=this.time;
   // spawn / despawn
@@ -166,12 +177,14 @@ class Host{
    for(const k of act){const [cx,cy]=k.split(':').map(Number);const c=this.w.chunk(cx,cy);
     for(const s of c.spawns){if(this.spawned.has(s.key))continue;const kt=this.killed.get(s.key);if(kt!==undefined&&now-kt<90000)continue;
      if([...this.players.values()].some(p=>Math.max(Math.abs(p.x-s.x),Math.abs(p.y-s.y))<6))continue;
-     const m=this.spawnMon(s.mon,s.x,s.y,SC.levelAt(s.x,s.y),s.key);this.spawned.set(s.key,m.id)}}
+     if(!SC.isNisse(s.mon)&&this.inSafe(s.x,s.y))continue;
+     const dg=SC.dragonRoll?SC.dragonRoll(this.w.seed,s.key,s.x,s.y,this.w.biome(s.x,s.y)):-1;
+     const m=this.spawnMon(dg>=0?dg:s.mon,s.x,s.y,SC.levelAt(s.x,s.y)+(dg>=0?3:0),s.key);this.spawned.set(s.key,m.id)}}
    for(const m of [...this.mons.values()]){if(m.owner)continue;const k=SC.cof(m.hx)+':'+SC.cof(m.hy);if(!act.has(k)){this.mons.delete(m.id);if(m.spawn)this.spawned.delete(m.spawn)}}
    for(const [k,id] of this.spawned)if(!this.mons.has(id)){this.spawned.delete(k)}
    // hostile NPCs confront nearby players
    for(const p of this.players.values()){if(p.dead||[...this.enc.values()].some(e=>e.by===p.id&&!e.res))continue;
-    for(const po of this.w.nearbyPois(p.x,p.y,2))if(po.k==='npc'&&po.disp==='hostile'&&!this.w.deltas.get(po.key)&&![...this.enc.values()].some(e=>e.key===po.key)){this.startEnc(p,po);break}}
+    for(const po of this.w.nearbyPois(p.x,p.y,2))if(po.k==='npc'&&po.disp==='hostile'&&!this.w.deltas.get(po.key)&&![...this.enc.values()].some(e=>e.key===po.key)&&(this.fled||new Map()).get(po.key+'|'+p.id)!==this.encSlot()){this._confront=1;try{this.startEnc(p,po)}finally{this._confront=0}break}}
    // chest viewers walk away
    for(const [k,c] of this.chests){if(!c.viewers||!c.viewers.size)continue;if(k.startsWith('tent:')){const cid=k.slice(5,k.indexOf('@'));const t=this.tentOf(cid);for(const id of [...c.viewers]){const p=this.players.get(id);if(!p||!t||p.inTentKey!==t.key)c.viewers.delete(id)}continue}
     const [x,y]=k.split(',').map(Number);for(const id of [...c.viewers]){const p=this.players.get(id);if(!p||!this.near(p,x,y,3))c.viewers.delete(id)}}
@@ -181,15 +194,20 @@ class Host{
   for(const m of this.mons.values()){m.cd-=dt;m.acd-=dt;
    if(m.owner){this.petStep(m);continue}
    if(m.tame&&this.time-m.tame.t>45000)m.tame=null;
-   let tgt=null,bd=99;const passive=SC.isNisse(m.def);for(const p of this.players.values()){if(passive||p.dead||p.stealth||p.inTent||(p.bl&&m.lvl<=p.bl-5)||(m.calm&&m.calm[p.id]>this.time))continue;const d=Math.abs(p.x-m.x)+Math.abs(p.y-m.y);if(d<bd){bd=d;tgt=p}}
-   if(tgt&&bd===1){if(m.acd<=0){m.acd=1100;const dmg=Math.max(1,m.atk-Math.floor(tgt.arm/2)+Math.floor(this.R()*3)-1);this.send(tgt.id,{hp:-dmg,from:m.id});this.fx(tgt.x,tgt.y,String(dmg),1);if(tgt.th){m.hp-=tgt.th;this.fx(m.x,m.y,String(tgt.th),0);if(m.hp<=0){this.kill(m,tgt);continue}}}continue}
+   let tgt=null,bd=99;const passive=SC.isNisse(m.def);for(const p of this.players.values()){if(passive||p.dead||p.stealth||p.inTent||(p.bl&&m.lvl<=p.bl-5)||(m.calm&&m.calm[p.id]>this.time))continue;const d=m.big?SC.footDist(m.x,m.y,2,p.x,p.y):Math.abs(p.x-m.x)+Math.abs(p.y-m.y);if(d<bd){bd=d;tgt=p}}
+   const onSafe=this.keepsAway(m)&&!passive&&this.inSafe(m.x,m.y);
+   if(onSafe){if(m.cd>0)continue;m.cd=m.spd;const d0=this.safeD2(m.x,m.y);let bx=0,by=0,bdd=d0;for(let d=0;d<4;d++){const a=SC.DX[d],b=SC.DY[d];if(this.w.solid(m.x+a,m.y+b)||this.monAt(m.x+a,m.y+b))continue;const dd=this.safeD2(m.x+a,m.y+b);if(dd>bdd){bdd=dd;bx=a;by=b}}m.x+=bx;m.y+=by;if(bdd===Infinity){m.hx=m.x;m.hy=m.y}continue}
+   if(tgt&&bd===1){if(m.acd<=0){m.acd=1100;const dmg=Math.max(1,m.atk-Math.floor(tgt.arm/2)+Math.floor(this.R()*3)-1);this.send(tgt.id,{hp:-dmg,from:m.id});for(const e of this.enc.values())if(e.bind&&e.by===tgt.id&&!e.res&&!m.enc){e.bind=0;this.msg(tgt.id,'Something else hurts you, and the hold breaks.')}this.fx(tgt.x,tgt.y,String(dmg),1);if(tgt.th){m.hp-=tgt.th;this.fx(m.x,m.y,String(tgt.th),0);if(m.hp<=0){this.kill(m,tgt);continue}}}continue}
    if(m.cd>0)continue;m.cd=m.spd*(0.8+this.R()*0.4);if(m.tame&&this.time-m.tame.t<10000)continue;let mx=0,my=0;
    if(tgt&&bd<=6){const ax=tgt.x-m.x,ay=tgt.y-m.y;const o=Math.abs(ax)>Math.abs(ay)?[[Math.sign(ax),0],[0,Math.sign(ay)]]:[[0,Math.sign(ay)],[Math.sign(ax),0]];
     for(const [a,b] of o)if((a||b)&&!this.blockedFor(m,m.x+a,m.y+b)){mx=a;my=b;break}}
    else if(this.R()<.5){const d=(this.R()*4)|0,a=SC.DX[d],b=SC.DY[d];if(Math.abs(m.x+a-m.hx)<=7&&Math.abs(m.y+b-m.hy)<=7&&!this.blockedFor(m,m.x+a,m.y+b)){mx=a;my=b}}
    m.x+=mx;m.y+=my}
   // encounters expire
-  for(const [k,e] of this.enc){if(e.res&&now-e.rt>9000)this.enc.delete(k);else if(!e.res&&now-e.t>(e.game?1800000:90000))this.enc.delete(k)}
+  for(const [k,e] of this.enc){if(!e.res&&!e.game){const p=this.players.get(e.by);
+    if(!p||p.dead){this.enc.delete(k);continue}   // becoming a Shadow (or leaving) ends it
+    if(!e.bind&&Math.hypot(p.x-e.x,p.y-e.y)>20){e.res=`You walk away from ${e.title}. (Noted as fled; they won't meet you again this half-hour.)`;e.ok=-1;e.rt=now;e.picked='';this.fled.set(e.key+'|'+p.id,this.encSlot());continue}}
+   if(e.res&&now-e.rt>9000)this.enc.delete(k);else if(!e.res&&now-e.t>(e.game?1800000:90000))this.enc.delete(k)}
   this.ev=this.ev.filter(e=>now-e[3]<4000);
   if(this.fxl)this.fxl=this.fxl.filter(f=>now-f[4]<1200);
  }
@@ -240,9 +258,15 @@ class Host{
  chance(r,po,p,tr){let c=r.b;for(const k in r.aff)if(tr[k])c+=r.aff[k]*tr[k];const sk=this.skillFor(r,po);const lv=sk?SC.skLv(p.sk[SC.SKI[sk]]|0):0;c+=lv*SC.SKBONUS;
   c-=Math.max(0,po.lvl-1)*.012;c+=p.sk.reduce((a,b)=>a+SC.skLv(b),0)*.004;if(po.disp==='friendly')c+=.1;if(po.disp==='hostile')c-=.08;
   if(r.k==='duel')c+=SC.clamp((p.atk-po.lvl*4)/60,-.2,.2);if(r.k==='attack')c+=SC.clamp((p.atk-po.lvl*3)/50,-.2,.25);
-  return SC.clamp(c,.05,.95)}
+  return SC.clamp(c,.05,.90)}   // GDD: final chance always 5–90%
  digHint(x,y){for(const q of this.w.nearbyPois(x,y,40))if(q.k==='dig'&&!this.w.deltas.get(q.key))return [q.x,q.y];return null}
- startEnc(p,po){if([...this.enc.values()].some(e=>(e.key===po.key)||(e.by===p.id&&!e.res)))return;if(this.w.deltas.get(po.key)==='n')return this.msg(p.id,`${po.name} has nothing more to say.`);
+ encSlot(){return Math.floor(Date.now()/1800000)}   // the GDD's 30-minute encounter slot
+ encR(po,p,k){return SC.rng(SC.hseed(this.w.seed,'enc',po.key,this.encSlot(),k,p.name||p.id))}   // same encounter, response and player → same result
+ startEnc(p,po){
+  // a grouped ally within 20 m can join an encounter already open at this NPC
+  {const o=[...this.enc.values()].find(e=>e.key===po.key&&!e.res&&e.by!==p.id);if(o){const b=this.players.get(o.by);if(b&&Math.hypot(b.x-p.x,b.y-p.y)<=20){o.with=o.with||[];if(!o.with.includes(p.id)){o.with.push(p.id);this.msg(p.id,`You join ${b.name||'your ally'} with ${o.title}. They choose; you share what is learned.`);this.msg(b.id,`${p.name||'An ally'} joins you.`)}}return}}
+  if((this.fled||(this.fled=new Map())).get(po.key+'|'+p.id)===this.encSlot())return this.msg(p.id,`${po.name} won't meet you again until this half-hour is out.`);
+  if([...this.enc.values()].some(e=>(e.key===po.key)||(e.by===p.id&&!e.res)))return;if(this.w.deltas.get(po.key)==='n')return this.msg(p.id,`${po.name} has nothing more to say.`);
   const R=this.R,tc=po.t==='cre'?'c':po.t==='str'?'s':'h',tr=this.traitsOf(po);
   const realm=SC.BIOMES[this.w.biome(po.x,po.y)].name;
   const bi=this.w.biome(po.x,po.y);const plant=SC.ITEMS[SC.speciesRoll(R,bi,'flora')].name.toLowerCase(),mineral=SC.ITEMS[SC.speciesRoll(R,bi,'mineral')].name.toLowerCase();
@@ -264,9 +288,10 @@ class Host{
    return [r.k,label,Math.round(this.chance(r,po,p,tr)*100),sk&&lv>0?`${SC.SKILLS[SC.SKI[sk]].n} ${lv}`:'']});
   // some people offer a table game for a stake (Ash: the games turn up as encounters)
   if(tc==='h'&&!po.special&&R()<.45){const gk=R()<.5?'tablut':'raak';opts.push([gk,`${gk==='tablut'?'Play Tablut':'Play Raakomage'} (stake ${po.lvl*3+5}g)`,-1,''])}
-  const e={id:this.encId++,by:p.id,key:po.key,x:po.x,y:po.y,title:po.title||po.name,text,intent,opts,res:'',ok:0,t:this.time,po};
+  {const re=SC.condReact&&SC.condReact(p.cn);if(re&&!po.special)intent=intent+' '+re+'.'}
+  const e={id:this.encId++,by:p.id,key:po.key,x:po.x,y:po.y,title:po.title||po.name,text,intent,opts,res:'',ok:0,t:this.time,po,bind:po.disp==='hostile'&&!!this._confront,with:[]};
   this.enc.set(e.id,e)}
- choose(p,id,k,res){const e=this.enc.get(id);if(!e||e.by!==p.id||e.res)return;const o=e.opts.find(o=>o[0]===k);if(!o)return;const r=SC.RESPONSES[SC.RESI[k]];const po=e.po;const R=this.R;
+ choose(p,id,k,res){const e=this.enc.get(id);if(!e||e.by!==p.id||e.res)return;const o=e.opts.find(o=>o[0]===k);if(!o)return;const r=SC.RESPONSES[SC.RESI[k]];const po=e.po;const R=this.encR(po,p,k);
   const g={xp:[]};
   if(r.k==='bribe'||r.k==='trade'){const cost=r.k==='bribe'?po.lvl*4+5:po.lvl*6+10;if(p.gold<cost){e.res='You don\'t have enough silver.';e.ok=-1;e.rt=this.time;return}g.gold=-cost}
   if(r.cost==='mp')g.mp=-6;
@@ -294,18 +319,21 @@ class Host{
   }}
   if(po.special==='sapling'){hostile=false;delete g.hp;if(win||true){g.xp.push([SC.pick(R,SC.SKILLS).k,6]);lines.push('"Walk outward, little one. The farther you go, the stranger and richer the realms become."')}}
   if(hostile){const tr=this.traitsOf(po);const K=po.kind>=0?SC.NPCKINDS[po.kind]:null;const shape=K?(K.t==='hum'?'hum':K.s||'quad'):'hum';
-   if(po.t==='str'){lines.push(`${po.name} shudders, and something answers from within!`);const ms=SC.monstersFor(bi);const m=this.spawnMon(SC.pick(R,ms),po.x+1,po.y,lvl+1,null);m.aggro=p.id}
-   else{const m=this.spawnMon(-1,po.x,po.y,lvl+1,null,{n:po.name,s:shape,c:K?K.c:['#888','#444'],hp:14,atk:5,spd:500});if(g.first){m.hp=Math.round(m.hp*.65);this.fx(m.x,m.y,'Ambush!',0)}}
+   if(po.t==='str'){lines.push(`${po.name} shudders, and something answers from within!`);const ms=SC.monstersFor(bi);const m=this.spawnMon(SC.pick(R,ms),po.x+1,po.y,lvl+1,null);m.aggro=p.id;m.enc=1}
+   else{const m=this.spawnMon(-1,po.x,po.y,lvl+1,null,{n:po.name,s:shape,c:K?K.c:['#888','#444'],hp:14,atk:5,spd:500});m.enc=1;if(g.first){m.hp=Math.round(m.hp*.65);this.fx(m.x,m.y,'Ambush!',0)}}
    delete g.first}
   else delete g.first;
+  if(sk&&!g.xp.some(x=>x[0]===sk))g.xp.push([sk,(win?6:3)+lvl]);   // GDD: a skill used always earns XP
+  if(SC.condOutcome&&!po.special&&!isGame){const co=SC.condOutcome(R,k,win,p.cn||[]);if(co.lift)g.lift=co.lift;if(co.give)g.cond=co.give}
   if(!g.xp.length)delete g.xp;
+  for(const aid of e.with||[]){const a=this.players.get(aid);if(a&&!a.dead&&Math.hypot(a.x-p.x,a.y-p.y)<=20){const share={msg:`${p.name||'Your ally'} chose ${r.l}: ${win?'it went well':'it went badly'}.`};if(g.xp)share.xp=g.xp.map(([s,n])=>[s,Math.ceil(n*.6)]);this.send(aid,share)}}
   if(po.special!=='sapling')this.w.setDelta(po.key,'n');
   e.res=lines.join(' ');e.ok=win?1:-1;e.rt=this.time;e.picked=k;
   this.send(p.id,g)}
  // ---------- what the host broadcasts ----------
  snapshot(){const ps=[...this.players.values()];const near=(x,y,r)=>ps.some(p=>Math.abs(p.x-x)<=r&&Math.abs(p.y-y)<=r);
   const m=[];for(const x of this.mons.values())if(near(x.x,x.y,16)){const a=[x.id,x.def,x.x,x.y,Math.max(0,x.hp),x.mhp,x.lvl];if(x.custom||x.owner)a.push(x.custom?x.custom.n:0,x.custom?x.custom.s:0,x.custom?x.custom.c[0]:0,x.custom?x.custom.c[1]:0);if(x.owner)a.push(x.owner,x.pname||'',x.cust||'');m.push(a)}
-  const e=[];for(const x of this.enc.values())e.push([x.id,x.by,x.x,x.y,x.title,x.text,x.intent,x.opts,x.res,x.ok,x.picked||'',[x.po.kind,x.po.t,x.po.disp,x.po.lvl,x.po.desc||[],x.po.special||'']]);
+  const e=[];for(const x of this.enc.values())e.push([x.id,x.by,x.x,x.y,x.title,x.text,x.intent,x.opts,x.res,x.ok,x.picked||'',[x.po.kind,x.po.t,x.po.disp,x.po.lvl,x.po.desc||[],x.po.special||''],x.bind?1:0,x.with||[]]);
   const c={};for(const [k,ch] of this.chests)if(ch.viewers&&ch.viewers.size&&ch.items)c[k]=ch.items.map(SC.pack);
   // deltas: recent changes first (world edits can touch many tiles), then rotate through the rest so everything reaches everyone
   const dl=[],sent=new Set();if(this.recentDl){this.recentDl=this.recentDl.filter(r=>this.time-r[1]<12000);for(const r of this.recentDl){if(dl.length>=110)break;if(sent.has(r[0]))continue;sent.add(r[0]);const i=r[0].indexOf(',');const x=+r[0].slice(0,i),y=+r[0].slice(i+1);if(near(x,y,48))dl.push([x,y,this.w.deltas.has(r[0])?this.w.deltas.get(r[0]):'-'])}}

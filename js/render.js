@@ -319,11 +319,13 @@ SC.Renderer=class{
   else if(shape==='wisp'){const gr=g.createRadialGradient(16,20,1,16,20,8);gr.addColorStop(0,'#ffffff');gr.addColorStop(.35,c0);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(8,12,16,16);g.fillStyle='#140e0a';g.fillRect(14,19,1,1);g.fillRect(17,19,1,1)}
   else if(!SC.paintCreature(g,shape,c0,c1,8,12)){SC.paintPx(g,SC.PX[shape]||SC.PX.blob,{k:'#140e0a',c:c0,d:c1,e:'#ffe040',l:SC.shade(c0,60),w:'#ffffff',t:'#e8a030'},false,8,12)}
   if(cust)SC.applyCust(g,32,cust,'s',{x0:5,y0:9,n:22});if(shape!=='wisp')SC.outlineSize(g,32);if(flip)flipCanvas(g,32)})}
+ dragonBig(c0,c1,flip,f){return this.atlas.getBig('DR'+c0+c1+(flip?'f':'')+f,g=>{SC.paintDragon(g,c0,c1,f);if(flip)flipCanvas(g,32)})}
  tentCell(N,hue,i,j){return this.atlas.get('tent'+N+'_'+hue+'_'+i+'_'+j,g=>g.drawImage(SC.getTentSheet(N,hue),-i*CELL,-j*CELL))}
  intCell(kind,hue,v){return this.atlas.get('in'+kind+hue+'_'+v,g=>interior(g,kind,hue,v))}
  bloodCell(v){return this.atlas.get('bl'+v,g=>{g.fillStyle='#ffffff';if(v<0){g.fillRect(0,0,CELL,CELL);return}const R=SC.rng(v*7919+1);g.beginPath();g.arc(10,10,4+R()*2,0,Math.PI*2);g.fill();for(let i=0;i<7;i++){const a=R()*6.28,d=4+R()*5;g.beginPath();g.arc(10+Math.cos(a)*d,10+Math.sin(a)*d,1+R()*2,0,Math.PI*2);g.fill()}})}
  shapeCell(shape,c0,c1,flip,extra){const key='s'+shape+c0+c1+(flip?'f':'')+(extra||'');return this.atlas.get(key,g=>{
   if(shape==='hum'){const L={skin:c0,hair:c1,tunic:c0,tunic2:c1,trousers:c1};if(extra===undefined)extra=0;paintChar(g,L,(extra|0)===1?2:extra|0,0);if((extra|0)===1){const d=g.getImageData(0,0,CELL,CELL);const t=document.createElement('canvas');t.width=t.height=CELL;t.getContext('2d').putImageData(d,0,0);g.clearRect(0,0,CELL,CELL);g.save();g.scale(-1,1);g.drawImage(t,-CELL,0);g.restore()}return}
+  if(shape==='dragon'){const t=document.createElement('canvas');t.width=t.height=32;SC.paintDragon(t.getContext('2d'),c0,c1,0);g.imageSmoothingEnabled=false;g.drawImage(t,0,0,CELL,CELL);if(flip)flipCanvas(g,CELL);return}
   if(SC.SHAPES16&&SC.SHAPES16.includes(shape)){SC.paintCreature(g,shape,c0,c1,2,4);outline(g);if(flip)flipCanvas(g,CELL);return}
   g.translate(2,4);
   if(shape==='wisp'){const gr=g.createRadialGradient(8,8,1,8,8,7);gr.addColorStop(0,'#ffffff');gr.addColorStop(.35,c0);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,16,16);g.fillStyle='#140e0a';g.fillRect(6,7,1,1);g.fillRect(9,7,1,1);return}

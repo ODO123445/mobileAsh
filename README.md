@@ -6,6 +6,30 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.12.1
+- **Journey diary** (Journal tab, beside the Compendium): every encounter you meet, with who, where (biome, ring) and when, the response you chose, how it went, and any condition it gave or lifted. Walking away is noted too. Kept in your own save (up to 400 entries).
+- **Story threads:** sometimes a new encounter opens with a line tied to one of your past ones ("You still owe Hagun of Sveppwood…"), picked by a Markov chain over story beats (debt, rescue, theft, kinship, oath, curse, revenge, repayment, homecoming) and seeded, so the same moment always gives the same line. Linked encounters gather under Story threads.
+- **Reading back:** any entry, or a whole thread from first to last, opens a map with each entry pinned in order and the path you walked to get there (dashed). The music switches to the biome where that entry happened, and returns when you stop (untick "Biome music when reading back" to keep your current music). "Show on the world map" puts the same pins on the big map.
+- **Settings → Saves → Export map image:** everything you've explored in this world as one PNG at the game's own 16 px a tile (very large maps step down to fit what the browser can make).
+- Creatures can be fed from up to two tiles away: R feeds the one you face, or else the nearest within two tiles, and turns you toward it.
+- Fixed: crafted bags (such as a 9 × 10) couldn't be equipped ("too small for everything you carry").
+
+## New in 0.12.0
+**Full-screen menu** (after the In-game UI map): Inventory (I), Character (C: Skills, Conditions and Companions side by side; P jumps there too), Crafting (K), Spellbook (B), Journal (J) and World map (M) are tabs on one screen. Q and E change tab, Esc or Close shuts it, and the world keeps running dimmed behind it. Name and level sit top left, silver top right, key hints along the bottom. Settings → HUD → "Menus open as" switches back to separate windows.
+
+**Encounters follow the GDD's rules:**
+- Results are seeded by world, NPC, the 30-minute slot, the response and the player: the same choice gives the same result.
+- Final chances run 5–90%; the skill a response uses always earns XP, win or lose.
+- Walking more than 20 m away ends an encounter ("fled"); that NPC won't meet you again in the same half-hour. Encounters no longer freeze you in place.
+- Hostile NPCs that confront you bind you: you're held until it's resolved, unless something else hurts you.
+- An ally within 20 m can talk to the same NPC to join; they watch, and share the skill XP.
+- Conditions from the GDD's starter list (Raven-marked, Oathbreaker, Troll-touched, Beloved of the Alfar, Mead-sworn, Coward's name, Wyrd-woven, Hearth-friend, Shadow-kissed) come from some outcomes and lift through matching ones (Honor or Aid makes amends; a won Duel or Attack clears Coward's name). Each colours how NPCs greet you and nudges one attribute, which mAsh reads as Might → attack, Grace → speed, Vigour → health, Wits → magic. A day is one 26-minute cycle. They show on the plate and in Character → Conditions.
+
+**Dragons:** Frost, Fire, Storm, Stone and Nidhogg-spawn, by the biome's element. They take up 2×2 tiles and fly like the `fly` command (rock, water and walls don't stop them), appear rarely from ring 5 outward (about 1 spawn point in 30), can't be tamed, and drop rich loot, three Rare hides and blood. They still keep to safe ground and out of the Trunk's clearing.
+
+## New in 0.11.8
+- Safe ground: aggressive creatures keep at least 10 m (10 tiles) from every NPC and every creature that has an encounter, so you can talk without being attacked. None spawn inside that radius; ones that chase you stop at its edge; any that end up inside don't attack and walk back out. Creatures that an encounter itself sets on you (an ambush, a fight you chose) and console spawns are exempt. Pets and Nisse are unaffected.
+
 ## New in 0.11.7
 - Ailment chance now scales with lost health: 0% at full health, up to 11% as health nears zero (checked after the hit).
 - Music is another 33% quieter: tracks now play at half the slider's value.

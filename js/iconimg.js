@@ -3,7 +3,7 @@
 (function(){
 'use strict';
 const SC=globalThis.SC;
-const DIR='img/icons/',V='?v=0.11.7';
+const DIR='img/icons/',V='?v=0.12.1';
 const IMG={};
 const url=k=>DIR+k+'.webp'+V;
 function load(k){if(IMG[k]||typeof Image==='undefined')return IMG[k];const im=new Image();IMG[k]=im;
@@ -94,6 +94,7 @@ SC.conditions=function(g){const m=g.me,t=Date.now(),out=[],D=g.derived||{};const
   else if(b.thorns)out.push([null,'✣','Thorns',left(b),'']);
   else if(b.light)out.push([null,'☀','Light',left(b),''])}
  for(const a of m.ails||[]){const A=SC.AILMENTS[a.k];if(A&&a.until>t)out.push([A.img,A.g,`${A.n}${A.dps?': '+Math.round(A.dps*100)+'% of your health each second':''}${A.slow?': '+Math.round(A.slow*100)+'% slower':''}`,left(a),'ail'])}
+ for(const [k,C,v] of (SC.condActive?SC.condActive(m):[]))out.push([null,C.g,`${C.n}: ${C.look.toLowerCase()}. ${C.at} ${C.v>0?'+':''}${C.v} (${SC.condLeft(v)})`,null,C.good?'':'ail']);
  if(m.ward>0)out.push([null,'⛨',`Ward: ${Math.round(m.ward)}`,null,'']);
  if(m.hots&&m.hots.length)out.push(['s_healing_spell_2','❋','Mending over time',null,'']);
  return out};
