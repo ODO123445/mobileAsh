@@ -103,7 +103,7 @@ RK.CARDS=[
 ].map((c,i)=>({id:i,n:c[0],r:c[1],c:c[2],k:c[3],d:c[4],fl:c[5],fx:c[6],again:!!c[7],w:c[2]>8?.6:c[2]>5?.85:1}));
 const WSUM=RK.CARDS.reduce((a,c)=>a+c.w,0);
 RK.WIN={hall:50,res:150};
-function drawCard(s,pi){const p=s.p[pi];const u=(SC.hseed(s.seed,'raak',pi,p.dn++)>>>0)/4294967296;let x=u*WSUM;for(const c of RK.CARDS){x-=c.w;if(x<=0)return c.id}return RK.CARDS.length-1}
+function drawCard(s,pi){const p=s.p[pi];const u=SC.rng(SC.hseed(s.seed,'raak',pi,p.dn++))(); /* 0.13.1: through the rng so consecutive draws don't cluster */ let x=u*WSUM;for(const c of RK.CARDS){x-=c.w;if(x<=0)return c.id}return RK.CARDS.length-1}
 function startTurn(s){const p=s.p[s.turn];for(let i=0;i<3;i++)p.r[i]+=p.h[i]}
 RK.init=function(seed,first){const mk=()=>({hall:25,pal:10,h:[2,2,2],r:[5,5,5],hand:[],dn:0});
  const s={seed:String(seed),p:[mk(),mk()],turn:first|0,win:-1,log:[],n:0};for(let pi=0;pi<2;pi++)for(let k=0;k<6;k++)s.p[pi].hand.push(drawCard(s,pi));startTurn(s);return s};

@@ -14,7 +14,7 @@ const SC=globalThis.SC;const TK=SC.TK;const CH=SC.CH;
 TK.TRUNK=13;TK.VOID=14;TK.MIST=15;
 const PHI=(1+Math.sqrt(5))/2,TAU=Math.PI*2,LNPHI=Math.log(PHI);
 // ---------- rings ----------
-const r0=24,N=26;const RR=[0];for(let n=1;n<=N;n++)RR.push(r0*Math.pow(PHI,n-1));
+const r0=250,N=26;   /* 0.13.1: Ash's original scale, 1 tile = 1 m (0.13.0 used 24) */const RR=[0];for(let n=1;n<=N;n++)RR.push(r0*Math.pow(PHI,n-1));
 SC.RING={r0,N,PHI,R:RR};
 SC.ringRadius=n=>RR[SC.clamp(n|0,0,N)];
 SC.ringAtDist=d=>{for(let n=1;n<=N;n++)if(d<=RR[n])return n;return N};
@@ -74,7 +74,7 @@ class AshGen{
      else a=a0+(tgt-a0)*(1-Math.pow(1-t,2));
      b.pts.push([Math.cos(a)*r,Math.sin(a)*r]);b.a=a}}
    // minor Branches end in groves
-   live=live.filter(b=>{if(b.kind==='minor'&&b.endRing===n){b.live=false;const e=b.pts[b.pts.length-1];this.groves.push({x:Math.round(e[0]),y:Math.round(e[1]),id:b.id,r:6+Math.floor(H('grove',b.id)()*3)});return false}return true})}
+   live=live.filter(b=>{if(b.kind==='minor'&&b.endRing===n){b.live=false;const e=b.pts[b.pts.length-1];this.groves.push({x:Math.round(e[0]),y:Math.round(e[1]),id:b.id,r:20+Math.floor(H('grove',b.id)()*11)})   /* Ash: radius 20–30 */;return false}return true})}
   for(const b of this.branches)this.finish(b);
   // Boughs, in generation order, clipped at the first Branch they meet (the lattice)
   this.index();
@@ -108,11 +108,11 @@ class AshGen{
   return out}
  // side branches and twigs off one parent segment, made on demand and cached
  sprouts(b,i){const key=b.id+':'+i;let out=this.sideC.get(key);if(out)return out;out=[];this.sideC.set(key,out);
-  const P=b.pts[i-1],Q=b.pts[i];const n=SC.ringAtDist(SC.dist(P[0],P[1]));if(n<6)return out;const len=Math.hypot(Q[0]-P[0],Q[1]-P[1]);const gap=Math.max(26,26*g(n));/* sparser than Ash's 40·g(n) scaled, so a 2D screen isn't all bark */const slots=Math.floor(len/gap);
+  const P=b.pts[i-1],Q=b.pts[i];const n=SC.ringAtDist(SC.dist(P[0],P[1]));if(n<6)return out;const len=Math.hypot(Q[0]-P[0],Q[1]-P[1]);const gap=40*g(n);/* Ash's spacing */const slots=Math.floor(len/gap);
   const dir=Math.atan2(Q[1]-P[1],Q[0]-P[0]);
   const make=(kind,x,y,a,L,R)=>{const c={id:1e7+b.id*997+i*31+out.length,kind,w:kind==='side'?3:2,pts:[[x,y]]};let cx=x,cy=y,aa=a;for(let s=1;s<=4;s++){aa+=(R()-.5)*.25;cx+=Math.cos(aa)*L/4;cy+=Math.sin(aa)*L/4;c.pts.push([cx,cy])}this.finish(c);out.push(c);return c};
   for(let k=0;k<slots;k++){const R=SC.rng(SC.hseed(this.s,'sprout',b.id,i,k));const roll=R();if(roll>=.8)continue;const t=(k+.5)/slots,x=P[0]+(Q[0]-P[0])*t,y=P[1]+(Q[1]-P[1])*t;
-   const sd=R()<.5?1:-1,a=dir+sd*(35+R()*25)*Math.PI/180;const L=(87+R()*88)*g(n)*SCALE*1.15;
+   const sd=R()<.5?1:-1,a=dir+sd*(35+R()*25)*Math.PI/180;const L=(87+R()*88)*g(n)*SCALE;
    if(roll<.55){const c=make('side',x,y,a,Math.max(8,L),R);if(R()<.6){const tt=.4+R()*.4,j=Math.floor(tt*4);const p=c.pts[Math.min(4,j)];make('twig',p[0],p[1],a-sd*(35+R()*25)*Math.PI/180,Math.max(5,L*.55),R)}}
    else make('twig',x,y,a,Math.max(5,L*.6),R)}
   return out}
@@ -123,7 +123,7 @@ class AshGen{
   // 24 radial tunnels in all (three times the 8 worn paths they replace): the 14 between the roots, and 10 more from the mid rings
   for(let k=0;k<10;k++){this.radial.push({a:R()*TAU,r0:RR[2]+(R()*.5)*(RR[3]-RR[2]),r1:RR[5]+2,ph:R()*99})}
   this.circ=[{r:RR[1]+4,arcs:[[0,TAU]]}];for(const rr of [(RR[2]+RR[3])/2,(RR[3]+RR[4])/2,(RR[4]+RR[5])/2]){const arcs=[];let a=R()*TAU;const end=a+TAU;while(a<end){const l=.5+R()*1.4;arcs.push([a,a+l]);a+=l+.15+R()*.5}this.circ.push({r:rr,arcs})}
-  this.halls=[];for(let k=0;k<5;k++){const t=this.radial[Math.floor(R()*14)];const rr=RR[2]+R()*(RR[5]-RR[2]-10);this.halls.push({x:Math.cos(t.a)*rr,y:Math.sin(t.a)*rr,r:6+R()*3})}
+  this.halls=[];for(let k=0;k<12;k++){const t=this.radial[Math.floor(R()*14)];const rr=RR[2]+R()*(RR[5]-RR[2]-10);this.halls.push({x:Math.cos(t.a)*rr,y:Math.sin(t.a)*rr,r:12+R()*8})}
   // the waking camp: just outside the Trunk, beside the first major root
   const a=ra[0],ex=RR[5]+8;const px=-Math.sin(a),py=Math.cos(a);this.spawn=[Math.round(Math.cos(a)*ex+px*13),Math.round(Math.sin(a)*ex+py*13)];this.campA=a}
  trunkTile(x,y,d){if(d<=RR[1])return TK.TRUNK;const a=Math.atan2(y,x);
@@ -133,7 +133,7 @@ class AshGen{
   return TK.TRUNK}
  // ---------- Branches at a tile ----------
  branchSegs(x0,y0,x1,y1){const cx=(x0+x1)/2,cy=(y0+y1)/2,rad=Math.hypot(x1-x0,y1-y0)/2;const d=SC.dist(cx,cy);const n=SC.ringAtDist(d);
-  const reach=n>=6?(175*g(n+1)*SCALE*1.15+12):0;const main=[...this.candidates(cx,cy,rad+12+reach)];const all=main.slice();
+  const reach=n>=6?(175*g(n+1)*SCALE+12):0;const main=[...this.candidates(cx,cy,rad+12+reach)];const all=main.slice();
   if(n>=6||d+rad>RR[5])for(const s of main){if(s.b.kind==='side'||s.b.kind==='twig')continue;for(const c of this.sprouts(s.b,s.i))for(let i=1;i<c.pts.length;i++)all.push({b:c,i})}
   // keep only segments whose swayed band can touch this box
   return all.filter(sg=>{const b=sg.b,P=b.pts[sg.i-1],Q=b.pts[sg.i];const p=b.w/2+b.A+1;return Math.max(P[0],Q[0])+p>=x0&&Math.min(P[0],Q[0])-p<=x1&&Math.max(P[1],Q[1])+p>=y0&&Math.min(P[1],Q[1])-p<=y1})}
@@ -180,7 +180,7 @@ class AshGen{
   const ci=this.cellAt(x,y);let bi=ci.c.bi;if(ci.c.micro&&ci.c.mbi>=0&&ci.dist<.32)bi=ci.c.mbi;
   const br=this.onBranch(x,y,segs);if(br)return [TK.PATH,bi];
   const reg=this.regionAt(x,y,ci);if(reg===2)return [TK.VOID,bi];if(reg===1)return [TK.MIST,bi];
-  for(const gv of this.groves){const dd=(x-gv.x)*(x-gv.x)+(y-gv.y)*(y-gv.y);if(dd<=gv.r*gv.r){if(dd<=3.2)return [TK.WATER,bi];if(dd>=(gv.r-1.2)*(gv.r-1.2)&&SC.h2(x,y,this.s^91)<.35)return [TK.TREE,bi];return [SC.h2(x,y,this.s^92)<.2?TK.DET:TK.G,bi]}}
+  for(const gv of this.groves){const dd=(x-gv.x)*(x-gv.x)+(y-gv.y)*(y-gv.y);if(dd<=gv.r*gv.r){if(dd<=gv.r*gv.r*.06)return [TK.WATER,bi];if(dd>=(gv.r-1.2)*(gv.r-1.2)&&SC.h2(x,y,this.s^91)<.35)return [TK.TREE,bi];return [SC.h2(x,y,this.s^92)<.2?TK.DET:TK.G,bi]}}
   // the waking camp: a clearing round the fire
   {const S=this.spawn;const dx=x-S[0],dy=y-(S[1]-2);if(dx*dx+dy*dy<=42)return [SC.h2(x,y,this.s)<.1?TK.DET:TK.G,bi]}
   // beside the Trunk: a clear ring of bark-strewn ground where you wake

@@ -6,6 +6,13 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.13.1 — Ash's original scale, and fixes
+
+- **The world is at Ash's original scale**: rings start at 250 tiles (1 tile = 1 m) instead of 24, so levels climb slowly and the world goes on for a very long way. The Trunk's edge is about 1,700 tiles from the centre. Groves are Ash-sized (radius 20–30), side branches use Ash's spacing and length, and the Trunk has more and bigger halls. Branch widths stay at 5, 4, 3 and 2 tiles. Old worlds generate differently.
+- **Talking with Space works reliably**: Space now talks to someone standing right beside you even when you're facing away or a passing animal is next to you. Opening a new talk sets aside one you left unanswered instead of silently doing nothing.
+- **Raakomage deals varied cards**: draws were nearly the same each time; they now go through the seeded random generator.
+- The eight satellite Trunks in ring 26 are parked until the Beta version.
+
 ## New in 0.13.0 — Ash's world generation
 The world is now made by Ash's world function (golden rings), drawn in mAsh's own 2D tiles, fog and sprites (`js/ashgen.js`).
 - **26 golden rings**, each φ times the last (ring 1 is 24 tiles out, ring 5 164, ring 10 about 1,800, ring 15 about 20,000). Levels, danger and rarity follow your ring position, not raw distance.

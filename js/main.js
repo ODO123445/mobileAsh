@@ -373,7 +373,11 @@ function pathArrive(){const g=G.pathGoal,m=G.me;G.path=null;G.pathGoal=null;if(!
  if(g.act.face)m.d=dirTo(m.x,m.y,g.x,g.y);G.dirty=true;interact()}
 function facing(){const m=G.me;return [m.x+SC.DX[m.d],m.y+SC.DY[m.d]]}
 function targetMon(){const m=G.me,r=G.derived.reach;for(let k=1;k<=r;k++){const x=m.x+SC.DX[m.d]*k,y=m.y+SC.DY[m.d]*k;const mo=monAt(x,y);if(mo&&mo.owner)return null;if(mo)return mo;if(G.world.solid(x,y))break}return null}
-function interact(){const m=G.me;if(G.inside)return SC.P.insideAct();G.digging=null;{const dt=dangerTarget();if(dt){if(m.d!==dt[1]){m.d=dt[1];G.dirty=true}return attack(dt[0])}}const [fx,fy]=facing();const mo=targetMon();if(mo)return attack(mo);
+function interact(){const m=G.me;if(G.inside)return SC.P.insideAct();G.digging=null;
+ // 0.13.1: someone you can talk to, right in front (or one step beside you), comes before a passing creature
+ {const [ax,ay]=facing();if(!monAt(ax,ay)){let tp=G.world.poi(ax,ay);if(!(tp&&tp.k==='npc')){tp=null;for(let d=0;d<4&&!tp;d++){const q=G.world.poi(m.x+SC.DX[d],m.y+SC.DY[d]);if(q&&q.k==='npc'){tp=q;if(m.d!==d){m.d=d;G.dirty=true}}}}
+  if(tp){if(G.world.deltas.get(tp.key)==='n'&&!tp.special){UI.log(tp.name+' has nothing more to say.');return}G.encDismissed.clear();game.pushReq(['talk',tp.x,tp.y]);return}}}
+ {const dt=dangerTarget();if(dt){if(m.d!==dt[1]){m.d=dt[1];G.dirty=true}return attack(dt[0])}}const [fx,fy]=facing();const mo=targetMon();if(mo)return attack(mo);
  let po=G.world.poi(fx,fy)||G.world.poi(m.x,m.y);if(!po){const p2=G.world.poi(fx+SC.DX[m.d],fy+SC.DY[m.d]);if(p2&&p2.k==='npc'&&!G.world.solid(fx,fy))po=p2}if(!po){m.swingT=now();if(G.world.tile(fx,fy)===SC.TK.TREE&&!G.world.tentAt(fx,fy)){SC.sfx('chest_close',{vol:.7});game.pushReq(['chop',fx,fy])}return}
  if(po.k==='tent'){if(po.door||(fx===po.x&&fy===po.y+(po.size-1)/2)){SC.P.enter(po);return}UI.log(po.name?po.name+'\'s tent. The way in is the flap at the front.':'A tent.');return}
  if(po.k==='chest'){SC.sfx('chest_open');G.chest={key:po.key,x:po.x,y:po.y,camp:!!po.camp,storage:!!(po.storage||po.camp),kind:po.sk||'misc.chest',items:null,t0:now()};game.pushReq(['open',po.key]);UI.open('inv');UI.open('chest');return}

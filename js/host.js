@@ -266,7 +266,10 @@ class Host{
   // a grouped ally within 20 m can join an encounter already open at this NPC
   {const o=[...this.enc.values()].find(e=>e.key===po.key&&!e.res&&e.by!==p.id);if(o){const b=this.players.get(o.by);if(b&&Math.hypot(b.x-p.x,b.y-p.y)<=20){o.with=o.with||[];if(!o.with.includes(p.id)){o.with.push(p.id);this.msg(p.id,`You join ${b.name||'your ally'} with ${o.title}. They choose; you share what is learned.`);this.msg(b.id,`${p.name||'An ally'} joins you.`)}}return}}
   if((this.fled||(this.fled=new Map())).get(po.key+'|'+p.id)===this.encSlot())return this.msg(p.id,`${po.name} won't meet you again until this half-hour is out.`);
-  if([...this.enc.values()].some(e=>(e.key===po.key)||(e.by===p.id&&!e.res)))return;if(this.w.deltas.get(po.key)==='n')return this.msg(p.id,`${po.name} has nothing more to say.`);
+  // 0.13.1: an unanswered talk with someone else is set aside quietly (not fled), so the new one can open
+  for(const [k,e] of this.enc)if(e.by===p.id&&!e.res&&!e.bind&&!e.game&&e.key!==po.key)this.enc.delete(k);
+  {const o=[...this.enc.values()].find(e=>e.key===po.key);if(o){if(o.by===p.id&&!o.res)o.t=this.time;return}}
+  if([...this.enc.values()].some(e=>e.by===p.id&&!e.res))return;if(this.w.deltas.get(po.key)==='n')return this.msg(p.id,`${po.name} has nothing more to say.`);
   const R=this.R,tc=po.t==='cre'?'c':po.t==='str'?'s':'h',tr=this.traitsOf(po);
   const realm=SC.BIOMES[this.w.biome(po.x,po.y)].name;
   const bi=this.w.biome(po.x,po.y);const plant=SC.ITEMS[SC.speciesRoll(R,bi,'flora')].name.toLowerCase(),mineral=SC.ITEMS[SC.speciesRoll(R,bi,'mineral')].name.toLowerCase();
