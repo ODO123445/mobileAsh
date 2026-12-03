@@ -45,7 +45,7 @@ class Host{
    if(a[5]&&a[5].b)m.bleed={dps:SC.clamp(+a[5].b,0,200),until:this.time+6000,next:this.time+1000,by:p.id};
    if(m.hp<=0)this.kill(m,p);return}
   case 'take':{const x=a[2]|0,y=a[3]|0;const po=this.w.poi(x,y);if(!po||po.k!=='col'||!this.near(p,x,y,1))return;
-   this.w.setDelta(po.key,'t');const R=this.R,B=SC.ITEMS[po.id];const r=Math.max(B.rar|0,SC.rollRarity(R,SC.dist(x,y),0));
+   this.w.setDelta(po.key,'t');const R=this.R,B=SC.ITEMS[po.id];const r=Math.max(B.rar|0,SC.rollRarity(R,SC.lootDist(x,y),0));
    if(B.cat==='fossil'){const f=SC.Fossil.roll(SC.rng(SC.hseed(this.w.seed,'fos',x,y)),x,y,this.w.biome(x,y),B.bone);this.send(p.id,{it:[SC.pack(f)],xp:[['study',4]],msg:'You lift a fossil from the ground.'});return}
    const it=SC.mkItem(po.id,{r:Math.min(6,r),q:Math.floor(R()*100),tr:SC.tierAt(x,y,R)});
    if(B.cat==='flora'&&(p.sk[1]|0)>=2&&R()<.2+(p.sk[1]|0)*.02)it.k=2;
@@ -76,7 +76,7 @@ class Host{
    const A=c.items[f],B=c.items[to];if(A&&B&&SC.canStack(A,B)){B.k+=A.k;c.items[f]=null}else{c.items[f]=B;c.items[to]=A}return}
   case 'csort':{const c=this.chests.get(String(a[2]));if(!c||!c.items||!c.viewers||!c.viewers.has(p.id))return;const n=c.items.length;c.items=SC.sortItems(c.items.filter(Boolean),a[3]||'type');while(c.items.length<n)c.items.push(null);return}
   case 'place':{const x=a[2]|0,y=a[3]|0;const k=x+','+y;const kind=SC.STORE[a[4]]?a[4]:'misc.chest';
-   if(!this.near(p,x,y,1)||this.w.solid(x,y)||this.w.poi(x,y)||SC.dist(x,y)<2||this.monAt(x,y)){this.send(p.id,{it:[SC.pack(SC.mkItem(kind))],msg:'You can\'t place that there.'});return}
+   if(!this.near(p,x,y,1)||this.w.solid(x,y)||this.w.poi(x,y)||SC.inTrunk(x,y)||this.monAt(x,y)){this.send(p.id,{it:[SC.pack(SC.mkItem(kind))],msg:'You can\'t place that there.'});return}
    this.w.setDelta(k,SC.CODE_OF[kind]);this.chests.set(k,{type:'s',items:new Array(SC.STORE[kind]).fill(null),viewers:new Set()});this.msg(p.id,SC.ITEMS[kind].name+' placed.');return}
   case 'pickup':{const x=a[2]|0,y=a[3]|0,k=x+','+y;const code=this.w.deltas.get(k);if(!code||!SC.STORE_CODE[code]||!this.near(p,x,y,1))return;const c=this.chests.get(k);
    if(c&&c.items&&c.items.some(Boolean))return this.msg(p.id,'Empty it before picking it up.');
@@ -149,7 +149,7 @@ class Host{
   }}
  kill(m,p){this.mons.delete(m.id);if(m.spawn)this.killed.set(m.spawn,this.time);const R=this.R;const lvl=m.lvl;
   const gold=Math.floor((lvl*2+R()*lvl*3)*(m.big?4:1));const it=[];const bi=this.w.biome(m.x,m.y);
-  if(R()<.4+(p.sk[2]>=4?p.sk[2]*.02:0))it.push(SC.mkItem(SC.speciesRoll(R,bi,'fauna'),{q:Math.floor(R()*100),r:SC.rollRarity(R,SC.dist(m.x,m.y),0)}));
+  if(R()<.4+(p.sk[2]>=4?p.sk[2]*.02:0))it.push(SC.mkItem(SC.speciesRoll(R,bi,'fauna'),{q:Math.floor(R()*100),r:SC.rollRarity(R,SC.lootDist(m.x,m.y),0)}));
   {const D=m.custom||SC.monDef(m.def)||{};const tr=SC.tierAt(m.x,m.y,R);if(['quad','bunyip','yeti','ape','pangolin','wolper','kappa'].includes(D.s)&&R()<.65){const hd=SC.mkItem('mat.hide',{q:Math.floor(R()*100),tr});hd.k=1+(R()<.35?1:0);it.push(hd)}
    if(['quad','bunyip','yeti','ape','pangolin','wolper','kappa','bird','serpent','lizard','lakeserp'].includes(D.s)){if(R()<.6)it.push(SC.mkItem('misc.meat',{k:1+(R()<.3?1:0)}));if(R()<.25)it.push(SC.mkItem('liq.blood',{q:Math.floor(R()*100),tr}))}}
   if(R()<.12||m.def>=1000)it.push(...SC.loot(R,m.x,m.y,bi,1,m.def>=1000?2:0));
@@ -167,9 +167,9 @@ class Host{
  inSafe(x,y){return this.safeD2(x,y)<Infinity}
  keepsAway(m){return !m.owner&&!m.enc&&!SC.isNisse(m.def)}
  blockedFor(m,x,y){if(m.big){const D=SC.monDef(m.def)||{};const n=D.size||2;   // a dragon: 2×2, flying (the fly command's rules: rock, water and walls don't stop it)
-   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const tx=x+i,ty=y+j;if(!D.fly&&this.w.solid(tx,ty))return true;if(SC.dist(tx,ty)<8)return true;if(this.monAt(tx,ty,m))return true;for(const p of this.players.values())if(p.x===tx&&p.y===ty)return true}
+   for(let j=0;j<n;j++)for(let i=0;i<n;i++){const tx=x+i,ty=y+j;if(!D.fly&&this.w.solid(tx,ty))return true;if(SC.inTrunk(tx,ty,2))return true;if(this.monAt(tx,ty,m))return true;for(const p of this.players.values())if(p.x===tx&&p.y===ty)return true}
    if(this.keepsAway(m)){const d=this.safeD2(x,y);if(d<Infinity&&d<=this.safeD2(m.x,m.y))return true}return false}
-  if(this.w.solid(x,y))return true;if(this.keepsAway(m)){const d=this.safeD2(x,y);if(d<Infinity&&d<=this.safeD2(m.x,m.y))return true}if(SC.dist(x,y)<8)return true;if(this.monAt(x,y))return true;for(const p of this.players.values())if(p.x===x&&p.y===y)return true;return false}
+  if(this.w.solid(x,y))return true;if(this.keepsAway(m)){const d=this.safeD2(x,y);if(d<Infinity&&d<=this.safeD2(m.x,m.y))return true}if(SC.inTrunk(x,y,2))return true;if(this.monAt(x,y))return true;for(const p of this.players.values())if(p.x===x&&p.y===y)return true;return false}
  activeChunks(){const set=new Set();for(const p of this.players.values()){const cx=SC.cof(p.x),cy=SC.cof(p.y);for(let j=-2;j<=2;j++)for(let i=-2;i<=2;i++)set.add((cx+i)+':'+(cy+j))}return set}
  step(dt){this.time+=dt;const now=this.time;
   // spawn / despawn
@@ -246,7 +246,7 @@ class Host{
  nisseHarvest(t,m){const W=this.w,R=this.R,q=()=>Math.floor(R()*100);
   if(t.k==='tree')return this.chopYield(t.x,t.y,R);
   const po=W.poi(t.x,t.y);if(!po)return [];
-  if(po.k==='col'){W.setDelta(po.key,'t');const B=SC.ITEMS[po.id];const it=SC.mkItem(po.id,{r:Math.min(6,Math.max(B.rar|0,SC.rollRarity(R,SC.dist(t.x,t.y),0))),q:q(),tr:SC.tierAt(t.x,t.y,R)});const out=[it];if(B.cat==='flora'&&R()<.4)out.push(SC.mkItem('mat.fibre',{q:q(),tr:it.tr}));return out}
+  if(po.k==='col'){W.setDelta(po.key,'t');const B=SC.ITEMS[po.id];const it=SC.mkItem(po.id,{r:Math.min(6,Math.max(B.rar|0,SC.rollRarity(R,SC.lootDist(t.x,t.y),0))),q:q(),tr:SC.tierAt(t.x,t.y,R)});const out=[it];if(B.cat==='flora'&&R()<.4)out.push(SC.mkItem('mat.fibre',{q:q(),tr:it.tr}));return out}
   return []}
  petWalk(m,gx,gy,o){if(m.cd>0)return;m.cd=m.spd;const ax=gx-m.x,ay=gy-m.y;if(!ax&&!ay)return;
   const sx=Math.sign(ax),sy=Math.sign(ay);const opts=Math.abs(ax)>Math.abs(ay)?[[sx,0],[0,sy],[0,sy||1],[0,-(sy||1)]]:[[0,sy],[sx,0],[sx||1,0],[-(sx||1),0]];

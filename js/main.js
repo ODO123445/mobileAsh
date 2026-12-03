@@ -20,7 +20,8 @@ class Fog{constructor(){this.m=new Map();this.v=new Map()}
  load(o){this.m.clear();for(const k in o||{}){const b=SC.unb64(o[k]);const a=new Uint8Array(1024);for(let i=0;i<1024;i++)a[i]=(b[i>>3]>>(i&7))&1;this.m.set(k,a)}}}
 
 // ---------- state ----------
-const G=SC.G={inGame:false,name:'Traveler',col:0,me:null,world:null,host:null,isHost:false,code:'',myId:null,hostId:null,roomH:null,fog:new Fog(),
+SC.showName=(n,nk)=>nk&&nk!==n?`${nk} (${n})`:n;   // 0.12.2: a nickname shows first, the permanent name beside it
+const G=SC.G={inGame:false,nick:'',name:'Traveler',col:0,me:null,world:null,host:null,isHost:false,code:'',myId:null,hostId:null,roomH:null,fog:new Fog(),
  peers:new Map(),peerList:[],prender:new Map(),mons:new Map(),encs:[],encDismissed:new Set(),encSeen:new Set(),chest:null,q:[],seq:0,say:[],saySeq:0,saySeen:new Map(),evSeen:0,fxSeen:0,floats:[],
  hostTime:0,hostTimeAt:0,dirty:true,lastSend:0,zoomMul:1,derived:{atk:2,arm:0,magic:0,mc:0,sight:6,find:0,reach:1,cd:380},lastBiome:-1,cam:{x:0,y:0},camSnap:false,path:null,view:null,pendingTake:new Map(),tentF:new Map(),rules:{tameAll:true},mist:{c:[0,0,0],a:0,s:1,v:0}};
 let NET=null,R=null;
@@ -104,7 +105,7 @@ function newChar(){const inv=new Array(48).fill(null);const kit=SC.starterKit(G.
   cid:rid()+rid(),tent:{size:3,hue:30,light:70},cust:SC.custBlank(),pets:[{def:SC.NISSE,lvl:1,n:'Nisse',pn:'Chip',cu:''}],pet:-1,nisse:[0],quick:['heal','mending','poultice','stoneskin',''],spells:[],hots:[],permSpeed:0,ward:0,bleedHits:0};
  me.eq.weapon=kit[0];me.eq.cloak=kit[1];me.eq.bag=kit[2];kit.slice(3).forEach((it,i)=>inv[i]=it);me.bagV=1;return me}
 function charSave(){const m=G.me;const P=SC.pack;const eq={};for(const k in m.eq)if(m.eq[k])eq[k]=P(m.eq[k]);const comp={};for(const k in m.comp)comp[k]=P(m.comp[k]);
- return {v:2,bagV:1,name:G.name,col:G.col,sk:m.sk,xp:m.xp,inv:m.inv.map(P),eq,comp,over:m.over.map(P),gold:m.gold,hp:Math.ceil(m.hp),mp:Math.floor(m.mp),cid:m.cid,tent:m.tent,quick:m.quick,spells:m.spells,ps:m.permSpeed,cu:SC.custPack(m.cust),pets:m.pets,pet:m.pet,nis:m.nisse||[],sm:m.sortMode||'',cn:m.conds||{},dy:m.diary||[],dyN:m.diaryN|0,tr:m.trail||[],trB:m.trailBase|0,born:m.born||Date.now(),job:m.job?{it:P(m.job.it),left:Math.max(0,m.job.at-Date.now()),dur:m.job.dur,xp:m.job.xp}:null}}
+ return {v:2,bagV:1,name:G.name,nk:G.nick||'',col:G.col,sk:m.sk,xp:m.xp,inv:m.inv.map(P),eq,comp,over:m.over.map(P),gold:m.gold,hp:Math.ceil(m.hp),mp:Math.floor(m.mp),cid:m.cid,tent:m.tent,quick:m.quick,spells:m.spells,ps:m.permSpeed,cu:SC.custPack(m.cust),pets:m.pets,pet:m.pet,nis:m.nisse||[],sm:m.sortMode||'',cn:m.conds||{},dy:m.diary||[],dyN:m.diaryN|0,tr:m.trail||[],trB:m.trailBase|0,born:m.born||Date.now(),job:m.job?{it:P(m.job.it),left:Math.max(0,m.job.at-Date.now()),dur:m.job.dur,xp:m.job.xp}:null}}
 function charLoad(s){const m=newChar();if(!s)return m;try{const U=SC.unpack;m.sk=(s.sk||m.sk).map(v=>v|0);m.xp=(s.xp||m.xp).map(v=>v|0);
  m.inv=new Array(Math.max(16,Math.min(90,(s.inv||[]).length))).fill(null);(s.inv||[]).slice(0,90).forEach((a,i)=>m.inv[i]=U(a));if(s.cid)m.cid=String(s.cid).slice(0,16);if(s.tent)m.tent={size:SC.clamp(s.tent.size|0,3,13)|1,hue:(s.tent.hue|0)%360,light:SC.clamp(s.tent.light|0,0,100)};
  if(Array.isArray(s.quick))m.quick=s.quick.slice(0,5).map(String);while(m.quick.length<5)m.quick.push('');if(Array.isArray(s.spells))m.spells=s.spells.slice(0,8).filter(x=>x&&Array.isArray(x.a)).map(x=>{const o={n:String(x.n||'Spell').slice(0,20),a:x.a.filter(a=>SC.ASI[a]).slice(0,3),el:Array.isArray(x.el)?x.el.slice(0,3).map(v=>v|0):[-1,-1,-1]};if(x.cmd)o.cmd=String(x.cmd).slice(0,240);return o});m.permSpeed=SC.clamp(+s.ps||0,0,.3);if(s.cu)m.cust=SC.custUnpack(s.cu);if(Array.isArray(s.pets))m.pets=s.pets.slice(0,12).filter(p=>p&&typeof p==='object');m.pet=Math.min(m.pets.length-1,s.pet|0);if(!m.pets.length)m.pet=-1;m.eq={};for(const k in s.eq||{})m.eq[k]=U(s.eq[k]);m.comp={};for(const k in s.comp||{}){const it=U(s.comp[k]);if(it)m.comp[k]=it}
@@ -115,15 +116,15 @@ function charLoad(s){const m=newChar();if(!s)return m;try{const U=SC.unpack;m.sk
  if(!s.bagV&&!m.eq.bag){m.eq.bag=SC.mkItem(m.inv.length>48?'bag.3':'bag.2',{q:40})}m.bagV=1;if(s.sm&&SC.SORTMODES[s.sm])m.sortMode=s.sm;if(s.job&&s.job.it){const it=U(s.job.it);if(it)m.job={it,at:Date.now()+SC.clamp(+s.job.left||0,0,20000),dur:SC.clamp(+s.job.dur||1000,1000,20000),xp:SC.clamp(s.job.xp|0,0,60)}}{const N=SC.normSkills(m.sk,m.xp);m.sk=N[0];m.xp=N[1]}for(const p of m.pets)if(p.def===SC.NISSE&&p.pn==='Chips')p.pn='Chip';m.nisse=Array.isArray(s.nis)?s.nis.filter(i=>m.pets[i|0]&&SC.isNisse(m.pets[i|0].def)).map(i=>i|0).slice(0,6):[];if(m.pets[m.pet]&&SC.isNisse(m.pets[m.pet].def)){if(!m.nisse.includes(m.pet))m.nisse.push(m.pet);m.pet=-1}if(!m.pets.some(p=>p.def===SC.NISSE)&&m.pets.length<12){m.pets.push({def:SC.NISSE,lvl:1,n:'Nisse',pn:'Chip',cu:''});UI.log('A Nisse called Chip has found you. Pick it in Companions (P) and it will gather for you.','good')}m.gold=s.gold|0;m.hp=s.hp||40;m.mp=s.mp||10;if(s.name)G.name=clean(s.name);if(s.col!==undefined)G.col=(s.col|0)%8}catch(e){console.warn('char load',e)}return m}
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 function worldKey(){return 'mash.world.'+G.world.seedStr}
-game.saveNow=function(){if(!G.inGame)return;LS.set('mash.char',charSave());const ws=LS.get(worldKey())||{};ws.fog=G.fog.save();ws.pos=[G.me.x,G.me.y];if(G.isHost){ws.host=G.host.save();LS.set('mash.last',G.world.seedStr)}LS.set(worldKey(),ws)};
-game.exportSave=async function(){game.saveNow();const worlds={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('mash.world.'))worlds[k.slice(9)]=LS.get(k)}}catch(e){}
+game.saveNow=function(){if(!G.inGame)return;LS.set('mash.char',charSave());const ws=LS.get(worldKey())||{};ws.fog=G.fog.save();ws.pos=[G.me.x,G.me.y];ws.t=Date.now();if(G.isHost){ws.host=G.host.save();LS.set('mash.last',G.world.seedStr)}LS.set(worldKey(),ws)};
+game.exportSave=async function(){game.saveNow();const worlds={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('mash.world.'))worlds[k.slice(11)]=LS.get(k)}}catch(e){}   // 0.12.2: was slice(9), which saved keys as 'ld.SEED'
  const data=JSON.stringify({app:'mAsh',v:1,saved:new Date().toISOString(),char:charSave(),worlds});const fn='mash-'+clean(G.name).replace(/\s/g,'_')+'.json';
  let dl=null;try{dl=window.claude&&await window.claude.use('downloads')}catch(e){}
  if(dl){try{await dl.save({filename:fn,data});UI.log('Save file exported.','good');return}catch(e){console.warn(e)}}
 
  if(!window.claude){try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fn;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);UI.log('Save file downloaded.','good');return}catch(e){}}
  showText('Save file','Downloads aren\'t available here. Copy this text into a file named '+fn+' to keep it:',data)};
-function importSave(text){const o=JSON.parse(text);if(!o||o.app!=='mAsh'||!o.char)throw new Error('Not a mAsh save file.');LS.set('mash.char',o.char);for(const k in o.worlds||{})LS.set('mash.world.'+k,o.worlds[k]);return o}
+function importSave(text){const o=JSON.parse(text);if(!o||o.app!=='mAsh'||!o.char)throw new Error('Not a mAsh save file.');LS.set('mash.char',o.char);let last=null,lt=-1;for(const k0 in o.worlds||{}){const k=k0.replace(/^ld\./,'');const w=o.worlds[k0];LS.set('mash.world.'+k,w);const t=(w&&w.t)||0;if(t>lt||last===null){lt=t;last=k}}if(last)LS.set('mash.last',last);return o}
 function showText(title,msg,text){const w=document.createElement('div');w.className='win frame';w.style.cssText='left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,92vw);z-index:5';
  w.innerHTML=`<div class="wtitle"><span class="rule"></span>◆<h2>${UI.esc(title)}</h2>◆<span class="rule"></span></div><div class="wbody"><p class="note">${UI.esc(msg)}</p><textarea style="width:100%;height:200px;background:#0e0a08;color:var(--ink);border:1px solid var(--line);border-radius:6px"></textarea></div><div class="wfoot"><button class="btn">Copy</button><button class="btn">Close</button></div>`;
  $('wins').appendChild(w);const ta=w.querySelector('textarea');ta.value=text;const [cp,cl]=w.querySelectorAll('.wfoot .btn');cp.onclick=()=>{ta.select();try{navigator.clipboard.writeText(text).then(()=>cp.textContent='Copied!')}catch(e){}};cl.onclick=()=>w.remove()}
@@ -214,8 +215,8 @@ function addXP(sk,n){const m=G.me;const i=SC.SKI[sk];if(i===undefined||!n)return
 
 // ---------- requests / presence ----------
 game.pushReq=function(a){G.q.push([++G.seq].concat(a));if(G.q.length>12)G.q.shift();G.dirty=true;if(G.isHost&&G.host)G.host.updatePlayer(G.myId,presence())};
-game.say=function(t){G.say.push([++G.saySeq,t.slice(0,90)]);if(G.say.length>4)G.say.shift();G.dirty=true;UI.chat(G.name,t,SC.PCOL[G.col][0])};
-function presence(){const m=G.me,D=G.derived;return {r:G.isHost?'h':'c',g:G.code,n:G.name,col:G.col,x:m.x,y:m.y,d:m.d,hp:Math.ceil(m.hp),mhp:m.mhp,sk:m.sk,atk:D.atk,arm:D.arm,ga:D.gath|0,cn:SC.condActive(m).map(x=>x[0]),gold:m.gold,
+game.say=function(t){G.say.push([++G.saySeq,t.slice(0,90)]);if(G.say.length>4)G.say.shift();G.dirty=true;UI.chat(SC.showName(G.name,G.nick),t,SC.PCOL[G.col][0])};
+function presence(){const m=G.me,D=G.derived;return {r:G.isHost?'h':'c',g:G.code,n:G.name,nk:G.nick||'',col:G.col,x:m.x,y:m.y,d:m.d,hp:Math.ceil(m.hp),mhp:m.mhp,sk:m.sk,atk:D.atk,arm:D.arm,ga:D.gath|0,cn:SC.condActive(m).map(x=>x[0]),gold:m.gold,
  st:(m.buffs.some(b=>b.stealth)||(SC.Console&&SC.Console.flags.ghost))?1:0,free:freeSlots(),q:G.q,say:G.say,gm:G.gm||[],ap:SC.lookPack(G.look||SC.lookFromEq(m.eq,G.col)),th:SC.P.thorns(),bl:SC.hasAb(m.sk,'beastlord')?m.sk.reduce((a,b)=>a+b,0)/2|0:0,lv:m.sk.reduce((a,b)=>a+b,0),
  in:G.inside?G.inside.key:0,ix:G.inside?G.inside.x:0,iy:G.inside?G.inside.y:0,cu:G.custStr||''}}
 function sendPresence(force){if(!G.roomH)return;const t=now();if(!force&&(!G.dirty||t-G.lastSend<70))return;G.lastSend=t;G.dirty=false;if(!G.isHost)G.roomH.setPresence(presence())}
@@ -236,7 +237,7 @@ function grant(p){const m=G.me;
  if(p.pet){SC.sfx('tame');const m=G.me;if(m.pets.length>=12)UI.log('You have no room for another companion (12 max). Release one in the Companions window.','bad');else{m.pets.push({def:p.pet.def,lvl:p.pet.lvl,n:p.pet.n,custom:p.pet.custom||null,pn:p.pet.n,cu:''});{const ni=m.pets.length-1;if(SC.isNisse(m.pets[ni].def)){m.nisse=m.nisse||[];if(m.nisse.length<SC.P.MAXNISSE){m.nisse.push(ni);SC.P.summon()}}else if(m.pet<0){m.pet=ni;SC.P.summon()}}UI.log(`${p.pet.n} (level ${p.pet.lvl}) is now your companion.`,'xp');UI.refresh()}}
  done()}
 function hurt(n,o){o=o||{};const m=G.me;if(G.inside)return;n=SC.bootHurt(n,o,m);if(SC.Console&&SC.Console.flags.god)return;if(m.ward>0&&!o.nobleed){const a=Math.min(m.ward,n);m.ward-=a;n-=a;if(a)float(m.x,m.y,'('+a+')','#a0c8ff');if(!n)return}m.hp-=n;SC.sfx(o.nobleed?'splash2':'hurt',{vol:o.nobleed?.4:.7,gap:250});if(!o.nobleed)SC.P.bleed(m.x,m.y,n,'red');m.lastHurt=now();m.hitT=now();if(!o.nobleed)G.shake=now();float(m.x,m.y,String(n),o.col||'#ff6060');if(m.hp<=0)die()}
-function die(){const m=G.me;m.ails=[];SC.sfx('die');const lost=Math.floor(m.gold*.2);m.gold-=lost;m.hp=Math.round(m.mhp*.5);m.mp=Math.round(m.mmp*.5);UI.log(`You fall… and wake beneath the great Ash.${lost?' (Lost '+lost+' silver)':''}`,'bad');teleport(0,1);G.closeEnc=true}
+function die(){const m=G.me;m.ails=[];SC.sfx('die');const lost=Math.floor(m.gold*.2);m.gold-=lost;m.hp=Math.round(m.mhp*.5);m.mp=Math.round(m.mmp*.5);UI.log(`You fall… and wake beneath the great Ash.${lost?' (Lost '+lost+' silver)':''}`,'bad');teleport(G.world.spawn[0],G.world.spawn[1]);G.closeEnc=true}
 function teleport(x,y){const m=G.me;G.path=null;G.pathGoal=null;G.cam.x=G.cam.y=0;let best=null;for(let r=0;r<6&&!best;r++)for(let j=-r;j<=r&&!best;j++)for(let i=-r;i<=r;i++){if(!G.world.solid(x+i,y+j)&&!monAt(x+i,y+j)){best=[x+i,y+j];break}}
  if(!best)best=[0,1];m.x=best[0];m.y=best[1];m.rx=m.x;m.ry=m.y;onStep(true)}
 function applyWorld(s){if(!s)return;
@@ -267,11 +268,11 @@ function onPeers(peers){const seen=new Set();
   if(G.isHost){if(pr.r==='c')G.host.updatePlayer(p.id,pr)}
   else if(p.id===G.hostId&&pr.r==='h'){G.hostSeen=now();if(!G.gotWorld){G.gotWorld=true;hideBanner()}applyWorld(pr)}
   // chat
-  if(Array.isArray(pr.say)){const last=G.saySeen.get(p.id);for(const s of pr.say){if(!Array.isArray(s))continue;if(last===undefined){continue}if(s[0]>last)SC.sfx('ui_chat',{vol:.5}),UI.chat(clean(pr.n),String(s[1]).slice(0,90),SC.PCOL[(pr.col|0)%8][0])}
+  if(Array.isArray(pr.say)){const last=G.saySeen.get(p.id);for(const s of pr.say){if(!Array.isArray(s))continue;if(last===undefined){continue}if(s[0]>last)SC.sfx('ui_chat',{vol:.5}),UI.chat(SC.showName(clean(pr.n),clean(pr.nk||'')),String(s[1]).slice(0,90),SC.PCOL[(pr.col|0)%8][0])}
    if(SC.Games)SC.Games.onPresence(p.id,pr);G.saySeen.set(p.id,pr.say.reduce((m,s)=>Math.max(m,Array.isArray(s)?s[0]:0),last||0))}}
  for(const id of [...G.peers.keys()])if(!seen.has(id)){const pr=G.peers.get(id).presence;G.peers.delete(id);if(G.isHost&&G.host.players.has(id)){G.host.removePlayer(id);UI.log(clean(pr.n)+' left.')}
   if(!G.isHost&&id===G.hostId&&G.gotWorld)hostGone()}
- for(const id of seen)if(!G.knownPeers.has(id)){G.knownPeers.add(id);const pr=G.peers.get(id).presence;UI.log(clean(pr.n)+(pr.r==='h'?' (host)':'')+' is here.','good')}}
+ for(const id of seen)if(!G.knownPeers.has(id)){G.knownPeers.add(id);const pr=G.peers.get(id).presence;UI.log(SC.showName(clean(pr.n),clean(pr.nk||''))+(pr.r==='h'?' (host)':'')+' is here.','good')}}
 function hostGone(){showBanner('The host has left','This world lived in their browser. Your character and discoveries are saved; ask them for a fresh code.',true)}
 function showBanner(t,txt,btn){let b=$('banner');if(!b){b=document.createElement('div');b.id='banner';b.className='win frame';b.style.cssText='left:50%;top:40%;transform:translate(-50%,-50%);width:min(460px,92vw);z-index:6';$('wins').appendChild(b)}
  b.innerHTML=`<div class="wtitle"><span class="rule"></span>◆<h2>${UI.esc(t)}</h2>◆<span class="rule"></span></div><div class="wbody"><p>${UI.esc(txt)}</p></div>${btn?'<div class="wfoot"><button class="btn">Back to title</button></div>':''}`;b.classList.remove('hidden');if(btn)b.querySelector('.btn').onclick=()=>game.leave()}
@@ -286,7 +287,7 @@ game.face=d=>{if(!G.me||d<0)return;G.me.d=d;G.dirty=true};
 function monAt(x,y){for(const m of G.mons.values()){if(m.tx===x&&m.ty===y)return m;if(!m.owner&&SC.isDragon(m.def)&&x>=m.tx&&x<m.tx+2&&y>=m.ty&&y<m.ty+2)return m}return null}
 // player terrain: 0 blocked, 1 open, 2 thicket (half speed), 3 water (half speed, hurts), 4 low rock (jump over)
 function terr(x,y){const w=G.world,TK=SC.TK;if(SC.Console&&SC.Console.flags.fly)return 1;if(w.tents.size){const tt=w.tentAt(x,y);if(tt)return (x===tt.x&&y===tt.y+(tt.size-1)/2)?1:0}const p=w.poi(x,y);if(p&&p.solid)return 0;const t=w.tile(x,y);
- if(t===TK.ROCK)return 0;if(t===TK.LOWROCK)return 4;if(t===TK.TREE)return 2;if(t===TK.WATER||t===TK.DEEP)return 3;
+ if(t===TK.ROCK||t===TK.TRUNK||t===TK.VOID)return 0;if(t===TK.MIST)return 2;if(t===TK.LOWROCK)return 4;if(t===TK.TREE)return 2;if(t===TK.WATER||t===TK.DEEP)return 3;
  if(t===TK.SP){const B=SC.BIOMES[w.biome(x,y)];if(!B.spSolid)return 1;return B.special==='bigfern'?2:0}return 1}
 function blocked(x,y){const c=terr(x,y);return c===0||c===4||!!monAt(x,y)}
 function sightNow(){const k=G.dayK==null?1:G.dayK;return G.derived.sight*(1.25+.25*k)}
@@ -302,7 +303,7 @@ function onStep(force){const m=G.me;if(!force)stepSound();const n=G.fog.reveal(m
  if(G.chest&&Math.max(Math.abs(G.chest.x-m.x),Math.abs(G.chest.y-m.y))>2){UI.close('chest')}
  if(force||n)G.miniDirty=true}
 function locked(){return !G.inGame||document.activeElement===$('chatIn')||(UI.isOpen('games')&&SC.Games&&SC.Games.cur&&!SC.Games.cur.done)||(G.bound&&UI.isOpen('enc')&&!$('encWin').querySelector('.res'))}   // only a binding encounter holds you (GDD); others end at 20 m
-function updateMove(dt){const m=G.me;SC.ailTick(G,hurt);m.mcd-=dt;let d=held.length?held[held.length-1]:tdir;if(locked())d=-1;const onBranch=!G.inside&&G.world&&G.world.tile(m.x,m.y)===TK.PATH;{const tc=G.inside||!G.world?1:terr(m.x,m.y);G.slowed=tc===2?'thicket':tc===3?'water':''}if(onBranch!==G.onBranch){G.onBranch=onBranch;if(onBranch&&(!G._brMsg||now()-G._brMsg>60000)){G._brMsg=now();UI.caption('On a Branch: you travel twice as fast','biome')}}
+function updateMove(dt){const m=G.me;SC.ailTick(G,hurt);m.mcd-=dt;let d=held.length?held[held.length-1]:tdir;if(locked())d=-1;const onBranch=!G.inside&&G.world&&G.world.tile(m.x,m.y)===TK.PATH;{const tc=G.inside||!G.world?1:terr(m.x,m.y);G.slowed=tc===2?(G.world.tile(m.x,m.y)===TK.MIST?'the Mist':'thicket'):tc===3?'water':''}if(onBranch!==G.onBranch){G.onBranch=onBranch;if(onBranch&&(!G._brMsg||now()-G._brMsg>60000)){G._brMsg=now();UI.caption('On a Branch: you travel twice as fast','biome')}}
  if(!G._bcT||now()-G._bcT>300){G._bcT=now();G.bootCalm=SC.bootCalm(G)}
  const step=Math.max(25,SC.STEP/((G.derived.speed||1)*SC.bootMoveK(G)*SC.ailSlowK(m)*((SC.Console&&SC.Console.speedK)||1)*(onBranch?SC.BRANCH_SPEED:1)*((G.path&&!held.length&&tdir<0&&G.pathLen)?SC.pathPace(G.pathLen):1)));
  if(G.digging)digTick(m);
@@ -436,7 +437,7 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1);const w=Math.round(
  if(G.inside){const c=SC.P.renderInterior(R,t,w,h,zoom);G.view={cx:c.cx,cy:c.cy,zoom:c.zoom,w,h,dpr,inside:true};oc.setTransform(1,0,0,1,0,0);oc.clearRect(0,0,w,h);const I=G.inside;const fsz=Math.max(12,Math.round(13*dpr));oc.font=`${fsz}px Averia Serif Libre, serif`;oc.textAlign='center';
   for(const [id,p] of G.peers){const pr=p.presence;if(pr.in!==I.key)continue;const sx=((pr.ix|0)*16+8-c.cx)*c.zoom+w/2,sy=((pr.iy|0)*16-c.cy)*c.zoom+h/2;oc.fillStyle='rgba(10,7,5,.65)';const tw=oc.measureText(clean(pr.n)).width;oc.fillRect(sx-tw/2-5,sy-fsz-2,tw+10,fsz+4);oc.fillStyle=SC.PCOL[(pr.col|0)%8][0];oc.fillText(clean(pr.n),sx,sy)}
   drawPath((x,y)=>[(x*16-c.cx)*c.zoom+w/2,(y*16-c.cy)*c.zoom+h/2],c.zoom,dpr);
-  G.peerList=[{id:G.myId,me:true,n:G.name,col:G.col,x:m.x,y:m.y,hp:m.hp,mhp:m.mhp}].concat([...G.peers].filter(([i,p])=>typeof p.presence.x==='number').map(([id,p])=>({id,me:false,n:clean(p.presence.n),col:(p.presence.col|0)%8,x:p.presence.x,y:p.presence.y,hp:p.presence.hp|0,mhp:p.presence.mhp|0,host:p.presence.r==='h'})));return}
+  G.peerList=[{id:G.myId,me:true,n:G.name,nk:G.nick||'',col:G.col,x:m.x,y:m.y,hp:m.hp,mhp:m.mhp}].concat([...G.peers].filter(([i,p])=>typeof p.presence.x==='number').map(([id,p])=>({id,me:false,n:clean(p.presence.n),nk:clean(p.presence.nk||''),col:(p.presence.col|0)%8,x:p.presence.x,y:p.presence.y,hp:p.presence.hp|0,mhp:p.presence.mhp|0,host:p.presence.r==='h'})));return}
  let cx=m.rx*16+8,cy=m.ry*16+8;if(now()-(G.shake||0)<180){cx+=(Math.random()-.5)*4;cy+=(Math.random()-.5)*4}
  if(G.camSnap){const k=1-Math.exp(-(G._dt||16)/120);G.cam.x-=G.cam.x*k;G.cam.y-=G.cam.y*k;if(Math.abs(G.cam.x)+Math.abs(G.cam.y)<.4){G.cam.x=G.cam.y=0;G.camSnap=false}}
  cx+=G.cam.x;cy+=G.cam.y;
@@ -481,9 +482,9 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1);const w=Math.round(
   else ents.push({y:e.ry,f:()=>{const cell=D2.s==='hum'?R.shapeCell('hum',D2.c[0],D2.c[1],false,e.dir|0):R.shapeCell(D2.s,D2.c[0],D2.c[1],e.dir===1);R.quad(cell,px,py+bob-(mov?1:0),16,16,tint,tint,tint,D2.s==='wisp'?1:0)}});
   if(D2.s==='wisp'){const c=SC.rgb(D2.c[0]);R.addLight(px+8,py+8,48,[c[0]/255,c[1]/255,c[2]/255],.6)}}
  // players
- const plist=[];const meP={id:G.myId,me:true,n:G.name,col:G.col,x:m.x,y:m.y,rx:m.rx,ry:m.ry,d:m.d,hp:m.hp,mhp:m.mhp,walk:m.walk,host:G.isHost};plist.push(meP);
+ const plist=[];const meP={id:G.myId,me:true,n:G.name,nk:G.nick||'',col:G.col,x:m.x,y:m.y,rx:m.rx,ry:m.ry,d:m.d,hp:m.hp,mhp:m.mhp,walk:m.walk,host:G.isHost};plist.push(meP);
  for(const [id,p] of G.peers){const pr=p.presence;if(typeof pr.x!=='number')continue;let e=G.prender.get(id);if(!e){e={rx:pr.x,ry:pr.y};G.prender.set(id,e)}e.tx=pr.x;e.ty=pr.y;
-  plist.push({id,me:false,n:clean(pr.n),col:(pr.col|0)%8,x:pr.x,y:pr.y,rx:e.rx,ry:e.ry,d:pr.d|0,hp:pr.hp|0,mhp:pr.mhp|0,walk:e.walk,host:pr.r==='h',ap:pr.ap,cu:typeof pr.cu==='string'?pr.cu.slice(0,1600):'',inTent:!!pr.in})}
+  plist.push({id,me:false,n:clean(pr.n),nk:clean(pr.nk||''),col:(pr.col|0)%8,x:pr.x,y:pr.y,rx:e.rx,ry:e.ry,d:pr.d|0,hp:pr.hp|0,mhp:pr.mhp|0,walk:e.walk,host:pr.r==='h',ap:pr.ap,cu:typeof pr.cu==='string'?pr.cu.slice(0,1600):'',inTent:!!pr.in})}
  for(const k of [...G.prender.keys()])if(!G.peers.has(k))G.prender.delete(k);
  G.peerList=plist;
  for(const p of plist){const mov=now()-(p.walk||0)<120;const fr=mov?(((t/130)|0)%2)+1:0;const px=p.rx*16;let py=p.ry*16;if(p.me&&m.jump){const q=(now()-m.jump.t0)/m.jump.dur;if(q>=1)m.jump=null;else py-=Math.sin(q*Math.PI)*7}const wade=terr(p.x,p.y)===3&&Math.abs(p.rx-p.x)+Math.abs(p.ry-p.y)<.6;if(wade)py+=3;p.wade=wade;const hit=p.me&&now()-m.hitT<160;const tint=hit?3:1;
@@ -505,7 +506,7 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1);const w=Math.round(
  drawPath(S,zoom,dpr);
  oc.textAlign='center';
  if(UI.S.feat.names){oc.font=`${fs}px Averia Serif Libre, serif`;
-  for(const p of plist){if(p.me)continue;const [sx,sy]=S(p.rx+.5,p.ry);label(sx,sy-4*dpr,p.n,SC.PCOL[p.col][0])}
+  for(const p of plist){if(p.me)continue;const [sx,sy]=S(p.rx+.5,p.ry);if(p.nk){label(sx,sy-4*dpr-fs*.8,p.nk,SC.PCOL[p.col][0]);const f0=oc.font;oc.font=`${Math.round(fs*.7)}px Averia Serif Libre, serif`;label(sx,sy-4*dpr+1,p.n,'#c8b8a0');oc.font=f0}else label(sx,sy-4*dpr,p.n,SC.PCOL[p.col][0])}
   for(const e of G.mons.values()){if(!vis(e.tx,e.ty))continue;const D2=e.custom||SC.monDef(e.def);const [sx,sy]=S(e.rx+.5,e.ry);
    if(e.hp<e.mhp){oc.fillStyle='#000';oc.fillRect(sx-14*dpr,sy-6*dpr,28*dpr,5*dpr);oc.fillStyle='#e04848';oc.fillRect(sx-13*dpr,sy-5*dpr,26*dpr*Math.max(0,e.hp/e.mhp),3*dpr)}
    if(e.owner){const own=e.owner===G.myId?'':' ('+((G.peers.get(e.owner)||{presence:{}}).presence.n||'')+')';oc.font=`${Math.round(fs*.85)}px Averia Serif Libre, serif`;label(sx,sy-9*dpr,`${e.pname||D2.n}${own}`,'#8af0a0');continue}
@@ -587,8 +588,8 @@ setInterval(()=>{if(G.inGame&&UI.S.autosave)game.saveNow()},20000);
 function enter(){G.inGame=true;G.path=null;G.cam={x:0,y:0};G.camSnap=false;setTimeout(()=>SC.P.summon(),G.isHost?300:2500);$('title').classList.add('hidden');$('hud').classList.remove('hidden');recompute();G.lastBiome=-1;onStep(true);UI.applyHud();UI.updateHot();UI.drawMini();
  UI.log(G.isHost?`Welcome to ${G.world.seedStr}. Invite code: ${G.code} (Settings → Multiplayer).`:'Joining world '+G.world.seedStr+'…','good');UI.log('You wake as a Shadow in a borrowed body, with no memory. Talk to the Elder Ashling, then walk outward. Rarer, deadlier things lie farther out.')}
 function baseStart(seed){game.leaveQuiet();G.world=new SC.World(seed);const ws=LS.get('mash.world.'+seed)||{};G.fog=new Fog();G.fog.load(ws.fog||{});
- G.me=charLoad(LS.get('mash.char'));G.name=clean($('nameIn').value)||G.name;G.col=G.colPick|0;if(ws.pos){G.me.x=ws.pos[0];G.me.y=ws.pos[1]}
- if(G.world.solid(G.me.x,G.me.y)){G.me.x=0;G.me.y=1}G.me.rx=G.me.x;G.me.ry=G.me.y;G.zoomMul=UI.S.zoom||1;return ws}
+ {const ch=LS.get('mash.char');G.me=charLoad(ch);G.name=ch&&ch.name?clean(ch.name):(clean($('nameIn').value)||G.name);G.nick=clean($('nickIn').value)||'';}G.col=G.colPick|0;if(ws.pos){G.me.x=ws.pos[0];G.me.y=ws.pos[1]}
+ if(!ws.pos||G.world.solid(G.me.x,G.me.y)||G.world.tile(G.me.x,G.me.y)===SC.TK.FLOOR&&SC.inTrunk(G.me.x,G.me.y)){G.me.x=G.world.spawn[0];G.me.y=G.world.spawn[1]}G.me.rx=G.me.x;G.me.ry=G.me.y;G.zoomMul=UI.S.zoom||1;return ws}
 async function startHost(seed){const ws=baseStart(seed);G.isHost=true;G.myId=NET.me;G.hostId=NET.me;G.code=seed+'.'+NET.me;G.host=new SC.Host(G.world);G.host.load(ws.host);
  G.host.updatePlayer(G.myId,presence());
  try{G.roomH=await NET.join(roomName(G.code),G.hostId)}catch(e){G.roomH=null}if(G.roomH)G.roomH.onPeers(onPeers);
@@ -613,16 +614,22 @@ function preview(){clearTimeout(pvT);pvT=setTimeout(()=>{const s=normSeed($('see
  for(let j=0;j<120;j++)for(let i=0;i<120;i++){const x=(i-60)*11,y=(j-60)*11;const d=Math.hypot(x,y);const col=SC.rgb(SC.BIOMES[w.biome(x,y)].pal.g[0]);const o=(j*120+i)*4;const f=d>650?.55:1;img.data[o]=col[0]*f;img.data[o+1]=col[1]*f;img.data[o+2]=col[2]*f;img.data[o+3]=255}
  c.putImageData(img,0,0);c.fillStyle='#ffd060';c.fillRect(58,58,4,4);const set=new Set();for(let a=0;a<40;a++)set.add(w.biome(Math.round(Math.cos(a)*400),Math.round(Math.sin(a)*400)));
  $('prevName').textContent=`Seed ${s}: the great Ash rises from Barrow Meadow. Around it: ${[...set].slice(0,4).map(i=>SC.BIOMES[i].name).join(', ')}…`},150)}
-function titleInit(){const ch=LS.get('mash.char');if(ch&&ch.name)$('nameIn').value=ch.name;G.colPick=ch&&ch.col!==undefined?ch.col:(G.colPick|0);
+function titleInit(){const ch=LS.get('mash.char');const locked=!!(ch&&ch.name);$('nameIn').value=locked?ch.name:($('nameIn').value||'');$('nameIn').readOnly=locked;$('nameIn').classList.toggle('locked',locked);
+ $('nickIn').value=locked?(ch.nk||''):($('nickIn').value||'');$('newCharBtn').classList.toggle('hidden',!locked);
+ $('nameNote').textContent=locked?'Your character\'s name is permanent: it signs your save, and the world knows you by it. A nickname changes how you show in game; your name stays beneath it.':'Choose your name with care: once you play, it stays with this character for good. A nickname can be changed any time.';
+ $('newCharBtn').onclick=()=>{if(!confirm(`Start a new character? ${ch.name} will be removed from this browser (export a save file first to keep them). Your worlds stay.`))return;LS.del?LS.del('mash.char'):localStorage.removeItem('mash.char');$('nameIn').value='';$('nickIn').value='';titleInit()};
+ {const L=$('worldList');const ws=[];try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k.startsWith('mash.world.')){const s=k.slice(11);const w=LS.get(k)||{};ws.push({s,t:w.t||0,n:Object.keys(w.fog||{}).length,host:!!w.host})}}}catch(e){}
+  ws.sort((a,b)=>b.t-a.t||a.s.localeCompare(b.s));L.innerHTML=ws.length?'<div class="wl-h">Your worlds</div>'+ws.map(w=>`<button class="btn wl" data-s="${w.s.replace(/[^\w.-]/g,'')}"><b>${w.s.replace(/[<>&]/g,'')}</b><span>${w.n} area${w.n===1?'':'s'} explored${w.t?' · '+new Date(w.t).toLocaleDateString():''}${w.host?'':' · joined'}</span></button>`).join(''):'';
+  L.querySelectorAll('.wl').forEach(b=>b.onclick=()=>{$('seedIn').value=b.dataset.s;$('hostBtn').click()})}G.colPick=ch&&ch.col!==undefined?ch.col:(G.colPick|0);
  const cp=$('colorPick');cp.innerHTML='';SC.PCOL.forEach((c,i)=>{const b=document.createElement('button');b.style.background=c[0];b.title='Colour '+(i+1);if(i===G.colPick)b.classList.add('on');b.onclick=()=>{G.colPick=i;cp.querySelectorAll('button').forEach((x,j)=>x.classList.toggle('on',j===i))};cp.appendChild(b)});
  const last=LS.get('mash.last');const cb=$('contBtn');if(last){cb.textContent='Continue world '+last;cb.classList.remove('hidden');cb.onclick=()=>{$('seedIn').value=last;$('hostBtn').click()}}else cb.classList.add('hidden');
  if(!$('seedIn').value)$('seedIn').value=randomSeed();preview()}
 function boot(){UI.loadSettings();UI.build();if(SC.Music){SC.Music.setVolume(UI.S.vol);SC.Music.muted=!!UI.S.mute;const un=()=>{SC.Music.unlock();if(SC.Audio){SC.Audio.unlock();SC.Audio.apply()}if(!G.inGame)SC.Music.play(SC.MUSIC_TITLE);removeEventListener('pointerdown',un,true);removeEventListener('keydown',un,true)};addEventListener('pointerdown',un,true);addEventListener('keydown',un,true)}
  try{R=new SC.Renderer(glc)}catch(e){$('titleErr').textContent='This game needs WebGL2, which this browser could not start: '+e.message}
  titleInit();$('seedIn').addEventListener('input',preview);$('rerollBtn').onclick=()=>{$('seedIn').value=randomSeed();preview()};
- $('hostBtn').onclick=()=>{if(!R)return;$('titleErr').textContent='';G.name=clean($('nameIn').value);startHost(normSeed($('seedIn').value)||randomSeed())};
+ $('hostBtn').onclick=()=>{if(!R)return;$('titleErr').textContent='';G.name=clean($('nameIn').value);G.nick=clean($('nickIn').value);startHost(normSeed($('seedIn').value)||randomSeed())};
  $('joinBtn').onclick=()=>{if(!R)return;const pc=parseCode($('joinIn').value);$('titleErr').textContent='';if(!pc){$('titleErr').textContent='That code doesn\'t look right. It should look like SEED.hostcode.';return}
-  if(NET.kind==='offline'){$('titleErr').textContent='Multiplayer isn\'t available here.';return}if(pc.host===NET.me){$('titleErr').textContent='That\'s your own code. Share it with a friend.';return}G.name=clean($('nameIn').value);$('titleErr').textContent='Connecting to the host…';startClient(pc).catch(e=>{$('titleErr').textContent='Couldn\'t join: '+(e&&(e.code||e.message));if(e&&e.blocked&&UI.relayPanel)UI.openRelay()})};
+  if(NET.kind==='offline'){$('titleErr').textContent='Multiplayer isn\'t available here.';return}if(pc.host===NET.me){$('titleErr').textContent='That\'s your own code. Share it with a friend.';return}G.name=clean($('nameIn').value);G.nick=clean($('nickIn').value);$('titleErr').textContent='Connecting to the host…';startClient(pc).catch(e=>{$('titleErr').textContent='Couldn\'t join: '+(e&&(e.code||e.message));if(e&&e.blocked&&UI.relayPanel)UI.openRelay()})};
  $('joinIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('joinBtn').click()});
  $('relayBtn').onclick=()=>{const b=$('relayBox');if(b.classList.contains('hidden'))UI.openRelay();else b.classList.add('hidden')};UI.relayState();
  $('importBtn').onclick=()=>$('importFile').click();

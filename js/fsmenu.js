@@ -40,7 +40,7 @@ function build(){if(FS.el)return FS.el;const d=document.createElement('div');d.i
  return d}
 function park(k,id){const r=$(id);if(!r)return;if(r.classList.contains('infs')){r.classList.remove('infs');$('wins').appendChild(r)}busy=true;try{oClose(k)}finally{busy=false}}
 FS.header=function(){if(!FS.el||!FS.cur)return;const G=SC.G,m=G&&G.me;if(!m)return;
- $('fsName').textContent=G.name||'Traveler';$('fsLvl').textContent='Level '+m.sk.reduce((a,b)=>a+b,0);$('fsSilver').textContent=SC.silver?SC.silver(m.gold|0):((m.gold|0)+' silver');
+ $('fsName').innerHTML=G.nick?`${G.nick.replace(/[<>&]/g,'')}<sub>${(G.name||'').replace(/[<>&]/g,'')}</sub>`:(G.name||'Traveler').replace(/[<>&]/g,'');$('fsLvl').textContent='Level '+m.sk.reduce((a,b)=>a+b,0);$('fsSilver').textContent=SC.silver?SC.silver(m.gold|0):((m.gold|0)+' silver');
  const T=TABS.find(t=>t.k===FS.cur);$('fsFoot').innerHTML=`<span><kbd>Q</kbd> <kbd>E</kbd> change tab</span>${TABS.map(t=>`<span><kbd>${t.key}</kbd> ${t.n}</span>`).join('')}<span><kbd>Esc</kbd> close</span>${T&&T.hint?`<span class="muted">${T.hint}</span>`:''}`};
 FS.show=function(tk,focus){const T=TABS.find(t=>t.k===tk);if(!T)return;build();
  for(const t of TABS)if(t!==T)for(const [k,id] of t.wins)if(UI.isOpen(k)||($(id)&&$(id).classList.contains('infs')))park(k,id);
@@ -55,8 +55,12 @@ FS.close=function(){if(!FS.cur)return;for(const t of TABS)for(const [k,id] of t.
  FS.cur=null;if(FS.el)FS.el.classList.add('hidden');document.body.classList.remove('fsopen');SC.sfx&&SC.sfx('ui_close',{vol:.35,gap:120});UI.tipHide&&UI.tipHide()};
 FS.step=function(d){const i=TABS.findIndex(t=>t.k===FS.cur);FS.show(TABS[(i+d+TABS.length)%TABS.length].k)};
 
-UI.open=function(k){if(!busy&&on()&&TABOF[k]){FS.show(TABOF[k].k,k);return}return oOpen(k)};
-UI.close=function(k){if(!busy&&FS.cur&&TABOF[k]&&TABOF[k].k===FS.cur){FS.close();return}if(!busy&&FS.cur&&TABOF[k]){const r=$(TABOF[k].wins.find(w=>w[0]===k)[1]);if(r&&r.classList.contains('infs'))return}return oClose(k)};
+// a container (chest, storage, a tent's shelf) opens beside a small bag window rather than the full-screen menu (0.12.3)
+const bagMode=on=>{const el=$('invWin');if(!el)return;el.classList.toggle('cbag',on);const t=el.querySelector('.wtitle h2');if(t)t.textContent=on?'Bag':'Inventory'};
+UI.open=function(k){if(!busy&&k==='inv'&&SC.G&&SC.G.chest){if(FS.cur)FS.close();bagMode(true);busy=true;try{return oOpen('inv')}finally{busy=false}}
+ if(!busy&&on()&&TABOF[k]){bagMode(false);FS.show(TABOF[k].k,k);return}return oOpen(k)};
+UI.close=function(k){if(k==='chest'){const r=oClose(k);const el=$('invWin');if(el&&el.classList.contains('cbag')){busy=true;try{oClose('inv')}finally{busy=false}bagMode(false)}return r}
+ if(k==='inv'&&$('invWin')&&$('invWin').classList.contains('cbag')){const r=oClose(k);bagMode(false);return r}if(!busy&&FS.cur&&TABOF[k]&&TABOF[k].k===FS.cur){FS.close();return}if(!busy&&FS.cur&&TABOF[k]){const r=$(TABOF[k].wins.find(w=>w[0]===k)[1]);if(r&&r.classList.contains('infs'))return}return oClose(k)};
 // switching the setting off mid-game puts everything back as windows
 FS.setOn=function(v){UI.S.fsMenu=!!v;UI.saveSettings&&UI.saveSettings();if(!v)FS.close()};
 

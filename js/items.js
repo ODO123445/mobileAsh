@@ -257,9 +257,9 @@ SC.transmuteStone=function(it,R){const B=ITEMS[it.b];const opts=[];for(const id 
 SC.isStone=it=>{const B=ITEMS[it.b];return !!B&&(B.cat==='mineral'||B.cat==='ore'||B.cat==='gem'||B.cat==='rare')};
 // ---------- loot ----------
 SC.metalTierAt=d=>SC.ringAtDist?SC.metalOfTier(SC.Craft.tierForRing(SC.ringAtDist(d))):Math.max(1,Math.min(7,1+Math.floor(d/110)));
-SC.loot=function(R,x,y,bi,n,bonus){const d=SC.dist(x,y),out=[];const mt=SC.metalTierAt(d);
+SC.loot=function(R,x,y,bi,n,bonus){const d=SC.dist(x,y),out=[];const mt=SC.metalTierAt(d);const ld=SC.lootDist?SC.lootDist(x,y):d;
  const tier=()=>Math.max(1,mt-Math.floor(R()*2.2));
- for(let i=0;i<n;i++){const r=SC.rollRarity(R,d,bonus||0),q=Math.floor(R()*100),roll=R();let it;
+ for(let i=0;i<n;i++){const r=SC.rollRarity(R,ld,bonus||0),q=Math.floor(R()*100),roll=R();let it;
   if(roll<.18)it=SC.mkItem('rel.'+(SC.pick(R,[0,1,2])+3*(SC.BIOMES[bi].hybrid?SC.pick(R,[SC.BIOMES[bi].a,SC.BIOMES[bi].b]):bi)),{q});
   else if(roll<.29)it=SC.mkItem('gem.'+SC.GEMS[Math.min(15,Math.floor(R()*(6+d/40)))][0],{q});
   else if(roll<.42)it=SC.mkItem('ore.'+tier(),{q,k:1+Math.floor(R()*3)});

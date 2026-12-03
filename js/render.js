@@ -116,6 +116,12 @@ function paintTile(g,bi,kind,v,layer){const B=SC.BIOMES[bi],P=B.pal;const r=i=>S
    if(r(102)<.18){const x=2+((r(103)*12)|0),y=2+((r(104)*12)|0);nat(g,'#5ee08a',x*K,y*K,2,2);nat(g,'#c8ffd8',x*K,y*K,1,1)}}
   break;
  case TK.FLOOR:speck('#9a8e7a',['#8a7e6a','#aa9e8a','#928672'],12);px('#6e6454',0,15,16,1);px('#6e6454',15,0,1,16);px('#6e6454',0,7,16,1);px('#6e6454',7,0,1,7);break;
+ case TK.TRUNK:{if(layer==='t')break;speck('#563a24',['#4a3020','#64462e','#5c3e28','#46301e'],26);   // the Trunk's wood: end grain, growth-ring arcs
+  g.lineWidth=.8;for(let i=0;i<3;i++){g.strokeStyle=i%2?'rgba(110,76,46,.55)':'rgba(34,20,10,.5)';g.beginPath();g.arc(-6+r(140)*4,22+r(141)*6,8+i*5+r(142+i)*2,-1.1,.2);g.stroke()}
+  if(r(150)<.12){nat(g,'#2e1c10',(r(151)*12)|0,(r(152)*12)|0,3,2)}if(r(153)<.05){nat(g,'#5ee08a',(r(154)*14)|0,(r(155)*14)|0,1,1)}break}
+ case TK.VOID:{if(layer==='t')break;nat(g,'#06040b',0,0,CELL,CELL);for(let i=0;i<3;i++)if(r(160+i)<.55)nat(g,r(170+i)<.3?'#b8a0ff':'#e8e4ff',(r(180+i)*CELL)|0,(r(190+i)*CELL)|0);   // a gap in the world, faint points of light
+  if(r(199)<.25)nat(g,'#1a1030',(r(200)*12)|0,(r(201)*12)|0,4,3);break}
+ case TK.MIST:{ground(0);if(layer==='t')break;g.fillStyle='rgba(214,220,232,.74)';g.fillRect(0,0,CELL,CELL);for(let i=0;i<3;i++)nat(g,'rgba(250,252,255,.8)',(r(210+i)*10)|0,(r(214+i)*16)|0,4+((r(218+i)*5)|0),1);break}
  case TK.SHORE:speck(P.shore,[SC.shade(P.shore,-12),SC.shade(P.shore,14)],20);break;
  case TK.WATER:water(P.water,SC.shade(P.water,45));break;
  case TK.DEEP:water(P.deep,SC.shade(P.deep,30));break;

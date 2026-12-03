@@ -33,15 +33,12 @@ class World{
  onRoad(x,y){const r=SC.dist(x,y);if(r<5)return false;let th=Math.atan2(y,x)-this.spokeOff;const n=8,seg=Math.PI*2/n;
     let a=((th%seg)+seg)%seg;if(a>seg/2)a-=seg;const off=Math.abs(a*r+(SC.fbm(this.nR,r/35,a>0?3:7,2)-.5)*Math.min(14,r/8));return off<SC.BRANCH_HALF}
  genTile(x,y,bi){const B=SC.BIOMES[bi],s=this.seed,d=SC.dist(x,y);
-  if(d<6.5)return TK.FLOOR;
-  if(d<10)return SC.h2(x,y,s)<.12?TK.DET:TK.G;
   const e=SC.fbm(this.nE,x/38,y/38,4),m=SC.fbm(this.nM,x/22,y/22,3),k=SC.h2(x,y,s),k2=SC.h2(x,y,s^77),k3=SC.h2(x,y,s^99);
-  const road=this.onRoad(x,y);
+  const road=false;
   const wt=.24+B.water*.28;
   if(e<wt-.06)return road?TK.PATH:TK.DEEP;
   if(e<wt)return road?TK.PATH:TK.WATER;
   if(road)return TK.PATH;
-  if(d<9)return k<.15?TK.DET:TK.G;
   if(e<wt+.025)return TK.SHORE;
   const tt=1-B.trees*.72;
   if(m>tt||(m>tt-.05&&k<.45))return TK.TREE;
@@ -56,18 +53,21 @@ class World{
  chunk(cx,cy){const k=cx+':'+cy;let c=this.chunks.get(k);if(c)return c;
   c={cx,cy,t:new Uint8Array(CH*CH),b:new Uint8Array(CH*CH),pois:[],pm:new Map(),spawns:[]};
   const x0=cx*CH,y0=cy*CH;
-  for(let j=0;j<CH;j++)for(let i=0;i<CH;i++){const x=x0+i,y=y0+j,bi=this.biomeAt(x,y);c.b[j*CH+i]=bi;c.t[j*CH+i]=this.genTile(x,y,bi)}
+  this.fillChunk(c);   // 0.13: Ash's world function (ashgen.js)
   this.genPois(c);
   this.chunks.set(k,c);if(this.chunks.size>700){const first=this.chunks.keys().next().value;this.chunks.delete(first)}
   return c}
  genPois(c){const R=SC.rng(SC.hseed(this.seed,'poi',c.cx,c.cy)),x0=c.cx*CH,y0=c.cy*CH;
-  const free=(i,j,allowPath)=>{const t=c.t[j*CH+i];if(this.solidKind(t,c.b[j*CH+i]))return false;if(!allowPath&&t===TK.PATH)return false;if(t===TK.FLOOR)return false;return !c.pm.has(j*CH+i)};
+  const free=(i,j,allowPath)=>{const t=c.t[j*CH+i];if(t===TK.MIST||this.solidKind(t,c.b[j*CH+i]))return false;if(!allowPath&&t===TK.PATH)return false;if(t===TK.FLOOR)return false;return !c.pm.has(j*CH+i)};
   const put=(p)=>{p.key=p.x+','+p.y;c.pois.push(p);c.pm.set((p.y-y0)*CH+(p.x-x0),p)};
   const spot=(tries,fn)=>{for(let n=0;n<tries;n++){const i=Math.floor(R()*CH),j=Math.floor(R()*CH);if(free(i,j)&&(!fn||fn(i,j)))return [x0+i,y0+j]}return null};
-  const cdist=SC.dist(x0+CH/2,y0+CH/2);
+  const cdist=SC.dist(x0+CH/2,y0+CH/2);const S=this.spawn;
   // the camp at the world's centre (each object lives in the chunk that contains it)
-  for(const cp of [{k:'fire',x:0,y:0,solid:1},{k:'npc',x:0,y:-3,kind:-1,name:'The Elder Ashling',title:'The Elder Ashling, Young Shoot of the great Ash',t:'str',desc:[16,3],disp:'friendly',lvl:1,special:'sapling',solid:1},
-   {k:'chest',x:3,y:1,solid:1,camp:1},{k:'chest',x:-3,y:1,solid:1,camp:1}])if(SC.cof(cp.x)===c.cx&&SC.cof(cp.y)===c.cy)put(Object.assign({},cp));
+  for(const cp of [{k:'fire',x:S[0],y:S[1]-2,solid:1},{k:'npc',x:S[0],y:S[1]-5,kind:-1,name:'The Elder Ashling',title:'The Elder Ashling, Young Shoot of the great Ash',t:'str',desc:[16,3],disp:'friendly',lvl:1,special:'sapling',solid:1},
+   {k:'chest',x:S[0]+3,y:S[1]-1,solid:1,camp:1},{k:'chest',x:S[0]-3,y:S[1]-1,solid:1,camp:1}])if(SC.cof(cp.x)===c.cx&&SC.cof(cp.y)===c.cy)put(Object.assign({},cp));
+  if(SC.inTrunk(x0+CH/2,y0+CH/2,-CH))return;   // nothing grows or waits in the Trunk's wood
+  // Ash groves: Ash Buds around the pool
+  for(const gv of this.gen.groves)if(SC.cof(gv.x)===c.cx&&SC.cof(gv.y)===c.cy){const GR=SC.rng(SC.hseed(this.seed,'buds',gv.id));for(let n=0;n<4;n++){const a=GR()*Math.PI*2,rr=2.5+GR()*(gv.r-3.5);const x=Math.round(gv.x+Math.cos(a)*rr),y=Math.round(gv.y+Math.sin(a)*rr);const i=x-x0,j=y-y0;if(i>=0&&j>=0&&i<CH&&j<CH&&free(i,j))put({k:'col',x,y,id:'mat.ashbud'})}}
   // collectables
   const nCol=4+Math.floor(R()*6);
   for(let n=0;n<nCol;n++){const p=spot(12);if(!p)continue;const bi=c.b[(p[1]-y0)*CH+(p[0]-x0)];
@@ -76,7 +76,7 @@ class World{
   {const bi=c.b[(CH/2)*CH+CH/2];if(SC.BIOMES[bi].hybrid&&R()<.4){const p=spot(12);if(p)put({k:'col',x:p[0],y:p[1],id:'rare.'+(bi-9),rare:1})}}
   // ore nodes
   const nOre=Math.floor(R()*2.6);for(let n=0;n<nOre;n++){const p=spot(14);if(!p)continue;const mt=SC.metalTierAt(SC.dist(p[0],p[1]));put({k:'ore',x:p[0],y:p[1],tier:Math.max(1,mt-(R()<.4?1:0)),solid:1})}
-  if(cdist<12)return;
+  if(SC.inTrunk(x0+CH/2,y0+CH/2,14))return;
   // treasure chest
   if(R()<.33){const p=spot(14);if(p)put({k:'chest',x:p[0],y:p[1],solid:1})}
   // dig spots (hidden)
@@ -84,14 +84,14 @@ class World{
   // NPC
   if(R()<.5){const p=spot(14);if(p){const bi=c.b[(p[1]-y0)*CH+(p[0]-x0)];const kinds=SC.kindsFor(bi);const ki=SC.pick(R,kinds),K=SC.NPCKINDS[ki];
    const d1=Math.floor(R()*100);let d2=R()<.55?Math.floor(R()*100):-1;if(d2===d1)d2=-1;const desc=d2>=0?[d1,d2]:[d1];
-   let score=(R()-.5)*1.4+(K.t==='cre'?.5:K.t==='str'?-.4:0)+Math.min(1.2,SC.dist(p[0],p[1])/400);
+   let score=(R()-.5)*1.4+(K.t==='cre'?.5:K.t==='str'?-.4:0)+Math.min(1.3,.05*SC.ringAt(p[0],p[1]));   // GDD: +0.05 disposition per ring
    for(const di of desc)for(const tr of SC.DESCRIPTORS[di].t)score+=SC.TRAITDISP[tr]||0;
    const disp=score>1.4?'hostile':score<-.3?'friendly':'neutral';
    const name=SC.pname(R);const dw=desc.map(i=>SC.DESCRIPTORS[i].w);
    const title=K.t==='str'?`${name}, the ${dw.join(', ')} ${K.n}`:`${name} the ${dw.join(', ')} ${K.n}`;
    put({k:'npc',x:p[0],y:p[1],kind:ki,t:K.t,name,title,desc,disp,lvl:SC.levelAt(p[0],p[1]),solid:1})}}
   // fossil beds (0.11): their own random stream, so nothing else in an existing world moves
-  if(SC.Fossil){const F=SC.rng(SC.hseed(this.seed,'fosbed',c.cx,c.cy));if(F()<.15&&cdist>=12){for(let n=0;n<10;n++){const i=Math.floor(F()*CH),j=Math.floor(F()*CH);if(free(i,j)){put({k:'col',x:x0+i,y:y0+j,id:'fos.'+SC.pick(F,SC.Fossil.BONES)[0]});break}}}}
+  if(SC.Fossil){const F=SC.rng(SC.hseed(this.seed,'fosbed',c.cx,c.cy));if(F()<.15){for(let n=0;n<10;n++){const i=Math.floor(F()*CH),j=Math.floor(F()*CH);if(free(i,j)){put({k:'col',x:x0+i,y:y0+j,id:'fos.'+SC.pick(F,SC.Fossil.BONES)[0]});break}}}}
   // monster spawn points (used by the host)
   const nM=Math.min(4,Math.floor(R()*2.4+cdist/260));
   for(let n=0;n<nM;n++){const p=spot(10);if(!p)continue;const bi=c.b[(p[1]-y0)*CH+(p[0]-x0)];const ms=SC.monstersFor(bi);

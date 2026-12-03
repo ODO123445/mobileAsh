@@ -55,6 +55,7 @@ add({id:'mat.bark',name:'Bark',cat:'material',icon:'log',col:['#6a4a30','#a07850
 add({id:'mat.twig',name:'Twigs',cat:'material',icon:'root',col:['#8a6a40','#c8a070'],stack:true,val:1,desc:'Fall now and then as you chop (about one time in ten). Good fuel for the forge.'});
 add({id:'mat.leather',name:'Leather',cat:'material',icon:'pelt',col:['#8a5a34','#5a3a20'],stack:true,val:6,desc:'Hide tanned with bark (drop Bark onto Hide). Tougher and more supple than raw hide: armour, gloves, boots, bags.'});
 add({id:'mat.linen',name:'Linen',cat:'material',icon:'fibre',col:['#d8cfb0','#a89870'],stack:true,val:5,desc:'Flax spun and woven (drop 2 Flax Fibre onto Twigs, which you keep). Lighter, finer cloth: cloaks, linings, gloves. Drop a plant onto it to dye it.'});
+add({id:'mat.ashbud',name:'Ash Bud',cat:'material',icon:'herb',col:['#7ac070','#3a6a3a'],stack:true,val:12,desc:'Gathered in the Ash groves where minor Branches end. Larger than an ordinary seedling; planted, it would grow an Ashling.'});
 add({id:'mat.heartsap',name:'Heartsap',cat:'material',icon:'potion',col:['#4cd07a','#1f7a44'],stack:true,val:14,el:[9,9],desc:'The Ash\'s own sap, gathered from trees beside a Branch. Quench liquid, essence for enchanting.'});
 add({id:'misc.meat',name:'Raw Meat',cat:'misc',icon:'pelt',col:['#b8484a','#6a2020'],stack:true,val:2,food:'meat',desc:'From beasts you kill. Meat-eaters will take it from your hand (R).'});
 add({id:'liq.blood',name:'Blood Flask',cat:'material',icon:'potion',col:['#9a1e1e','#4a0a0a'],stack:true,val:5,el:[7,7],desc:'Drawn from beasts you kill. A quench liquid that leaves a Blood leaning.'});
@@ -149,7 +150,7 @@ SC.tileInfo=function(x,y,always){const g=SC.G;if(!g||!g.world||!g.fog||!g.fog.is
  else if(po&&po.k==='ore'){const M=SC.METALS[po.tier]||{};title=(M.short||'Iron')+' vein';lines.push('Mine with Space · Ore for smelting')}
  else if(k===TK.TREE&&!W.tentAt(x,y)){title='Tree';lines.push('Chop with Space: Wood every time, Bark about half the time, Twigs now and then');if(nearBranch())lines.push('Beside a Branch: sometimes weeps Heartsap');lines.push('Your Nisse can gather it')}
  if(!title&&!always)return null;
- if(!title){title=k===TK.PATH?'Branch':k===TK.WATER||k===TK.DEEP?'Water':k===TK.ROCK||k===TK.LOWROCK?'Rock':k===TK.FLOOR?'The Trunk\'s floor':null;if(k===TK.PATH)lines.push('Travel twice as fast along it')}
+ if(!title){title=k===TK.TRUNK?'The Trunk':k===TK.VOID?'The Void':k===TK.MIST?'Mist':k===TK.PATH?'Branch':k===TK.WATER||k===TK.DEEP?'Water':k===TK.ROCK||k===TK.LOWROCK?'Rock':k===TK.FLOOR?'The Trunk\'s floor':null;if(k===TK.PATH)lines.push('Travel twice as fast along it')}
  const bi=W.biome(x,y),B=SC.BIOMES[bi],ring=SC.ringAt(x,y);
  const biome={name:B.name,sub:B.sub,ring,tier:SC.TIERS[SC.Craft.tierForRing(ring)],el:B.el!=null?SC.ELEMENTS[B.el]:null,danger:SC.levelAt(x,y)};
  return {title,lines,biome,x,y}};
@@ -159,7 +160,7 @@ SC.tileInfo=function(x,y,always){const g=SC.G;if(!g||!g.world||!g.fog||!g.fog.is
 (function(){const SC=globalThis.SC;
 SC.MOUNTAINS=['Greyfell','Dvergr Holds','Surtsfell'];   // Ash's three mountain biomes
 // why a tile can't hold a tent, or null; otherTent(cid) tells whether someone else's tent is there
-SC.tentBlock=function(W,x,y,cid,monAt){const TK=SC.TK,B=SC.BIOMES[W.biome(x,y)];const k=W.tile(x,y);
+SC.tentBlock=function(W,x,y,cid,monAt){const TK=SC.TK,B=SC.BIOMES[W.biome(x,y)];const k=W.tile(x,y);if(k===TK.VOID)return 'the Void';if(k===TK.MIST)return 'Mist';if(SC.inTrunk&&SC.inTrunk(x,y))return 'the Trunk';if(k===TK.PATH)return 'a Branch';
  if(SC.MOUNTAINS.includes(B.name))return 'mountain';if(k===TK.WATER||k===TK.DEEP)return 'water';if(B.void)return 'the Void';if(B.mist)return 'Mist';
  const t=W.tents.size?W.tentAt(x,y):null;if(t&&t.cid!==cid)return 'another tent';const mo=monAt(x,y);if(mo&&!mo.owner)return 'a hostile creature';return null};
 })();

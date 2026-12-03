@@ -6,6 +6,25 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.13.0 — Ash's world generation
+The world is now made by Ash's world function (golden rings), drawn in mAsh's own 2D tiles, fog and sprites (`js/ashgen.js`).
+- **26 golden rings**, each φ times the last (ring 1 is 24 tiles out, ring 5 164, ring 10 about 1,800, ring 15 about 20,000). Levels, danger and rarity follow your ring position, not raw distance.
+- **The Trunk** (rings 1–5) is a solid wood mass you can't cut: walk around its core through seeded tunnels (a ring of them round the core, 24 radial ones and broken circles further out), with a few open halls. Nothing spawns inside. You wake at a camp just outside it, beside the first major root.
+- **Branches**: 7 major and 7 minor roots grow from ring 4. Every Branch forks at ring 6 (leaving at 65°), then one in φ² every two rings, each steering to the centre of its own sector. Minor Branches end at ring 6 or 9 (a seeded seam) in **Ash groves**: a clearing, a fresh pool and Ash Buds to gather. Boughs from ring 6 join neighbouring Branches into a lattice; side branches and twigs sprout along them. All of them sway, and all give the 2× Branch speed.
+- **Biomes from the Biome Sheet**: each unlocks at its ring and fades out by its fade ring; temperature and moisture pick the nearest climate centre, high elevation picks the mountains (Greyfell, Dvergr Holds, Surtsfell), high ley the magic biomes; new biomes get a frontier bonus where they first appear; about one cell in eight holds its microbiome (Wisp Hollow, Hanging Tree, Frost Geyser, Sunwell, Verdigris Seep, Fulgurite Field).
+- **Void and Mist** from ring 8 and 10 outward, on a coarser region grid and more common further out. A Void is a gap in the world, ringed by Mist; only Branches cross it. Mist slows you to half speed (mAsh has no levitation yet).
+- Not yet: Bridge obstacles, Ash Giants, seam flora, the satellite Trunks in ring 26, Void Hollows, levitation.
+- Worlds from earlier versions regenerate with the new layout; chests and changes you made in them may sit somewhere odd. Dragons now appear from ring 8 (the rings are much larger).
+
+## New in 0.12.3
+- Opening a chest, storage or any container now shows a small **Bag** window beside it (just your bag's slots) instead of the full-screen menu, so both are in view. Drag, shift-click and Take all work as before; closing the container closes the bag too. Pressing I afterwards opens the full menu as usual.
+
+## New in 0.12.2
+- Fixed: loading a save file now brings its worlds back. Exports wrote world keys wrongly (`ld.SEED`); imports fix old files too and set the most recent as "Continue world".
+- The title screen lists **Your worlds** (areas explored, last played); click one to continue it.
+- A character's **name is permanent** once you play: it signs your save and is what hashes and checks use. **New character…** starts over in this browser (export first to keep the old one).
+- **Nickname:** set it on the title screen or in Settings → Overview, any time. It's what others see on name plates, in chat, the party list, the map and your plate, with your real name beneath in small type.
+
 ## New in 0.12.1
 - **Journey diary** (Journal tab, beside the Compendium): every encounter you meet, with who, where (biome, ring) and when, the response you chose, how it went, and any condition it gave or lifted. Walking away is noted too. Kept in your own save (up to 400 entries).
 - **Story threads:** sometimes a new encounter opens with a line tied to one of your past ones ("You still owe Hagun of Sveppwood…"), picked by a Markov chain over story beats (debt, rescue, theft, kinship, oath, curse, revenge, repayment, homecoming) and seeded, so the same moment always gives the same line. Linked encounters gather under Story threads.

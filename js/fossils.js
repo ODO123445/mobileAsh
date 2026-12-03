@@ -43,7 +43,7 @@ const st=SC.stats;SC.stats=function(it){const s=st(it);const B=SC.ITEMS[it.b];if
 // slots: {bone: item}. target: a creature def. → {ok, missing, tier, lvl, hp, spd, plan}
 F.plan=def=>{const D=SC.monDef(def);return D?F.PLAN[D.s]||null:null};
 F.fits=(it,def)=>{const D=SC.monDef(def),S=it&&it.x&&SC.monDef(it.x.c);return !!(D&&S&&F.FAMILY[D.s]===F.FAMILY[S.s]&&(F.PLAN[D.s]||[]).includes(SC.ITEMS[it.b].bone))};
-F.lvlForTier=t=>{for(let r=1;r<=SC.RING.N;r++)if(SC.Craft.tierForRing(r)>=t)return 1+Math.floor((r<=1?0:SC.ringRadius(r-1))/45);return SC.MAXLVL};
+F.lvlForTier=t=>{for(let r=1;r<=SC.RING.N;r++)if(SC.Craft.tierForRing(r)>=t)return SC.levelOfU?SC.levelOfU(r-1):1+Math.floor((r<=1?0:SC.ringRadius(r-1))/45);return SC.MAXLVL};
 F.assess=function(slots,def){const plan=F.plan(def);if(!plan)return {ok:false,missing:[],plan:[]};const used=plan.map(b=>slots[b]).filter(Boolean);
  const missing=plan.filter(b=>!slots[b]||!F.fits(slots[b],def));if(!used.length)return {ok:false,missing,plan};
  const avg=k=>used.reduce((a,it)=>a+(it.x[k]|0),0)/used.length;const tier=Math.round(avg('t'));

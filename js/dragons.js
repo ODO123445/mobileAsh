@@ -10,7 +10,7 @@ const LIST=[D('Frost Dragon',['#bfe4ff','#4a7ab0'],[4,2]),D('Fire Dragon',['#e85
 SC.DRAGONS=LIST.map(d=>{SC.MONSTERS.push(d);return SC.MONSTERS.length-1});
 SC.isDragon=def=>{const d=def>=0&&def<1000?SC.MONSTERS[def]:null;return !!(d&&d.dragon)};
 SC.monSize=def=>{const d=def>=0&&def<1000?SC.MONSTERS[def]:null;return d&&d.size||1};
-SC.DRAGON_RING=5;SC.DRAGON_CHANCE=.035;
+SC.DRAGON_RING=8;   // 0.13: rings are Ash's golden sizes now; ring 8 begins about 700 tiles outSC.DRAGON_CHANCE=.035;
 // the dragon for a biome's element; deterministic per spawn point
 SC.dragonFor=function(bi){const el=SC.BIOMES[bi]&&SC.BIOMES[bi].el;for(const i of SC.DRAGONS)if(SC.MONSTERS[i].els.includes(el))return i;return SC.DRAGONS[SC.DRAGONS.length-1]};
 SC.dragonRoll=function(seed,key,x,y,bi){if(SC.ringAt(x,y)<SC.DRAGON_RING)return -1;const R=SC.rng(SC.hseed(seed,'dragon',key));return R()<SC.DRAGON_CHANCE?SC.dragonFor(bi):-1};
