@@ -324,7 +324,18 @@ UI.showEnc=function(e){const W=WINS.enc;const b=W.body;const g=G();const key=e.i
 // ---------- map ----------
 let mapState={cx:0,cy:0,scale:3,bamf:false};
 function buildMap(){const W=makeWin('mapWin','World Map',{key:'map',pos:{left:'50%',top:'50%',transform:'translate(-50%,-50%)'}});WINS.map=W;
- W.body.innerHTML='<div class="mapwrap"><canvas id="mapCv"></canvas><div class="mapleg" id="mapLeg"></div></div>';const cv=W.body.querySelector('#mapCv');
+ W.body.innerHTML='<div class="maptools"><button class="btn sm" id="mapShareB">Share map…</button><button class="btn sm" id="mapRingB">Explore to ring…</button><div class="mappop hidden" id="mapPop"></div></div><div class="mapwrap"><canvas id="mapCv"></canvas><div class="mapleg" id="mapLeg"></div></div>';const cv=W.body.querySelector('#mapCv');
+ // 0.13.2: share what you've explored with other players, and explore everything out to a chosen ring
+ const pop=W.body.querySelector('#mapPop');const closePop=()=>{pop.classList.add('hidden');pop.innerHTML='';pop.dataset.k=''};
+ W.body.querySelector('#mapShareB').onclick=()=>{if(pop.dataset.k==='share')return closePop();pop.dataset.k='share';const L=SC.MapShare?SC.MapShare.players():[];
+  pop.innerHTML=L.length?'<h4>Share your map with</h4>'+L.map(p=>`<label class="mrow"><input type="checkbox" value="${esc(p.id)}" checked> ${esc(p.name)}</label>`).join('')+'<p class="muted">They see everything you\'ve explored, added to their own map.</p><div class="mbar"><button class="btn sm" id="mpSend">Share</button><button class="btn sm ghost" id="mpX">Cancel</button></div>'
+   :'<h4>Share your map</h4><p class="muted">Nobody else is in this world right now. Share your code and invite someone first.</p><div class="mbar"><button class="btn sm ghost" id="mpX">Close</button></div>';
+  pop.classList.remove('hidden');pop.querySelector('#mpX').onclick=closePop;const sb=pop.querySelector('#mpSend');if(sb)sb.onclick=()=>{const ids=[...pop.querySelectorAll('input:checked')].map(i=>i.value);SC.MapShare.share(ids);closePop()}};
+ W.body.querySelector('#mapRingB').onclick=()=>{if(pop.dataset.k==='ring')return closePop();pop.dataset.k='ring';const F=G().fog;
+  pop.innerHTML=`<h4>Explore everything out to a ring</h4><p class="muted">Rings 1–5 are the Trunk; you start at the edge of ring 6. Ring ${SC.RING.N} is the world's edge. The land you walked stays explored whatever you pick.</p><div class="mbar"><label>Ring <input type="number" id="mpRing" min="1" max="${SC.RING.N}" value="${F.ra||Math.min(SC.RING.N,(SC.ringAt?SC.ringAt(G().me.x,G().me.y):6)+1)}" style="width:4.5em"></label><button class="btn sm" id="mpGo">Explore</button>${F.ra?'<button class="btn sm ghost" id="mpOff">Undo (ring '+F.ra+')</button>':''}<button class="btn sm ghost" id="mpX">Cancel</button></div>`;
+  pop.classList.remove('hidden');pop.querySelector('#mpX').onclick=closePop;
+  pop.querySelector('#mpGo').onclick=()=>{const n=SC.clamp(+pop.querySelector('#mpRing').value|0,1,SC.RING.N);G().fog.setRing(n);chunkImg.clear();game().saveNow&&game().saveNow();UI.log(`Everything out to ring ${n} is now explored on your map.`,'good');closePop();UI._mimg=null;UI._mcv=null;UI.drawMini();drawMap()};
+  const off=pop.querySelector('#mpOff');if(off)off.onclick=()=>{G().fog.setRing(0);chunkImg.clear();game().saveNow&&game().saveNow();UI.log('Your map shows only the land you\'ve explored again.');closePop();UI._mimg=null;UI._mcv=null;UI.drawMini();drawMap()}};
  W.render=function(){const g=G();if(!mapState.keep){mapState.cx=g.me.x;mapState.cy=g.me.y;if(!mapState.user&&g.view)mapState.scale=SC.clamp(16*g.view.zoom/g.view.dpr,4,40)}mapState.keep=false;drawMap()};W.onclose=()=>{mapState.bamf=false};
  let drag=null;cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,cx:mapState.cx,cy:mapState.cy,moved:false};cv.setPointerCapture(e.pointerId)});
  cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>4)drag.moved=true;const r=cv.getBoundingClientRect(),sc=mapState.scale*cv.width/r.width;mapState.cx=drag.cx-dx*(cv.width/r.width)/mapState.scale;mapState.cy=drag.cy-dy*(cv.height/r.height)/mapState.scale;drawMap()});
@@ -336,23 +347,29 @@ function buildMap(){const W=makeWin('mapWin','World Map',{key:'map',pos:{left:'5
   const info=SC.tileInfo&&SC.tileInfo(x,y,true);if(info)UI.wtip(info,e.clientX,e.clientY);else UI.wtipHide()});
  cv.addEventListener('pointerleave',()=>UI.wtipHide())}
 const chunkImg=new Map();
-function chunkCanvas(cx,cy){const g=G();const k=cx+':'+cy;const ver=g.fog.ver(cx,cy);let c=chunkImg.get(k);if(c&&c.ver===ver)return c.cv;
- const cv=c?c.cv:document.createElement('canvas');cv.width=cv.height=SC.CH;const x=cv.getContext('2d');const img=x.createImageData(SC.CH,SC.CH);
- for(let j=0;j<SC.CH;j++)for(let i=0;i<SC.CH;i++){const X=cx*SC.CH+i,Y=cy*SC.CH+j,o=(j*SC.CH+i)*4;if(!g.fog.isExp(X,Y)){img.data[o+3]=0;continue}const col=SC.rgb(g.world.miniColor(X,Y));img.data[o]=col[0];img.data[o+1]=col[1];img.data[o+2]=col[2];img.data[o+3]=255}
- SC.sepia(img.data,SC.MAP_SEPIA);x.putImageData(img,0,0);chunkImg.set(k,{ver,cv});return cv}
+// 0.13.2: far out, a chunk is drawn from every st-th tile, sampled straight from the generator
+function chunkCanvas(cx,cy,st){st=st||1;const g=G();const k=cx+':'+cy+':'+st;const ver=g.fog.ver(cx,cy);let c=chunkImg.get(k);if(c&&c.ver===ver)return c.cv;
+ const n=SC.CH/st;const cv=c?c.cv:document.createElement('canvas');cv.width=cv.height=n;const x=cv.getContext('2d');const img=x.createImageData(n,n);
+ const cols=st>1&&g.world.sampleChunk?g.world.sampleChunk(cx,cy,st):null;
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){const X=cx*SC.CH+i*st,Y=cy*SC.CH+j*st,o=(j*n+i)*4;if(!g.fog.isExp(X,Y)){img.data[o+3]=0;continue}const col=SC.rgb(cols?cols[j*n+i]:g.world.miniColor(X,Y));img.data[o]=col[0];img.data[o+1]=col[1];img.data[o+2]=col[2];img.data[o+3]=255}
+ SC.sepia(img.data,SC.MAP_SEPIA);x.putImageData(img,0,0);chunkImg.set(k,{ver,cv});if(chunkImg.size>9000)chunkImg.delete(chunkImg.keys().next().value);return cv}
 UI.mapFocus=function(x,y){mapState.cx=x;mapState.cy=y;mapState.scale=Math.max(mapState.scale,6)};
 function drawMap(){const g=G();const cv=$('mapCv');if(!cv)return;const r=cv.getBoundingClientRect();cv.width=Math.max(200,r.width|0);cv.height=Math.max(200,r.height|0);const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
  c.fillStyle='#050403';c.fillRect(0,0,cv.width,cv.height);const S=mapState.scale,W=cv.width/S,H=cv.height/S;
  const x0=mapState.cx-W/2,y0=mapState.cy-H/2;
  if(S>=4&&SC.mapTile){const tx0=Math.floor(x0),ty0=Math.floor(y0),tx1=Math.ceil(x0+W),ty1=Math.ceil(y0+H),seed=g.world.seed;
   for(let y=ty0;y<=ty1;y++)for(let x=tx0;x<=tx1;x++){if(!g.fog.isExp(x,y))continue;const k=g.world.tile(x,y),bi=g.world.biome(x,y);const v=(SC.h2(x,y,seed^5)*4)|0;const im=SC.mapTile(bi,k,v);if(im)c.drawImage(im,Math.floor((x-x0)*S),Math.floor((y-y0)*S),Math.ceil(S)+1,Math.ceil(S)+1)}}
- else for(const ck of g.fog.chunks()){const [cx,cy]=ck.split(':').map(Number);const px=(cx*SC.CH-x0)*S,py=(cy*SC.CH-y0)*S;if(px>cv.width||py>cv.height||px+SC.CH*S<0||py+SC.CH*S<0)continue;c.drawImage(chunkCanvas(cx,cy),Math.floor(px),Math.floor(py),Math.ceil(SC.CH*S),Math.ceil(SC.CH*S))}
+ else{const st=S<1?4:S<2?2:1;const draw=(cx,cy)=>{const px=(cx*SC.CH-x0)*S,py=(cy*SC.CH-y0)*S;if(px>cv.width||py>cv.height||px+SC.CH*S<0||py+SC.CH*S<0)return;c.drawImage(chunkCanvas(cx,cy,st),Math.floor(px),Math.floor(py),Math.ceil(SC.CH*S),Math.ceil(SC.CH*S))};
+  const F=g.fog;if(F.ra){const R=Math.sqrt(F.raR2),C=SC.CH;const ax=Math.floor(x0/C),ay=Math.floor(y0/C),bx=Math.floor((x0+W)/C),by=Math.floor((y0+H)/C);
+   for(let cy=ay;cy<=by;cy++)for(let cx=ax;cx<=bx;cx++){const nx=SC.clamp(0,cx*C,cx*C+C),ny=SC.clamp(0,cy*C,cy*C+C);if(nx*nx+ny*ny<=R*R||F.m.has(cx+':'+cy))draw(cx,cy)}}
+  else for(const ck of F.chunks()){const [cx,cy]=ck.split(':').map(Number);draw(cx,cy)}}
  const P=(x,y)=>[(x-x0)*S,(y-y0)*S];
  const [tx,ty]=P(0,0);c.fillStyle='#ffd060';c.font='16px MedievalSharp, serif';c.fillText('✦ The Trunk',tx-6,ty+5);
  for(const p of g.peerList){const [x,y]=P(p.x,p.y);c.fillStyle='#000';c.fillRect(x-4,y-4,8,8);c.fillStyle=p.me?'#fff':SC.PCOL[p.col%8][0];c.fillRect(x-3,y-3,6,6);c.fillStyle='#fff';c.font='13px Averia Serif Libre, serif';c.fillText(p.nk||p.n,x+6,y-4)}
  {const O=UI.mapOverlay;if(O&&O.pins&&Date.now()<(O.until||0)){c.lineJoin='round';if(O.path&&O.path.length>1)for(const [w,col] of [[5,'rgba(0,0,0,.55)'],[2.2,'#f0c060']]){c.strokeStyle=col;c.lineWidth=w;c.setLineDash(w<3?[6,5]:[]);c.beginPath();O.path.forEach(([x,y],i)=>{const [a,b]=P(x+.5,y+.5);i?c.lineTo(a,b):c.moveTo(a,b)});c.stroke()}c.setLineDash([]);
   O.pins.forEach((p,i)=>{const [a,b]=P(p.x+.5,p.y+.5);const on=p===O.cur;c.fillStyle='rgba(0,0,0,.6)';c.beginPath();c.arc(a,b+1,on?10:8,0,7);c.fill();c.fillStyle=on?'#ffcf50':p.ok>0?'#8ad08a':'#d07060';c.beginPath();c.arc(a,b-2,on?8:6,0,7);c.fill();c.fillStyle='#140e0a';c.font='bold 10px sans-serif';c.textAlign='center';c.fillText(String(i+1),a,b+1.5);c.textAlign='left';if(on){c.fillStyle='#fff';c.font='13px Averia Serif Libre, serif';c.fillText(p.title,a+11,b-6)}})}}
  $('mapLeg').innerHTML=mapState.bamf?'<b style="color:var(--gold)">Bamf:</b> click any explored place to teleport there (anyone standing next to you comes too). Esc to cancel.':'Drag to pan · scroll to zoom · only explored land is shown';}
+UI.refreshMap=()=>{chunkImg.clear();drawMap()};
 UI.openBamf=function(){mapState.bamf=true;UI.open('map')};
 
 // ---------- settings ----------
@@ -388,10 +405,10 @@ const PANES={
    const ids=(HUDIDS[k]||[]).filter(id=>UI.Edit&&UI.Edit.els.has(id));const rt=h('div','sright');rt.appendChild(seg);
    if(ids.length){const sc=h('label','hscale');const v0=Math.round(UI.Edit.scaleOf(ids[0])*100);sc.innerHTML=`<span>Scale</span><input type="range" min="50" max="200" step="5" value="${v0}"><em>${v0}%</em>`;const inp=sc.querySelector('input');inp.oninput=()=>{for(const id of ids)UI.Edit.setScale(id,+inp.value/100);sc.querySelector('em').textContent=inp.value+'%'};rt.appendChild(sc)}
    r.append(l,rt);p.appendChild(r)}},
- keys(p){p.appendChild(h('div','info','Keyboard controls. On touch screens, use the two sticks: the left one moves you, the right one turns you and acts when you let go.'));const K=[['WASD / Arrows','Move'],['Space or E','Talk, attack, open, mine, pick up'],['1','Dig (Study 1)'],['2','Blink (Wizardry 2)'],['3','Bamf (Wizardry 3)'],['Q','Drink best healing potion'],['4–8','Quick slots (abilities and spells)'],['G','Tent'],['B','Spellbook'],['R','Feed the creature you face, to tame it'],['K','Crafting'],['C','Skills'],['P','Companions'],['L','Appearance'],['F5','Console'],['I','Inventory'],['J','Compendium'],['M','Map'],['T','Chat'],['Mouse wheel, + / −','Zoom'],[', / .','Minimap zoom in / out'],['Esc','Close window / settings']];
+ keys(p){p.appendChild(h('div','info','Keyboard controls. On touch screens, use the two sticks: the left one moves you, the right one turns you and acts when you let go.'));const K=[['WASD / Arrows','Move'],['Space or E','Talk, attack, open, mine, pick up'],['1','Dig (Study 1)'],['2','Blink (Wizardry 2)'],['3','Bamf (Wizardry 3)'],['Q','Drink best healing potion'],['4–8','Quick slots (abilities and spells)'],['G','Tent'],['B','Spellbook'],['R','Feed the creature you face, to tame it'],['K','Crafting'],['C','Skills'],['P','Companions'],['L','Appearance'],['F5','Console'],['I','Inventory'],['J','Compendium'],['M','Map'],['T','Chat'],['Left click','Walk there (hold and move to preview the way first)'],['Middle drag','Pan the view'],['Mouse wheel, + / −','Zoom'],[', / .','Minimap zoom in / out'],['Esc','Close window / settings']];
   for(const [k,d] of K){const r=h('div','card srow');r.innerHTML=`<h4>${d}</h4><span class="help"><kbd>${k}</kbd></span>`;p.appendChild(r)}},
  graphics(p){p.appendChild(h('div','info','Zoom with the mouse wheel in game. This sets the default.'));
-  const r=h('div','card srow');r.innerHTML='<div><h4>Default zoom</h4><p>1.0 is the standard view. Higher values are closer.</p></div>';const inp=h('input');inp.type='range';inp.min=.35;inp.max=2.5;inp.step=.05;inp.value=UI.S.zoom;const v=h('span','',(+UI.S.zoom).toFixed(2));
+  const r=h('div','card srow');r.innerHTML='<div><h4>Default zoom</h4><p>1.0 is the standard view. Higher values are closer.</p></div>';const inp=h('input');inp.type='range';inp.min=.175;inp.max=2.5;inp.step=.025;inp.value=UI.S.zoom;const v=h('span','',(+UI.S.zoom).toFixed(2));
   inp.oninput=()=>{UI.S.zoom=+inp.value;v.textContent=(+inp.value).toFixed(2);game().setZoom(UI.S.zoom);UI.saveSettings()};const w=h('div');w.style.display='flex';w.style.gap='10px';w.append(inp,v);r.appendChild(w);p.appendChild(r)},
  saves(p){p.appendChild(h('div','info','Your character, inventory, compendium, and the places you have explored are kept in this browser automatically. Export a save file to keep them on your disk.'));
   const r1=h('div','card srow');r1.innerHTML='<div><h4>Autosave</h4><p>Saves to this browser every 20 seconds.</p></div>';r1.appendChild(toggleEl(UI.S.autosave,v=>{UI.S.autosave=v;UI.saveSettings()}));p.appendChild(r1);

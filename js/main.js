@@ -9,15 +9,19 @@ const rid=()=>Array.from(crypto.getRandomValues(new Uint8Array(8)),b=>(b%36).toS
 const clean=s=>String(s||'').replace(/[^\w \-']/g,'').trim().slice(0,14)||'Traveler';
 
 // ---------- fog of war (explored tiles, per world) ----------
-class Fog{constructor(){this.m=new Map();this.v=new Map()}
- isExp(x,y){if(SC.Console&&SC.Console.flags.exploremap)return 1;const cx=SC.cof(x),cy=SC.cof(y);const a=this.m.get(cx+':'+cy);return a?a[(y-cy*CH)*CH+(x-cx*CH)]:0}
+class Fog{constructor(){this.m=new Map();this.v=new Map();this.ra=0;this.raR2=0}
+ // 0.13.2: ra = everything out to the end of that ring counts as explored (World map option), kept apart from what you walked
+ setRing(n){n=SC.clamp(n|0,0,SC.RING.N);this.ra=n;const R=n?SC.RING.R[n]:0;this.raR2=R*R;this.rav=(this.rav|0)+1}
+ isExp(x,y){if(SC.Console&&SC.Console.flags.exploremap)return 1;if(this.ra&&x*x+y*y<=this.raR2)return 1;const cx=SC.cof(x),cy=SC.cof(y);const a=this.m.get(cx+':'+cy);return a?a[(y-cy*CH)*CH+(x-cx*CH)]:0}
  reveal(x,y,r){const r2=r*r;const touched=new Set();for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(i*i+j*j>r2)continue;const X=x+i,Y=y+j,cx=SC.cof(X),cy=SC.cof(Y),k=cx+':'+cy;
   let a=this.m.get(k);if(!a){a=new Uint8Array(CH*CH);this.m.set(k,a)}const o=(Y-cy*CH)*CH+(X-cx*CH);if(!a[o]){a[o]=1;touched.add(k)}}
   for(const k of touched)this.v.set(k,(this.v.get(k)|0)+1);return touched.size}
- ver(cx,cy){return this.v.get(cx+':'+cy)|0}
+ ver(cx,cy){return (this.v.get(cx+':'+cy)|0)+(this.rav|0)*100000}
  chunks(){return this.m.keys()}
- save(){const o={};for(const [k,a] of this.m){const b=new Uint8Array(128);for(let i=0;i<1024;i++)if(a[i])b[i>>3]|=1<<(i&7);o[k]=SC.b64(b)}return o}
- load(o){this.m.clear();for(const k in o||{}){const b=SC.unb64(o[k]);const a=new Uint8Array(1024);for(let i=0;i<1024;i++)a[i]=(b[i>>3]>>(i&7))&1;this.m.set(k,a)}}}
+ save(){const o={};for(const [k,a] of this.m){const b=new Uint8Array(128);for(let i=0;i<1024;i++)if(a[i])b[i>>3]|=1<<(i&7);o[k]=SC.b64(b)}if(this.ra)o._ra=this.ra;return o}
+ // 0.13.2: a shared map adds to yours (bits are only ever set); returns how many chunks gained ground
+ merge(o){let n=0;for(const k in o||{}){if(k[0]==='_')continue;if(!/^-?\d+:-?\d+$/.test(k))continue;const b=SC.unb64(String(o[k]));let a=this.m.get(k),ch=false;if(!a){a=new Uint8Array(1024)}for(let i=0;i<1024;i++)if(!a[i]&&((b[i>>3]>>(i&7))&1)){a[i]=1;ch=true}if(ch){this.m.set(k,a);this.v.set(k,(this.v.get(k)|0)+1);n++}}if(o&&o._ra>this.ra)this.setRing(o._ra);return n}
+ load(o){this.m.clear();this.setRing(o&&o._ra|0);for(const k in o||{}){if(k[0]==='_')continue;const b=SC.unb64(o[k]);const a=new Uint8Array(1024);for(let i=0;i<1024;i++)a[i]=(b[i>>3]>>(i&7))&1;this.m.set(k,a)}}}
 
 // ---------- state ----------
 SC.showName=(n,nk)=>nk&&nk!==n?`${nk} (${n})`:n;   // 0.12.2: a nickname shows first, the permanent name beside it
@@ -217,7 +221,7 @@ function addXP(sk,n){const m=G.me;const i=SC.SKI[sk];if(i===undefined||!n)return
 game.pushReq=function(a){G.q.push([++G.seq].concat(a));if(G.q.length>12)G.q.shift();G.dirty=true;if(G.isHost&&G.host)G.host.updatePlayer(G.myId,presence())};
 game.say=function(t){G.say.push([++G.saySeq,t.slice(0,90)]);if(G.say.length>4)G.say.shift();G.dirty=true;UI.chat(SC.showName(G.name,G.nick),t,SC.PCOL[G.col][0])};
 function presence(){const m=G.me,D=G.derived;return {r:G.isHost?'h':'c',g:G.code,n:G.name,nk:G.nick||'',col:G.col,x:m.x,y:m.y,d:m.d,hp:Math.ceil(m.hp),mhp:m.mhp,sk:m.sk,atk:D.atk,arm:D.arm,ga:D.gath|0,cn:SC.condActive(m).map(x=>x[0]),gold:m.gold,
- st:(m.buffs.some(b=>b.stealth)||(SC.Console&&SC.Console.flags.ghost))?1:0,free:freeSlots(),q:G.q,say:G.say,gm:G.gm||[],ap:SC.lookPack(G.look||SC.lookFromEq(m.eq,G.col)),th:SC.P.thorns(),bl:SC.hasAb(m.sk,'beastlord')?m.sk.reduce((a,b)=>a+b,0)/2|0:0,lv:m.sk.reduce((a,b)=>a+b,0),
+ st:(m.buffs.some(b=>b.stealth)||(SC.Console&&SC.Console.flags.ghost))?1:0,free:freeSlots(),q:G.q,say:G.say,ms:SC.MapShare?SC.MapShare.piece():0,gm:G.gm||[],ap:SC.lookPack(G.look||SC.lookFromEq(m.eq,G.col)),th:SC.P.thorns(),bl:SC.hasAb(m.sk,'beastlord')?m.sk.reduce((a,b)=>a+b,0)/2|0:0,lv:m.sk.reduce((a,b)=>a+b,0),
  in:G.inside?G.inside.key:0,ix:G.inside?G.inside.x:0,iy:G.inside?G.inside.y:0,cu:G.custStr||''}}
 function sendPresence(force){if(!G.roomH)return;const t=now();if(!force&&(!G.dirty||t-G.lastSend<70))return;G.lastSend=t;G.dirty=false;if(!G.isHost)G.roomH.setPresence(presence())}
 
@@ -267,6 +271,7 @@ function onPeers(peers){const seen=new Set();
  for(const p of peers){if(p.isMe)continue;const pr=p.presence||{};if(pr.g!==G.code)continue;seen.add(p.id);G.peers.set(p.id,{presence:pr,last:now()});
   if(G.isHost){if(pr.r==='c')G.host.updatePlayer(p.id,pr)}
   else if(p.id===G.hostId&&pr.r==='h'){G.hostSeen=now();if(!G.gotWorld){G.gotWorld=true;hideBanner()}applyWorld(pr)}
+  if(pr.ms&&SC.MapShare)SC.MapShare.onPresence(p.id,pr);
   // chat
   if(Array.isArray(pr.say)){const last=G.saySeen.get(p.id);for(const s of pr.say){if(!Array.isArray(s))continue;if(last===undefined){continue}if(s[0]>last)SC.sfx('ui_chat',{vol:.5}),UI.chat(SC.showName(clean(pr.n),clean(pr.nk||'')),String(s[1]).slice(0,90),SC.PCOL[(pr.col|0)%8][0])}
    if(SC.Games)SC.Games.onPresence(p.id,pr);G.saySeen.set(p.id,pr.say.reduce((m,s)=>Math.max(m,Array.isArray(s)?s[0]:0),last||0))}}
@@ -525,7 +530,10 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1);const w=Math.round(
  if(now()-m.swingT<160){const [sx,sy]=S(m.rx+.5+SC.DX[m.d]*.7,m.ry+.5+SC.DY[m.d]*.7);oc.strokeStyle='rgba(255,240,200,.8)';oc.lineWidth=3*dpr;oc.beginPath();oc.arc(sx,sy,10*dpr,0,Math.PI*2*(now()-m.swingT)/160);oc.stroke()}
  function label(x,y,s,col){const tw=oc.measureText(s).width;oc.fillStyle='rgba(10,7,5,.65)';oc.fillRect(x-tw/2-5,y-fs,tw+10,fs+4);oc.fillStyle=col;oc.fillText(s,x,y)}}
 function drawPath(S,zoom,dpr){
- if(G.rdraw&&G.rdraw.pts.length){const P=G.rdraw.pts;oc.strokeStyle='rgba(255,226,140,.85)';oc.lineWidth=3*dpr;oc.setLineDash([6*dpr,5*dpr]);oc.beginPath();const [ax,ay]=S(G.me.rx+.5,G.me.ry+.5);oc.moveTo(ax,ay);for(const p of P){const [sx,sy]=S(p[0]+.5,p[1]+.5);oc.lineTo(sx,sy)}oc.stroke();oc.setLineDash([])}
+ {const H=G.lhold;if(H&&H.t){const [hx,hy]=S(H.t[0],H.t[1]);const s=16*zoom;oc.lineWidth=2*dpr;
+  if(H.p&&H.goal){const P=H.p;oc.strokeStyle='rgba(150,220,255,.9)';oc.setLineDash([5*dpr,4*dpr]);oc.beginPath();const I=G.inside;const [ax,ay]=I?S(I.x+.5,I.y+.5):S(G.me.rx+.5,G.me.ry+.5);oc.moveTo(ax,ay);for(const p of P){const [sx,sy]=S(p.x+.5,p.y+.5);oc.lineTo(sx,sy)}oc.stroke();oc.setLineDash([]);
+   oc.strokeStyle='rgba(150,220,255,.95)';oc.strokeRect(hx+1,hy+1,s-2,s-2);oc.fillStyle='rgba(10,7,5,.7)';const lb=P.length+' steps';const fs=Math.max(11,Math.round(12*dpr));oc.font=fs+'px Averia Serif Libre, serif';const tw=oc.measureText(lb).width;oc.fillRect(hx+s/2-tw/2-4,hy-fs-6,tw+8,fs+5);oc.fillStyle='#cfeeff';oc.textAlign='center';oc.fillText(lb,hx+s/2,hy-5);oc.textAlign='left'}
+  else{oc.strokeStyle='rgba(220,110,90,.9)';oc.strokeRect(hx+1,hy+1,s-2,s-2);oc.beginPath();oc.moveTo(hx+4,hy+4);oc.lineTo(hx+s-4,hy+s-4);oc.moveTo(hx+s-4,hy+4);oc.lineTo(hx+4,hy+s-4);oc.stroke()}}}
  if(G.digging){const f=Math.min(1,(now()-G.digging.t0)/SC.digMs());const [sx,sy]=S(G.me.rx+.5,G.me.ry-.35);oc.lineWidth=4*dpr;oc.strokeStyle='rgba(0,0,0,.6)';oc.beginPath();oc.arc(sx,sy,9*dpr,0,Math.PI*2);oc.stroke();oc.strokeStyle='#e8c070';oc.beginPath();oc.arc(sx,sy,9*dpr,-Math.PI/2,-Math.PI/2+Math.PI*2*f);oc.stroke()}
  if(!G.path||!G.pathGoal)return;const P=G.path;oc.fillStyle='rgba(255,226,140,.8)';for(let i=0;i<P.length;i++){const [sx,sy]=S(P[i].x+.5,P[i].y+.5);const r=Math.max(2,zoom*1.4);oc.globalAlpha=.35+.5*(i===P.length-1?1:0);oc.beginPath();oc.arc(sx,sy,r,0,Math.PI*2);oc.fill()}oc.globalAlpha=1;
  const g=G.pathGoal;const [gx,gy]=S(g.x,g.y);const s=16*zoom;oc.strokeStyle=g.act?'rgba(255,200,90,.95)':'rgba(255,240,200,.85)';oc.lineWidth=2*dpr;const pulse=(Math.sin(now()/160)+1)*.5*2*dpr;oc.strokeRect(gx+pulse,gy+pulse,s-pulse*2,s-pulse*2)}
@@ -559,32 +567,27 @@ addEventListener('keydown',e=>{if(e.key==='F5'){e.preventDefault();if(SC.Console
  else if(k>='4'&&k<='8')game.action('q'+(+k-4));else if(k==='r')game.action('tame');else if(k==='l')UI.toggle('look');else if(k==='p')UI.toggle('pets');else if(k==='g')UI.toggle('tent');else if(k==='b')UI.toggle('book');else if(k==='u')UI.toggle('games');
  else if(k==='1')game.action('dig');else if(k==='2')game.action('blink');else if(k==='3')game.action('bamf');else if(k==='q')game.action('potion');
  else if(k==='i')UI.toggle('inv');else if(k==='j')UI.toggle('comp');else if(k==='c')UI.toggle('skills');else if(k==='k')UI.toggle('craft');else if(k==='m')UI.toggle('map');
- else if(k==='t'){e.preventDefault();UI.poke('chat');$('chatIn').focus()}else if(k===','){UI.zoomMini(1)}else if(k==='.'){UI.zoomMini(-1)}else if(k==='+'||k==='='){G.zoomMul=SC.clamp(G.zoomMul*1.15,.35,2.5)}else if(k==='-'){G.zoomMul=SC.clamp(G.zoomMul/1.15,.35,2.5)}});
+ else if(k==='t'){e.preventDefault();UI.poke('chat');$('chatIn').focus()}else if(k===','){UI.zoomMini(1)}else if(k==='.'){UI.zoomMini(-1)}else if(k==='+'||k==='='){G.zoomMul=SC.clamp(G.zoomMul*1.15,.175,2.5)}else if(k==='-'){G.zoomMul=SC.clamp(G.zoomMul/1.15,.175,2.5)}});
 addEventListener('keyup',e=>{if(e.key in KD){const i=held.indexOf(KD[e.key]);if(i>=0)held.splice(i,1)}});
 addEventListener('blur',()=>{held.length=0;tdir=-1});
 let pan=null;
 function scrTile(e){const V=G.view;if(!V)return null;const r=glc.getBoundingClientRect();const sx=(e.clientX-r.left)*V.dpr,sy=(e.clientY-r.top)*V.dpr;return [Math.floor(((sx-V.w/2)/V.zoom+V.cx)/16),Math.floor(((sy-V.h/2)/V.zoom+V.cy)/16)]}
 glc.addEventListener('contextmenu',e=>e.preventDefault());
-function rdAdd(t){const D=G.rdraw;if(!D||!t)return;const l=D.pts[D.pts.length-1];if(l&&l[0]===t[0]&&l[1]===t[1])return;D.pts.push(t);if(D.pts.length>400)D.pts.shift()}
-function rdFinish(){const D=G.rdraw;G.rdraw=null;if(!D||!D.pts.length)return;const m=G.me;let cx=m.x,cy=m.y,path=[];
- const pts=D.pts.filter(p=>G.fog.isExp(p[0],p[1])&&(()=>{const c=terr(p[0],p[1]);return c&&c!==4})());
- // keep every waypoint at least 2 tiles apart (fewer searches), always keeping the last one
- const way=[];for(const p of pts){const l=way[way.length-1];if(!l||Math.max(Math.abs(p[0]-l[0]),Math.abs(p[1]-l[1]))>=2)way.push(p)}const last=pts[pts.length-1];if(last&&(!way.length||way[way.length-1]!==last))way.push(last);
- for(const w of way){if(w[0]===cx&&w[1]===cy)continue;const seg=astar(cx,cy,[w],nbOut,2500);if(!seg)continue;path=path.concat(seg);cx=w[0];cy=w[1]}
- if(!path.length){UI.log('No way along that line through the land you\'ve explored.','bad');return}
- G.path=path;G.pathGoal={x:cx,y:cy,act:null,fails:0,replans:9};G.pathLen=path.length}
-addEventListener('mouseup',e=>{if(e.button===2&&G.rdraw)rdFinish()});
-glc.addEventListener('mousemove',e=>{if(G.rdraw)rdAdd(scrTile(e))});
+// 0.13.2: hold the left button to see the way you'd take to the square under the pointer; let go to set it and walk there (the right-button route tracing is gone for now)
+function lPreview(t){const H=G.lhold;if(!H||!t)return;if(H.t&&H.t[0]===t[0]&&H.t[1]===t[1])return;H.t=t;H.p=null;H.goal=null;
+ if(!G.inside&&!G.fog.isExp(t[0],t[1]))return;const sp=G.path,sg=G.pathGoal,sl=G.pathLen;try{planTo(t[0],t[1],1)}catch(e){}H.p=G.path;H.goal=G.pathGoal;G.path=sp;G.pathGoal=sg;G.pathLen=sl}
+function lRelease(){const H=G.lhold;G.lhold=null;if(!H||!H.t)return;if(locked()||(SC.Console&&SC.Console.open))return;planTo(H.t[0],H.t[1])}
+addEventListener('mouseup',e=>{if(e.button===0&&G.lhold)lRelease()});
+glc.addEventListener('mousemove',e=>{if(G.lhold){if(!(e.buttons&1)){G.lhold=null;return}lPreview(scrTile(e))}});
 glc.addEventListener('mousedown',e=>{if(!G.inGame)return;
- if(e.button===2){e.preventDefault();if(G.inside||locked()||(SC.Console&&SC.Console.open))return;G.digging=null;G.rdraw={pts:[]};rdAdd(scrTile(e));return}
  if(e.button===1){e.preventDefault();if(G.inside)return;pan={x:e.clientX,y:e.clientY,moved:0};G.camSnap=false;glc.style.cursor='grabbing';return}
- if(e.button===0){if(locked()||(SC.Console&&SC.Console.open))return;const ae=document.activeElement;if(ae&&ae.blur&&ae!==document.body)ae.blur();const tl=scrTile(e);if(tl)planTo(tl[0],tl[1])}});
+ if(e.button===0){if(locked()||(SC.Console&&SC.Console.open))return;const ae=document.activeElement;if(ae&&ae.blur&&ae!==document.body)ae.blur();G.lhold={t:null};lPreview(scrTile(e))}});
 addEventListener('mousemove',e=>{if(!pan||!G.view)return;const V=G.view;const dx=e.clientX-pan.x,dy=e.clientY-pan.y;pan.x=e.clientX;pan.y=e.clientY;pan.moved+=Math.abs(dx)+Math.abs(dy);
  const lim=48*16;G.cam.x=SC.clamp(G.cam.x-dx*V.dpr/V.zoom,-lim,lim);G.cam.y=SC.clamp(G.cam.y-dy*V.dpr/V.zoom,-lim,lim)});
 addEventListener('mouseup',e=>{if(e.button!==1||!pan)return;if(pan.moved<5){G.cam.x=G.cam.y=0;G.camSnap=false}pan=null;glc.style.cursor=''});
 glc.addEventListener('mousemove',e=>{if(G.inGame&&!G.inside)G.cursor=scrTile(e)});glc.addEventListener('mouseleave',()=>{G.cursor=null});
 glc.addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()});
-glc.addEventListener('wheel',e=>{if(!G.inGame)return;e.preventDefault();G.zoomMul=SC.clamp(G.zoomMul*(e.deltaY<0?1.12:1/1.12),.35,2.5)},{passive:false});
+glc.addEventListener('wheel',e=>{if(!G.inGame)return;e.preventDefault();G.zoomMul=SC.clamp(G.zoomMul*(e.deltaY<0?1.12:1/1.12),.175,2.5)},{passive:false});
 addEventListener('pagehide',()=>{if(G.inGame&&UI.S.autosave)game.saveNow()});
 setInterval(()=>{if(G.inGame&&UI.S.autosave)game.saveNow()},20000);
 

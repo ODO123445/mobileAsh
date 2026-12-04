@@ -6,6 +6,14 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.13.2 — map sharing, explore to a ring, path preview
+
+- **Zoom out twice as far**: the mouse wheel, + / − and the Default zoom setting now go down to 0.175.
+- **Share your map** (World Map → Share map…): pick one or more players in your world and they get everything you've explored added to their own map. It travels in small pieces alongside chat, so it takes a few seconds.
+- **Explore to a ring** (World Map → Explore to ring…): everything out to the end of the ring you choose counts as explored. The land you actually walked stays explored if you undo it. Far-out map views are now drawn from a sample of each chunk, so they stay quick, and the map export covers the whole disc.
+- **Hold the left mouse button to preview a path**: move over the land and you see the way you'd walk and how many steps it is (a red cross where there's no way). Let go to walk there. A plain click still walks as before.
+- **The right-button route tracing is gone** for now.
+
 ## New in 0.13.1 — Ash's original scale, and fixes
 
 - **The world is at Ash's original scale**: rings start at 250 tiles (1 tile = 1 m) instead of 24, so levels climb slowly and the world goes on for a very long way. The Trunk's edge is about 1,700 tiles from the centre. Groves are Ash-sized (radius 20–30), side branches use Ash's spacing and length, and the Trunk has more and bigger halls. Branch widths stay at 5, 4, 3 and 2 tiles. Old worlds generate differently.
@@ -122,7 +130,7 @@ The world is now made by Ash's world function (golden rings), drawn in mAsh's ow
 ## New in 0.10
 
 - **Movement:** base walking speed is half what it was. Walking to a spot 1–3 tiles away is slower still (half speed), rising to full speed for trips of 7 tiles or more. Branches still double it.
-- **Trace a path:** hold the right mouse button and draw the route you want to take; let go and you walk it. Only explored, walkable ground counts.
+- **Path preview:** hold the left mouse button and move over the land to see the way you'd walk to the square under the pointer (and how many steps). Let go to walk there.
 - **Attack aims itself:** Space turns you to the most dangerous creature you can reach (the one that hits hardest, then the nearest) and strikes it.
 - **Digging** takes 5 seconds (a ring shows the progress); moving stops it.
 - **World map (M):** opens at the same scale as play and, zoomed in, shows the game's own tiles; zoomed out, the colour overview. Both are toned toward sepia. Hover any explored tile for its biome (ring, tier, element, danger) and, on plants, ore veins and trees, what you can gather there.
@@ -269,7 +277,7 @@ Press **F5** or click the invisible square in the very bottom-left corner. The c
 | --- | --- |
 | `help [command]` | Lists the commands, or one command's syntax |
 | `where` · `players` · `fps` · `version` | Position, biome, level and tier; who's in the world; frame rate |
-| `zoom <0.35–2.5>` · `volume <0–100>` | Camera zoom; music volume |
+| `zoom <0.175–2.5>` · `volume <0–100>` | Camera zoom; music volume |
 | `console` | Opens a second console |
 | `exploremap [on \| off]` · `resetmap` | Cheat: reveals the whole map (view only, never saved) |
 | `nocost [on \| off]` | Cheat: magic stays full, and crafting, brewing and drinking use nothing up |

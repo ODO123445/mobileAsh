@@ -115,7 +115,8 @@ class World{
   for(const t of this.tents.values())if(Math.abs(t.x-x)<=r+6&&Math.abs(t.y-y)<=r+6)out.push(t);
   for(const [k,v] of this.deltas)if(v&&v[0]==='s'&&v.length<=2){const [px,py]=k.split(',').map(Number);if(Math.abs(px-x)<=r&&Math.abs(py-y)<=r)out.push({k:'chest',x:px,y:py,key:k,solid:1,storage:1,sk:SC.STORE_CODE[v]||'misc.chest'})}
   return out}
- miniColor(x,y){const t=this.tile(x,y),B=SC.BIOMES[this.biome(x,y)].pal;
+ miniColor(x,y){return this.colorTB(this.tile(x,y),this.biome(x,y),x,y)}
+ colorTB(t,b,x,y){const B=SC.BIOMES[b].pal;
   switch(t){case TK.WATER:return B.water;case TK.DEEP:return B.deep;case TK.TREE:return B.leaf;case TK.ROCK:case TK.LOWROCK:return B.rock;case TK.SP:return B.sp;case TK.PATH:case TK.FLOOR:return B.path;case TK.SHORE:return B.shore;default:return B.g[0]}}
 }
 SC.World=World;

@@ -119,7 +119,23 @@ function build(){const W=UI._makeWin('diaryWin','Journey diary',{key:'diary',pos
 // leaving the diary (closing it, or the menu) brings back the music of where you stand
 setInterval(()=>{if(D._music&&!UI.isOpen('diary'))D.musicBack();D.trailTick()},2000);
 // ---------- the whole explored map as one image, at full resolution (Settings → Saves) ----------
-D.exportMap=function(){const g=G();if(!g||!g.world)return UI.log('Start or join a world first.','bad');let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity,n=0;
+// 0.13.2: with land explored out to a ring (World map option) the export covers that whole disc; it is sampled from the generator, chunk by chunk, without freezing the game
+function exportRing(g){const F=g.fog,C=SC.CH,R=Math.ceil(Math.sqrt(F.raR2));let a=Math.floor(-R/C),b=a,c=Math.floor(R/C),d=c;
+ for(const k of F.chunks()){const [cx,cy]=k.split(':').map(Number);a=Math.min(a,cx);b=Math.min(b,cy);c=Math.max(c,cx);d=Math.max(d,cy)}
+ const tw=(c-a+1)*C,th=(d-b+1)*C;let st=1;while(st<32&&((tw/st)>16000||(th/st)>16000||(tw/st)*(th/st)>1.6e8))st*=2;
+ let S=1;if(st===1)while(S<16&&tw*(S+1)<=16000&&th*(S+1)<=16000&&tw*th*(S+1)*(S+1)<=1.6e8)S++;
+ const n=C/st,cp=n*S;const cv=document.createElement('canvas');cv.width=(c-a+1)*cp;cv.height=(d-b+1)*cp;const x=cv.getContext('2d');x.fillStyle='#050403';x.fillRect(0,0,cv.width,cv.height);
+ const todo=[];for(let cy=b;cy<=d;cy++)for(let cx=a;cx<=c;cx++){const nx=SC.clamp(0,cx*C,cx*C+C),ny=SC.clamp(0,cy*C,cy*C+C);if(nx*nx+ny*ny<=F.raR2||F.m.has(cx+':'+cy))todo.push([cx,cy])}
+ UI.log(`Exporting the map out to ring ${F.ra}: ${todo.length} chunks…`);let i=0;const img=x.createImageData(cp,cp);
+ const step=()=>{const t0=performance.now();while(i<todo.length&&performance.now()-t0<40){const [cx,cy]=todo[i++];const cols=g.world.sampleChunk(cx,cy,st);const D=img.data;D.fill(0);
+   for(let j=0;j<n;j++)for(let q=0;q<n;q++){const X=cx*C+q*st,Y=cy*C+j*st;if(!F.isExp(X,Y))continue;const col=SC.rgb(cols[j*n+q]);for(let v=0;v<S;v++)for(let u=0;u<S;u++){const o=((j*S+v)*cp+q*S+u)*4;D[o]=col[0];D[o+1]=col[1];D[o+2]=col[2];D[o+3]=255}}
+   x.putImageData(img,(cx-a)*cp,(cy-b)*cp)}
+  if(i<todo.length)return setTimeout(step,0);
+  {const tx=(-a*C)*S/st,ty=(-b*C)*S/st;x.fillStyle='#ffd060';x.font=`${Math.max(14,S*2)}px serif`;x.fillText('✦ The Trunk',tx,ty)}
+  cv.toBlob(bl=>{if(!bl)return UI.log('The map was too large to export in this browser.','bad');const u=URL.createObjectURL(bl);const l=document.createElement('a');l.href=u;l.download=`mash-map-${(g.code||'world').split('.')[0]}-ring${F.ra}.png`;document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+   UI.log(`Map exported: ${cv.width} × ${cv.height} px (${st>1?st+' tiles a pixel':S+' px a tile'}).`,'good')},'image/png')};
+ step()}
+D.exportMap=function(){const g=G();if(!g||!g.world)return UI.log('Start or join a world first.','bad');if(g.fog.ra)return exportRing(g);let a=Infinity,b=Infinity,c=-Infinity,d=-Infinity,n=0;
  for(const k of g.fog.chunks()){const [cx,cy]=k.split(':').map(Number);a=Math.min(a,cx);b=Math.min(b,cy);c=Math.max(c,cx);d=Math.max(d,cy);n++}
  if(!n)return UI.log('Nothing explored yet.','bad');const tw=(c-a+1)*SC.CH,th=(d-b+1)*SC.CH;
  // 16 px a tile is the game's own resolution; larger worlds step down so the image stays within what browsers can make

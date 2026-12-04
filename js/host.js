@@ -357,7 +357,7 @@ SC.sortItems=function(items,mode){const ord=['weapon','armor','bag','potion','ge
 const enc=typeof TextEncoder!=='undefined'?new TextEncoder():null;
 SC.bytes=s=>enc?enc.encode(s).length:Buffer.byteLength(s);
 SC.fitPresence=function(o,limit){limit=limit||3950;let j=JSON.stringify(o);if(SC.bytes(j)<=limit)return o;o=Object.assign({},o);
- const steps=[()=>{o.dl=o.dl.slice(0,Math.floor(o.dl.length/2))},()=>{o.fx=o.fx.slice(-3)},()=>{o.m=o.m.slice(0,Math.floor(o.m.length*.7))},
+ const steps=[()=>{o.dl=o.dl.slice(0,Math.floor(o.dl.length/2))},()=>{o.ms=0},()=>{o.fx=o.fx.slice(-3)},()=>{o.m=o.m.slice(0,Math.floor(o.m.length*.7))},
   ()=>{o.e=o.e.map(e=>{e=e.slice();e[5]=String(e[5]).slice(0,120);e[6]=String(e[6]).slice(0,90);e[8]=String(e[8]).slice(0,160);return e})},
   ()=>{const ks=Object.keys(o.c);if(ks.length>1){const c={};c[ks[0]]=o.c[ks[0]];o.c=c}},()=>{o.dl=[]},()=>{o.m=o.m.slice(0,6)},()=>{o.ev=o.ev.slice(-Math.max(1,Math.floor(o.ev.length/2)))},()=>{o.c={}}];
  for(const s of steps){s();j=JSON.stringify(o);if(SC.bytes(j)<=limit)return o}

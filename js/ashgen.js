@@ -199,5 +199,10 @@ W.biomeAt=function(x,y){return this.biome(x,y)};
 const oSolid=W.solidKind;W.solidKind=function(t,bi){return t===TK.TRUNK||t===TK.VOID||oSolid.call(this,t,bi)};
 W.fillChunk=function(c){const x0=c.cx*CH,y0=c.cy*CH;const G=this.gen;const segs=G.branchSegs(x0-1,y0-1,x0+CH+1,y0+CH+1);
  for(let j=0;j<CH;j++)for(let i=0;i<CH;i++){const [t,b]=G.tile(this,x0+i,y0+j,segs);c.t[j*CH+i]=t;c.b[j*CH+i]=b}};
-const oMini=W.miniColor;W.miniColor=function(x,y){const t=this.tile(x,y);if(t===TK.TRUNK){const n=SC.ringAt(x,y);return ['#4a3220','#5a3c26','#4e3522','#5e4028','#523824'][n%5]}if(t===TK.VOID)return '#08060e';if(t===TK.MIST)return '#b8bcc8';return oMini.call(this,x,y)};
+const oCol=W.colorTB;W.colorTB=function(t,b,x,y){if(t===TK.TRUNK){const n=SC.ringAt(x,y);return ['#4a3220','#5a3c26','#4e3522','#5e4028','#523824'][n%5]}if(t===TK.VOID)return '#08060e';if(t===TK.MIST)return '#b8bcc8';return oCol.call(this,t,b,x,y)};
+// 0.13.2: colours for a chunk sampled every st tiles, straight from the generator (no chunk is built or cached), for far-out map views
+W.sampleChunk=function(cx,cy,st){const x0=cx*CH,y0=cy*CH,n=CH/st,out=new Array(n*n);const c=this.chunks.get(cx+':'+cy);
+ const segs=c?null:this.gen.branchSegs(x0-1,y0-1,x0+CH+1,y0+CH+1);
+ for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=x0+i*st,y=y0+j*st;let t,b;if(c){t=c.t[(j*st)*CH+i*st];b=c.b[(j*st)*CH+i*st]}else{const r=this.gen.tile(this,x,y,segs);t=r[0];b=r[1]}out[j*n+i]=this.colorTB(t,b,x,y)}
+ return out};
 })();

@@ -232,7 +232,7 @@ if(typeof document!=='undefined'){
  const boolArg=(a,cur)=>{const x=String(a||'toggle').toLowerCase();if(['on','true','1','yes'].includes(x))return true;if(['off','false','0','no'].includes(x))return false;if(x==='toggle')return !cur;return null};
  C.complete={tp:q=>{const g=G();return g&&g.peerList?g.peerList.filter(p=>!p.me).map(p=>p.n):[]},nocost:()=>['on','off','toggle'],exploremap:()=>['on','off','toggle']};
  // information
- C.help={help:'help [command] · the commands',clear:'clear · clear this console',where:'where · your position, biome, level and tier',fps:'fps · frame rate',zoom:'zoom <0.35–2.5> · camera zoom',volume:'volume [master | music | effects] <0–100> · set a volume (music if no channel is named)',version:'version',console:'console · open a second console',
+ C.help={help:'help [command] · the commands',clear:'clear · clear this console',where:'where · your position, biome, level and tier',fps:'fps · frame rate',zoom:'zoom <0.175–2.5> · camera zoom',volume:'volume [master | music | effects] <0–100> · set a volume (music if no channel is named)',version:'version',console:'console · open a second console',
   players:'players · who is in this world, and where',exploremap:'exploremap [on | off] · reveal the whole map; view only, not saved',resetmap:'resetmap · hide the map again',nocost:'nocost [on | off] · spells and abilities cost no magic, and crafting, brewing and drinking use up nothing',tp:'tp <x,z> · tp <x> <z> · tp <playername> · teleport'};
  C.cmds.help=a=>{if(a[0]){const h=C.help[a[0].toLowerCase()];return C.print(h||`No command "${a[0]}".`,h?'c-info':'c-err')}
   C.print('Information:','c-info');C.print('  help · clear · where · players · fps · version · console');C.print('Settings:','c-info');C.print('  zoom · volume');
@@ -241,9 +241,9 @@ if(typeof document!=='undefined'){
  C.cmds.where=()=>{if(!inWorld())return;const m=G().me,L=SC.levelAt(m.x,m.y);C.print(`Position {${m.x}, ${-m.y}} · ${SC.BIOMES[G().world.biome(m.x,m.y)].name} · level {${L}} · tier {${SC.TIERS[SC.tierOf(L)]}}`)};
  C.cmds.players=()=>{if(!inWorld())return;for(const p of G().peerList||[])C.print(`${p.n}${p.me?' (you)':''}${p.host?' · host':''} · {${p.x}, ${-p.y}}`)};
  C.cmds.fps=()=>C.print('~{'+Math.round(1000/((G()&&G()._dt)||16))+'} fps');
- C.cmds.zoom=a=>{const n=+a[0];if(!(n>=.35&&n<=2.5))return C.print('zoom takes a number from 0.35 to 2.5'+(a[0]?'; got '+a[0]:''),'c-err');if(G())G().zoomMul=n;C.print('Zoom {'+n+'}')};
+ C.cmds.zoom=a=>{const n=+a[0];if(!(n>=.175&&n<=2.5))return C.print('zoom takes a number from 0.175 to 2.5'+(a[0]?'; got '+a[0]:''),'c-err');if(G())G().zoomMul=n;C.print('Zoom {'+n+'}')};
  C.cmds.volume=a=>{const K={master:'master',music:'vol',effects:'sfx',sfx:'sfx'};let key='vol',val=a[0];if(K[String(a[0]).toLowerCase()]){key=K[a[0].toLowerCase()];val=a[1]}const n=Math.round(+val);if(!(n>=0&&n<=100))return C.print('volume takes [master | music | effects] and a whole number from 0 to 100'+(val?'; got '+val:''),'c-err');if(SC.UI){SC.UI.S[key]=n/100;SC.UI.saveSettings()}if(SC.Audio)SC.Audio.apply();C.print(({master:'Master',vol:'Music',sfx:'Effects'})[key]+' volume {'+n+'%}')};
- C.cmds.version=()=>C.print('mAsh {0.13.1}');
+ C.cmds.version=()=>C.print('mAsh {0.13.2}');
  C.cmds.console=()=>C.second();
  // cheats
  C.cmds.exploremap=a=>{const v=boolArg(a[0],C.flags.exploremap);if(v===null)return C.print('exploremap takes on, off or toggle; got '+a[0],'c-err');C.flags.exploremap=v;if(G())G().miniDirty=true;C.print(v?'The whole map is revealed (view only; nothing is saved).':'The map shows only what you have explored.','c-good')};

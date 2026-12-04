@@ -221,6 +221,6 @@ UI.wtip=function(info,x,y){if(!el){el=document.createElement('div');el.id='wtip'
  el.style.display='block';const r=el.getBoundingClientRect();el.style.left=Math.min(innerWidth-r.width-8,x+16)+'px';el.style.top=Math.min(innerHeight-r.height-8,y+16)+'px'};
 UI.wtipHide=function(){if(el)el.style.display='none'};
 // in the world: only tiles you can gather from
-addEventListener('mousemove',e=>{const g=SC.G;if(!g||!g.inGame||g.inside||g.rdraw||e.target.id!=='gl'){if(el&&e.target.id!=='mapCv')UI.wtipHide();return}
+addEventListener('mousemove',e=>{const g=SC.G;if(!g||!g.inGame||g.inside||g.lhold||e.target.id!=='gl'){if(el&&e.target.id!=='mapCv')UI.wtipHide();return}
  const c=g.cursor;if(!c){UI.wtipHide();return}const info=SC.tileInfo(c[0],c[1],false);if(info)UI.wtip(info,e.clientX,e.clientY);else UI.wtipHide()});
 })();
