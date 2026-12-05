@@ -96,6 +96,15 @@ function paintTile(g,bi,kind,v,layer){const B=SC.BIOMES[bi],P=B.pal;const r=i=>S
  // layer 't' paints only what stands on the tile (so it can sway); layer 'g' only the ground under it
  const ground=(alt)=>{if(layer==='t')return;const g0=P.g[alt?1:0];speck(g0,[P.g[1],P.g[2],SC.shade(g0,-14),SC.shade(g0,12)],18);
   for(let i=0;i<3;i++)if(r(3+i)<.35){const a=2+((r(4+i)*15)|0),b=3+((r(5+i)*14)|0),c=SC.shade(g0,-26-i*4);nat(g,c,a,b+1,1,2);nat(g,c,a+1,b,1,3);nat(g,SC.shade(g0,20),a+2,b+1,1,2)}};
+ // a worn one: a bark scar, a snapped limb, browned or nibbled spots; no holes, so it reads the same on the map
+ const wear=(kind,L,T)=>{const dead=kind==='dead'||kind==='charred';const bark=SC.shade(T,50),scar=SC.shade(T,-35);
+  // a bite out of the crown's edge: cleared on the swaying layer (the ground shows through), ground-coloured otherwise
+  const notch=(x,y,w,h)=>{if(layer==='t')g.clearRect(x,y,w,h);else nat(g,P.g[0],x,y,w,h)};
+  const side=r(140)<.5;if(kind==='mushroom'){notch(side?14:2,6,1,2);notch(side?13:3,6,1,1)}else if(!dead){const pine=kind==='pine'||kind==='icepine';if(pine){notch(side?12:3,9,1,2);notch(side?11:4,10,1,1)}else{notch(side?12:2,1,2,2);notch(side?14:1,3,1,2)}}
+  px(bark,8,11,1,2);nat(g,scar,7,13,1,1);
+  if(kind==='mushroom'){const nib=SC.shade(L,-55);nat(g,nib,2,7,1,1);nat(g,nib,3,6,1,1);nat(g,nib,14,6,1,2);nat(g,'#e8e0c8',4,4,1,1);nat(g,SC.mix(L,'#6a4a2a',.5),9,5,2,1);return}
+  px(T,10,8,3,1);nat(g,bark,13,8,1,1);nat(g,scar,12,7,1,1);
+  if(dead)return;const br=SC.mix(L,'#8a5a28',.62);for(let i=0;i<4;i++)nat(g,br,3+((r(i+120)*10)|0),2+((r(i+125)*7)|0));nat(g,SC.mix(L,'#5a3a18',.7),4+((r(130)*8)|0),3+((r(131)*5)|0),2,1)};
  const water=(base,hi)=>{nat(g,base,0,0,CELL,CELL);for(let i=0;i<6;i++)nat(g,hi,(r(i+5)*15)|0,(r(i+9)*19)|0,2+((r(i+20)*3)|0),1);for(let i=0;i<3;i++)nat(g,SC.shade(base,-14),(r(i+30)*16)|0,(r(i+33)*19)|0,3,1)};
  if(layer==='g'){ground(0);return}
  switch(kind){
@@ -133,7 +142,8 @@ function paintTile(g,bi,kind,v,layer){const B=SC.BIOMES[bi],P=B.pal;const r=i=>S
   for(let i=0;i<n;i++){const [a,b,w2,h2]=st[i];const ox=((r(i+11)-.5)*3)|0,oy=((r(i+15)-.5)*2)|0;const c=SC.shade(P.rock,(r(i+19)-.5)*24);
    g.fillStyle=c;g.beginPath();g.moveTo(a+ox,b+oy+h2);g.lineTo(a+ox+1,b+oy+1);g.lineTo(a+ox+w2*.55,b+oy);g.lineTo(a+ox+w2,b+oy+1.5);g.lineTo(a+ox+w2,b+oy+h2);g.fill();
    px(SC.shade(c,-34),a+ox+w2*.55|0,b+oy+1,Math.ceil(w2*.45),h2-1);px(SC.shade(c,32),a+ox+1,b+oy+1,2,1)}break}
- case TK.TREE:{ground(0);px('rgba(0,0,0,.22)',3,12,10,3);const L=P.leaf,D=SC.shade(L,-40),H=SC.shade(L,40),T=P.trunk;
+ case TK.TREE:{ground(0);const form=v>>2;g.save();if(form===1){g.translate(8,15);g.scale(.85,.85);g.translate(-8,-15)}   // 0.21.2: v 4–7 a smaller one, 8–11 a worn one
+  px('rgba(0,0,0,.22)',3,12,10,3);const L=P.leaf,D=SC.shade(L,-40),H=SC.shade(L,40),T=P.trunk;
   switch(B.tree){
   case'pine':case'icepine':px(T,7,11,2,4);for(let i=0;i<3;i++){const y=1+i*3.5,w=4+i*2.5;g.fillStyle=i%2?L:D;g.beginPath();g.moveTo(8,y);g.lineTo(8-w,y+5);g.lineTo(8+w,y+5);g.fill()}if(B.tree==='icepine'){px('#ffffff',7,1,2,2);px('#ffffff',4,6,2,1);px('#ffffff',10,9,2,1)}break;
   case'dead':case'charred':px(T,7,5,2,10);px(T,4,4,1,4);px(T,5,7,2,1);px(T,11,3,1,5);px(T,9,6,2,1);px(T,3,3,1,1);px(T,12,2,1,1);if(B.tree==='charred'){px('#ff8030',8,8,1,1);px('#ff8030',11,5,1,1);px('#ffb050',4,6,1,1)}break;
@@ -142,12 +152,13 @@ function paintTile(g,bi,kind,v,layer){const B=SC.BIOMES[bi],P=B.pal;const r=i=>S
   case'jungle':px(T,7,10,2,5);px(D,1,1,14,10);px(L,2,1,12,8);px(H,4,2,3,2);px(H,10,4,2,2);px('#2a5a1a',2,9,1,4);px('#2a5a1a',13,8,1,5);break;
   default:px(T,7,10,2,5);px(D,3,1,10,10);px(D,2,3,12,6);px(L,4,2,8,8);px(L,3,4,10,4);px(H,5,3,4,2);px(H,4,5,2,2)}
   for(let i=0;i<5;i++)nat(g,i%2?H:D,4+((r(i+90)*12)|0),3+((r(i+95)*8)|0));
+  if(form===2)wear(B.tree,L,T);g.restore();
   break}
  case TK.SP:{ground(0);const S=P.sp;
   switch(B.special){
   case'hay':for(let i=0;i<6;i++){const a=1+((r(i+3)*13)|0),b=4+((r(i+7)*8)|0);px(S,a,b,1,4);px(SC.shade(S,30),a+1,b-1,1,3)}break;
   case'lumflower':for(let i=0;i<4;i++){const a=2+((r(i+3)*11)|0),b=3+((r(i+7)*10)|0);px('#4f9a35',a+1,b+2,1,3);px(S,a,b,3,3);px('#ffffff',a+1,b+1)}break;
-  case'bigfern':for(let i=0;i<5;i++){g.strokeStyle=i%2?'#2a8a3a':'#1f6a2a';g.lineWidth=2;g.beginPath();g.moveTo(8,15);g.quadraticCurveTo(2+i*3,6,1+i*3.5,1+(i%2)*2);g.stroke()}break;
+  case'bigfern':{const form=v>>2;g.save();if(form===1){g.translate(8,15);g.scale(.85,.85);g.translate(-8,-15)}for(let i=0;i<5;i++){g.strokeStyle=i%2?'#2a8a3a':'#1f6a2a';g.lineWidth=2;g.beginPath();g.moveTo(8,15);g.quadraticCurveTo(2+i*3,6,1+i*3.5,1+(i%2)*2);g.stroke()}if(form===2){g.strokeStyle='#7a6a2a';g.lineWidth=2;g.beginPath();g.moveTo(8,15);g.quadraticCurveTo(13,9,14,6);g.stroke();nat(g,'#8a7a3a',3,4,2,1);nat(g,'#5a4a20',12,8,1,1)}g.restore();break}
   case'boulder':g.fillStyle=S;g.beginPath();g.ellipse(8,9,7,6,0,0,Math.PI*2);g.fill();g.fillStyle=SC.shade(S,-30);g.beginPath();g.ellipse(10,11,5,4,0,0,Math.PI*2);g.fill();px(SC.shade(S,40),4,5,3,2);break;
   case'ice':speck('#c8e8f8',['#e8f8ff','#a8d0e8','#ffffff'],14);px('#ffffff',3,4,5,1);px('#ffffff',9,10,4,1);break;
   case'lava':speck('#ff6020',['#ffb040','#ff8030','#d03010'],22);px('#3a1a10',2,3,4,2);px('#3a1a10',10,9,4,3);break;

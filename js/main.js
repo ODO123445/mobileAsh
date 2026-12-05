@@ -471,6 +471,7 @@ function float(x,y,text,col){if(!UI.S.feat.dmg&&/^\d+$/.test(text))return;G.floa
 // ---------- rendering ----------
 const glc=$('gl'),ov=$('ov'),oc=ov.getContext('2d');
 game.dayPhase=function(){const T=(G.hostTime+(now()-G.hostTimeAt))/1000;return ((T/720)+.32)%1};
+game.dayK=()=>dayK();
 function dayK(){if(!UI.S.feat.daynight)return 1;const T=(G.hostTime+(now()-G.hostTimeAt))/1000;const ph=((T/720)+.32)%1;const day=.5-.5*Math.cos(ph*Math.PI*2);return SC.clamp((day-.18)/.5,0,1)}
 function dayAmb(bi){const T=(G.hostTime+(now()-G.hostTimeAt))/1000;const ph=((T/720)+.32)%1;const day=.5-.5*Math.cos(ph*Math.PI*2);const k=SC.clamp((day-.18)/.5,0,1);const B=SC.BIOMES[bi].amb;
  if(!UI.S.feat.daynight)return B;const n=[.17,.19,.32];return [SC.lerp(n[0]*B[0],B[0],k),SC.lerp(n[1]*B[1],B[1],k),SC.lerp(n[2]*B[2],B[2],k)]}
@@ -488,8 +489,8 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1);const w=Math.round(
  R.begin(cx,cy,zoom);const hw=w/zoom/2,hh=h/zoom/2;const x0=Math.floor((cx-hw)/16)-1,x1=Math.ceil((cx+hw)/16)+1,y0=Math.floor((cy-hh)/16)-1,y1=Math.ceil((cy+hh)/16)+1;
  const seed=W.seed;let em=0;
  const TKs=SC.TK,sway=[],tw=t/1000;
- for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=W.tile(x,y),bi=W.biome(x,y);const v=(SC.h2(x,y,seed^5)*4)|0;
-  const B=SC.BIOMES[bi];const sw=k===TKs.TREE||k===TKs.DET||(k===TKs.SP&&(B.special==='hay'||B.special==='lumflower'||B.special==='bigfern'));
+ for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=W.tile(x,y),bi=W.biome(x,y);let v=(SC.h2(x,y,seed^5)*4)|0;
+  const B=SC.BIOMES[bi];if(k===TKs.TREE||(k===TKs.SP&&B.special==='bigfern')){const fh=SC.h2(x,y,seed^0x51f);v+=fh<.2?4:fh<.4?8:0}   /* 0.21.2: one in five smaller, one in five worn */const sw=k===TKs.TREE||k===TKs.DET||(k===TKs.SP&&(B.special==='hay'||B.special==='lumflower'||B.special==='bigfern'));
   if(sw){R.quad(R.tileCell(bi,k,v,'g'),x*16,y*16,16,16,1,1,1,0);
    // own phase and rate per tile, so nothing moves in step; a slow gust rolls across the land
    const wk=SC.windK==null?1:SC.windK;const ph=SC.h2(x,y,seed^41)*6.283,rate=(.85+SC.h2(x,y,seed^43)*.4)*B.sway*(.4+.6*wk);const gust=.65+.35*Math.sin(tw*.35*B.sway+x*.07+y*.05);
@@ -583,7 +584,7 @@ let last=now(),tick=0;
 function frame(t){requestAnimationFrame(frame);{const vg=!!(UI.S.feat.vignette&&G.inGame);if(G._vg!==vg){G._vg=vg;document.body.classList.toggle('novig',!vg)}}const dt=Math.min(100,t-last);last=t;G._dt=dt;G._fid=(G._fid|0)+1;if(!G.inGame||!R)return;
  try{updateMove(dt);const m=G.me;tick+=dt;if(SC.Console&&SC.Console.flags.nocost)m.mp=m.mmp;
   if(tick>1000){tick=0;const rg=G.inside?4:1;if(now()-m.lastHurt>5000||G.inside){m.hp=Math.min(m.mhp,m.hp+(1+m.mhp*.02)*rg);m.mp=Math.min(m.mmp,m.mp+(1+m.mmp*.03)*rg)}SC.P.tick();const nb=m.buffs.length;recompute();if(nb!==m.buffs.length)UI.log('An effect wore off.')}
-  if(SC.Comp15)SC.Comp15.tick();if(SC.HUD14)SC.HUD14.tick(dt,held.length>0||!!(G.path&&G.path.length));render(t);UI.hudTick();UI.tickCraft();UI.updateVitals();UI.updateParty(G.peerList.filter(p=>!p.me));
+  if(SC.Comp15)SC.Comp15.tick();if(SC.HUD14)SC.HUD14.tick(dt,held.length>0||!!(G.path&&G.path.length));render(t);if(SC.Canopy)SC.Canopy.draw(t);UI.hudTick();UI.tickCraft();UI.updateVitals();UI.updateParty(G.peerList.filter(p=>!p.me));
   if(!G._pt||t-G._pt>150){G._pt=t;UI.prompt(promptText());UI.setTarget(G.inside?null:targetFrame())}
   if(G.miniDirty&&(!G._mt||t-G._mt>250)){G._mt=t;G.miniDirty=false;UI.drawMini()}
   if(G.closeEnc){G.closeEnc=false;UI.close('enc')}

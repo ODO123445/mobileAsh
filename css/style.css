@@ -3,8 +3,8 @@
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--ink);font-family:var(--bfont);font-size:16px}
 button,input,select{font:inherit;color:inherit}
-canvas#gl,canvas#ov{position:fixed;inset:0;width:100vw;height:100vh;display:block}
-canvas#ov{pointer-events:none}
+canvas#gl,canvas#ov,canvas#canopy{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+canvas#ov,canvas#canopy{pointer-events:none}
 .hidden{display:none!important}
 .muted{color:var(--muted)}.note{color:var(--muted);font-size:14px;margin:4px 0}
 .err{color:#ff8a7a;min-height:1.2em;margin:6px 0 0}
@@ -559,3 +559,10 @@ sub{font-size:.62em;opacity:.72;margin-left:5px;vertical-align:baseline;letter-s
 .hamcard{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:6px 0}
 @media (max-width:760px){#hudComp{top:auto;bottom:150px;left:6px;min-width:150px}}
 #hudTarget{top:112px}
+
+/* 0.21.1: the hotbar as two grids (5 Dec 2026) */
+#hudHot{align-items:flex-end;gap:14px!important;flex-wrap:nowrap!important}
+#hudHot .hg{display:grid;column-gap:6px;row-gap:15px;grid-auto-rows:auto}
+#hudHot .hg1{grid-template-columns:repeat(3,auto)}
+#hudHot .hg2{grid-template-columns:repeat(4,auto)}
+@media (max-width:760px){#hudHot{gap:8px!important}#hudHot .hg{gap:3px}}

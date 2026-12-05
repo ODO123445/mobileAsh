@@ -6,6 +6,21 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.21.3 — canopy shadows
+
+- The shadows of Yggdrasil's branches drift over the ground in 2–4 seeded layers. The highest layer (long boughs) is the softest and drifts slowest; each lower one (branches, twigs, then leaves) is sharper and moves faster as you walk and as the wind pushes it.
+- Four layers hang in ring 6, just outside the Trunk, three in rings 7–9 and two farther out. Forest biomes add one, up to four. There are none inside the Trunk or over the Void.
+- By day, faint sun shafts slant across the ground with the sun's angle, shaded by the branches. At night only a faint moon-shadow remains.
+- Settings → Features → Canopy shadows turns it off.
+
+## New in 0.21.2 — varied foliage
+
+- Every large plant (trees of every kind, giant mushrooms and big ferns) now comes in two more forms. About one in five is 15% smaller. Another one in five is worn: a bitten edge on the crown or cap, browned leaves, a bark scar and a snapped limb (a dried frond on ferns). Which form a plant takes is fixed by the world seed, so everyone sees the same, and the world map shows them too.
+
+## New in 0.21.1 — the hotbar in two groups
+
+- The hotbar is now two small grids, as in the full-screen crafting layout. One holds Quaff (Q) in its top-right corner above Dig, Blink and Bamf (1–3) and skill slots 4–6. The other holds Act (E) in its top-left corner, quick slots 7–9 along the bottom, and a column of Feed (R), Tent (G) and Spells (B) on the right. Space still acts, as before.
+
 ## New in 0.21.0 — parity with Ash
 
 A check pass against Ash's design, with bug fixes only. From here mAsh follows Ash's minor version.
