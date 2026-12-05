@@ -16,7 +16,7 @@ class Host{
  updatePlayer(id,pr){if(!pr)return;let p=this.players.get(id);
   if(!p){p={id,lastSeq:-1,seen:false};this.players.set(id,p)}
   p.name=String(pr.n||'Traveler').slice(0,16);p.x=pr.x|0;p.y=pr.y|0;p.sk=Array.isArray(pr.sk)?pr.sk.map(v=>SC.clamp(v|0,0,30)):[0,0,0,0,0,0];
-  p.atk=SC.clamp(pr.atk|0,0,90000);p.th=SC.clamp(pr.th|0,0,200);p.bl=pr.bl|0;p.inTent=!!pr.in;p.inTentKey=pr.in?String(pr.in):null;p.ix=pr.ix|0;p.iy=pr.iy|0;p.lvl=pr.lv|0;p.arm=SC.clamp(pr.arm|0,0,400);p.cn=Array.isArray(pr.cn)?pr.cn.filter(k=>SC.CONDITIONS&&SC.CONDITIONS[k]).slice(0,12):[];p.ga=SC.clamp(pr.ga|0,0,60)/100;p.gold=Math.max(0,pr.gold|0);p.hp=pr.hp|0;p.stealth=!!pr.st;p.free=pr.free|0;p.dead=(pr.hp|0)<=0;
+  p.atk=SC.clamp(pr.atk|0,0,90000);p.ba=SC.clamp(pr.ba|0,0,500);p.br=SC.clamp(pr.br|0,0,500);p.th=SC.clamp(pr.th|0,0,200);p.bl=pr.bl|0;p.inTent=!!pr.in;p.inTentKey=pr.in?String(pr.in):null;p.ix=pr.ix|0;p.iy=pr.iy|0;p.lvl=pr.lv|0;p.arm=SC.clamp(pr.arm|0,0,400);p.cn=Array.isArray(pr.cn)?pr.cn.filter(k=>SC.CONDITIONS&&SC.CONDITIONS[k]).slice(0,12):[];p.ga=SC.clamp(pr.ga|0,0,60)/100;p.gold=Math.max(0,pr.gold|0);p.hp=pr.hp|0;p.stealth=!!pr.st;p.free=pr.free|0;p.dead=(pr.hp|0)<=0;
   const q=Array.isArray(pr.q)?pr.q:[];
   if(!p.seen){p.seen=true;p.lastSeq=q.reduce((m,a)=>Math.max(m,Array.isArray(a)?+a[0]||0:0),-1)}
   for(const a of q){if(!Array.isArray(a))continue;const s=+a[0];if(s>p.lastSeq){p.lastSeq=s;try{this.req(p,a)}catch(e){console.warn('req',a,e)}}}}
@@ -101,8 +101,11 @@ class Host{
    for(const pt of list){if(!pt||typeof pt!=='object')continue;const def=pt.def|0;const base=SC.monDef(def);
     const custom=pt.custom&&pt.custom.s?{n:String(pt.custom.n||'Beast').slice(0,24),s:String(pt.custom.s),c:[String(pt.custom.c[0]),String(pt.custom.c[1])],hp:base?base.hp:14,atk:base?base.atk:5,spd:base?base.spd:500}:null;
     if(!custom&&!base)continue;let x=p.x,y=p.y+1;for(let r=1;r<5;r++){let found=false;for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const X=p.x+dx*r,Y=p.y+dy*r;if(!this.w.solid(X,Y)&&!this.monAt(X,Y)){x=X;y=Y;found=true;break}}if(found)break}
-    const m=this.spawnMon(def,x,y,SC.clamp(pt.lvl|0,1,SC.MAXLVL),null,custom);m.owner=p.id;m.pname=String(pt.pn||'').slice(0,20);m.cust=String(pt.cu||'').slice(0,1600);m.spd=Math.min(m.spd,420);
+    const m=this.spawnMon(def,x,y,SC.clamp(pt.lvl|0,1,SC.MAXLVL),null,custom);m.owner=p.id;m.cmd=['follow','stay','guard'].includes(pt.cmd)?pt.cmd:'follow';m.home=[x,y];m.pname=String(pt.pn||'').slice(0,20);m.cust=String(pt.cu||'').slice(0,1600);m.spd=Math.min(m.spd,420);
     if(pt.fx&&typeof pt.fx==='object'){const hp=SC.clamp(+pt.fx.hp||1,.2,1.2),sp=SC.clamp(+pt.fx.spd||1,.6,1.6);m.mhp=Math.max(1,Math.round(m.mhp*hp));m.hp=m.mhp;m.spd=Math.round(m.spd*sp)}}return}
+  case 'petcmd':{const c=String(a[2]||'');if(!['follow','stay','guard'].includes(c))return;for(const m of this.mons.values())if(m.owner===p.id&&!SC.isNisse(m.def)){m.cmd=c;m.home=[m.x,m.y]}return}
+  case 'tend':{const m=this.mons.get(a[2]|0);if(!m||m.owner!==p.id||!m.faint)return;if(Math.max(Math.abs(m.x-p.x),Math.abs(m.y-p.y))>2)return;m.faint=0;m.hp=Math.max(1,Math.round(m.mhp*.6));this.fx(m.x,m.y,'♥',2);this.msg(p.id,`You tend ${m.pname||'your companion'}, who gets back up.`);return}
+  case 'petlvl':{const L=a[2]|0;for(const m of this.mons.values())if(m.owner===p.id&&!SC.isNisse(m.def)&&L===m.lvl+1&&L<=SC.MAXLVL){const k=m.hp/Math.max(1,m.mhp);m.lvl=L;m.mhp=Math.round(m.mhp*1.05)+1;m.atk=Math.round(m.atk*1.04)+1;m.hp=Math.max(1,Math.round(m.mhp*k));this.fx(m.x,m.y,'Level '+L,2)}return}
   case 'dismiss':{for(const m of [...this.mons.values()])if(m.owner===p.id)this.mons.delete(m.id);return}
   case 'talk':{const x=a[2]|0,y=a[3]|0;const po=this.w.poi(x,y);if(!po||po.k!=='npc'||!this.near(p,x,y,2))return;this.startEnc(p,po);return}
   case 'choose':{this.choose(p,a[2]|0,String(a[3]),a[4]);return}
@@ -195,7 +198,11 @@ class Host{
    if(m.owner){this.petStep(m);continue}
    if(m.tame&&this.time-m.tame.t>45000)m.tame=null;
    let tgt=null,bd=99;const passive=SC.isNisse(m.def);for(const p of this.players.values()){if(passive||p.dead||p.stealth||p.inTent||(p.bl&&m.lvl<=p.bl-5)||(m.calm&&m.calm[p.id]>this.time))continue;const d=m.big?SC.footDist(m.x,m.y,2,p.x,p.y):Math.abs(p.x-m.x)+Math.abs(p.y-m.y);if(d<bd){bd=d;tgt=p}}
+   // 0.15: a creature next to a fighting companion may turn on it instead
+   let petT=null;if(!passive&&bd>1)for(const q of this.mons.values()){if(!q.owner||q.faint||SC.isNisse(q.def))continue;if(Math.abs(q.x-m.x)+Math.abs(q.y-m.y)===1){petT=q;break}}
    const onSafe=this.keepsAway(m)&&!passive&&this.inSafe(m.x,m.y);
+   if(petT&&!onSafe){if(m.acd<=0){m.acd=1100;const ow=this.players.get(petT.owner);const arm=ow&&Math.hypot(ow.x-petT.x,ow.y-petT.y)<=30?(ow.br|0):0;const dmg=Math.max(1,m.atk-Math.floor(arm/2)+Math.floor(this.R()*3)-1);petT.hp-=dmg;this.fx(petT.x,petT.y,String(dmg),1);
+     if(petT.hp<=0){petT.hp=0;petT.faint=this.time+30000;this.fx(petT.x,petT.y,'faints',1);if(ow)this.msg(ow.id,`${petT.pname||'Your companion'} faints! Stand by it and press Space to tend it, or it gets up after a rest.`)}}continue}
    if(onSafe){if(m.cd>0)continue;m.cd=m.spd;const d0=this.safeD2(m.x,m.y);let bx=0,by=0,bdd=d0;for(let d=0;d<4;d++){const a=SC.DX[d],b=SC.DY[d];if(this.w.solid(m.x+a,m.y+b)||this.monAt(m.x+a,m.y+b))continue;const dd=this.safeD2(m.x+a,m.y+b);if(dd>bdd){bdd=dd;bx=a;by=b}}m.x+=bx;m.y+=by;if(bdd===Infinity){m.hx=m.x;m.hy=m.y}continue}
    if(tgt&&bd===1){if(m.acd<=0){m.acd=1100;const dmg=Math.max(1,m.atk-Math.floor(tgt.arm/2)+Math.floor(this.R()*3)-1);this.send(tgt.id,{hp:-dmg,from:m.id});for(const e of this.enc.values())if(e.bind&&e.by===tgt.id&&!e.res&&!m.enc){e.bind=0;this.msg(tgt.id,'Something else hurts you, and the hold breaks.')}this.fx(tgt.x,tgt.y,String(dmg),1);if(tgt.th){m.hp-=tgt.th;this.fx(m.x,m.y,String(tgt.th),0);if(m.hp<=0){this.kill(m,tgt);continue}}}continue}
    if(m.cd>0)continue;m.cd=m.spd*(0.8+this.R()*0.4);if(m.tame&&this.time-m.tame.t<10000)continue;let mx=0,my=0;
@@ -212,10 +219,15 @@ class Host{
   if(this.fxl)this.fxl=this.fxl.filter(f=>now-f[4]<1200);
  }
  petStep(m){const o=this.players.get(m.owner);if(!o){this.mons.delete(m.id);return}m.hx=m.x;m.hy=m.y;const R=this.R;if(SC.isNisse(m.def))return this.nisseStep(m,o);
-  const dO=Math.max(Math.abs(o.x-m.x),Math.abs(o.y-m.y));if(dO>14||o.inTent){if(!o.inTent){for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]]){if(!this.w.solid(o.x+dx,o.y+dy)&&!this.monAt(o.x+dx,o.y+dy)){m.x=o.x+dx;m.y=o.y+dy;break}}}return}
-  let tgt=null,bd=99;for(const e of this.mons.values()){if(e.owner)continue;const d=Math.abs(e.x-m.x)+Math.abs(e.y-m.y);if(d<bd&&Math.max(Math.abs(e.x-o.x),Math.abs(e.y-o.y))<=6){bd=d;tgt=e}}
-  if(tgt&&bd===1){if(m.acd<=0){m.acd=1000;const dmg=Math.max(1,Math.round(m.atk*(0.85+R()*.3)));tgt.hp-=dmg;tgt.hit=this.time;this.fx(tgt.x,tgt.y,String(dmg),0);if(tgt.hp<=0)this.kill(tgt,o)}return}
-  if(m.cd>0)return;m.cd=m.spd;const goal=tgt?[tgt.x,tgt.y]:dO>2?[o.x,o.y]:null;if(!goal)return;const ax=goal[0]-m.x,ay=goal[1]-m.y;
+  // 0.15: a companion that falls faints instead of dying, and gets up after a rest (or when you tend it)
+  if(m.faint){if(this.time<m.faint)return;m.faint=0;m.hp=Math.max(1,Math.round(m.mhp*.4));this.fx(m.x,m.y,'up',2);this.msg(o.id,`${m.pname||'Your companion'} gets back up.`)}
+  const cmd=m.cmd||'follow';const near30=Math.hypot(o.x-m.x,o.y-m.y)<=30;
+  const dO=Math.max(Math.abs(o.x-m.x),Math.abs(o.y-m.y));if(cmd!=='stay'&&(dO>14||o.inTent)){if(!o.inTent){for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]]){if(!this.w.solid(o.x+dx,o.y+dy)&&!this.monAt(o.x+dx,o.y+dy)){m.x=o.x+dx;m.y=o.y+dy;break}}}return}
+  // follow: fights anything within 6 of you; guard: only what comes within 2 of you; stay: holds its spot and fights only what's next to it
+  const reachO=cmd==='guard'?2:6;let tgt=null,bd=99;for(const e of this.mons.values()){if(e.owner)continue;const d=Math.abs(e.x-m.x)+Math.abs(e.y-m.y);if(cmd==='stay'?d===1:(d<bd&&Math.max(Math.abs(e.x-o.x),Math.abs(e.y-o.y))<=reachO)){if(d<bd){bd=d;tgt=e}}}
+  if(tgt&&bd===1){if(m.acd<=0){m.acd=1000;const dmg=Math.max(1,Math.round((m.atk+(near30?o.ba|0:0))*(0.85+R()*.3)));tgt.hp-=dmg;tgt.hit=this.time;this.fx(tgt.x,tgt.y,String(dmg),0);if(tgt.hp<=0)this.kill(tgt,o)}return}
+  if(cmd==='stay'){if(m.home&&(m.x!==m.home[0]||m.y!==m.home[1])&&!tgt)return this.petWalk(m,m.home[0],m.home[1],o);return}
+  if(m.cd>0)return;m.cd=m.spd;const goal=tgt?[tgt.x,tgt.y]:dO>(cmd==='guard'?1:2)?[o.x,o.y]:null;if(!goal)return;const ax=goal[0]-m.x,ay=goal[1]-m.y;
   const opts=Math.abs(ax)>Math.abs(ay)?[[Math.sign(ax),0],[0,Math.sign(ay)]]:[[0,Math.sign(ay)],[Math.sign(ax),0]];
   for(const [a,b] of opts)if((a||b)&&!this.w.solid(m.x+a,m.y+b)&&!this.monAt(m.x+a,m.y+b)&&!(o.x===m.x+a&&o.y===m.y+b)){m.x+=a;m.y+=b;break}}
  // chopping yields (Ash, 19 Nov): a log every time, bark about half the time, twigs about a tenth; Heartsap from trees beside a Branch
@@ -335,7 +347,7 @@ class Host{
   this.send(p.id,g)}
  // ---------- what the host broadcasts ----------
  snapshot(){const ps=[...this.players.values()];const near=(x,y,r)=>ps.some(p=>Math.abs(p.x-x)<=r&&Math.abs(p.y-y)<=r);
-  const m=[];for(const x of this.mons.values())if(near(x.x,x.y,16)){const a=[x.id,x.def,x.x,x.y,Math.max(0,x.hp),x.mhp,x.lvl];if(x.custom||x.owner)a.push(x.custom?x.custom.n:0,x.custom?x.custom.s:0,x.custom?x.custom.c[0]:0,x.custom?x.custom.c[1]:0);if(x.owner)a.push(x.owner,x.pname||'',x.cust||'');m.push(a)}
+  const m=[];for(const x of this.mons.values())if(near(x.x,x.y,16)){const a=[x.id,x.def,x.x,x.y,Math.max(0,x.hp),x.mhp,x.lvl];if(x.custom||x.owner)a.push(x.custom?x.custom.n:0,x.custom?x.custom.s:0,x.custom?x.custom.c[0]:0,x.custom?x.custom.c[1]:0);if(x.owner)a.push(x.owner,x.pname||'',x.cust||'',x.faint?1:0,x.cmd||'follow');m.push(a)}
   const e=[];for(const x of this.enc.values())e.push([x.id,x.by,x.x,x.y,x.title,x.text,x.intent,x.opts,x.res,x.ok,x.picked||'',[x.po.kind,x.po.t,x.po.disp,x.po.lvl,x.po.desc||[],x.po.special||''],x.bind?1:0,x.with||[]]);
   const c={};for(const [k,ch] of this.chests)if(ch.viewers&&ch.viewers.size&&ch.items)c[k]=ch.items.map(SC.pack);
   // deltas: recent changes first (world edits can touch many tiles), then rotate through the rest so everything reaches everyone

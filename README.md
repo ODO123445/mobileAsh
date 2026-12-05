@@ -6,6 +6,41 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.21.0 — parity with Ash
+
+A check pass against Ash's design, with bug fixes only. From here mAsh follows Ash's minor version.
+
+- **Dragons appear again.** Since 0.13 a broken line had set their spawn chance to nothing, so none appeared. They live from ring 8 out (about 4,500 m from the Trunk).
+- **Phone layout**: the compass and the biome banner sit under the character plate instead of over it and the minimap.
+- Every earlier test passes again on the new world scale.
+
+Still to come after parity: Ash's nine realms in place of the old ten elements, and ring crafting as mAsh's main crafting interface.
+
+## New in 0.15.0 — companions and the start (catch-up with Ash)
+
+- **The awakening**: a new character wakes as a Shadow (dark, at half speed) and chooses one of five bodies, from most masculine to most feminine. Taking one ends the Shadow. Existing characters are asked once too, and Character → Body… changes it later.
+- **Haming by the real moon**: the moon you woke under sets your Haming. A waxing moon gives Ny (hare, stag, swan, bee, boar or squirrel), leaning to growing and creating: +10% Crafting, Botanist and Alchemist XP. A waning moon gives Nith (wolf, raven, bear, lynx, owl or eagle), leaning to protection and hunting: +10% Hunter and Study XP and +1 armour. Its fortune (1–5, highest near a full moon) raises drop rarity. Existing characters get theirs from the day they were born. It shows on the character plate and in the Character tab.
+- **Companion commands: follow, stay and guard.** Set them in the Companions window, by clicking the companion frame or with V. Follow stays close and fights what comes within 6 m of you. Stay holds its spot. Guard keeps at your side and fights only what comes within 2 m of you.
+- **Shared stats within 30 m**: your potion and food buffs add to your companion's attack and armour, and the XP you earn nearby grows it too.
+- **Fainting instead of dying**: creatures can now fight back against your companion. When it falls it faints; stand beside it and press Space to tend it, or it gets up after 30 seconds.
+- **The pen at the Trunk camp**: one companion follows you, and the others wait in a pen beside the camp, where you can see them. You swap companions at the camp; away from it you can only call yours back. Nisse still go out from anywhere.
+- **Companion frame** under the party frames: name, level, health, command, and whether it's close enough to share.
+
+## New in 0.14.0 — HUD and handling (catch-up with Ash)
+
+- **Stamina and sprinting**: hold Shift to sprint at 1.5× speed. Stamina shows as a slim bar under the hotbar that hides when full, and refills quickly once you stop.
+- **Compass strip** (top centre): N, E, S and W around the way you face, with the Trunk (✦) and the nearest Branch (◆) and how far each is.
+- **Sun and moon dial** beside the minimap: the time of day, and the real moon's phase tonight.
+- **Overlay map** (Tab): a see-through map of the ground you've explored over the world around you, off, faint or strong, with an opacity slider in Settings → HUD. A gold arrow points to the Trunk.
+- **Hotbar tethers**: vines from the Health and Mana orbs to the slots that use or restore them. A slot whose content changes grows its vine again over 2 seconds.
+- **Quick slots 7–9 for potions, food and draughts.** Select one in your bag and press "To 7", "To 8" or "To 9", then press the key to use it. Skill slots are now 4–6; anything you had on 7 or 8 moved to a free skill slot.
+- **Quick bag** (I): a small pop-up with your quick slots, recent items (use, put on a quick slot) and your load. Shift+I opens the full inventory; Settings → HUD can make I open the full inventory instead.
+- **Units and weight**: materials count in Units (logs, kg, m), shown on the stacks and in item details with each item's weight. The inventory shows a weight breakdown (worn, items, materials, silver) against your carry limit (30 kg + Might × 3 + your bag). Past the limit you walk slower, never stuck.
+- **Squeeze slots**: with your bag full, "Squeeze one in" puts the next overflow item in one of up to three squeeze slots. Every other stack of 20 or more loses 5%.
+- **Spare bags hold things** (one level): select a spare bag in your bag and press Open. It holds up to 12 things, but never another bag. A bag still holding things can't be worn until it's empty.
+- **Search, filter and lock**: search your bag by name or filter by kind. "Lock slot" (or Alt-click) keeps a slot's item in place when you sort, file to the compendium or shift-click.
+- **Highlights**: the most important button in a window glows green with a diamond; the second glows blue with a dot.
+
 ## New in 0.13.2 — map sharing, explore to a ring, path preview
 
 - **Zoom out twice as far**: the mouse wheel, + / − and the Default zoom setting now go down to 0.175.
@@ -180,7 +215,12 @@ The world only exists while the host has it open, so keep the host's tab open (a
 | Space or E | Attack (turns you to the most dangerous creature in reach), talk, open, mine, pick up, enter tents, chop trees |
 | 1 / 2 / 3 | Dig (5 seconds) / Blink / Bamf |
 | Q | Drink best healing potion |
-| 4–8 | Quick slots (abilities and spells) |
+| 4–6 | Skill slots (abilities and spells) |
+| 7–9 | Quick slots (potions, food, draughts) |
+| Shift (hold) | Sprint (uses Stamina) |
+| Tab | Overlay map: off, faint, strong |
+| V | Companion command: follow, stay, guard |
+| I · Shift+I | Quick bag · full inventory |
 | G | Tent |
 | R | Feed the creature you face, to tame it |
 | P | Companions |

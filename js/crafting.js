@@ -117,7 +117,7 @@ function renderFossils(b,W){const m=G().me,FS=SC.Fossil;const sk=m.sk,L=FS.know(
  sl.oninput=()=>{cs.hp=+sl.value;sv.textContent=sl.value};sl.onchange=()=>W.render();r2.append(sl,sv);right.appendChild(r2);
  right.appendChild(h('div','note',cs.hp>=40?'40 or more: it comes back as it lived.':'Under 40: it rises as skeletal undead. Give 40 to bring it back as it lived.'));
  const why=!A.ok?'The skeleton isn\'t complete.':hs<0?'You need 1 Heartsap.':m.hp<=cs.hp?`You need more than ${cs.hp} health.`:m.pets.length>=12?'You have 12 companions already.':'';
- const go=h('button','btn accept','Bring to life');go.disabled=!!why;right.appendChild(go);if(why)right.appendChild(h('div','note',why));
+ const go=h('button','btn accept hlG','Bring to life');go.disabled=!!why;right.appendChild(go);if(why)right.appendChild(h('div','note',why));
  go.onclick=()=>{if(why)return;const skel=cs.hp<40;const name=(skel?'Skeletal ':'')+D.n;
   const idx=Object.values(cs.slots).filter((i,k,a)=>a.indexOf(i)===k).sort((a,b)=>b-a);for(const i of idx)game().consume(i,1);game().consume(findItem('mat.heartsap',[]),1);
   m.hp=Math.max(1,m.hp-cs.hp);const pt={def:cs.target,lvl:A.lvl,n:D.n,pn:name.slice(0,20),cu:'',fx:{hp:A.hp,spd:A.spd,skel:skel?1:0},custom:skel?{n:name,s:D.s,c:FS.BONECOL.slice()}:null};
@@ -161,7 +161,7 @@ function buildCraft(){h=UI._h;makeWin=UI._makeWin;WINS=UI._WINS;
     const v=h('span','muted',(+cs.dims[dn]).toFixed(2));s.oninput=()=>{cs.dims[dn]=+s.value;v.textContent=(+s.value).toFixed(2);preview()};s.onchange=()=>W.render();r.append(s,v);sr.appendChild(r)}left.appendChild(sr)}
   // result
   const rr=h('div','cfstep cresult');rr.appendChild(h('h4','sech','4 · Result'));const pv=h('div','cprev');rr.appendChild(pv);right.appendChild(rr);
-  const bar=h('div','bar2');const go=h('button','btn accept','Craft');bar.appendChild(go);rr.appendChild(bar);const prog=h('div','cprog');rr.appendChild(prog);
+  const bar=h('div','bar2');const go=h('button','btn accept hlG','Craft');bar.appendChild(go);rr.appendChild(bar);const prog=h('div','cprog');rr.appendChild(prog);
   function preview(){const p=plan();pv.innerHTML='';go.disabled=!!p.err||!!m.job;
    if(p.err){pv.appendChild(h('div','muted',esc(p.err)));return p}
    const it=toItem(p);const S=UI.statsHTML(it);const img=h('img');img.src=SC.iconURL(it,64);img.className='cimg';
@@ -192,12 +192,12 @@ SC.craftDetails=function(d,it,sel){if(!it||!it.x||!it.x.L||(sel.c!=='inv'&&sel.c
  const cap=Craft.capacity({v:{p:{pure:x.p.u,charge:x.p.h}}}),load=(x.en||[]).reduce((a,e)=>a+e.m,0);
  ec.appendChild(h('div','note',`Capacity ${cap.toFixed(2)} · used ${load.toFixed(2)}. Overloading risks a side effect, decided by the item's own making. Each enchantment uses 1 Heartsap.`));
  const row=h('div','bar2');const es=h('select');for(const k in ENFX){const o=h('option','',ENFX[k][2]);o.value=k;es.appendChild(o)}const els=h('select');SC.ELEMENTS.forEach((n,i)=>{const o=h('option','',n);o.value=i;els.appendChild(o)});els.value=9;
- const eb=h('button','btn sm accept','Enchant');eb.onclick=()=>enchant(it,es.value,+els.value);row.append(es,els,eb);ec.appendChild(row);d.appendChild(ec);
+ const eb=h('button','btn sm accept hlG','Enchant');eb.onclick=()=>enchant(it,es.value,+els.value);row.append(es,els,eb);ec.appendChild(row);d.appendChild(ec);
  // imbue
  if(!x.im){const ic=h('div','card');ic.innerHTML='<h4 class="sech" style="margin:0 0 4px">Imbue with your Haming</h4>';
   ic.appendChild(h('div','note','Name it and give it its lore. Imbuing seals the item with a fingerprint and lends it 5% more; it can be done once.'));
   const nm=h('input');nm.maxLength=30;nm.placeholder='Name';nm.style.width='100%';const lo=h('textarea');lo.maxLength=400;lo.rows=2;lo.placeholder='Lore (optional)';lo.style.width='100%';
-  const ib=h('button','btn sm accept','Imbue');ib.onclick=()=>imbue(it,nm.value,lo.value);ic.append(nm,lo,ib);d.appendChild(ic)}};
+  const ib=h('button','btn sm accept hlG','Imbue');ib.onclick=()=>imbue(it,nm.value,lo.value);ic.append(nm,lo,ib);d.appendChild(ic)}};
 function enchant(it,effect,el){const m=G().me;const hi=findItem('mat.heartsap',[]);if(hi<0)return UI.log('Enchanting needs Heartsap.','bad');const x=it.x;
  const ess=SC.craftMaterial(inv()[hi]);const pot=ess.p.charge*ess.p.pure;const mag=Math.round(pot*Math.max(.1,x.p.c)*1000)/1000;
  const cap=Craft.capacity({v:{p:{pure:x.p.u,charge:x.p.h}}});const load=(x.en||[]).reduce((a,e)=>a+e.m,0)+mag;

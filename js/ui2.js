@@ -54,7 +54,7 @@ function buildLook(){const W=makeWin('lookWin','Appearance',{key:'look',foot:tru
    onchange:()=>{const n=SC.custPack(lookDraft).length;size.textContent=`${Object.keys(lookDraft.px).length} painted pixels · ${n} / 1600 bytes`;size.style.color=n>1600?'#ff8a7a':''}});
   b.appendChild(ed.el);b.appendChild(size)};
  W.foot.innerHTML='';const rs=h('button','btn','Reset all');rs.onclick=()=>{G().me.cust=SC.custBlank();game().recompute();W.render()};
- const sv=h('button','btn accept','Save');sv.onclick=()=>{if(SC.custPack(lookDraft).length>1600){UI.log('Too much painting to share (over 1600 bytes). Erase a little.','bad');return}G().me.cust=lookDraft;G().col=lookCol;game().recompute();game().saveNow();UI.log('Appearance saved.','good');UI.close('look')};
+ const sv=h('button','btn accept hlG','Save');sv.onclick=()=>{if(SC.custPack(lookDraft).length>1600){UI.log('Too much painting to share (over 1600 bytes). Erase a little.','bad');return}G().me.cust=lookDraft;G().col=lookCol;game().recompute();game().saveNow();UI.log('Appearance saved.','good');UI.close('look')};
  const cl=h('button','btn','Cancel');cl.onclick=()=>UI.close('look');W.foot.append(rs,cl,sv)}
 
 // ---------- companions + creature editor ----------
@@ -71,7 +71,7 @@ function buildPets(){const W=makeWin('petWin','Companions',{key:'pets',pos:{left
      else if(D.s==='wisp'){const gr=g.createRadialGradient(16,20,1,16,20,8);gr.addColorStop(0,'#fff');gr.addColorStop(.35,D.c[0]);gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(8,12,16,16)}
      else if(!SC.paintCreature(g,D.s,D.c[0],D.c[1],8,12))SC.paintPx(g,SC.PX[D.s]||SC.PX.blob,{k:'#140e0a',c:D.c[0],d:D.c[1],e:'#ffe040',l:SC.shade(D.c[0],60),w:'#ffffff',t:'#e8a030'},false,8,12)}});
    card.appendChild(ed.el);
-   const bar=h('div','bar2');const sv=h('button','btn accept','Save');sv.onclick=()=>{pt.pn=nm.value.replace(/[^\w \-']/g,'').slice(0,20)||pt.n;pt.cu=SC.custIsPlain(petDraft)?'':SC.custPack(petDraft).slice(0,1600);petEdit=-1;if(m.pets[m.pet]===pt)SC.P.summon();game().saveNow();W.render()};
+   const bar=h('div','bar2');const sv=h('button','btn accept hlG','Save');sv.onclick=()=>{pt.pn=nm.value.replace(/[^\w \-']/g,'').slice(0,20)||pt.n;pt.cu=SC.custIsPlain(petDraft)?'':SC.custPack(petDraft).slice(0,1600);petEdit=-1;if(m.pets[m.pet]===pt)SC.P.summon();game().saveNow();W.render()};
    const cn=h('button','btn','Back');cn.onclick=()=>{petEdit=-1;W.render()};bar.append(cn,sv);card.appendChild(bar);b.appendChild(card);return}
   m.pets.forEach((pt,i)=>{const D=SC.P.petShape(pt);const c=h('div','card petcard'+(i===m.pet?' on':''));c.style.marginBottom='8px';
    c.innerHTML=`<img src="${SC.portraitURL(D.s,D.c[0],D.c[1],144)}"><div><h4 style="margin:0">${esc(pt.pn||pt.n)} <span class="muted" style="font-weight:400;font-size:13px">· ${esc(pt.n)} · level ${pt.lvl}</span></h4></div>`;
@@ -93,7 +93,7 @@ function buildRead(){const W=makeWin('readWin','Read',{key:'read',foot:true,pos:
    const pv=h('button','btn sm','Preview');const prev=h('div','readtext card hidden');pv.onclick=()=>{prev.classList.toggle('hidden');prev.innerHTML=SC.richText(ta.value)};
    tb.append(col,cb,bb,ib,hb,br,pv,counter);b.append(tb,ta,prev);cnt();
    b.appendChild(h('div','note','Tags: [c=#ff8800]colour[/c] or [c=red]…[/c], [b]bold[/b], [i]italic[/i], [h]heading[/h], [br] or a new line.'));
-   const cl=h('button','btn','Cancel');cl.onclick=()=>{readMode='read';W.render()};const sv=h('button','btn accept','Save');sv.onclick=()=>{game().setText(readSrc,ta.value);readMode='read';W.render()};f.append(cl,sv);return}
+   const cl=h('button','btn','Cancel');cl.onclick=()=>{readMode='read';W.render()};const sv=h('button','btn accept hlG','Save');sv.onclick=()=>{game().setText(readSrc,ta.value);readMode='read';W.render()};f.append(cl,sv);return}
   const body=h('div','readtext');body.innerHTML=r.text?SC.richText(r.text):'<span class="muted">(blank)</span>';b.appendChild(body);
   if(r.signed)b.appendChild(h('div','seal'+(r.valid?'':' bad'),r.valid?`✒ Signed by ${esc(r.by)}. The seal is unbroken.`:`⚠ The seal by ${esc(r.by)} is broken; these words may have been altered.`));
   if(mine&&!r.signed){const ed=h('button','btn','Edit');ed.onclick=()=>{readMode='edit';W.render()};f.appendChild(ed);
@@ -109,7 +109,7 @@ function panes(){const P=UI._PANES;
   const r2=h('div','card srow');r2.innerHTML='<div><h4>Mute all</h4></div>';r2.appendChild(UI._toggle(!!UI.S.muteAll,on=>{UI.S.muteAll=on;if(SC.Audio)SC.Audio.apply();UI.saveSettings()}));p.appendChild(r2);
   const r4=h('div','card srow');r4.innerHTML='<div><h4>Mute music only</h4></div>';r4.appendChild(UI._toggle(!!UI.S.mute,on=>{UI.S.mute=on;if(SC.Music)SC.Music.muted=on;UI.saveSettings()}));p.appendChild(r4);
   const r3=h('div','card srow');r3.innerHTML=`<div><h4>Now playing</h4><p>${SC.Music&&SC.Music.cur?esc(SC.trackTitle(SC.Music.cur)):'(nothing yet: sound starts after your first click)'} · Ars Sonor</p></div>`;p.appendChild(r3)};
- P.about=function(p){p.appendChild(h('div','info','mAsh · version 0.13.2 · a small browser cousin of Ash · rated 16+ for fantasy violence and blood.'));
+ P.about=function(p){p.appendChild(h('div','info','mAsh · version 0.21.0 · a small browser cousin of Ash · rated 16+ for fantasy violence and blood.'));
   const c=h('div','card');c.innerHTML='<h4 style="margin:0 0 6px">Credits</h4><p class="note">Music: <b>Ars Sonor</b>. Tracks are used as biome ambience; titles appear under Audio → Now playing.</p><p class="note">Sound effects and ambience: the Free Sound Pack and ambience loops supplied for this build.</p><p class="note">Fonts: Averia Serif Libre and MedievalSharp (Google Fonts). Multiplayer: PeerJS / WebRTC.</p>';p.appendChild(c)}}
 
 UI.build2=function(){h=UI._h;makeWin=UI._makeWin;WINS=UI._WINS;buildLook();buildPets();buildRead();panes();

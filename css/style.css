@@ -506,3 +506,56 @@ sub{font-size:.62em;opacity:.72;margin-left:5px;vertical-align:baseline;letter-s
 #invWin.cbag{left:calc(50% - 250px)!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;max-width:min(560px,48vw)}
 #invWin.cbag .invwrap>div:first-child,#invWin.cbag .details,#invWin.cbag .bar2,#invWin.cbag .note:not(.bagnote){display:none!important}
 #invWin.cbag .invwrap{display:block}
+
+/* ---------- 0.14 HUD and handling ---------- */
+#hudSta{position:absolute;left:12%;right:12%;bottom:-9px;height:5px;border-radius:3px;background:rgba(0,0,0,.55);border:1px solid rgba(255,220,150,.25);overflow:hidden;transition:opacity .6s;pointer-events:none}
+#hudSta i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#c8a040,#f0d878);transition:width .1s linear}
+#hudSta.full{opacity:0}#hudSta.low i{background:linear-gradient(90deg,#b04a2a,#e08a50)}
+#hudCompass{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:280px;padding:0;pointer-events:auto;text-align:center}
+#hudCompass .cstrip{position:relative;height:22px;border-radius:6px;background:linear-gradient(90deg,transparent,rgba(12,9,6,.75) 15%,rgba(12,9,6,.75) 85%,transparent);border-bottom:1px solid rgba(255,173,122,.35);overflow:hidden}
+#hudCompass .tk{position:absolute;bottom:0;width:1px;height:5px;background:rgba(255,230,190,.4)}#hudCompass .tk.big{height:9px;background:rgba(255,230,190,.7)}
+#hudCompass .cd{position:absolute;top:2px;transform:translateX(-50%);font:600 11px var(--tfont,serif);color:#f2e2c4}
+#hudCompass .cm{position:absolute;top:1px;transform:translateX(-50%);font-size:14px;text-shadow:0 0 4px #000}
+#hudCompass .trunk{color:#ffd060}#hudCompass .branch{color:#7fd07a}
+#hudCompass .cnote{font-size:11px;color:#e8d8bc;text-shadow:0 1px 2px #000;margin-top:2px}
+#hudBiome{top:54px}
+#hudDial{position:absolute;top:12px;right:214px;width:68px;text-align:center;pointer-events:auto}
+#hudDial .dtxt{font:11px var(--tfont,serif);color:#f2e2c4;text-shadow:0 1px 2px #000;margin-top:-2px}
+#ovMap{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:0;display:none}
+#tethers{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;overflow:visible;z-index:0}
+#tethers .vine{fill:none;stroke-width:2.6;stroke-linecap:round;opacity:.85;filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.hs.cons{box-shadow:inset 0 0 0 1px rgba(190,140,255,.35)}
+#qbagWin{min-width:340px;max-width:440px}
+#qbagWin .qbq{display:flex;gap:6px;margin-bottom:8px}#qbagWin .qbs{flex:1;display:flex;align-items:center;gap:5px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:rgba(0,0,0,.25);cursor:pointer;font-size:12px;min-height:34px}
+#qbagWin .qbs img{width:26px;height:26px;image-rendering:pixelated}#qbagWin .qbs .k{font-weight:700;color:var(--gold)}
+#qbagWin .qbh{font:13px var(--tfont,serif);color:var(--gold);margin:4px 0}
+#qbagWin .qbr{display:flex;align-items:center;gap:4px;padding:3px 0;border-bottom:1px solid rgba(255,255,255,.06)}#qbagWin .qbr img{width:28px;height:28px;image-rendering:pixelated}#qbagWin .qbr .nm{flex:1;font-size:13px}
+.slot.dim{opacity:.28;filter:grayscale(.7)}
+.slot.lockd::after{content:'🔒';position:absolute;left:1px;top:-1px;font-size:10px;filter:drop-shadow(0 0 1px #000)}
+.slot.sq{outline:1px dashed rgba(255,173,122,.7);outline-offset:-3px}
+.slot.sqe{opacity:.35;background:repeating-linear-gradient(45deg,rgba(255,255,255,.05) 0 4px,transparent 4px 8px)!important}
+.slot .n small{font-size:.7em;margin-left:1px;opacity:.85}
+.invfilter input{flex:1;min-width:120px}.invfilter select{max-width:150px}
+.note.weight.over b.slow{color:#e08a60}
+/* importance highlights: green (diamond) for the most important, blue (dot) for the second; every meaning also has a shape */
+.btn.hlG{box-shadow:0 0 0 1px #59c25a,0 0 10px rgba(89,194,90,.55)!important}
+.btn.hlG::before{content:'◆';font-size:.75em;margin-right:4px;color:#8be08c}
+.btn.hlB{box-shadow:0 0 0 1px #5aa0e0,0 0 9px rgba(90,160,224,.5)!important}
+.btn.hlB::before{content:'●';font-size:.7em;margin-right:4px;color:#8cc4f0}
+@media (max-width:760px){#hudCompass{width:170px;top:106px;left:12px;transform:none}#hudCompass .cnote{font-size:10px}#hudDial{display:none}#hudBiome{top:150px;left:12px;transform:none;text-align:left;max-width:170px;padding:4px 8px}#hudBiome .bn{font-size:17px}#hudBiome .bs{font-size:12px}}
+
+/* ---------- 0.15 companions and the start ---------- */
+#hudComp{position:absolute;top:96px;left:212px;display:flex;gap:8px;align-items:center;padding:5px 10px 5px 6px;min-width:200px;max-width:280px;cursor:pointer;pointer-events:auto}
+#hudComp.isempty{display:none}
+#hudComp img{width:40px;height:40px;image-rendering:pixelated;border-radius:6px;background:rgba(0,0,0,.3)}
+#hudComp .cf{flex:1;min-width:0}#hudComp .cn{font-family:var(--tfont);color:var(--gold);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#hudComp .cn small{color:#cdbb9c;font-size:11px}
+#hudComp .mini{height:5px;border-radius:3px;background:rgba(0,0,0,.5);overflow:hidden;margin:3px 0}#hudComp .mini i{display:block;height:100%;background:linear-gradient(90deg,#a83a2a,#e0603a)}
+#hudComp .cs{font-size:11px;color:#e2d4bb}#hudComp .cmd{color:#9fd38c}#hudComp .fnt{color:#e08a60}
+#hvHam{margin-left:6px;font-size:14px;filter:drop-shadow(0 0 2px rgba(0,0,0,.8));cursor:help}
+#awakeWin .bodies{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+#awakeWin .bodyb{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px;height:auto;width:118px}
+#awakeWin .bodyb canvas{width:100px;height:100px;image-rendering:pixelated}
+#awakeWin .bodyb .muted{font-size:11px;white-space:normal;line-height:1.2}
+.hamcard{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:6px 0}
+@media (max-width:760px){#hudComp{top:auto;bottom:150px;left:6px;min-width:150px}}
+#hudTarget{top:112px}

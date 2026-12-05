@@ -206,16 +206,27 @@ function paintChar(g,L,dir,fr,noOutline){const P=(c,x,y,w,h)=>{if(!c)return;g.fi
   if(L.trinket==='torch'){P('#6b4423',13,9,1,4);P('#ff9a30',12,6,3,3);P('#fff0a0',13,7)}
   P(torso,9,9,2,4);P(sk,10,13,2,1);
   if(L.wt)weapon(P,L.wt,L.wc,L.wc2,12,13)}
+ bodyType(P,L,up,side);
  if(!noOutline)outline(g)}
+// 0.15: five bodies from masculine (0) to feminine (4); 's' draws the Shadow before a body is taken
+function bodyType(P,L,up,side){const bt=L.bt;if(bt==null||bt===2)return;const hair=L.hair,sk=L.skin;
+ if(bt==='s')return;
+ if(side){if(bt>=3)P(hair,6,3,2,bt===4?8:5);if(bt===0)P(hair,10,6,3,2);return}
+ if(up){if(bt>=3)P(hair,6,7,8,bt===4?4:2);if(bt===0){P(L.body||L.tunic,3,9,1,3);P(L.body||L.tunic,16,9,1,3)}return}
+ if(bt===0){P(hair,8,6,4,2);P(SC.shade(sk,-35),9,6,2,1);P(L.body||L.tunic,3,9,1,3);P(L.body||L.tunic,16,9,1,3)}
+ else if(bt===1){P(SC.shade(sk,-22),8,7,4,1)}
+ else{const n=bt===4?7:5;P(hair,6,3,1,n);P(hair,13,3,1,n);if(bt===4){P(hair,5,5,1,5);P(hair,14,5,1,5);P(L.body?SC.shade(L.body,-45):L.tunic2,5,14,10,1)}}}
+const SHADOWL={skin:'#2a2438',hair:'#15101f',tunic:'#221c30',tunic2:'#17121f',trousers:'#1a1526'};
 SC.paintChar=paintChar;
 SC.lookFromEq=function(eq,col){const PC=SC.PCOL[col%8];const L={skin:'#f0c8a0',hair:SC.PHAIR[col%8],tunic:PC[0],tunic2:PC[1],trousers:'#4a3a2a'};
  const w=eq.weapon;if(w){const c=SC.gearCol(w);L.wt=SC.ITEMS[w.b].wt;L.wc=c[0];L.wc2=c[1]}
  for(const k of ['head','body','legs','shield','cloak']){const it=eq[k];if(it)L[k]=SC.gearCol(it)[0]}
  const t=eq.trinket;if(t)L.trinket=t.b==='misc.torch'?'torch':'amulet';return L};
-SC.lookPack=L=>[L.wt||'',L.wc||'',L.wc2||'',L.head||'',L.body||'',L.legs||'',L.shield||'',L.cloak||'',L.trinket||''];
+SC.lookPack=L=>[L.wt||'',L.wc||'',L.wc2||'',L.head||'',L.body||'',L.legs||'',L.shield||'',L.cloak||'',L.trinket||'',L.bt==null?'':String(L.bt)];
 SC.lookUnpack=function(a,col){const PC=SC.PCOL[col%8];const L={skin:'#f0c8a0',hair:SC.PHAIR[col%8],tunic:PC[0],tunic2:PC[1],trousers:'#4a3a2a'};if(!Array.isArray(a))return L;
  const ok=s=>typeof s==='string'&&/^#[0-9a-f]{6}$/i.test(s)?s:'';const wt=String(a[0]||'');if(SC.WEAPONS[wt]){L.wt=wt;L.wc=ok(a[1])||'#999999';L.wc2=ok(a[2])||'#cccccc'}
- ['head','body','legs','shield','cloak'].forEach((k,i)=>{const c=ok(a[3+i]);if(c)L[k]=c});if(a[8]==='torch'||a[8]==='amulet')L.trinket=a[8];return L};
+ ['head','body','legs','shield','cloak'].forEach((k,i)=>{const c=ok(a[3+i]);if(c)L[k]=c});if(a[8]==='torch'||a[8]==='amulet')L.trinket=a[8];if(a[9]==='s')L.bt='s';else if(/^[0-4]$/.test(String(a[9]||'')))L.bt=+a[9];return SC.shadowLook(L)};
+SC.shadowLook=L=>{if(L.bt==='s')Object.assign(L,SHADOWL);return L};
 
 // ---------- structures, objects, tents, interiors, blood ----------
 function structSprite(g,s,c0,c1){g.scale(K,K);const px=mkpx(g);const Kc='#140e0a';

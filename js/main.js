@@ -109,10 +109,10 @@ function newChar(){const inv=new Array(48).fill(null);const kit=SC.starterKit(G.
   cid:rid()+rid(),tent:{size:3,hue:30,light:70},cust:SC.custBlank(),pets:[{def:SC.NISSE,lvl:1,n:'Nisse',pn:'Chip',cu:''}],pet:-1,nisse:[0],quick:['heal','mending','poultice','stoneskin',''],spells:[],hots:[],permSpeed:0,ward:0,bleedHits:0};
  me.eq.weapon=kit[0];me.eq.cloak=kit[1];me.eq.bag=kit[2];kit.slice(3).forEach((it,i)=>inv[i]=it);me.bagV=1;return me}
 function charSave(){const m=G.me;const P=SC.pack;const eq={};for(const k in m.eq)if(m.eq[k])eq[k]=P(m.eq[k]);const comp={};for(const k in m.comp)comp[k]=P(m.comp[k]);
- return {v:2,bagV:1,name:G.name,nk:G.nick||'',col:G.col,sk:m.sk,xp:m.xp,inv:m.inv.map(P),eq,comp,over:m.over.map(P),gold:m.gold,hp:Math.ceil(m.hp),mp:Math.floor(m.mp),cid:m.cid,tent:m.tent,quick:m.quick,spells:m.spells,ps:m.permSpeed,cu:SC.custPack(m.cust),pets:m.pets,pet:m.pet,nis:m.nisse||[],sm:m.sortMode||'',cn:m.conds||{},dy:m.diary||[],dyN:m.diaryN|0,tr:m.trail||[],trB:m.trailBase|0,born:m.born||Date.now(),job:m.job?{it:P(m.job.it),left:Math.max(0,m.job.at-Date.now()),dur:m.job.dur,xp:m.job.xp}:null}}
+ return {v:2,bagV:1,name:G.name,nk:G.nick||'',col:G.col,sk:m.sk,xp:m.xp,inv:m.inv.map(P),eq,comp,over:m.over.map(P),gold:m.gold,hp:Math.ceil(m.hp),mp:Math.floor(m.mp),cid:m.cid,tent:m.tent,body:m.body,ham:m.ham||null,quick:m.quick,qi:m.qi||['','',''],sqn:m.sqn|0,locks:(m.locks||[]).slice(0,120),spells:m.spells,ps:m.permSpeed,cu:SC.custPack(m.cust),pets:m.pets,pet:m.pet,nis:m.nisse||[],sm:m.sortMode||'',cn:m.conds||{},dy:m.diary||[],dyN:m.diaryN|0,tr:m.trail||[],trB:m.trailBase|0,born:m.born||Date.now(),job:m.job?{it:P(m.job.it),left:Math.max(0,m.job.at-Date.now()),dur:m.job.dur,xp:m.job.xp}:null}}
 function charLoad(s){const m=newChar();if(!s)return m;try{const U=SC.unpack;m.sk=(s.sk||m.sk).map(v=>v|0);m.xp=(s.xp||m.xp).map(v=>v|0);
  m.inv=new Array(Math.max(16,Math.min(90,(s.inv||[]).length))).fill(null);(s.inv||[]).slice(0,90).forEach((a,i)=>m.inv[i]=U(a));if(s.cid)m.cid=String(s.cid).slice(0,16);if(s.tent)m.tent={size:SC.clamp(s.tent.size|0,3,13)|1,hue:(s.tent.hue|0)%360,light:SC.clamp(s.tent.light|0,0,100)};
- if(Array.isArray(s.quick))m.quick=s.quick.slice(0,5).map(String);while(m.quick.length<5)m.quick.push('');if(Array.isArray(s.spells))m.spells=s.spells.slice(0,8).filter(x=>x&&Array.isArray(x.a)).map(x=>{const o={n:String(x.n||'Spell').slice(0,20),a:x.a.filter(a=>SC.ASI[a]).slice(0,3),el:Array.isArray(x.el)?x.el.slice(0,3).map(v=>v|0):[-1,-1,-1]};if(x.cmd)o.cmd=String(x.cmd).slice(0,240);return o});m.permSpeed=SC.clamp(+s.ps||0,0,.3);if(s.cu)m.cust=SC.custUnpack(s.cu);if(Array.isArray(s.pets))m.pets=s.pets.slice(0,12).filter(p=>p&&typeof p==='object');m.pet=Math.min(m.pets.length-1,s.pet|0);if(!m.pets.length)m.pet=-1;m.eq={};for(const k in s.eq||{})m.eq[k]=U(s.eq[k]);m.comp={};for(const k in s.comp||{}){const it=U(s.comp[k]);if(it)m.comp[k]=it}
+ if(s.body!=null&&s.body!=='')m.body=SC.clamp(s.body|0,0,4);if(s.ham&&typeof s.ham==='object'&&(s.ham.side==='Ny'||s.ham.side==='Nith'))m.ham={side:s.ham.side,animal:String(s.ham.animal||'').slice(0,12),str:SC.clamp(s.ham.str|0,1,5),at:+s.ham.at||0};if(Array.isArray(s.qi))m.qi=s.qi.slice(0,3).map(x=>String(x||'').slice(0,200));while(!m.qi||m.qi.length<3)(m.qi=m.qi||[]).push('');m.sqn=SC.clamp(s.sqn|0,0,3);m.locks=Array.isArray(s.locks)?s.locks.filter(x=>Number.isInteger(x)&&x>=0&&x<200):[];if(Array.isArray(s.quick))m.quick=s.quick.slice(0,5).map(String);while(m.quick.length<5)m.quick.push('');for(const j of [3,4])if(m.quick[j]){const f=m.quick.findIndex((x,i)=>i<3&&!x);if(f>=0){m.quick[f]=m.quick[j];m.quick[j]=''}}if(Array.isArray(s.spells))m.spells=s.spells.slice(0,8).filter(x=>x&&Array.isArray(x.a)).map(x=>{const o={n:String(x.n||'Spell').slice(0,20),a:x.a.filter(a=>SC.ASI[a]).slice(0,3),el:Array.isArray(x.el)?x.el.slice(0,3).map(v=>v|0):[-1,-1,-1]};if(x.cmd)o.cmd=String(x.cmd).slice(0,240);return o});m.permSpeed=SC.clamp(+s.ps||0,0,.3);if(s.cu)m.cust=SC.custUnpack(s.cu);if(Array.isArray(s.pets))m.pets=s.pets.slice(0,12).filter(p=>p&&typeof p==='object');m.pet=Math.min(m.pets.length-1,s.pet|0);if(!m.pets.length)m.pet=-1;m.eq={};for(const k in s.eq||{})m.eq[k]=U(s.eq[k]);m.comp={};for(const k in s.comp||{}){const it=U(s.comp[k]);if(it)m.comp[k]=it}
  m.over=(s.over||[]).map(U).filter(Boolean);
  if(Array.isArray(s.dy))m.diary=s.dy.slice(-400).filter(d=>d&&typeof d==='object');m.diaryN=s.dyN|0;if(Array.isArray(s.tr))m.trail=s.tr.slice(-8000).map(v=>v|0);m.trailBase=s.trB|0;m.born=+s.born||Date.now();
  if(s.cn&&typeof s.cn==='object'){m.conds={};for(const k in s.cn)if(SC.CONDITIONS[k]&&s.cn[k])m.conds[k]={at:+s.cn[k].at||Date.now(),until:+s.cn[k].until||0}}
@@ -134,23 +134,26 @@ function showText(title,msg,text){const w=document.createElement('div');w.classN
  $('wins').appendChild(w);const ta=w.querySelector('textarea');ta.value=text;const [cp,cl]=w.querySelectorAll('.wfoot .btn');cp.onclick=()=>{ta.select();try{navigator.clipboard.writeText(text).then(()=>cp.textContent='Copied!')}catch(e){}};cl.onclick=()=>w.remove()}
 
 // ---------- derived stats ----------
+game.recompute=()=>recompute();
 function recompute(){const m=G.me;let atk=2,arm=0,magic=0,mc=0,mp=0,hp=0,light=0,find=0,gath=0;
  for(const k of SC.EQSLOTS){const it=m.eq[k];if(!it)continue;const s=SC.stats(it);atk+=s.atk;arm+=s.arm;magic+=s.magic;mp+=s.mp;hp+=s.hp;light+=s.light;find+=s.find;gath+=s.gath|0;if(k==='weapon')mc=s.mc}
  const t=now();m.buffs=m.buffs.filter(b=>b.until>t);for(const b of m.buffs){atk+=b.atk|0;arm+=b.arm|0;light+=b.light|0}
  atk+=Math.floor(m.sk[2]/2);if(SC.hasAb(m.sk,'apex'))atk+=Math.floor(m.sk[2]/2);if(SC.hasAb(m.sk,'mountainheart'))arm+=Math.floor(m.sk[3]/2);
  // inventory size follows the equipped bag (pockets only without one); items past the end move into free slots or overflow
  {const [bc,br]=SC.invDims(m,m.sk);const need=bc*br;m.invCols=bc;while(m.inv.length<need)m.inv.push(null);
-  if(m.inv.length>need){const extra=m.inv.slice(need).filter(Boolean);m.inv.length=need;for(const it of extra){const i=m.inv.indexOf(null);if(i>=0)m.inv[i]=it;else m.over.push(it)}if(extra.length&&m.over.length)UI.log('Your bag is smaller now; what didn\'t fit is waiting in overflow.','bad')}}const tot=m.sk.reduce((a,b)=>a+b,0);
+  if(m.inv.length>need){const extra=m.inv.slice(need).filter(Boolean);m.inv.length=need;const keep=[];for(const it of extra){const i=m.inv.indexOf(null);if(i>=0)m.inv[i]=it;else if(keep.length<(m.sqn|0))keep.push(it);else m.over.push(it)}
+   // 0.14: squeezed items (GDD squeeze slots) stay past the bag's end until there's room
+   m.inv.push(...keep);if(extra.length>keep.length&&m.over.length)UI.log('Your bag is smaller now; what didn\'t fit is waiting in overflow.','bad')}m.sqn=Math.max(0,m.inv.length-need);G._carry=null}const tot=m.sk.reduce((a,b)=>a+b,0);
  SC.condPrune(m);m.mhp=30+4*tot+hp+SC.condHP(m);m.mmp=Math.max(1,10+5*m.sk[5]+2*m.sk[4]+mp+SC.condMP(m));m.hp=Math.min(m.hp,m.mhp);m.mp=Math.min(m.mp,m.mmp);
  const w=m.eq.weapon?SC.ITEMS[m.eq.weapon.b].wt:'';
- G.derived={atk,arm,magic,mc,gath:Math.min(60,gath),sight:6+light,find,reach:w==='bow'?4:(w==='spear'||w==='atgeir')?2:1,cd:{dagger:260,hammer:560,bow:450,staff:420}[w]||380,speed:SC.P.speed(m)};SC.bootDerive(G.derived,m);SC.condDerive(G.derived,m);G.look=SC.lookFromEq(m.eq,G.col);G.custStr=SC.custIsPlain(m.cust)?'':SC.custPack(m.cust).slice(0,1600);G.dirty=true}
+ G.derived={atk,arm,magic,mc,gath:Math.min(60,gath),sight:6+light,find,reach:w==='bow'?4:(w==='spear'||w==='atgeir')?2:1,cd:{dagger:260,hammer:560,bow:450,staff:420}[w]||380,speed:SC.P.speed(m)};SC.bootDerive(G.derived,m);SC.condDerive(G.derived,m);G.look=SC.lookFromEq(m.eq,G.col);G.look.bt=m.body==null?'s':m.body|0;SC.shadowLook(G.look);if(SC.Comp15)SC.Comp15.derive(G.derived,m);G.custStr=SC.custIsPlain(m.cust)?'':SC.custPack(m.cust).slice(0,1600);G.dirty=true}
 function freeSlots(){return G.me.inv.filter(x=>!x).length}
 
 // ---------- items ----------
 function addItem(it,quiet){const m=G.me;if(!it)return;const B=SC.ITEMS[it.b];
  const T=Date.now();for(const s of m.inv)if(s&&SC.canStack(s,it)&&s.k<SC.MAXSTACK){const take=Math.min(it.k,SC.MAXSTACK-s.k);s.k+=take;it.k-=take;s.at=T;if(!it.k)break}
- if(it.k>0){it.at=T;const i=m.inv.indexOf(null);if(i>=0)m.inv[i]=it;else if(B&&SC.SMALLCATS.includes(B.cat))toCompItem(it);else{m.over.push(it);UI.log('Your bag is full!','bad')}}
- UI.refresh()}
+ if(it.k>0){it.at=T;const cap=SC.invDims(m,m.sk).reduce((a,b)=>a*b,1);const i=m.inv.findIndex((x,j)=>!x&&j<cap);if(i>=0)m.inv[i]=it;else if(B&&SC.SMALLCATS.includes(B.cat))toCompItem(it);else{m.over.push(it);UI.log('Your bag is full!','bad')}}
+ if(SC.HUD14)SC.HUD14.noteItem(it);UI.refresh()}
 game.itemAt=function(src){const m=G.me;if(!src)return null;if(src.c==='inv')return m.inv[src.i];if(src.c==='eq')return m.eq[src.i];if(src.c==='chest')return G.chest&&G.chest.items?G.chest.items[src.i]:null;if(src.c==='comp')return m.comp[src.i];return null};
 function toCompItem(it){const m=G.me;const ex=m.comp[it.b];if(ex){ex.k+=it.k;ex.q=Math.max(ex.q,it.q);ex.r=Math.max(ex.r,it.r)}else{m.comp[it.b]=SC.clone(it);const B=SC.ITEMS[it.b];UI.log('New compendium entry: '+SC.dispName(it,m.sk),'good');if(B.idSk)addXP(B.idSk,3)}}
 function toComp(i){const it=G.me.inv[i];if(!it)return;const B=SC.ITEMS[it.b];if(!SC.SMALLCATS.includes(B.cat)){UI.log('Only small collectables fit in the compendium.','bad');return}G.me.inv[i]=null;toCompItem(it);done()}
@@ -160,6 +163,7 @@ game.drop=function(s,d){const m=G.me;
  if(s.c==='inv'&&d.c==='inv'){if(d.i<0||d.i===s.i)return;const A=m.inv[s.i],B=m.inv[d.i];if(B&&SC.canStack(A,B)&&B.k<SC.MAXSTACK){const t=Math.min(A.k,SC.MAXSTACK-B.k);B.k+=t;A.k-=t;if(!A.k)m.inv[s.i]=null}else{m.inv[d.i]=A;m.inv[s.i]=B}return done()}
  if(s.c==='inv'&&d.c==='eq'){return equip(s.i,d.i)}
  if(s.c==='eq'&&d.c==='inv'){const it=m.eq[s.i];if(!it)return;const t=d.i>=0?m.inv[d.i]:null;if(t&&SC.ITEMS[t.b].slot===s.i){m.eq[s.i]=t;m.inv[d.i]=it}else if(d.i>=0&&!t){m.inv[d.i]=it;delete m.eq[s.i]}else{delete m.eq[s.i];addItem(it)}return done()}
+ if(G.chest&&G.chest.local){if((s.c==='inv'||s.c==='eq')&&d.c==='chest')return game.nestPut(s,d.i);if(s.c==='chest'&&d.c==='inv')return game.nestTake(s.i,d.i);if(s.c==='chest'&&d.c==='chest'){if(s.i!==d.i)game.nestMove(s.i,d.i);return}}
  if(s.c==='inv'&&d.c==='chest'&&G.chest){const it=m.inv[s.i];if(!it)return;m.inv[s.i]=null;game.pushReq(['cput',G.chest.key,d.i,SC.pack(it)]);return done()}
  if(s.c==='chest'&&d.c==='inv'&&G.chest){game.pushReq(['ctake',G.chest.key,s.i]);return}
  if(s.c==='chest'&&d.c==='chest'&&G.chest&&s.i!==d.i){game.pushReq(['cmove',G.chest.key,s.i,d.i]);return}
@@ -167,11 +171,14 @@ game.drop=function(s,d){const m=G.me;
  if(s.c==='comp'&&d.c==='inv')return fromComp(s.i,d.i);
  if(s.c==='eq'&&d.c==='chest'&&G.chest){const it=m.eq[s.i];delete m.eq[s.i];game.pushReq(['cput',G.chest.key,d.i,SC.pack(it)]);return done()}};
 game.quick=function(s){const m=G.me;const it=game.itemAt(s);if(!it)return;
+ if(s.c==='inv'&&game.isLocked(s.i)&&!(G.chest&&UI.isOpen('chest')&&false)){if(G.chest&&UI.isOpen('chest')||SC.SMALLCATS.includes(SC.ITEMS[it.b].cat)){UI.log('That slot is locked.','bad');return}}
+ if(G.chest&&G.chest.local){if(s.c==='inv'&&UI.isOpen('chest'))return game.nestPut(s,-1);if(s.c==='chest')return game.nestTake(s.i,-1)}
  if(s.c==='inv'){if(G.chest&&UI.isOpen('chest')){m.inv[s.i]=null;game.pushReq(['cput',G.chest.key,-1,SC.pack(it)]);return done()}return toComp(s.i)}
  if(s.c==='chest')return game.pushReq(['ctake',G.chest.key,s.i]);if(s.c==='comp')return fromComp(s.i,-1);if(s.c==='eq'){delete m.eq[s.i];addItem(it);done()}};
 function bagFits(newBag,freeing){const m=G.me;const B=newBag?SC.ITEMS[newBag.b]:null;const X=newBag&&newBag.x;   // crafted bags keep their size in x.co × x.ro (0.12.1 fix)
  let c=X&&X.co?X.co:B&&B.cols?B.cols:SC.POCKETS[0],r=X&&X.ro?X.ro:B&&B.rows?B.rows:SC.POCKETS[1];if(SC.hasAb(m.sk,'satchel'))r=Math.min(10,r+1);const items=m.inv.filter(Boolean).length-(freeing||0);return items<=c*r}
 function equip(i,slot){const m=G.me;const it=m.inv[i];if(!it)return;const B=SC.ITEMS[it.b];if(!B.slot||(slot&&slot!==B.slot)){UI.log('That doesn\'t go there.','bad');return}
+ if(B.slot==='bag'&&it.x&&Array.isArray(it.x.c)&&it.x.c.some(Boolean)){UI.log('That bag still holds things. Open it and empty it before you wear it.','bad');return}
  if(B.slot==='bag'&&!bagFits(it,m.eq.bag?0:1)){UI.log('That bag is too small for everything you carry. Empty some slots first.','bad');return}
  const one=SC.clone(it);one.k=1;const prev=m.eq[B.slot];m.eq[B.slot]=one;if(it.k>1){it.k--;if(prev)addItem(prev)}else m.inv[i]=prev||null;UI.log('Equipped '+SC.stats(one).name+'.');done()}
 game.use=function(s){const m=G.me;const it=game.itemAt(s);if(!it)return;
@@ -201,17 +208,42 @@ game.craft=function(s,d,combo){const m=G.me;if(combo&&combo.open){if(UI.openCraf
  if(!m.inv[d.i])m.inv[d.i]=res;else addItem(res);addXP(combo.skill,combo.xp);
  SC.sfx(combo.kind==='brew'||combo.kind==='distill'?'brew':combo.kind==='dye'?'bottle':'craft');UI.log((combo.kind==='dye'?'Dyed ':'Crafted ')+SC.stats(res).name+(res.r?' ['+SC.RARITY[res.r]+']':'')+'!','loot');UI.select({c:'inv',i:m.inv.indexOf(res)>=0?m.inv.indexOf(res):d.i});done()};
 game.spawnBasics=function(){for(const id of SC.BASIC_MATS)addItem(SC.mkItem(id,{k:10,q:50}),true);SC.sfx('loot');UI.log('+10 each of '+SC.BASIC_MATS.map(id=>SC.ITEMS[id].name).join(', ')+'.','loot');done()};
-game.sortInv=function(mode){const m=G.me;const s=SC.sortItems(m.inv.filter(Boolean),mode);const n=m.inv.length;const cols=SC.invDims(m,m.sk)[0];m.inv=SC.sortLayout(s,mode,n,cols);m.sortMode=mode;UI.sel=null;done()};
-game.allToComp=function(){const m=G.me;let n=0;m.inv.forEach((it,i)=>{if(it&&SC.SMALLCATS.includes(SC.ITEMS[it.b].cat)){m.inv[i]=null;toCompItem(it);n++}});UI.log(n?`Filed ${n} stack${n>1?'s':''} into the compendium.`:'Nothing to file.');done()};
+game.sortInv=function(mode){const m=G.me;const cap=SC.invDims(m,m.sk).reduce((a,b)=>a*b,1);const L=new Set(m.locks||[]);const tail=m.inv.slice(cap);const body=m.inv.slice(0,cap);const cols=SC.invDims(m,m.sk)[0];
+ if(!L.size){const s=SC.sortItems(body.filter(Boolean),mode);m.inv=SC.sortLayout(s,mode,cap,cols).concat(tail);m.sortMode=mode}
+ else{// 0.14: locked slots keep their item; everything else is sorted into the free slots around them
+  const s=SC.sortItems(body.filter((it,i)=>it&&!L.has(i)),mode);let k=0;for(let i=0;i<cap;i++){if(L.has(i))continue;body[i]=s[k++]||null}m.inv=body.concat(tail);m.sortMode=null}
+ UI.sel=null;done()};
+// 0.14 (GDD): lock a slot so sorting, filing and quick moves leave it alone
+game.toggleLock=function(i){const m=G.me;m.locks=m.locks||[];const j=m.locks.indexOf(i);if(j>=0)m.locks.splice(j,1);else m.locks.push(i);UI.log(j>=0?'Slot unlocked.':'Slot locked: sorting, filing and quick moves leave it alone.');done()};
+game.isLocked=i=>(G.me.locks||[]).includes(i);
+// 0.14 (GDD squeeze): with the bag full, squeeze one more item in; every other stack of 20 or more loses 5% (rounded down). Up to 3 squeeze slots.
+game.squeeze=function(){const m=G.me;const cap=SC.invDims(m,m.sk).reduce((a,b)=>a*b,1);if(m.inv.slice(0,cap).some(x=>!x)){UI.log('There\'s still room in your bag.','bad');return}
+ if((m.sqn|0)>=3){UI.log('No more squeeze slots: three is the most a bag can take.','bad');return}const it=m.over.shift();if(!it){UI.log('Nothing waiting to squeeze in.','bad');return}
+ let lost=0;for(const s of m.inv){if(!s||s.k<20)continue;const t=Math.floor(s.k*.05);s.k-=t;lost+=t}
+ m.inv.push(it);m.sqn=(m.sqn|0)+1;SC.sfx('bag');UI.log(`Squeezed in ${SC.stats(it).name}${lost?`; ${lost} item${lost>1?'s':''} from your bigger stacks got crushed or spilled`:''}.`,lost?'bad':'good');done()};
+// 0.14 (GDD one-level nesting): a spare bag in your bag holds things too, but not another bag
+game.nestCap=function(it){const B=SC.ITEMS[it.b];const X=it.x||{};return Math.min(12,(X.co||B.cols||4)*(X.ro||B.rows||4))};
+game.openNest=function(i){const m=G.me;const it=m.inv[i];if(!it||SC.ITEMS[it.b].cat!=='bag')return;if(G.chest&&!G.chest.local)game.closeChest();it.x=it.x||{};const c=Array.isArray(it.x.c)?it.x.c:[];const n=game.nestCap(it);const items=[];for(let k=0;k<n;k++)items.push(c[k]?SC.unpack(c[k]):null);
+ G.chest={local:true,key:'nest',bag:it,items,t0:now(),storage:true};SC.sfx('bag');UI.open('inv');UI.open('chest')};
+function nestSave(){const C=G.chest;if(!C||!C.local)return true;const it=C.bag;const arr=C.items.map(x=>x?SC.pack(x):0);while(arr.length&&!arr[arr.length-1])arr.pop();it.x=it.x||{};it.x.c=arr;if(!arr.length)delete it.x.c;if(it.x&&!Object.keys(it.x).length)delete it.x;G._carry=null;return true}
+function nestFits(it,slotI){const C=G.chest;if(SC.ITEMS[it.b].cat==='bag'){UI.log('A bag can sit in a bag, but not hold one of its own.','bad');return false}const test=C.items.slice();test[slotI]=it;const x=Object.assign({},C.bag.x||{},{c:test.map(y=>y?SC.pack(y):0)});if(JSON.stringify(x).length>1700){UI.log('That bag can\'t keep track of anything more; try fewer, simpler things.','bad');return false}return true}
+game.nestPut=function(src,di){const m=G.me;const C=G.chest;const it=src.c==='inv'?m.inv[src.i]:src.c==='eq'?m.eq[src.i]:null;if(!it)return;if(it===C.bag){UI.log('A bag can\'t go inside itself.','bad');return}
+ if(src.c==='inv'&&game.isLocked(src.i)){UI.log('That slot is locked.','bad');return}
+ let d=di>=0&&di<C.items.length&&!C.items[di]?di:C.items.indexOf(null);if(di>=0&&C.items[di]&&SC.canStack(C.items[di],it)){C.items[di].k+=it.k;if(src.c==='inv')m.inv[src.i]=null;else delete m.eq[src.i];nestSave();return done()}
+ if(d<0){UI.log('That bag is full.','bad');return}if(!nestFits(it,d))return;C.items[d]=it;if(src.c==='inv')m.inv[src.i]=null;else delete m.eq[src.i];nestSave();done()};
+game.nestTake=function(si,di){const m=G.me;const C=G.chest;const it=C.items[si];if(!it)return;const cap=SC.invDims(m,m.sk).reduce((a,b)=>a*b,1);
+ if(di>=0&&di<cap&&!m.inv[di])m.inv[di]=it;else{if(!m.inv.slice(0,cap).includes(null)){UI.log('Your bag is full.','bad');return}addItem(it,true)}C.items[si]=null;nestSave();done()};
+game.nestMove=function(a,b){const C=G.chest;const t=C.items[a];C.items[a]=C.items[b];C.items[b]=t;nestSave();done()};
+game.allToComp=function(){const m=G.me;let n=0;m.inv.forEach((it,i)=>{if(it&&!game.isLocked(i)&&SC.SMALLCATS.includes(SC.ITEMS[it.b].cat)){m.inv[i]=null;toCompItem(it);n++}});UI.log(n?`Filed ${n} stack${n>1?'s':''} into the compendium.`:'Nothing to file.');done()};
 game.split=function(s){const m=G.me,it=m.inv[s.i];if(!it||it.k<2)return;const j=m.inv.indexOf(null);if(j<0)return UI.log('No room to split.','bad');const half=Math.floor(it.k/2);it.k-=half;const n=SC.clone(it);n.k=half;m.inv[j]=n;done()};
 game.discard=function(s){const m=G.me,it=m.inv[s.i];if(!it)return;m.inv[s.i]=null;UI.sel=null;UI.log('Discarded '+SC.dispName(it,m.sk)+'.');done()};
 game.inscribe=function(s,name){const it=game.itemAt(s);if(!it||it.cl)return;it.c=String(name||'').replace(/[^\w \-'.]/g,'').trim().slice(0,20)||G.name;it.cl=true;UI.log(`Inscribed "${it.c}". This can never be changed.`,'loot');done()};
 game.retryOverflow=function(){const o=G.me.over;G.me.over=[];o.forEach(it=>addItem(it));done()};
-game.takeAll=function(){if(!G.chest||!G.chest.items)return;let free=freeSlots();G.chest.items.forEach((it,i)=>{if(it&&free-->0)game.pushReq(['ctake',G.chest.key,i])})};
-game.closeChest=function(){if(G.chest){game.pushReq(['close',G.chest.key]);G.chest=null}};
+game.takeAll=function(){if(!G.chest||!G.chest.items)return;if(G.chest.local){G.chest.items.forEach((it,i)=>{if(it)game.nestTake(i,-1)});return}let free=freeSlots();G.chest.items.forEach((it,i)=>{if(it&&free-->0)game.pushReq(['ctake',G.chest.key,i])})};
+game.closeChest=function(){if(G.chest){if(!G.chest.local)game.pushReq(['close',G.chest.key]);G.chest=null}};
 
 // ---------- skills ----------
-function addXP(sk,n){const m=G.me;const i=SC.SKI[sk];if(i===undefined||!n)return;const boost=m.buffs.find(b=>b.xp);n=Math.round(n*(1+(boost?boost.xp:0)));m.xp[i]+=n;
+function addXP(sk,n){const m=G.me;const i=SC.SKI[sk];if(i===undefined||!n)return;const boost=m.buffs.find(b=>b.xp);n=Math.round(n*(1+(boost?boost.xp:0))*(SC.Comp15?SC.Comp15.xpLean(sk):1));if(SC.Comp15)SC.Comp15.shareXP(n);m.xp[i]+=n;
  while(SC.skLv(m.sk[i])<SC.SKMAX&&m.xp[i]>=SC.xpNeed(SC.skLv(m.sk[i]))){const L0=SC.skLv(m.sk[i]),old=m.sk[i];m.xp[i]-=SC.xpNeed(L0);m.sk[i]=SC.SKEFF[L0+1];const L=L0+1;SC.sfx('levelup',{gap:500});UI.log(`${SC.SKILLS[i].n} reached level ${L}!`,'xp');
   for(const a of SC.ACTIONS)if(a.sk===sk&&a.lv>old&&a.lv<=m.sk[i])UI.log(`New action unlocked: ${a.n} [${a.key}]`,'xp');for(const a of SC.ABILITIES)if(a.sk===sk&&a.lv>old&&a.lv<=m.sk[i])UI.log(`New ability: ${a.n}`,'xp');float(m.x,m.y,SC.SKILLS[i].n+' '+L+'!','#7ac0ff');recompute()}
  if(SC.skLv(m.sk[i])>=SC.SKMAX)m.xp[i]=0;
@@ -221,7 +253,7 @@ function addXP(sk,n){const m=G.me;const i=SC.SKI[sk];if(i===undefined||!n)return
 game.pushReq=function(a){G.q.push([++G.seq].concat(a));if(G.q.length>12)G.q.shift();G.dirty=true;if(G.isHost&&G.host)G.host.updatePlayer(G.myId,presence())};
 game.say=function(t){G.say.push([++G.saySeq,t.slice(0,90)]);if(G.say.length>4)G.say.shift();G.dirty=true;UI.chat(SC.showName(G.name,G.nick),t,SC.PCOL[G.col][0])};
 function presence(){const m=G.me,D=G.derived;return {r:G.isHost?'h':'c',g:G.code,n:G.name,nk:G.nick||'',col:G.col,x:m.x,y:m.y,d:m.d,hp:Math.ceil(m.hp),mhp:m.mhp,sk:m.sk,atk:D.atk,arm:D.arm,ga:D.gath|0,cn:SC.condActive(m).map(x=>x[0]),gold:m.gold,
- st:(m.buffs.some(b=>b.stealth)||(SC.Console&&SC.Console.flags.ghost))?1:0,free:freeSlots(),q:G.q,say:G.say,ms:SC.MapShare?SC.MapShare.piece():0,gm:G.gm||[],ap:SC.lookPack(G.look||SC.lookFromEq(m.eq,G.col)),th:SC.P.thorns(),bl:SC.hasAb(m.sk,'beastlord')?m.sk.reduce((a,b)=>a+b,0)/2|0:0,lv:m.sk.reduce((a,b)=>a+b,0),
+ st:(m.buffs.some(b=>b.stealth)||(SC.Console&&SC.Console.flags.ghost))?1:0,free:freeSlots(),ba:m.buffs.reduce((a,b)=>a+(b.atk|0),0),br:m.buffs.reduce((a,b)=>a+(b.arm|0),0),q:G.q,say:G.say,ms:SC.MapShare?SC.MapShare.piece():0,gm:G.gm||[],ap:SC.lookPack(G.look||SC.lookFromEq(m.eq,G.col)),th:SC.P.thorns(),bl:SC.hasAb(m.sk,'beastlord')?m.sk.reduce((a,b)=>a+b,0)/2|0:0,lv:m.sk.reduce((a,b)=>a+b,0),
  in:G.inside?G.inside.key:0,ix:G.inside?G.inside.x:0,iy:G.inside?G.inside.y:0,cu:G.custStr||''}}
 function sendPresence(force){if(!G.roomH)return;const t=now();if(!force&&(!G.dirty||t-G.lastSend<70))return;G.lastSend=t;G.dirty=false;if(!G.isHost)G.roomH.setPresence(presence())}
 
@@ -252,7 +284,8 @@ function applyWorld(s){if(!s)return;
  if(Array.isArray(s.ev))for(const e of s.ev){if(e[0]>G.evSeen){G.evSeen=e[0];if(e[1]===G.myId)try{grant(e[2]||{})}catch(err){console.warn(err)}}}
  if(Array.isArray(s.m)){const live=new Set();for(const a of s.m){live.add(a[0]);let e=G.mons.get(a[0]);if(!e){e={rx:a[2],ry:a[3],hit:0,dir:0};G.mons.set(a[0],e)}
   if(e.hp!==undefined&&a[4]<e.hp)e.hit=now();if(a[2]!==e.tx||a[3]!==e.ty){e.dir=a[3]>e.ty?0:a[3]<e.ty?3:a[2]<e.tx?1:2}
-  Object.assign(e,{id:a[0],def:a[1],tx:a[2],ty:a[3],hp:a[4],mhp:a[5],lvl:a[6],custom:a[7]?{n:a[7],s:a[8],c:[a[9],a[10]]}:null,owner:a[11]||null,pname:a[12]||'',cust:a[13]||''});if(Math.abs(e.rx-e.tx)+Math.abs(e.ry-e.ty)>3){e.rx=e.tx;e.ry=e.ty}}
+  if(0)0;Object.assign(e,{id:a[0],def:a[1],tx:a[2],ty:a[3],hp:a[4],mhp:a[5],lvl:a[6],custom:a[7]?{n:a[7],s:a[8],c:[a[9],a[10]]}:null,owner:a[11]||null,pname:a[12]||'',cust:a[13]||'',faint:!!a[14],cmd:a[15]||''});if(Math.abs(e.rx-e.tx)+Math.abs(e.ry-e.ty)>3){e.rx=e.tx;e.ry=e.ty}}
+  if(SC.Comp15)SC.Comp15.pen(live);
   for(const k of [...G.mons.keys()])if(!live.has(k)){const e=G.mons.get(k);if(!e.owner&&e.hp<e.mhp*.45&&Math.abs(e.tx-G.me.x)<30&&Math.abs(e.ty-G.me.y)<30){const bk=SC.P.bloodKind(e.def,e.custom);SC.P.gore(e.tx,e.ty,bk[0],bk[1]);SC.sfx('mon_die',{x:e.tx,y:e.ty,vol:.6})}G.mons.delete(k)}}
  if(Array.isArray(s.fx))for(const f of s.fx)if(f[0]>G.fxSeen){G.fxSeen=f[0];if((f[4]===0||f[4]===1)&&/^\d+$/.test(f[3])){const mo=f[4]===0?[...G.mons.values()].find(e=>e.tx===f[1]&&e.ty===f[2]):null;const bk=mo?SC.P.bloodKind(mo.def,mo.custom):['red'];if(!(f[4]===1&&f[1]===G.me.x&&f[2]===G.me.y))SC.P.bleed(f[1],f[2],+f[3],bk[0],bk[1])}if(f[4]===0&&/^\d+$/.test(f[3]))SC.sfx('hit',{x:f[1],y:f[2],vol:.7});if(f[1]!==G.me.x||f[2]!==G.me.y||f[4]!==1)float(f[1],f[2],String(f[3]),['#ffffff','#ff6060','#70f090','#ffd860','#80d0ff'][f[4]|0])}
  if(Array.isArray(s.e)){G.encs=s.e;let mine=null;
@@ -263,7 +296,7 @@ function applyWorld(s){if(!s)return;
    else if(Math.abs(e.x-G.me.x)<=14&&Math.abs(e.y-G.me.y)<=14){const who=(G.peers.get(e.by)||{presence:{}}).presence.n||(e.by===G.hostId?'The host':'Someone');
     if(!G.encSeen.has(e.id+'s')){G.encSeen.add(e.id+'s');UI.log(`${who} confronts ${e.title}.`)}if(e.res&&!G.encSeen.has(e.id+'r')){G.encSeen.add(e.id+'r');UI.log(`${who} chose ${(SC.RESPONSES[SC.RESI[e.picked]]||{}).l||'…'}: ${e.res}`,e.ok>0?'good':'bad')}}}
   if(mine)UI.showEnc(mine);else if(UI.isOpen('enc'))UI.close('enc')}
- if(s.c&&G.chest){const c=s.c[G.chest.key];if(c){const js=JSON.stringify(c);if(js!==G.chest.js){G.chest.js=js;G.chest.items=c.map(SC.unpack);G.chest.seen=now();if(UI.isOpen('chest'))UI.refresh()}else G.chest.seen=now()}
+ if(s.c&&G.chest&&!G.chest.local){const c=s.c[G.chest.key];if(c){const js=JSON.stringify(c);if(js!==G.chest.js){G.chest.js=js;G.chest.items=c.map(SC.unpack);G.chest.seen=now();if(UI.isOpen('chest'))UI.refresh()}else G.chest.seen=now()}
   else if(now()-(G.chest.seen||G.chest.t0)>3000){G.chest=null;UI.close('chest')}}}
 
 // ---------- peers ----------
@@ -310,7 +343,7 @@ function onStep(force){const m=G.me;if(!force)stepSound();const n=G.fog.reveal(m
 function locked(){return !G.inGame||document.activeElement===$('chatIn')||(UI.isOpen('games')&&SC.Games&&SC.Games.cur&&!SC.Games.cur.done)||(G.bound&&UI.isOpen('enc')&&!$('encWin').querySelector('.res'))}   // only a binding encounter holds you (GDD); others end at 20 m
 function updateMove(dt){const m=G.me;SC.ailTick(G,hurt);m.mcd-=dt;let d=held.length?held[held.length-1]:tdir;if(locked())d=-1;const onBranch=!G.inside&&G.world&&G.world.tile(m.x,m.y)===TK.PATH;{const tc=G.inside||!G.world?1:terr(m.x,m.y);G.slowed=tc===2?(G.world.tile(m.x,m.y)===TK.MIST?'the Mist':'thicket'):tc===3?'water':''}if(onBranch!==G.onBranch){G.onBranch=onBranch;if(onBranch&&(!G._brMsg||now()-G._brMsg>60000)){G._brMsg=now();UI.caption('On a Branch: you travel twice as fast','biome')}}
  if(!G._bcT||now()-G._bcT>300){G._bcT=now();G.bootCalm=SC.bootCalm(G)}
- const step=Math.max(25,SC.STEP/((G.derived.speed||1)*SC.bootMoveK(G)*SC.ailSlowK(m)*((SC.Console&&SC.Console.speedK)||1)*(onBranch?SC.BRANCH_SPEED:1)*((G.path&&!held.length&&tdir<0&&G.pathLen)?SC.pathPace(G.pathLen):1)));
+ const step=Math.max(25,SC.STEP/((SC.HUD14?SC.HUD14.moveK(true):1)*(G.derived.speed||1)*SC.bootMoveK(G)*SC.ailSlowK(m)*((SC.Console&&SC.Console.speedK)||1)*(onBranch?SC.BRANCH_SPEED:1)*((G.path&&!held.length&&tdir<0&&G.pathLen)?SC.pathPace(G.pathLen):1)));
  if(G.digging)digTick(m);
  if(d>=0)G.path=null;else if(G.path&&!locked()&&m.mcd<=0)d=pathDir();
  if(G.inside){const I=G.inside;if(d>=0&&m.mcd<=0){m.mcd=Math.max(m.mcd,-60)+step;const ox=I.x,oy=I.y;SC.P.insideStep(d);if(G.inside&&(I.x!==ox||I.y!==oy))SC.sfx('step_wood',{vol:.28,gap:90});if(G.path&&G.inside&&I.x===ox&&I.y===oy)pathBump()}if(G.inside){const sp=dt/step*1.06;const ox=I.rx,oy=I.ry;I.rx+=SC.clamp(I.x-I.rx,-sp,sp);I.ry+=SC.clamp(I.y-I.ry,-sp,sp);if(ox!==I.rx||oy!==I.ry)I.walk=now()}if(G.path&&!G.path.length&&m.mcd<=0)pathArrive();return}
@@ -378,7 +411,7 @@ function pathArrive(){const g=G.pathGoal,m=G.me;G.path=null;G.pathGoal=null;if(!
  if(g.act.face)m.d=dirTo(m.x,m.y,g.x,g.y);G.dirty=true;interact()}
 function facing(){const m=G.me;return [m.x+SC.DX[m.d],m.y+SC.DY[m.d]]}
 function targetMon(){const m=G.me,r=G.derived.reach;for(let k=1;k<=r;k++){const x=m.x+SC.DX[m.d]*k,y=m.y+SC.DY[m.d]*k;const mo=monAt(x,y);if(mo&&mo.owner)return null;if(mo)return mo;if(G.world.solid(x,y))break}return null}
-function interact(){const m=G.me;if(G.inside)return SC.P.insideAct();G.digging=null;
+function interact(){const m=G.me;if(G.inside)return SC.P.insideAct();G.digging=null;if(SC.Comp15&&SC.Comp15.tryTend())return;
  // 0.13.1: someone you can talk to, right in front (or one step beside you), comes before a passing creature
  {const [ax,ay]=facing();if(!monAt(ax,ay)){let tp=G.world.poi(ax,ay);if(!(tp&&tp.k==='npc')){tp=null;for(let d=0;d<4&&!tp;d++){const q=G.world.poi(m.x+SC.DX[d],m.y+SC.DY[d]);if(q&&q.k==='npc'){tp=q;if(m.d!==d){m.d=d;G.dirty=true}}}}
   if(tp){if(G.world.deltas.get(tp.key)==='n'&&!tp.special){UI.log(tp.name+' has nothing more to say.');return}G.encDismissed.clear();game.pushReq(['talk',tp.x,tp.y]);return}}}
@@ -392,7 +425,7 @@ function interact(){const m=G.me;if(G.inside)return SC.P.insideAct();G.digging=n
  if(po.k==='fire'){UI.log('The campfire is warm. Beyond the Trunk, the rings of the great Ash are waiting.');return}}
 function attack(mo){const m=G.me,D=G.derived,t=now();if(t-m.lastAtk<D.cd)return;m.lastAtk=t;m.swingT=t;SC.sfx('swing',{vol:.55});let dmg=D.atk*(0.85+Math.random()*.3);
  if(D.magic>0&&m.mp>=D.mc){m.mp-=D.mc;dmg+=D.magic;if(D.mc)addXP('wizardry',1)}const mod=SC.P.attackMods(mo,dmg);dmg=Math.max(1,Math.round(mod.dmg));game.pushReq(['hit',mo.id,dmg,D.reach].concat(mod.flags?[mod.flags]:[]))}
-game.action=function(a){const m=G.me;if(!G.inGame)return;const lv=k=>m.sk[SC.SKI[k]];
+game.action=function(a){const m=G.me;if(!G.inGame)return;if(/^c\d$/.test(a)){if(SC.HUD14)SC.HUD14.useQuick(+a[1]);return}const lv=k=>m.sk[SC.SKI[k]];
  switch(a){
  case'act':return interact();
  case'dig':if(lv('study')<1)return UI.log('Dig unlocks at Study 1.','bad');if(G.digging)return;G.path=null;G.digging={t0:now(),x:m.x,y:m.y,n:0};m.swingT=now();SC.sfx('dig');UI.log('Digging… (5 seconds; moving stops it)');return;
@@ -437,6 +470,7 @@ function float(x,y,text,col){if(!UI.S.feat.dmg&&/^\d+$/.test(text))return;G.floa
 
 // ---------- rendering ----------
 const glc=$('gl'),ov=$('ov'),oc=ov.getContext('2d');
+game.dayPhase=function(){const T=(G.hostTime+(now()-G.hostTimeAt))/1000;return ((T/720)+.32)%1};
 function dayK(){if(!UI.S.feat.daynight)return 1;const T=(G.hostTime+(now()-G.hostTimeAt))/1000;const ph=((T/720)+.32)%1;const day=.5-.5*Math.cos(ph*Math.PI*2);return SC.clamp((day-.18)/.5,0,1)}
 function dayAmb(bi){const T=(G.hostTime+(now()-G.hostTimeAt))/1000;const ph=((T/720)+.32)%1;const day=.5-.5*Math.cos(ph*Math.PI*2);const k=SC.clamp((day-.18)/.5,0,1);const B=SC.BIOMES[bi].amb;
  if(!UI.S.feat.daynight)return B;const n=[.17,.19,.32];return [SC.lerp(n[0]*B[0],B[0],k),SC.lerp(n[1]*B[1],B[1],k),SC.lerp(n[2]*B[2],B[2],k)]}
@@ -549,7 +583,7 @@ let last=now(),tick=0;
 function frame(t){requestAnimationFrame(frame);{const vg=!!(UI.S.feat.vignette&&G.inGame);if(G._vg!==vg){G._vg=vg;document.body.classList.toggle('novig',!vg)}}const dt=Math.min(100,t-last);last=t;G._dt=dt;G._fid=(G._fid|0)+1;if(!G.inGame||!R)return;
  try{updateMove(dt);const m=G.me;tick+=dt;if(SC.Console&&SC.Console.flags.nocost)m.mp=m.mmp;
   if(tick>1000){tick=0;const rg=G.inside?4:1;if(now()-m.lastHurt>5000||G.inside){m.hp=Math.min(m.mhp,m.hp+(1+m.mhp*.02)*rg);m.mp=Math.min(m.mmp,m.mp+(1+m.mmp*.03)*rg)}SC.P.tick();const nb=m.buffs.length;recompute();if(nb!==m.buffs.length)UI.log('An effect wore off.')}
-  render(t);UI.hudTick();UI.tickCraft();UI.updateVitals();UI.updateParty(G.peerList.filter(p=>!p.me));
+  if(SC.Comp15)SC.Comp15.tick();if(SC.HUD14)SC.HUD14.tick(dt,held.length>0||!!(G.path&&G.path.length));render(t);UI.hudTick();UI.tickCraft();UI.updateVitals();UI.updateParty(G.peerList.filter(p=>!p.me));
   if(!G._pt||t-G._pt>150){G._pt=t;UI.prompt(promptText());UI.setTarget(G.inside?null:targetFrame())}
   if(G.miniDirty&&(!G._mt||t-G._mt>250)){G._mt=t;G.miniDirty=false;UI.drawMini()}
   if(G.closeEnc){G.closeEnc=false;UI.close('enc')}
@@ -564,9 +598,9 @@ addEventListener('keydown',e=>{if(e.key==='F5'){e.preventDefault();if(SC.Console
  if(e.key==='Home'){G.cam.x=G.cam.y=0;G.camSnap=false;return}
  if(e.repeat)return;const k=e.key.toLowerCase();
  if(k===' '||k==='e'||k==='enter'){e.preventDefault();const enc=$('encWin');if(UI.isOpen('enc')&&enc.querySelector('.res')){enc.querySelector('.res').nextSibling.click();return}game.action('act')}
- else if(k>='4'&&k<='8')game.action('q'+(+k-4));else if(k==='r')game.action('tame');else if(k==='l')UI.toggle('look');else if(k==='p')UI.toggle('pets');else if(k==='g')UI.toggle('tent');else if(k==='b')UI.toggle('book');else if(k==='u')UI.toggle('games');
+ else if(k>='4'&&k<='6')game.action('q'+(+k-4));else if(k>='7'&&k<='9')game.action('c'+(+k-7));else if(e.key==='Tab'){e.preventDefault();if(SC.HUD14)SC.HUD14.cycleOverlay()}else if(k==='r')game.action('tame');else if(k==='v'){if(SC.Comp15)SC.Comp15.cycleCmd()}else if(k==='l')UI.toggle('look');else if(k==='p')UI.toggle('pets');else if(k==='g')UI.toggle('tent');else if(k==='b')UI.toggle('book');else if(k==='u')UI.toggle('games');
  else if(k==='1')game.action('dig');else if(k==='2')game.action('blink');else if(k==='3')game.action('bamf');else if(k==='q')game.action('potion');
- else if(k==='i')UI.toggle('inv');else if(k==='j')UI.toggle('comp');else if(k==='c')UI.toggle('skills');else if(k==='k')UI.toggle('craft');else if(k==='m')UI.toggle('map');
+ else if(k==='i'){if(SC.HUD14)SC.HUD14.openBag(e.shiftKey);else UI.toggle('inv')}else if(k==='j')UI.toggle('comp');else if(k==='c')UI.toggle('skills');else if(k==='k')UI.toggle('craft');else if(k==='m')UI.toggle('map');
  else if(k==='t'){e.preventDefault();UI.poke('chat');$('chatIn').focus()}else if(k===','){UI.zoomMini(1)}else if(k==='.'){UI.zoomMini(-1)}else if(k==='+'||k==='='){G.zoomMul=SC.clamp(G.zoomMul*1.15,.175,2.5)}else if(k==='-'){G.zoomMul=SC.clamp(G.zoomMul/1.15,.175,2.5)}});
 addEventListener('keyup',e=>{if(e.key in KD){const i=held.indexOf(KD[e.key]);if(i>=0)held.splice(i,1)}});
 addEventListener('blur',()=>{held.length=0;tdir=-1});
@@ -593,7 +627,7 @@ setInterval(()=>{if(G.inGame&&UI.S.autosave)game.saveNow()},20000);
 
 // ---------- start / leave ----------
 function enter(){G.inGame=true;G.path=null;G.cam={x:0,y:0};G.camSnap=false;setTimeout(()=>SC.P.summon(),G.isHost?300:2500);$('title').classList.add('hidden');$('hud').classList.remove('hidden');recompute();G.lastBiome=-1;onStep(true);UI.applyHud();UI.updateHot();UI.drawMini();
- UI.log(G.isHost?`Welcome to ${G.world.seedStr}. Invite code: ${G.code} (Settings → Multiplayer).`:'Joining world '+G.world.seedStr+'…','good');UI.log('You wake as a Shadow in a borrowed body, with no memory. Talk to the Elder Ashling, then walk outward. Rarer, deadlier things lie farther out.')}
+ UI.log(G.isHost?`Welcome to ${G.world.seedStr}. Invite code: ${G.code} (Settings → Multiplayer).`:'Joining world '+G.world.seedStr+'…','good');UI.log('You wake as a Shadow in a borrowed body, with no memory. Talk to the Elder Ashling, then walk outward. Rarer, deadlier things lie farther out.');if(SC.Comp15)SC.Comp15.start()}
 function baseStart(seed){game.leaveQuiet();G.world=new SC.World(seed);const ws=LS.get('mash.world.'+seed)||{};G.fog=new Fog();G.fog.load(ws.fog||{});
  {const ch=LS.get('mash.char');G.me=charLoad(ch);G.name=ch&&ch.name?clean(ch.name):(clean($('nameIn').value)||G.name);G.nick=clean($('nickIn').value)||'';}G.col=G.colPick|0;if(ws.pos){G.me.x=ws.pos[0];G.me.y=ws.pos[1]}
  if(!ws.pos||G.world.solid(G.me.x,G.me.y)||G.world.tile(G.me.x,G.me.y)===SC.TK.FLOOR&&SC.inTrunk(G.me.x,G.me.y)){G.me.x=G.world.spawn[0];G.me.y=G.world.spawn[1]}G.me.rx=G.me.x;G.me.ry=G.me.y;G.zoomMul=UI.S.zoom||1;return ws}

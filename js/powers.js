@@ -165,7 +165,7 @@ P.renderParts=function(R,dt){const t=now(),f=dt/1000;for(let i=parts.length-1;i>
  P.MAXNISSE=6;
  P.out=function(){const m=G().me;const list=[];if(m.pets[m.pet]&&!SC.isNisse(m.pets[m.pet].def))list.push(m.pets[m.pet]);for(const i of m.nisse||[])if(m.pets[i])list.push(m.pets[i]);return list};
  P.summon=function(){const m=G().me;if(!G().inGame||!m)return;const L=P.out();if(!L.length){g().pushReq(['dismiss']);return}
-  g().pushReq(['summon',L.map(pt=>({def:pt.def,lvl:pt.lvl,custom:pt.custom||null,pn:pt.pn||pt.n,cu:pt.cu||'',fx:pt.fx||null}))])};
+  g().pushReq(['summon',L.map(pt=>({def:pt.def,lvl:pt.lvl,custom:pt.custom||null,pn:pt.pn||pt.n,cu:pt.cu||'',fx:pt.fx||null,cmd:pt.cmd||'follow'}))])};
  P.setPet=function(i){const m=G().me;const pt=m.pets[i];if(pt&&SC.isNisse(pt.def)){m.nisse=m.nisse||[];const k=m.nisse.indexOf(i);if(k>=0)m.nisse.splice(k,1);else{if(m.nisse.length>=P.MAXNISSE){UI().log(`At most ${P.MAXNISSE} Nisse can gather at once.`,'bad');return}m.nisse.push(i)}}
   else m.pet=(i===m.pet)?-1:i;P.summon();UI().refresh()};
  P.isOut=i=>{const m=G().me;return i===m.pet||(m.nisse||[]).includes(i)};
