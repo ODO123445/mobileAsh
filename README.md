@@ -6,9 +6,13 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.21.4 — canopy shadows follow the sun
+
+- The canopy shadows no longer drift with a random wind. From sunrise to sundown each layer slides slowly from left to right, as the sun moves across the branches; lower layers travel farther. At sundown they start over. They follow the host's clock, so every player sees the same shadows, and the same at the same hour every day.
+
 ## New in 0.21.3 — canopy shadows
 
-- The shadows of Yggdrasil's branches drift over the ground in 2–4 seeded layers. The highest layer (long boughs) is the softest and drifts slowest; each lower one (branches, twigs, then leaves) is sharper and moves faster as you walk and as the wind pushes it.
+- The shadows of Yggdrasil's branches drift over the ground in 2–4 seeded layers. The highest layer (long boughs) is the softest and drifts slowest; each lower one (branches, twigs, then leaves) is sharper and moves faster.
 - Four layers hang in ring 6, just outside the Trunk, three in rings 7–9 and two farther out. Forest biomes add one, up to four. There are none inside the Trunk or over the Void.
 - By day, faint sun shafts slant across the ground with the sun's angle, shaded by the branches. At night only a faint moon-shadow remains.
 - Settings → Features → Canopy shadows turns it off.

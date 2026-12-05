@@ -5,12 +5,12 @@
 (function(){
 'use strict';
 const SC=globalThis.SC;const G=()=>SC.G;
-// highest first: cell size in tiles, canvas px per world unit, blur (canvas px), scroll factor (ground = 1), wind drift (world units/s), shadow alpha
+// highest first: cell size in tiles, canvas px per world unit, blur (canvas px), scroll factor (ground = 1), sun travel (world units over one day), shadow alpha
 const LAYERS=[
- {cell:64,res:.06,blur:3.2,f:.55,drift:5, a:.25,kind:'bough'},
- {cell:40,res:.10,blur:2.0,f:.75,drift:9, a:.25,kind:'branch'},
- {cell:24,res:.16,blur:1.1,f:.95,drift:15,a:.27,kind:'twig'},
- {cell:16,res:.25,blur:.5, f:1.12,drift:24,a:.25,kind:'leaf'}];
+ {cell:64,res:.06,blur:3.2,f:.55,drift:2400,a:.25,kind:'bough'},
+ {cell:40,res:.10,blur:2.0,f:.75,drift:4200,a:.25,kind:'branch'},
+ {cell:24,res:.16,blur:1.1,f:.95,drift:7000,a:.27,kind:'twig'},
+ {cell:16,res:.25,blur:.5, f:1.12,drift:11000,a:.25,kind:'leaf'}];
 const C=SC.Canopy={};
 const cache=new Map();let cv=null,ctx=null;const alphaNow=[0,0,0,0];let rayA=0,lastT=0;
 function cellRNG(seed,L,cx,cy){return SC.rng(SC.hseed(seed,'canopy',L,cx,cy))}
@@ -54,16 +54,19 @@ C.draw=function(t){const g=G();if(!cv){cv=document.getElementById('canopy');if(!
  for(let L=0;L<4;L++){const tgt=L<want?1:0;alphaNow[L]+=(tgt-alphaNow[L])*Math.min(1,dt*1.2)}
  const day=SC.game.dayK?SC.game.dayK():1;const ph=SC.game.dayPhase?SC.game.dayPhase():.5;
  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,cv.width,cv.height);ctx.imageSmoothingEnabled=true;
- const seed=g.world.seed|0,z=V.zoom,secs=t/1000;const wa=(SC.hseed(seed,'wind')%628)/100;const wx=Math.cos(wa),wy=Math.sin(wa)*.6;
+ const seed=g.world.seed|0,z=V.zoom;
+ // the sun's travel, not wind: from sunrise to sundown every layer slides left to right (lower ones farther), then starts over.
+ // It follows the host's clock, so it's the same for everyone and the same at the same hour every day.
+ const dayT=(ph>=.25&&ph<.75)?(ph-.25)/.5:0;
  // sun shafts first, so the branches shade them; strongest mid-morning and mid-afternoon, none at night
  const sunUp=Math.sin((ph-.25)*2*Math.PI);rayA+=(((sunUp>0?1:0)*(alphaNow[0]>.05?1:0))-rayA)*Math.min(1,dt);
- if(rayA>.02){const ang=Math.round(((ph-.5)*140)/10)*10;const D=LAYERS[0],W=1024;const f=D.f,ox=-secs*D.drift*wx,oy=-secs*D.drift*wy;
+ if(rayA>.02){const ang=Math.round(((ph-.5)*140)/10)*10;const D=LAYERS[0],W=1024;const f=D.f,ox=-dayT*D.drift,oy=0;
   const vx0=V.cx*f-(V.w/2)/z+ox,vy0=V.cy*f-(V.h/2)/z+oy;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.13*rayA*Math.min(1,day*1.3);
   for(let cy=Math.floor(vy0/W);cy<=Math.floor((vy0+V.h/z)/W);cy++)for(let cx=Math.floor(vx0/W);cx<=Math.floor((vx0+V.w/z)/W);cx++){const c=rayCanvas(seed,cx,cy,ang);ctx.drawImage(c,c.pad,c.pad,c.px,c.px,(cx*W-vx0)*z,(cy*W-vy0)*z,W*z+1,W*z+1)}
   ctx.globalCompositeOperation='source-over'}
  // shadows, highest first; at night only a faint moon-shadow remains
  const lightK=.3+.7*day;
- for(let L=0;L<4;L++){const A=alphaNow[L];if(A<.01)continue;const D=LAYERS[L],W=D.cell*16;const ox=-secs*D.drift*wx,oy=-secs*D.drift*wy;
+ for(let L=0;L<4;L++){const A=alphaNow[L];if(A<.01)continue;const D=LAYERS[L],W=D.cell*16;const ox=-dayT*D.drift,oy=0;
   const vx0=V.cx*D.f-(V.w/2)/z+ox,vy0=V.cy*D.f-(V.h/2)/z+oy;ctx.globalAlpha=D.a*A*lightK;
   for(let cy=Math.floor(vy0/W);cy<=Math.floor((vy0+V.h/z)/W);cy++)for(let cx=Math.floor(vx0/W);cx<=Math.floor((vx0+V.w/z)/W);cx++){const c=cellCanvas(seed,L,cx,cy);ctx.drawImage(c,c.pad,c.pad,c.px,c.px,Math.floor((cx*W-vx0)*z),Math.floor((cy*W-vy0)*z),Math.ceil(W*z)+1,Math.ceil(W*z)+1)}}
  ctx.globalAlpha=1};
