@@ -196,7 +196,29 @@ function buildQbag(){const W=makeWin('qbagWin','Quick bag',{key:'qbag',pos:{left
    list.appendChild(r);if(shown>=8)break}
   if(!shown)list.appendChild(h('div','muted','Nothing picked up or used yet this session.'));b.appendChild(list);
   const c=H.carry(m);b.appendChild(h('div','note',`Carrying ${H.fmtKg(c.w)} of ${H.fmtKg(c.lim)}${c.k<1?` · <b style="color:#e08a60">${Math.round((1-c.k)*100)}% slower</b>`:''}`));
+  b.appendChild(h('div','qbh','Equipment sets'));const sl=h('div','qbl');H.sets(m).forEach((S,n)=>{const r=h('div','qbr qbset');
+   const icons=S?Object.values(S.eq).slice(0,6).map(sg=>{try{const it=SC.unpack(JSON.parse(sg));return `<img src="${SC.iconURL(it,32)}" title="${esc(SC.stats(it).name)}">`}catch(e){return ''}}).join(''):'<span class="muted">empty</span>';
+   r.innerHTML=`<span class="k">⇧${n+1}</span><span class="nm">${S?esc(S.n):'Set '+(n+1)}</span><span class="sic">${icons}</span>`;
+   const add=(l,f,t,c)=>{const bt=h('button','btn sm'+(c?' '+c:''),l);bt.title=t||'';bt.onclick=e=>{e.stopPropagation();f();W.render()};r.appendChild(bt)};
+   if(S)add('Wear',()=>H.wearSet(n),`Swap into this set (Shift+${n+1})`,'accept');add(S?'Update':'Save',()=>H.saveSet(n),'Save what you are wearing now into this set');if(S)add('×',()=>H.clearSet(n),'Clear this set');sl.appendChild(r)});b.appendChild(sl);
   const bar=h('div','bar2');const full=h('button','btn sm hlB','Full inventory (Shift+I)');full.onclick=()=>{UI.close('qbag');UI.open('inv')};bar.appendChild(full);b.appendChild(bar)}}
+// ---------- equipment sets (GDD Items: sets swap a whole loadout with one key) ----------
+// Three sets, kept in the save. Save what you wear into a set; wear it again with Shift+1, 2 or 3
+// or from the Quick bag. Slots a set leaves empty are left alone; the bag slot isn't part of sets.
+const SETSLOTS=()=>SC.EQSLOTS.filter(k=>k!=='bag');
+const gearSig=it=>{const a=SC.pack(Object.assign({},it,{k:1,at:0}));return JSON.stringify(a)};
+H.sets=m=>{m=m||G().me;if(!Array.isArray(m.sets))m.sets=[null,null,null];while(m.sets.length<3)m.sets.push(null);return m.sets};
+H.saveSet=function(n){const m=G().me;const S=H.sets(m);const eq={};let k=0;for(const sl of SETSLOTS()){const it=m.eq[sl];if(it){eq[sl]=gearSig(it);k++}}
+ if(!k){UI.log('Wear something first: a set remembers what you have on.','bad');return}S[n]={n:(S[n]&&S[n].n)||'Set '+(n+1),eq};UI.log(`Saved what you're wearing as ${S[n].n} (Shift+${n+1}).`,'good');G().dirty=true;UI.refresh()};
+H.wearSet=function(n){const g=G(),m=g.me;const S=H.sets(m)[n];if(!S){UI.log(`Set ${n+1} is empty: save what you're wearing into it from the Quick bag.`,'bad');return}
+ const missing=[];let changed=0;
+ for(const sl of SETSLOTS()){const want=S.eq[sl];if(!want)continue;const cur=m.eq[sl];if(cur&&gearSig(cur)===want)continue;
+  const i=m.inv.findIndex(x=>x&&gearSig(x)===want);if(i<0){let nm='?';try{nm=SC.stats(SC.unpack(JSON.parse(want))).name}catch(e){}missing.push(nm);continue}
+  game().use({c:'inv',i});if(m.eq[sl]&&gearSig(m.eq[sl])===want)changed++}
+ SC.sfx&&SC.sfx('bag');UI.log(`${S.n}: ${changed?changed+' piece'+(changed>1?'s':'')+' swapped':'already worn'}${missing.length?'; not in your bag: '+missing.join(', '):''}.`,missing.length?'bad':'good')};
+H.clearSet=function(n){H.sets()[n]=null;G().dirty=true;UI.refresh()};
+addEventListener('keydown',e=>{if(!e.shiftKey||e.ctrlKey||e.altKey||e.metaKey)return;const d=/^Digit([123])$/.exec(e.code||'');if(!d)return;const g=G();if(!g||!g.inGame)return;
+ const t=document.activeElement;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;e.preventDefault();e.stopImmediatePropagation();H.wearSet(+d[1]-1)},true);
 H.openBag=function(full){if(full||UI.S.qbagFirst===false){UI.close('qbag');UI.toggle('inv');return}UI.toggle('qbag')};
 
 // ---------- highlights: green for the most important element in a window, blue for the second ----------

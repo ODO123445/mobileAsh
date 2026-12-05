@@ -17,7 +17,7 @@ class Host{
  updatePlayer(id,pr){if(!pr)return;let p=this.players.get(id);
   if(!p){p={id,lastSeq:-1,seen:false};this.players.set(id,p)}
   p.name=String(pr.n||'Traveler').slice(0,16);p.x=pr.x|0;p.y=pr.y|0;p.sk=Array.isArray(pr.sk)?pr.sk.map(v=>SC.clamp(v|0,0,30)):[0,0,0,0,0,0];
-  p.atk=SC.clamp(pr.atk|0,0,90000);p.ba=SC.clamp(pr.ba|0,0,500);p.br=SC.clamp(pr.br|0,0,500);p.th=SC.clamp(pr.th|0,0,200);p.bl=pr.bl|0;p.inTent=!!pr.in;p.inTentKey=pr.in?String(pr.in):null;p.ix=pr.ix|0;p.iy=pr.iy|0;p.lvl=pr.lv|0;p.arm=SC.clamp(pr.arm|0,0,400);p.cn=Array.isArray(pr.cn)?pr.cn.filter(k=>SC.CONDITIONS&&SC.CONDITIONS[k]).slice(0,12):[];p.ga=SC.clamp(pr.ga|0,0,60)/100;p.gold=Math.max(0,pr.gold|0);p.hp=pr.hp|0;p.stealth=!!pr.st;p.free=pr.free|0;p.dead=(pr.hp|0)<=0;
+  p.atk=SC.clamp(pr.atk|0,0,90000);p.dz=pr.dz?1:0;p.ba=SC.clamp(pr.ba|0,0,500);p.br=SC.clamp(pr.br|0,0,500);p.th=SC.clamp(pr.th|0,0,200);p.bl=pr.bl|0;p.inTent=!!pr.in;p.inTentKey=pr.in?String(pr.in):null;p.ix=pr.ix|0;p.iy=pr.iy|0;p.lvl=pr.lv|0;p.arm=SC.clamp(pr.arm|0,0,400);p.cn=Array.isArray(pr.cn)?pr.cn.filter(k=>SC.CONDITIONS&&SC.CONDITIONS[k]).slice(0,12):[];p.ga=SC.clamp(pr.ga|0,0,60)/100;p.gold=Math.max(0,pr.gold|0);p.hp=pr.hp|0;p.stealth=!!pr.st;p.free=pr.free|0;p.dead=(pr.hp|0)<=0;
   const q=Array.isArray(pr.q)?pr.q:[];
   if(!p.seen){p.seen=true;p.lastSeq=q.reduce((m,a)=>Math.max(m,Array.isArray(a)?+a[0]||0:0),-1)}
   for(const a of q){if(!Array.isArray(a))continue;const s=+a[0];if(s>p.lastSeq){p.lastSeq=s;try{this.req(p,a)}catch(e){console.warn('req',a,e)}}}}
@@ -42,8 +42,11 @@ class Host{
  req(p,a){const t=a[1];
   switch(t){
   case 'hit':{const m=this.mons.get(a[2]|0);if(!m||m.owner)return;const reach=SC.clamp(a[4]|0,1,9);if(Math.abs(m.x-p.x)+Math.abs(m.y-p.y)>reach+2)return;
-   const dmg=SC.clamp(a[3]|0,1,Math.max(40,p.atk*4+400));m.hp-=dmg;m.hit=this.time;this.fx(m.x,m.y,String(dmg),0);m.aggro=p.id;m.lastBy=p.id;if(m.tame){m.tame=null;m.calm=null}
+   let dmg=SC.clamp(a[3]|0,1,Math.max(40,p.atk*4+400));if(m.ail&&m.ail.until>this.time&&(m.ail.k==='rust'||m.ail.k==='soaked'))dmg=Math.round(dmg*1.25);m.hp-=dmg;m.hit=this.time;this.fx(m.x,m.y,String(dmg),0);m.aggro=p.id;m.lastBy=p.id;if(m.tame){m.tame=null;m.calm=null}
    if(a[5]&&a[5].b)m.bleed={dps:SC.clamp(+a[5].b,0,200),until:this.time+6000,next:this.time+1000,by:p.id};
+   /* 0.21.8: a realm spell can leave its realm's ailment on a creature; damage ailments tick like bleeding */
+   if(a[5]&&typeof a[5].a==='string'&&SC.AILMENTS&&SC.AILMENTS[a[5].a]&&m.hp>0){const A=SC.AILMENTS[a[5].a];let k=a[5].a;if(k==='slow'&&m.ail&&m.ail.k==='slow'&&m.ail.until>this.time)k='petrify';
+    if(A.dps)m.bleed={dps:Math.max(1,m.mhp*A.dps),until:this.time+A.s*1000,next:this.time+1000,by:p.id};else m.ail={k,until:this.time+SC.AILMENTS[k].s*1000};this.fx(m.x,m.y,SC.AILMENTS[k].n.toLowerCase(),0)}
    if(m.hp<=0)this.kill(m,p);return}
   case 'take':{const x=a[2]|0,y=a[3]|0;const po=this.w.poi(x,y);if(!po||po.k!=='col'||!this.near(p,x,y,1))return;
    this.w.setDelta(po.key,'t');const R=this.R,B=SC.ITEMS[po.id];const r=Math.max(B.rar|0,SC.rollRarity(R,SC.lootDist(x,y),0));
@@ -196,7 +199,11 @@ class Host{
   // monster AI
   for(const m of [...this.mons.values()]){if(m.bleed&&this.time>=m.bleed.next){if(this.time>m.bleed.until)m.bleed=null;else{m.bleed.next+=1000;const d=Math.max(1,Math.round(m.bleed.dps));m.hp-=d;this.fx(m.x,m.y,String(d),0);if(m.hp<=0){const k=this.players.get(m.bleed.by)||[...this.players.values()][0];if(k){this.kill(m,k);continue}}}}}
   for(const m of this.mons.values()){m.cd-=dt;m.acd-=dt;
-   if(m.owner){this.petStep(m);continue}
+   if(m.owner){/* 0.21.8: Diseased spreads to a companion near its sick owner: max Health -15% while it lasts */
+    const ow=this.players.get(m.owner);if(ow&&ow.dz&&!(m.dz>this.time)&&Math.abs(ow.x-m.x)+Math.abs(ow.y-m.y)<=3&&this.time>=(m.dzc||0)){m.dzc=this.time+1000;if(this.R()<.1){m.dz=this.time+60000;this.fx(m.x,m.y,'diseased',1);this.msg(ow.id,(m.pname||'Your companion')+' caught your sickness.')}}
+    if(m.dz>this.time&&m.hp>Math.floor(m.mhp*.85))m.hp=Math.floor(m.mhp*.85);this.petStep(m);continue}
+   const ail=m.ail&&m.ail.until>this.time?SC.AILMENTS[m.ail.k]:null;if(m.ail&&!ail)m.ail=null;
+   if(ail&&ail.root)continue;   /* Stunned or Petrified: no moving, no attacking */
    if(m.tame&&this.time-m.tame.t>45000)m.tame=null;
    let tgt=null,bd=99;const passive=SC.isNisse(m.def);for(const p of this.players.values()){if(passive||p.dead||p.stealth||p.inTent||(p.bl&&m.lvl<=p.bl-5)||(m.calm&&m.calm[p.id]>this.time))continue;const d=m.big?SC.footDist(m.x,m.y,2,p.x,p.y):Math.abs(p.x-m.x)+Math.abs(p.y-m.y);if(d<bd){bd=d;tgt=p}}
    // 0.15: a creature next to a fighting companion may turn on it instead
@@ -205,8 +212,9 @@ class Host{
    if(petT&&!onSafe){if(m.acd<=0){m.acd=1100;const ow=this.players.get(petT.owner);const arm=ow&&Math.hypot(ow.x-petT.x,ow.y-petT.y)<=30?(ow.br|0):0;const dmg=Math.max(1,m.atk-Math.floor(arm/2)+Math.floor(this.R()*3)-1);petT.hp-=dmg;this.fx(petT.x,petT.y,String(dmg),1);
      if(petT.hp<=0){petT.hp=0;petT.faint=this.time+30000;this.fx(petT.x,petT.y,'faints',1);if(ow)this.msg(ow.id,`${petT.pname||'Your companion'} faints! Stand by it and press Space to tend it, or it gets up after a rest.`)}}continue}
    if(onSafe){if(m.cd>0)continue;m.cd=m.spd;const d0=this.safeD2(m.x,m.y);let bx=0,by=0,bdd=d0;for(let d=0;d<4;d++){const a=SC.DX[d],b=SC.DY[d];if(this.w.solid(m.x+a,m.y+b)||this.monAt(m.x+a,m.y+b))continue;const dd=this.safeD2(m.x+a,m.y+b);if(dd>bdd){bdd=dd;bx=a;by=b}}m.x+=bx;m.y+=by;if(bdd===Infinity){m.hx=m.x;m.hy=m.y}continue}
-   if(tgt&&bd===1){if(m.acd<=0){m.acd=1100;const dmg=Math.max(1,m.atk-Math.floor(tgt.arm/2)+Math.floor(this.R()*3)-1);this.send(tgt.id,{hp:-dmg,from:m.id});for(const e of this.enc.values())if(e.bind&&e.by===tgt.id&&!e.res&&!m.enc){e.bind=0;this.msg(tgt.id,'Something else hurts you, and the hold breaks.')}this.fx(tgt.x,tgt.y,String(dmg),1);if(tgt.th){m.hp-=tgt.th;this.fx(m.x,m.y,String(tgt.th),0);if(m.hp<=0){this.kill(m,tgt);continue}}}continue}
-   if(m.cd>0)continue;m.cd=m.spd*(0.8+this.R()*0.4);if(m.tame&&this.time-m.tame.t<10000)continue;let mx=0,my=0;
+   if(tgt&&bd===1&&ail&&ail.weak){/* Afraid: it backs off instead of biting */if(m.cd>0)continue;m.cd=m.spd;const bx=Math.sign(m.x-tgt.x),by=Math.sign(m.y-tgt.y);if(!this.blockedFor(m,m.x+bx,m.y))m.x+=bx;else if(!this.blockedFor(m,m.x,m.y+by))m.y+=by;continue}
+   if(tgt&&bd===1){if(m.acd<=0){m.acd=1100;if(ail&&ail.miss&&this.R()<ail.miss){this.fx(m.x,m.y,'miss',0);continue}const dmg=Math.max(1,m.atk-Math.floor(tgt.arm/2)+Math.floor(this.R()*3)-1);this.send(tgt.id,{hp:-dmg,from:m.id});for(const e of this.enc.values())if(e.bind&&e.by===tgt.id&&!e.res&&!m.enc){e.bind=0;this.msg(tgt.id,'Something else hurts you, and the hold breaks.')}this.fx(tgt.x,tgt.y,String(dmg),1);if(tgt.th){m.hp-=tgt.th;this.fx(m.x,m.y,String(tgt.th),0);if(m.hp<=0){this.kill(m,tgt);continue}}}continue}
+   if(m.cd>0)continue;m.cd=m.spd*(0.8+this.R()*0.4)/(ail&&ail.slow?1-ail.slow:1);if(m.tame&&this.time-m.tame.t<10000)continue;let mx=0,my=0;
    if(tgt&&bd<=6){const ax=tgt.x-m.x,ay=tgt.y-m.y;const o=Math.abs(ax)>Math.abs(ay)?[[Math.sign(ax),0],[0,Math.sign(ay)]]:[[0,Math.sign(ay)],[Math.sign(ax),0]];
     for(const [a,b] of o)if((a||b)&&!this.blockedFor(m,m.x+a,m.y+b)){mx=a;my=b;break}}
    else if(this.R()<.5){const d=(this.R()*4)|0,a=SC.DX[d],b=SC.DY[d];if(Math.abs(m.x+a-m.hx)<=7&&Math.abs(m.y+b-m.hy)<=7&&!this.blockedFor(m,m.x+a,m.y+b)){mx=a;my=b}}

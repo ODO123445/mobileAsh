@@ -222,7 +222,7 @@ function buildInv(){const W=makeWin('invWin','Inventory',{key:'inv',pos:{left:'5
   const left=h('div');left.appendChild(h('div','muted','<b style="color:var(--gold);font-weight:400;font-family:var(--tfont)">Equipped</b>'));
   const eg=h('div','eqgrid');const LBL={weapon:'Weapon',head:'Head',body:'Body',legs:'Legs',hands:'Hands',feet:'Feet',shield:'Shield',cloak:'Cloak',trinket:'Trinket',bag:'Bag'};
   for(const sl of SC.EQSLOTS){const s=UI.slotEl(m.eq[sl],{c:'eq',i:sl},{lbl:m.eq[sl]?'':LBL[sl]});bindSlot(s);eg.appendChild(s)}left.appendChild(eg);
-  const D=g.derived;left.appendChild(h('div','note',`ATK ${D.atk}${D.magic?' (+'+D.magic+' magic)':''}<br>ARM ${D.arm}<br>Health ${m.mhp} · Magic ${m.mmp}<br>Sight ${D.sight} · Fortune ${D.find}${D.gath?'<br>Gathering +'+D.gath+'%':''}`));
+  const D=g.derived;left.appendChild(h('div','note',`ATK ${D.atk}${D.magic?' (+'+D.magic+' magic)':''}<br>ARM ${D.arm}<br>Health ${m.mhp} · Magic ${m.mmp}<br>Sight ${D.sight} · Fortune ${D.find}${D.gath?'<br>Gathering +'+D.gath+'%':''}${D.res&&D.res.some(v=>v>0)?'<br>Resist '+D.res.map((v,i)=>v>0?SC.ELEMENTS[i]+' '+v:'').filter(Boolean).join(' · '):''}`));
   wrap.appendChild(left);
   // grid
   const mid=h('div');const sb=h('div','bar2');sb.innerHTML='<span class="muted" style="align-self:center">Sort:</span>';
@@ -325,7 +325,12 @@ function buildSkills(){const W=makeWin('skillWin','Skills',{key:'skills',pos:{le
    r.innerHTML=`<div style="display:flex;gap:10px;align-items:center"><div class="si sm${SC.abImg(A.k)?' img':''}">${UI.icoHTML(SC.abImg(A.k),UI.abIcon(A.k))}</div><div><h4>${esc(A.n)} <span class="muted" style="font-weight:400;font-size:13px">· level ${SC.lvReq(A.lv)} · ${A.act?'active'+(A.mp?', '+A.mp+' MP':'')+(A.cd?', '+A.cd+'s cooldown':''):'passive'}</span></h4><p>${esc(A.d(Math.max(L,A.lv)))}</p></div></div>`;
    if(ok&&A.act){const bx=h('div','bar2');const u=h('button','btn sm accept','Use');u.onclick=()=>SC.P.cast(A.k);bx.appendChild(u);
     for(let q=0;q<3;q++){const bt=h('button','btn sm'+(m.quick[q]===A.k?' accept':''),String(q+4));bt.title='Put in quick slot '+(q+4);bt.onclick=()=>{m.quick[q]=A.k;UI.updateHot();W.render()};bx.appendChild(bt)}r.appendChild(bx)}
-   b.appendChild(r)}}}
+   b.appendChild(r)}
+  // 0.21.8: realm ranks (GDD: Wizardry is the ceiling) and resistances from gear
+  if(S.k==='wizardry'&&SC.realmRanks){const R=SC.realmRanks(m),cap=SC.realmCap(m),res=(G().derived&&G().derived.res)||[];const c=h('div','card realms');
+   c.innerHTML=`<h4>Realms <span class="muted" style="font-weight:400;font-size:13px">· ranks 1–5, earned by casting spells of each realm · your Wizardry allows up to rank ${Math.min(5,cap)}</span></h4>`+
+    '<div class="rgrid">'+SC.ELEMENTS.map((n,i)=>{const r=R.r[i]|0||1,x=R.x[i]|0,nx=r<5?SC.RANKXP[r+1]:0;return `<div class="rrow"><span class="elchip" style="background:${SC.ELCOL[i]}">${n}</span><b>${r}</b><span class="muted">${r<5?`${x}/${nx} casts`:'mastered'}${r>=cap&&r<5?' · held by Wizardry':''}</span><span title="Resistance from your gear">🛡 ${res[i]|0}</span></div>`}).join('')+'</div>'+
+    '<div class="note">Each rank adds 15% to that realm\'s spell power and makes its Bolt or Nova likelier to leave the realm\'s ailment. Resistance halves a realm\'s hit up to four times: each halving succeeds at 1 − 30/(30 + resistance + fortune).</div>';b.appendChild(c)}}}
 // ---------- spellbook: create your own spells ----------
 let draft={n:'',a:[],el:[-1,-1,-1]};
 function buildBook(){const W=makeWin('bookWin','Spellbook',{key:'book',pos:{left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(820px,96vw)'}});WINS.book=W;
@@ -401,6 +406,7 @@ function buildMap(){const W=makeWin('mapWin','World Map',{key:'map',pos:{left:'5
  cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>4)drag.moved=true;const r=cv.getBoundingClientRect(),sc=mapState.scale*cv.width/r.width;mapState.cx=drag.cx-dx*(cv.width/r.width)/mapState.scale;mapState.cy=drag.cy-dy*(cv.height/r.height)/mapState.scale;drawMap()});
  cv.addEventListener('pointerup',e=>{if(drag&&!drag.moved&&mapState.bamf){const r=cv.getBoundingClientRect();const x=Math.round(mapState.cx+((e.clientX-r.left)*(cv.width/r.width)-cv.width/2)/mapState.scale),y=Math.round(mapState.cy+((e.clientY-r.top)*(cv.height/r.height)-cv.height/2)/mapState.scale);
   if(game().doBamf(x,y)){mapState.bamf=false;UI.close('map')}}drag=null});
+ if(SC.Pinch)SC.Pinch.attach(cv,()=>mapState.scale,v=>{mapState.user=1;mapState.scale=SC.clamp(v,.5,48);drawMap()},()=>{drag=null});   /* v0.21.8: pinch to zoom */
  cv.addEventListener('wheel',e=>{e.preventDefault();mapState.user=1;mapState.scale=SC.clamp(mapState.scale*(e.deltaY<0?1.25:.8),.5,48);drawMap()},{passive:false});
  // hover: what's on that tile and the biome it's in
  cv.addEventListener('pointermove',e=>{if(drag&&drag.moved){UI.wtipHide();return}const r=cv.getBoundingClientRect();const x=Math.floor(mapState.cx+((e.clientX-r.left)*(cv.width/r.width)-cv.width/2)/mapState.scale),y=Math.floor(mapState.cy+((e.clientY-r.top)*(cv.height/r.height)-cv.height/2)/mapState.scale);

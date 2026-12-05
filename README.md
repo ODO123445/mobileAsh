@@ -6,6 +6,17 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.21.8 — touch, equipment sets and the realms filled in
+
+- Touch: pinch with two fingers to zoom the world and the World map. Hold a finger on a slot, hotbar button or anything with a tip for half a second to see its tooltip (it won't press the button). The full-screen menu now fits a phone: tabs scroll, panels stack, and the bag's cells shrink to fit.
+- Equipment sets: three sets in the Quick bag. Save what you wear into a set, then wear it again with Shift+1, 2 or 3. Slots a set leaves empty are left alone; your bag isn't part of a set.
+- Charmed (Spirit): spirits and fey can charm you, and for 3 s you can't attack the one that did. Beasts still frighten.
+- Rusted (Iron): Iron-realm creatures rust your armour, −25% for 8 s. Armed folk still make you bleed.
+- Diseased (Chthonic): undead and rot creatures can make you sick: −15% max Health for 60 s. Any potion or a night on your bedroll cures it. It can pass to party members and your companion within 3 m.
+- Resistances from gear: a set gem gives 10 to its realm (a diamond 4 to each), metal armour gives Iron resistance (2 per metal tier), and crafted pieces add their elements. Half of a beast's blow (all of a dragon's) is its realm's damage, which can be halved up to four times; each halving succeeds at 1 − 30/(30 + resistance + fortune). A hit you resist leaves no ailment. See them on the Equipped panel.
+- Realm ranks 1–5: each realm ranks up as you cast spells of it (10, 30, 70 and 150 casts), up to half your Wizardry level, rounded up. Each rank adds 15% to that realm's spell power. See them on the Wizardry skill page.
+- Realm spells leave their ailment: a realm's Bolt or Nova can leave that realm's ailment on a creature (12%, +6% per rank). Stunned and Petrified creatures stand still, Afraid ones back off, Blinded ones miss, Slowed and Chilled ones move slower, Burning, Poisoned and Bleeding ones take damage over time, and Rusted or Soaked ones take 25% more from your hits.
+
 ## New in 0.21.7 — the shaped bag
 
 - Things in your bag now take shaped cells. Small things take one cell. Swords, axes, maces and hammers take 1×2, and spears, staves, scythes, atgeirs and bows take 1×3. Helms, greaves, shields, cloaks, spare bags, chests, crates and barrels take 2×2, and cuirasses and wardrobes take 2×3. Boots, torches and fossils take 1×2.

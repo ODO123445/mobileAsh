@@ -17,7 +17,9 @@ P.speed=function(m){let s=1+(m.permSpeed||0);if(SC.hasAb(m.sk,'verdant'))s+=.1;i
 function monsIn(cx,cy,r){const out=[];for(const m of G().mons.values())if(Math.max(Math.abs(m.tx-cx),Math.abs(m.ty-cy))<=r)out.push(m);return out}
 function lineMon(range){const m=G().me;for(let k=1;k<=range;k++){const x=m.x+SC.DX[m.d]*k,y=m.y+SC.DY[m.d]*k;const mo=g().monAt(x,y);if(mo)return mo;if(G().world.solid(x,y))break}return null}
 // 0.21.5: a spell's realm: immunity and Light's sun (ailments.js)
-function rhit(mo,dmg,reach,el){const r=SC.realmDmg?SC.realmDmg(G(),dmg,el,mo):{dmg};if(r.immune){g().float(mo.tx,mo.ty,'immune',SC.ELCOL[el]);return}hit(mo,r.dmg,reach)}
+function rhit(mo,dmg,reach,el){const me=G().me;if(SC.ailCharmBlocks&&SC.ailCharmBlocks(me,mo.id)){g().float(mo.tx,mo.ty,'charmed','#ff9ad0');return}const r=SC.realmDmg?SC.realmDmg(G(),dmg,el,mo):{dmg};if(r.immune){g().float(mo.tx,mo.ty,'immune',SC.ELCOL[el]);return}
+ /* 0.21.8: a realm's rank adds power, and its Bolt or Nova can leave the realm's ailment */
+ let fl=null;if(el!=null&&el>=0&&SC.realmPowK){r.dmg*=SC.realmPowK(me,el);if(Math.random()<SC.realmAilChance(me,el))fl={a:SC.MON_AIL_BY_EL[el]}}hit(mo,r.dmg,reach,fl)}
 function hit(mo,dmg,reach,flags){if(!mo)return;dmg=Math.max(1,Math.round(dmg));g().pushReq(['hit',mo.id,dmg,Math.min(9,reach||1)].concat(flags?[flags]:[]))}
 function spark(x,y,col){P.bleed(x,y,6,'spark',col)}
 function buff(o,sec){G().me.buffs.push(Object.assign({until:now()+sec*1000},o));g().recompute()}
@@ -66,7 +68,7 @@ P.castSpell=function(i){const m=G().me;const sp=m.spells[i];if(!sp)return;const 
  if(P.cdLeft(key)>0){UI().log(`${sp.n} is ready in ${Math.ceil(P.cdLeft(key)/1000)}s.`,'bad');return}
  const cost=P.spellCost(sp);if(m.mp<cost){UI().log('Not enough magic.','bad');return}
  if(sp.a.includes('mana')&&m.hp<=4+W/2+1){UI().log('Too weak to draw aether from your own blood.','bad');return}
- m.mp-=cost;P.cd[key]=now()+2500*(1-SC.bootCdr(m));const sel=UI().sel?g().itemAt(UI().sel):null;
+ m.mp-=cost;P.cd[key]=now()+2500*(1-SC.bootCdr(m));if(SC.realmUse&&Array.isArray(sp.el))[...new Set(sp.el.filter(v=>v!=null&&v>=0))].forEach(el=>SC.realmUse(m,el));const sel=UI().sel?g().itemAt(UI().sel):null;
  sp.a.forEach((a,j)=>{const el=sp.el?sp.el[j]:-1;const col=el>=0?SC.ELCOL[el]:'#c0a8ff';switch(a){
   case'heal':m.hp=Math.min(m.mhp,m.hp+6+W*2);g().float(m.x,m.y,'+'+(6+W*2),'#70f090');break;
   case'mana':m.mp=Math.min(m.mmp,m.mp+4+W);m.hp-=Math.round(4+W/2);g().float(m.x,m.y,'-'+Math.round(4+W/2),'#ff6060');P.bleed(m.x,m.y,4,'red');break;
@@ -128,7 +130,7 @@ P.insideAct=function(){const I=G().inside,m=G().me;const fx=I.x+SC.DX[I.d],fy=I.
  if(F&&F.has(fx+','+fy)){const kind=F.get(fx+','+fy);const key='tent:'+t.cid+'@'+fx+','+fy;G().chest={key,tent:I.key,ix:fx,iy:fy,storage:true,kind,items:null,t0:performance.now()};g().pushReq(['open',key]);UI().open('inv');UI().open('chest');return}
  if(k==='chest'){const key='tent:'+t.cid+'@'+fx+','+fy;G().chest={key,tent:I.key,ix:fx,iy:fy,storage:true,kind:'misc.chest',items:null,t0:performance.now()};g().pushReq(['open',key]);UI().open('inv');UI().open('chest');return}
  if(k==='table'||k==='stool'||k==='shelf'){UI().log(k==='shelf'?'A shelf of odds and ends.':k==='table'?'A small camp table.':'A stool to sit on.');return}
- if(k==='bed'){m.hp=m.mhp;m.mp=m.mmp;g().float(m.x,m.y,'Rested','#ffd860');UI().log('You sleep a while on the bedroll, and wake restored.','good');return}
+ if(k==='bed'){if(SC.ailCure)SC.ailCure(m,'disease');m.hp=m.mhp;m.mp=m.mmp;g().float(m.x,m.y,'Rested','#ffd860');UI().log('You sleep a while on the bedroll, and wake restored.','good');return}
  if(k==='lamp'){UI().toggle('tent');return}if(k==='door'){P.exit()}};
 P.renderInterior=function(R,t,w,h,zoom){const I=G().inside,m=G().me;const tent=G().world.tents.get(I.key)||I.t;I.t=tent;const hue=tent.hue,light=tent.light/100;
  if(tent.size!==I.lay.W-4){const L=SC.TentLayout(tent.size);I.lay=L;I.x=Math.min(I.x,L.W-2);I.y=Math.min(I.y,L.H-2)}
