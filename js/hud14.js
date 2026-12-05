@@ -29,7 +29,7 @@ H.carry=function(m){m=m||G().me;if(!m)return {w:0,lim:1,k:1};const p={worn:0,ite
  for(const it of m.over||[])if(it)p.items+=H.weightOf(it);
  p.money=(m.gold|0)*.005;
  const might=10+((SC.condAttrs?SC.condAttrs(m).Might:0)|0);const [c,r]=SC.invDims(m,m.sk);const fromBag=Math.round(c*r*.6);
- const lim=30+3*might+fromBag;const w=p.worn+p.items+p.mats+p.money;const k=w<=lim?1:Math.max(.4,lim/w);
+ const lim=2*(30+3*might+fromBag);   /* v0.21.7: doubled (5 Dec 2026) */const w=p.worn+p.items+p.mats+p.money;const k=w<=lim?1:Math.max(.4,lim/w);
  return {w,lim,k,parts:p,might,fromBag}};
 H.fmtKg=v=>v>=100?Math.round(v)+' kg':(Math.round(v*10)/10)+' kg';
 

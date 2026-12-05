@@ -6,6 +6,24 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.21.7 — the shaped bag
+
+- Things in your bag now take shaped cells. Small things take one cell. Swords, axes, maces and hammers take 1×2, and spears, staves, scythes, atgeirs and bows take 1×3. Helms, greaves, shields, cloaks, spare bags, chests, crates and barrels take 2×2, and cuirasses and wardrobes take 2×3. Boots, torches and fossils take 1×2.
+- Crafted things size themselves: a blade (or axe, hammer, spear, bow, staff, pick or hatchet) in the lower third of its possible length takes one cell, the middle third two and the top third three. Shields, armour, cloaks and bags in the lower third of their possible size take one cell; larger ones take 2×2.
+- Turn a long thing while you drag it with R, the right mouse button or the mouse wheel; on a touch screen, tap with a second finger. A green or red outline shows where it will land. Selected things also have a Turn button.
+- Stacks still take one cell. A stack's border fills clockwise as it nears a full stack of 50.
+- Squeeze slots only take one-cell things.
+- Sort into rows or columns (the Rows/Columns button). Right-click a second sort type to split each row (or column) by it; its name shows small in each cell. Arrange closes the gaps.
+- Sorting, arranging and filing run quietly behind the game under a bar (Sorting, Arranging Bag or Taking Stock) for 1 to 3 seconds.
+- Something with no room goes to overflow, as before: you carry it, and you're never stuck.
+- Where things sit, and which way they're turned, is saved only on your machine.
+- The carry limit is doubled.
+
+## New in 0.21.6
+
+- The hotbar is now two separate boxes. The left box holds E, R/G/B and 7–9; the right box holds Q and 1–6. The health-to-magic colour gradient still runs across both boxes.
+- The menu buttons moved to the right side, just under the chat window (on desktop). Chat and menu sit above the Magic orb. On phones the menu stays along the bottom edge.
+
 ## New in 0.21.5 — the nine realms
 
 - **Ash's nine realms replace the old ten elements**: Spirit, Light, Storm, Fire, Earth, Frost, Water, Iron and Chthonic. One set for biomes, materials, potions, enchanting, spells and dragons.

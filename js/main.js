@@ -109,15 +109,15 @@ function newChar(){const inv=new Array(48).fill(null);const kit=SC.starterKit(G.
   cid:rid()+rid(),tent:{size:3,hue:30,light:70},cust:SC.custBlank(),pets:[{def:SC.NISSE,lvl:1,n:'Nisse',pn:'Chip',cu:''}],pet:-1,nisse:[0],quick:['heal','mending','poultice','stoneskin',''],spells:[],hots:[],permSpeed:0,ward:0,bleedHits:0};
  me.eq.weapon=kit[0];me.eq.cloak=kit[1];me.eq.bag=kit[2];kit.slice(3).forEach((it,i)=>inv[i]=it);me.bagV=1;return me}
 function charSave(){const m=G.me;const P=SC.pack;const eq={};for(const k in m.eq)if(m.eq[k])eq[k]=P(m.eq[k]);const comp={};for(const k in m.comp)comp[k]=P(m.comp[k]);
- return {v:2,bagV:1,elv:2,name:G.name,nk:G.nick||'',col:G.col,sk:m.sk,xp:m.xp,inv:m.inv.map(P),eq,comp,over:m.over.map(P),gold:m.gold,hp:Math.ceil(m.hp),mp:Math.floor(m.mp),cid:m.cid,tent:m.tent,body:m.body,ham:m.ham||null,quick:m.quick,qi:m.qi||['','',''],sqn:m.sqn|0,locks:(m.locks||[]).slice(0,120),spells:m.spells,ps:m.permSpeed,cu:SC.custPack(m.cust),pets:m.pets,pet:m.pet,nis:m.nisse||[],sm:m.sortMode||'',cn:m.conds||{},dy:m.diary||[],dyN:m.diaryN|0,tr:m.trail||[],trB:m.trailBase|0,born:m.born||Date.now(),job:m.job?{it:P(m.job.it),left:Math.max(0,m.job.at-Date.now()),dur:m.job.dur,xp:m.job.xp}:null}}
+ return {v:2,bagV:1,elv:2,name:G.name,nk:G.nick||'',col:G.col,sk:m.sk,xp:m.xp,inv:m.inv.map(P),eq,comp,over:m.over.map(P),gold:m.gold,hp:Math.ceil(m.hp),mp:Math.floor(m.mp),cid:m.cid,tent:m.tent,body:m.body,ham:m.ham||null,quick:m.quick,qi:m.qi||['','',''],sqn:m.sqn|0,locks:(m.locks||[]).slice(0,120),spells:m.spells,ps:m.permSpeed,cu:SC.custPack(m.cust),pets:m.pets,pet:m.pet,nis:m.nisse||[],sm:m.sortMode||'',s2:m.sort2||'',sax:m.sortAxis||'',rot:m.inv.map((x,i)=>x&&x.rt?i:-1).filter(i=>i>=0),cn:m.conds||{},dy:m.diary||[],dyN:m.diaryN|0,tr:m.trail||[],trB:m.trailBase|0,born:m.born||Date.now(),job:m.job?{it:P(m.job.it),left:Math.max(0,m.job.at-Date.now()),dur:m.job.dur,xp:m.job.xp}:null}}
 function charLoad(s){const m=newChar();if(!s)return m;try{const U=SC.unpack;m.sk=(s.sk||m.sk).map(v=>v|0);m.xp=(s.xp||m.xp).map(v=>v|0);
- m.inv=new Array(Math.max(16,Math.min(90,(s.inv||[]).length))).fill(null);(s.inv||[]).slice(0,90).forEach((a,i)=>m.inv[i]=U(a));if(s.cid)m.cid=String(s.cid).slice(0,16);if(s.tent)m.tent={size:SC.clamp(s.tent.size|0,3,13)|1,hue:(s.tent.hue|0)%360,light:SC.clamp(s.tent.light|0,0,100)};
+ m.inv=new Array(Math.max(16,Math.min(90,(s.inv||[]).length))).fill(null);(s.inv||[]).slice(0,90).forEach((a,i)=>m.inv[i]=U(a));(Array.isArray(s.rot)?s.rot:[]).forEach(i=>{if(m.inv[i|0])m.inv[i|0].rt=1});if(s.cid)m.cid=String(s.cid).slice(0,16);if(s.tent)m.tent={size:SC.clamp(s.tent.size|0,3,13)|1,hue:(s.tent.hue|0)%360,light:SC.clamp(s.tent.light|0,0,100)};
  if(s.body!=null&&s.body!=='')m.body=SC.clamp(s.body|0,0,4);if(s.ham&&typeof s.ham==='object'&&(s.ham.side==='Ny'||s.ham.side==='Nith'))m.ham={side:s.ham.side,animal:String(s.ham.animal||'').slice(0,12),str:SC.clamp(s.ham.str|0,1,5),at:+s.ham.at||0};if(Array.isArray(s.qi))m.qi=s.qi.slice(0,3).map(x=>String(x||'').slice(0,200));while(!m.qi||m.qi.length<3)(m.qi=m.qi||[]).push('');m.sqn=SC.clamp(s.sqn|0,0,3);m.locks=Array.isArray(s.locks)?s.locks.filter(x=>Number.isInteger(x)&&x>=0&&x<200):[];if(Array.isArray(s.quick))m.quick=s.quick.slice(0,5).map(String);while(m.quick.length<5)m.quick.push('');for(const j of [3,4])if(m.quick[j]){const f=m.quick.findIndex((x,i)=>i<3&&!x);if(f>=0){m.quick[f]=m.quick[j];m.quick[j]=''}}if(Array.isArray(s.spells))m.spells=s.spells.slice(0,8).filter(x=>x&&Array.isArray(x.a)).map(x=>{const o={n:String(x.n||'Spell').slice(0,20),a:x.a.filter(a=>SC.ASI[a]).slice(0,3),el:Array.isArray(x.el)?x.el.slice(0,3).map(v=>v|0):[-1,-1,-1]};if(x.cmd)o.cmd=String(x.cmd).slice(0,240);return o});m.permSpeed=SC.clamp(+s.ps||0,0,.3);if(s.cu)m.cust=SC.custUnpack(s.cu);if(Array.isArray(s.pets))m.pets=s.pets.slice(0,12).filter(p=>p&&typeof p==='object');m.pet=Math.min(m.pets.length-1,s.pet|0);if(!m.pets.length)m.pet=-1;m.eq={};for(const k in s.eq||{})m.eq[k]=U(s.eq[k]);m.comp={};for(const k in s.comp||{}){const it=U(s.comp[k]);if(it)m.comp[k]=it}
  m.over=(s.over||[]).map(U).filter(Boolean);
  if(Array.isArray(s.dy))m.diary=s.dy.slice(-400).filter(d=>d&&typeof d==='object');m.diaryN=s.dyN|0;if(Array.isArray(s.tr))m.trail=s.tr.slice(-8000).map(v=>v|0);m.trailBase=s.trB|0;m.born=+s.born||Date.now();
  if(s.cn&&typeof s.cn==='object'){m.conds={};for(const k in s.cn)if(SC.CONDITIONS[k]&&s.cn[k])m.conds[k]={at:+s.cn[k].at||Date.now(),until:+s.cn[k].until||0}}
  // characters from before bags existed get the satchel that matches their old 48 slots
- if(!s.bagV&&!m.eq.bag){m.eq.bag=SC.mkItem(m.inv.length>48?'bag.3':'bag.2',{q:40})}m.bagV=1;if(s.sm&&SC.SORTMODES[s.sm])m.sortMode=s.sm;if(s.job&&s.job.it){const it=U(s.job.it);if(it)m.job={it,at:Date.now()+SC.clamp(+s.job.left||0,0,20000),dur:SC.clamp(+s.job.dur||1000,1000,20000),xp:SC.clamp(s.job.xp|0,0,60)}}{const N=SC.normSkills(m.sk,m.xp);m.sk=N[0];m.xp=N[1]}for(const p of m.pets)if(p.def===SC.NISSE&&p.pn==='Chips')p.pn='Chip';m.nisse=Array.isArray(s.nis)?s.nis.filter(i=>m.pets[i|0]&&SC.isNisse(m.pets[i|0].def)).map(i=>i|0).slice(0,6):[];if(m.pets[m.pet]&&SC.isNisse(m.pets[m.pet].def)){if(!m.nisse.includes(m.pet))m.nisse.push(m.pet);m.pet=-1}if(!m.pets.some(p=>p.def===SC.NISSE)&&m.pets.length<12){m.pets.push({def:SC.NISSE,lvl:1,n:'Nisse',pn:'Chip',cu:''});UI.log('A Nisse called Chip has found you. Pick it in Companions (P) and it will gather for you.','good')}m.gold=s.gold|0;m.hp=s.hp||40;m.mp=s.mp||10;if(s.name)G.name=clean(s.name);if(s.col!==undefined)G.col=(s.col|0)%8;if((s.elv|0)<2&&SC.migrateRealms)SC.migrateRealms(m)}catch(e){console.warn('char load',e)}return m}
+ if(!s.bagV&&!m.eq.bag){m.eq.bag=SC.mkItem(m.inv.length>48?'bag.3':'bag.2',{q:40})}m.bagV=1;if(s.sm&&SC.SORTMODES[s.sm])m.sortMode=s.sm;m.sort2=s.s2||null;m.sortAxis=s.sax==='cols'?'cols':'rows';if(s.job&&s.job.it){const it=U(s.job.it);if(it)m.job={it,at:Date.now()+SC.clamp(+s.job.left||0,0,20000),dur:SC.clamp(+s.job.dur||1000,1000,20000),xp:SC.clamp(s.job.xp|0,0,60)}}{const N=SC.normSkills(m.sk,m.xp);m.sk=N[0];m.xp=N[1]}for(const p of m.pets)if(p.def===SC.NISSE&&p.pn==='Chips')p.pn='Chip';m.nisse=Array.isArray(s.nis)?s.nis.filter(i=>m.pets[i|0]&&SC.isNisse(m.pets[i|0].def)).map(i=>i|0).slice(0,6):[];if(m.pets[m.pet]&&SC.isNisse(m.pets[m.pet].def)){if(!m.nisse.includes(m.pet))m.nisse.push(m.pet);m.pet=-1}if(!m.pets.some(p=>p.def===SC.NISSE)&&m.pets.length<12){m.pets.push({def:SC.NISSE,lvl:1,n:'Nisse',pn:'Chip',cu:''});UI.log('A Nisse called Chip has found you. Pick it in Companions (P) and it will gather for you.','good')}m.gold=s.gold|0;m.hp=s.hp||40;m.mp=s.mp||10;if(s.name)G.name=clean(s.name);if(s.col!==undefined)G.col=(s.col|0)%8;if((s.elv|0)<2&&SC.migrateRealms)SC.migrateRealms(m)}catch(e){console.warn('char load',e)}return m}
 const LS={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
 function worldKey(){return 'mash.world.'+G.world.seedStr}
 game.saveNow=function(){if(!G.inGame)return;LS.set('mash.char',charSave());const ws=LS.get(worldKey())||{};ws.fog=G.fog.save();ws.pos=[G.me.x,G.me.y];ws.t=Date.now();if(G.isHost){ws.host=G.host.save();LS.set('mash.last',G.world.seedStr)}LS.set(worldKey(),ws)};
@@ -141,28 +141,52 @@ function recompute(){const m=G.me;let atk=2,arm=0,magic=0,mc=0,mp=0,hp=0,light=0
  atk+=Math.floor(m.sk[2]/2);if(SC.hasAb(m.sk,'apex'))atk+=Math.floor(m.sk[2]/2);if(SC.hasAb(m.sk,'mountainheart'))arm+=Math.floor(m.sk[3]/2);
  // inventory size follows the equipped bag (pockets only without one); items past the end move into free slots or overflow
  {const [bc,br]=SC.invDims(m,m.sk);const need=bc*br;m.invCols=bc;while(m.inv.length<need)m.inv.push(null);
-  if(m.inv.length>need){const extra=m.inv.slice(need).filter(Boolean);m.inv.length=need;const keep=[];for(const it of extra){const i=m.inv.indexOf(null);if(i>=0)m.inv[i]=it;else if(keep.length<(m.sqn|0))keep.push(it);else m.over.push(it)}
-   // 0.14: squeezed items (GDD squeeze slots) stay past the bag's end until there's room
-   m.inv.push(...keep);if(extra.length>keep.length&&m.over.length)UI.log('Your bag is smaller now; what didn\'t fit is waiting in overflow.','bad')}m.sqn=Math.max(0,m.inv.length-need);G._carry=null}const tot=m.sk.reduce((a,b)=>a+b,0);
+  let extra=[];if(m.inv.length>need){extra=m.inv.slice(need).filter(Boolean);m.inv.length=need}
+  /* v0.21.7 shaped grid: fix overlaps and edges, then find room for what's left; squeeze slots keep one-cell things */
+  const v=SC.Grid.validate(m);const keep=[];let spilled=0;for(const it of extra.concat(v.lost)){if(SC.Grid.put(m,it))continue;if(keep.length<(m.sqn|0)&&SC.Grid.area(it)===1)keep.push(it);else{m.over.push(it);spilled++}}
+  m.inv.push(...keep);if(spilled)UI.log('Your bag has no room for everything now; what didn\'t fit is waiting in overflow.','bad');m.sqn=Math.max(0,m.inv.length-need);G._carry=null}const tot=m.sk.reduce((a,b)=>a+b,0);
  SC.condPrune(m);m.mhp=30+4*tot+hp+SC.condHP(m);m.mmp=Math.max(1,10+5*m.sk[5]+2*m.sk[4]+mp+SC.condMP(m));m.hp=Math.min(m.hp,m.mhp);m.mp=Math.min(m.mp,m.mmp);
  const w=m.eq.weapon?SC.ITEMS[m.eq.weapon.b].wt:'';
  G.derived={atk,arm,magic,mc,gath:Math.min(60,gath),sight:6+light,find,reach:w==='bow'?4:(w==='spear'||w==='atgeir')?2:1,cd:{dagger:260,hammer:560,bow:450,staff:420}[w]||380,speed:SC.P.speed(m)};SC.bootDerive(G.derived,m);SC.condDerive(G.derived,m);G.look=SC.lookFromEq(m.eq,G.col);G.look.bt=m.body==null?'s':m.body|0;SC.shadowLook(G.look);if(SC.Comp15)SC.Comp15.derive(G.derived,m);G.custStr=SC.custIsPlain(m.cust)?'':SC.custPack(m.cust).slice(0,1600);G.dirty=true}
-function freeSlots(){return G.me.inv.filter(x=>!x).length}
+function freeSlots(){const m=G.me;const [c,r]=SC.invDims(m,m.sk);return Math.max(0,c*r-SC.Grid.used(m))}
+/* put an item with its top-left at cell i, in its own turn or turned; false when it won't fit */
+function setRt(it,v){if(v)it.rt=1;else delete it.rt}
+function placeAt(it,i){const m=G.me;const [c,r]=SC.invDims(m,m.sk);if(i<0||i>=c*r)return false;const o=SC.Grid.occ(m.inv,c,r);const sz=SC.Grid.size(it);
+ for(const rt of SC.Grid.canTurn(it)?[!!it.rt,!it.rt]:[false]){const [w,h]=rt?[sz[1],sz[0]]:sz;if(SC.Grid.fits(o,c,r,i,w,h)){setRt(it,rt);m.inv[i]=it;return true}}return false}
+game.placeAt=placeAt;
 
 // ---------- items ----------
 function addItem(it,quiet){const m=G.me;if(!it)return;const B=SC.ITEMS[it.b];
  const T=Date.now();for(const s of m.inv)if(s&&SC.canStack(s,it)&&s.k<SC.MAXSTACK){const take=Math.min(it.k,SC.MAXSTACK-s.k);s.k+=take;it.k-=take;s.at=T;if(!it.k)break}
- if(it.k>0){it.at=T;const cap=SC.invDims(m,m.sk).reduce((a,b)=>a*b,1);const i=m.inv.findIndex((x,j)=>!x&&j<cap);if(i>=0)m.inv[i]=it;else if(B&&SC.SMALLCATS.includes(B.cat))toCompItem(it);else{m.over.push(it);UI.log('Your bag is full!','bad')}}
+ if(it.k>0){it.at=T;const cap=SC.invDims(m,m.sk).reduce((a,b)=>a*b,1);if(SC.Grid.put(m,it)){}else if(B&&SC.SMALLCATS.includes(B.cat))toCompItem(it);else{m.over.push(it);UI.log('Your bag is full!','bad')}}
  if(SC.HUD14)SC.HUD14.noteItem(it);UI.refresh()}
 game.itemAt=function(src){const m=G.me;if(!src)return null;if(src.c==='inv')return m.inv[src.i];if(src.c==='eq')return m.eq[src.i];if(src.c==='chest')return G.chest&&G.chest.items?G.chest.items[src.i]:null;if(src.c==='comp')return m.comp[src.i];return null};
 function toCompItem(it){const m=G.me;const ex=m.comp[it.b];if(ex){ex.k+=it.k;ex.q=Math.max(ex.q,it.q);ex.r=Math.max(ex.r,it.r)}else{m.comp[it.b]=SC.clone(it);const B=SC.ITEMS[it.b];UI.log('New compendium entry: '+SC.dispName(it,m.sk),'good');if(B.idSk)addXP(B.idSk,3)}}
 function toComp(i){const it=G.me.inv[i];if(!it)return;const B=SC.ITEMS[it.b];if(!SC.SMALLCATS.includes(B.cat)){UI.log('Only small collectables fit in the compendium.','bad');return}G.me.inv[i]=null;toCompItem(it);done()}
-function fromComp(id,i){const m=G.me;const it=m.comp[id];if(!it)return;delete m.comp[id];if(i>=0&&!m.inv[i])m.inv[i]=it;else addItem(it);done()}
+function fromComp(id,i){const m=G.me;const it=m.comp[id];if(!it)return;delete m.comp[id];if(!(i>=0&&!m.inv[i]&&placeAt(it,i)))addItem(it);done()}
 function done(){recompute();UI.refresh();G.dirty=true}
+// v0.21.7: moving in the shaped grid. d.i is where the item's top-left goes, d.cell the cell under the pointer, d.rt the turn
+function moveInv(s,d){const m=G.me;const A=m.inv[s.i];if(!A)return;const [c,r]=SC.invDims(m,m.sk);const cap=c*r;const Gr=SC.Grid;
+ const cell=d.cell!=null?d.cell:d.i;const o=Gr.occ(m.inv,c,r);const own=cell>=cap?(m.inv[cell]?cell:-1):cell>=0?o[cell]:-1;const B=own>=0&&own!==s.i?m.inv[own]:null;
+ if(B&&SC.canStack(A,B)&&B.k<SC.MAXSTACK){const t=Math.min(A.k,SC.MAXSTACK-B.k);B.k+=t;A.k-=t;if(!A.k){if(s.i>=cap)m.inv.splice(s.i,1);else m.inv[s.i]=null}return done()}
+ if(d.i<0||d.i>=cap||(d.i===s.i&&!!d.rt===!!A.rt))return;
+ const rt0=!!A.rt;setRt(A,d.rt!=null?d.rt:rt0);const [w,h]=Gr.dims(A);const inGrid=s.i<cap;const o2=inGrid?Gr.occ(m.inv,c,r,new Set([s.i])):o;
+ const take=()=>{if(inGrid)m.inv[s.i]=null;else m.inv.splice(s.i,1)};
+ if(Gr.fits(o2,c,r,d.i,w,h)){take();m.inv[d.i]=A;return done()}
+ /* swap with the one thing in the way, if it fits where this came from */
+ const r0=(d.i/c)|0,c0=d.i%c;if(inGrid&&r0+h<=r&&c0+w<=c){const hit=new Set();for(let y=r0;y<r0+h;y++)for(let x=c0;x<c0+w;x++)if(o2[y*c+x]>=0)hit.add(o2[y*c+x]);
+  if(hit.size===1){const j=[...hit][0];const T=m.inv[j];if(!game.isLocked(j)){const o3=Gr.occ(m.inv,c,r,new Set([s.i,j]));if(Gr.fits(o3,c,r,d.i,w,h)){Gr.mark(o3,c,d.i,w,h,d.i);const ts=Gr.size(T);
+   for(const trt of Gr.canTurn(T)?[!!T.rt,!T.rt]:[false]){const [tw,th]=trt?[ts[1],ts[0]]:ts;if(Gr.fits(o3,c,r,s.i,tw,th)){m.inv[j]=null;m.inv[s.i]=null;m.inv[d.i]=A;setRt(T,trt);m.inv[s.i]=T;return done()}}}}}}
+ setRt(A,rt0);UI.log('No room there.','bad');UI.refresh()}
+// turn the selected item where it lies, or move it to where it fits turned
+game.turn=function(i){const m=G.me;const it=m.inv[i];if(!it||!SC.Grid.canTurn(it)||SC.Grid.busy)return;const [c,r]=SC.invDims(m,m.sk);if(i>=c*r)return;const rt0=!!it.rt;
+ const o=SC.Grid.occ(m.inv,c,r,new Set([i]));setRt(it,!rt0);const [w,h]=SC.Grid.dims(it);if(SC.Grid.fits(o,c,r,i,w,h))return done();
+ for(let k=0;k<c*r;k++)if(SC.Grid.fits(o,c,r,k,w,h)){m.inv[i]=null;m.inv[k]=it;UI.select({c:'inv',i:k});return done()}
+ setRt(it,rt0);UI.log('There isn\'t room to turn that.','bad')};
 game.drop=function(s,d){const m=G.me;
- if(s.c==='inv'&&d.c==='inv'){if(d.i<0||d.i===s.i)return;const A=m.inv[s.i],B=m.inv[d.i];if(B&&SC.canStack(A,B)&&B.k<SC.MAXSTACK){const t=Math.min(A.k,SC.MAXSTACK-B.k);B.k+=t;A.k-=t;if(!A.k)m.inv[s.i]=null}else{m.inv[d.i]=A;m.inv[s.i]=B}return done()}
+ if(s.c==='inv'&&d.c==='inv'){if(SC.Grid.busy)return;return moveInv(s,d)}
  if(s.c==='inv'&&d.c==='eq'){return equip(s.i,d.i)}
- if(s.c==='eq'&&d.c==='inv'){const it=m.eq[s.i];if(!it)return;const t=d.i>=0?m.inv[d.i]:null;if(t&&SC.ITEMS[t.b].slot===s.i){m.eq[s.i]=t;m.inv[d.i]=it}else if(d.i>=0&&!t){m.inv[d.i]=it;delete m.eq[s.i]}else{delete m.eq[s.i];addItem(it)}return done()}
+ if(s.c==='eq'&&d.c==='inv'){const it=m.eq[s.i];if(!it)return;const ow=d.i>=0?SC.Grid.ownerAt(m,d.cell!=null?d.cell:d.i):-1;const t=ow>=0?m.inv[ow]:null;if(t&&SC.ITEMS[t.b].slot===s.i){m.eq[s.i]=t;m.inv[ow]=null;if(!placeAt(it,ow))addItem(it)}else if(d.i>=0&&!t&&placeAt(it,d.i)){delete m.eq[s.i]}else{delete m.eq[s.i];addItem(it)}return done()}
  if(G.chest&&G.chest.local){if((s.c==='inv'||s.c==='eq')&&d.c==='chest')return game.nestPut(s,d.i);if(s.c==='chest'&&d.c==='inv')return game.nestTake(s.i,d.i);if(s.c==='chest'&&d.c==='chest'){if(s.i!==d.i)game.nestMove(s.i,d.i);return}}
  if(s.c==='inv'&&d.c==='chest'&&G.chest){const it=m.inv[s.i];if(!it)return;m.inv[s.i]=null;game.pushReq(['cput',G.chest.key,d.i,SC.pack(it)]);return done()}
  if(s.c==='chest'&&d.c==='inv'&&G.chest){game.pushReq(['ctake',G.chest.key,s.i]);return}
@@ -170,19 +194,19 @@ game.drop=function(s,d){const m=G.me;
  if(s.c==='inv'&&d.c==='comp')return toComp(s.i);
  if(s.c==='comp'&&d.c==='inv')return fromComp(s.i,d.i);
  if(s.c==='eq'&&d.c==='chest'&&G.chest){const it=m.eq[s.i];delete m.eq[s.i];game.pushReq(['cput',G.chest.key,d.i,SC.pack(it)]);return done()}};
-game.quick=function(s){const m=G.me;const it=game.itemAt(s);if(!it)return;
+game.quick=function(s){const m=G.me;if(SC.Grid.busy&&s.c==='inv')return;const it=game.itemAt(s);if(!it)return;
  if(s.c==='inv'&&game.isLocked(s.i)&&!(G.chest&&UI.isOpen('chest')&&false)){if(G.chest&&UI.isOpen('chest')||SC.SMALLCATS.includes(SC.ITEMS[it.b].cat)){UI.log('That slot is locked.','bad');return}}
  if(G.chest&&G.chest.local){if(s.c==='inv'&&UI.isOpen('chest'))return game.nestPut(s,-1);if(s.c==='chest')return game.nestTake(s.i,-1)}
  if(s.c==='inv'){if(G.chest&&UI.isOpen('chest')){m.inv[s.i]=null;game.pushReq(['cput',G.chest.key,-1,SC.pack(it)]);return done()}return toComp(s.i)}
  if(s.c==='chest')return game.pushReq(['ctake',G.chest.key,s.i]);if(s.c==='comp')return fromComp(s.i,-1);if(s.c==='eq'){delete m.eq[s.i];addItem(it);done()}};
 function bagFits(newBag,freeing){const m=G.me;const B=newBag?SC.ITEMS[newBag.b]:null;const X=newBag&&newBag.x;   // crafted bags keep their size in x.co × x.ro (0.12.1 fix)
- let c=X&&X.co?X.co:B&&B.cols?B.cols:SC.POCKETS[0],r=X&&X.ro?X.ro:B&&B.rows?B.rows:SC.POCKETS[1];if(SC.hasAb(m.sk,'satchel'))r=Math.min(10,r+1);const items=m.inv.filter(Boolean).length-(freeing||0);return items<=c*r}
+ let c=X&&X.co?X.co:B&&B.cols?B.cols:SC.POCKETS[0],r=X&&X.ro?X.ro:B&&B.rows?B.rows:SC.POCKETS[1];if(SC.hasAb(m.sk,'satchel'))r=Math.min(10,r+1);const items=m.inv.filter(x=>x&&x!==freeing);if(arguments[2])items.push(arguments[2]);return SC.Grid.allFit(items,c,r)}
 function equip(i,slot){const m=G.me;const it=m.inv[i];if(!it)return;const B=SC.ITEMS[it.b];if(!B.slot||(slot&&slot!==B.slot)){UI.log('That doesn\'t go there.','bad');return}
  if(B.slot==='bag'&&it.x&&Array.isArray(it.x.c)&&it.x.c.some(Boolean)){UI.log('That bag still holds things. Open it and empty it before you wear it.','bad');return}
- if(B.slot==='bag'&&!bagFits(it,m.eq.bag?0:1)){UI.log('That bag is too small for everything you carry. Empty some slots first.','bad');return}
- const one=SC.clone(it);one.k=1;const prev=m.eq[B.slot];m.eq[B.slot]=one;if(it.k>1){it.k--;if(prev)addItem(prev)}else m.inv[i]=prev||null;UI.log('Equipped '+SC.stats(one).name+'.');done()}
+ if(B.slot==='bag'&&!bagFits(it,it.k>1?null:it,m.eq.bag||null)){UI.log('That bag is too small for everything you carry. Empty some slots first.','bad');return}
+ const one=SC.clone(it);one.k=1;const prev=m.eq[B.slot];m.eq[B.slot]=one;if(it.k>1){it.k--;if(prev)addItem(prev)}else{m.inv[i]=null;if(prev&&!placeAt(prev,i))addItem(prev)}UI.log('Equipped '+SC.stats(one).name+'.');done()}
 game.use=function(s){const m=G.me;const it=game.itemAt(s);if(!it)return;
- if(s.c==='eq'){if(s.i==='bag'&&!bagFits(null,-1)){UI.log('Your pockets can\'t hold everything in the bag. Empty it first, or swap in another bag.','bad');return}delete m.eq[s.i];addItem(it);return done()}
+ if(s.c==='eq'){if(s.i==='bag'&&!bagFits(null,null,it)){UI.log('Your pockets can\'t hold everything in the bag. Empty it first, or swap in another bag.','bad');return}delete m.eq[s.i];addItem(it);return done()}
  if(s.c==='comp')return fromComp(s.i,-1);if(s.c==='chest')return game.quick(s);
  const B=SC.ITEMS[it.b];
  if(B.slot)return equip(s.i);
@@ -205,20 +229,29 @@ game.craft=function(s,d,combo){const m=G.me;if(combo&&combo.open){if(UI.openCraf
  const A=m.inv[s.i],B=m.inv[d.i];if(!A||!B||combo.err)return;const res=combo.make();
  if(combo.keepPattern){if(SC.ITEMS[A.b].cat==='ingot')consume(s.i);else consume(d.i)}
  else{consume(s.i,combo.cost||1);if(combo.useB)consume(d.i)}if(combo.bag)SC.sfx('bag');
- if(!m.inv[d.i])m.inv[d.i]=res;else addItem(res);addXP(combo.skill,combo.xp);
+ if(!(!m.inv[d.i]&&placeAt(res,d.i)))addItem(res);addXP(combo.skill,combo.xp);
  SC.sfx(combo.kind==='brew'||combo.kind==='distill'?'brew':combo.kind==='dye'?'bottle':'craft');UI.log((combo.kind==='dye'?'Dyed ':'Crafted ')+SC.stats(res).name+(res.r?' ['+SC.RARITY[res.r]+']':'')+'!','loot');UI.select({c:'inv',i:m.inv.indexOf(res)>=0?m.inv.indexOf(res):d.i});done()};
 game.spawnBasics=function(){for(const id of SC.BASIC_MATS)addItem(SC.mkItem(id,{k:10,q:50}),true);SC.sfx('loot');UI.log('+10 each of '+SC.BASIC_MATS.map(id=>SC.ITEMS[id].name).join(', ')+'.','loot');done()};
-game.sortInv=function(mode){const m=G.me;const cap=SC.invDims(m,m.sk).reduce((a,b)=>a*b,1);const L=new Set(m.locks||[]);const tail=m.inv.slice(cap);const body=m.inv.slice(0,cap);const cols=SC.invDims(m,m.sk)[0];
- if(!L.size){const s=SC.sortItems(body.filter(Boolean),mode);m.inv=SC.sortLayout(s,mode,cap,cols).concat(tail);m.sortMode=mode}
- else{// 0.14: locked slots keep their item; everything else is sorted into the free slots around them
-  const s=SC.sortItems(body.filter((it,i)=>it&&!L.has(i)),mode);let k=0;for(let i=0;i<cap;i++){if(L.has(i))continue;body[i]=s[k++]||null}m.inv=body.concat(tail);m.sortMode=null}
- UI.sel=null;done()};
+// v0.21.7 (GDD): sort into rows or columns; a second sort type cross-sorts on the other axis.
+// Runs at low priority under the Sorting bar; locked items stay where they are.
+game.sortInv=function(mode,mode2){const m=G.me;if(SC.Grid.busy)return;const Gr=SC.Grid;const [c,r]=SC.invDims(m,m.sk);const cap=c*r;const L=new Set((m.locks||[]).filter(i=>i<cap&&m.inv[i]));const axis=m.sortAxis==='cols'?'cols':'rows';
+ if(mode2===mode)mode2=null;const snap=Gr.sig(m);
+ const plan=()=>{const free=new Set();for(let i=0;i<cap;i++)if(!L.has(i))free.add(i);const pre=Gr.occ(m.inv,c,r,free);const items=m.inv.slice(0,cap).filter((it,i)=>it&&!L.has(i));
+  let res=Gr.pack(items,c,r,{mode,mode2,axis,pre}),loose=false;if(!res){res=Gr.pack(items.slice().sort((a,b)=>Gr.area(b)-Gr.area(a)),c,r,{pre,axis,keepOrder:true});loose=true}return {res,keep:[...L],loose}};
+ Gr.task('Sorting',m.inv.filter(Boolean).length,plan,P=>{if(Gr.sig(m)!==snap)P=plan();if(!P||!P.res){UI.log('There isn\'t room to rearrange your bag that way.','bad');return}
+  Gr.apply(m,P.res,P.keep);m.sortMode=P.loose?null:mode;m.sort2=P.loose?null:mode2||null;if(P.loose)UI.log('Packed tight to make everything fit, so the groups are mixed.');UI.sel=null;done()})};
+game.setSortAxis=function(a){const m=G.me;m.sortAxis=a==='cols'?'cols':'rows';if(m.sortMode)game.sortInv(m.sortMode,m.sort2);else UI.refresh()};
+// close the gaps, keeping the order, under the Arranging Bag bar
+game.arrangeInv=function(){const m=G.me;if(SC.Grid.busy)return;const Gr=SC.Grid;const [c,r]=SC.invDims(m,m.sk);const cap=c*r;const L=new Set((m.locks||[]).filter(i=>i<cap&&m.inv[i]));
+ const plan=()=>{const free=new Set();for(let i=0;i<cap;i++)if(!L.has(i))free.add(i);const pre=Gr.occ(m.inv,c,r,free);const items=m.inv.slice(0,cap).filter((it,i)=>it&&!L.has(i));
+  return {res:Gr.pack(items,c,r,{pre,axis:m.sortAxis,keepOrder:true,keepTurn:true})||Gr.pack(items.slice().sort((a,b)=>Gr.area(b)-Gr.area(a)),c,r,{pre,axis:m.sortAxis,keepOrder:true}),keep:[...L]}};
+ Gr.task('Arranging Bag',m.inv.filter(Boolean).length,plan,P=>{P=plan();if(!P.res)return;Gr.apply(m,P.res,P.keep);m.sortMode=null;m.sort2=null;UI.sel=null;done()})};
 // 0.14 (GDD): lock a slot so sorting, filing and quick moves leave it alone
 game.toggleLock=function(i){const m=G.me;m.locks=m.locks||[];const j=m.locks.indexOf(i);if(j>=0)m.locks.splice(j,1);else m.locks.push(i);UI.log(j>=0?'Slot unlocked.':'Slot locked: sorting, filing and quick moves leave it alone.');done()};
 game.isLocked=i=>(G.me.locks||[]).includes(i);
 // 0.14 (GDD squeeze): with the bag full, squeeze one more item in; every other stack of 20 or more loses 5% (rounded down). Up to 3 squeeze slots.
-game.squeeze=function(){const m=G.me;const cap=SC.invDims(m,m.sk).reduce((a,b)=>a*b,1);if(m.inv.slice(0,cap).some(x=>!x)){UI.log('There\'s still room in your bag.','bad');return}
- if((m.sqn|0)>=3){UI.log('No more squeeze slots: three is the most a bag can take.','bad');return}const it=m.over.shift();if(!it){UI.log('Nothing waiting to squeeze in.','bad');return}
+game.squeeze=function(){const m=G.me;const cap=SC.invDims(m,m.sk).reduce((a,b)=>a*b,1);if(SC.Grid.used(m)<cap){UI.log('There\'s still room in your bag.','bad');return}
+ if((m.sqn|0)>=3){UI.log('No more squeeze slots: three is the most a bag can take.','bad');return}if(!m.over.length){UI.log('Nothing waiting to squeeze in.','bad');return}const qk=m.over.findIndex(x=>SC.Grid.area(x)===1);if(qk<0){UI.log('Squeeze slots only take things that fill one cell.','bad');return}const it=m.over.splice(qk,1)[0];
  let lost=0;for(const s of m.inv){if(!s||s.k<20)continue;const t=Math.floor(s.k*.05);s.k-=t;lost+=t}
  m.inv.push(it);m.sqn=(m.sqn|0)+1;SC.sfx('bag');UI.log(`Squeezed in ${SC.stats(it).name}${lost?`; ${lost} item${lost>1?'s':''} from your bigger stacks got crushed or spilled`:''}.`,lost?'bad':'good');done()};
 // 0.14 (GDD one-level nesting): a spare bag in your bag holds things too, but not another bag
@@ -232,13 +265,14 @@ game.nestPut=function(src,di){const m=G.me;const C=G.chest;const it=src.c==='inv
  let d=di>=0&&di<C.items.length&&!C.items[di]?di:C.items.indexOf(null);if(di>=0&&C.items[di]&&SC.canStack(C.items[di],it)){C.items[di].k+=it.k;if(src.c==='inv')m.inv[src.i]=null;else delete m.eq[src.i];nestSave();return done()}
  if(d<0){UI.log('That bag is full.','bad');return}if(!nestFits(it,d))return;C.items[d]=it;if(src.c==='inv')m.inv[src.i]=null;else delete m.eq[src.i];nestSave();done()};
 game.nestTake=function(si,di){const m=G.me;const C=G.chest;const it=C.items[si];if(!it)return;const cap=SC.invDims(m,m.sk).reduce((a,b)=>a*b,1);
- if(di>=0&&di<cap&&!m.inv[di])m.inv[di]=it;else{if(!m.inv.slice(0,cap).includes(null)){UI.log('Your bag is full.','bad');return}addItem(it,true)}C.items[si]=null;nestSave();done()};
+ if(!(di>=0&&di<cap&&!m.inv[di]&&placeAt(it,di))){if(!SC.Grid.spotFor(m,it)){UI.log('Your bag has no room for that.','bad');return}addItem(it,true)}C.items[si]=null;nestSave();done()};
 game.nestMove=function(a,b){const C=G.chest;const t=C.items[a];C.items[a]=C.items[b];C.items[b]=t;nestSave();done()};
-game.allToComp=function(){const m=G.me;let n=0;m.inv.forEach((it,i)=>{if(it&&!game.isLocked(i)&&SC.SMALLCATS.includes(SC.ITEMS[it.b].cat)){m.inv[i]=null;toCompItem(it);n++}});UI.log(n?`Filed ${n} stack${n>1?'s':''} into the compendium.`:'Nothing to file.');done()};
-game.split=function(s){const m=G.me,it=m.inv[s.i];if(!it||it.k<2)return;const j=m.inv.indexOf(null);if(j<0)return UI.log('No room to split.','bad');const half=Math.floor(it.k/2);it.k-=half;const n=SC.clone(it);n.k=half;m.inv[j]=n;done()};
+game.allToComp=function(){if(SC.Grid.busy)return;SC.Grid.task('Taking Stock',G.me.inv.filter(Boolean).length,null,()=>allToComp())};
+function allToComp(){const m=G.me;let n=0;m.inv.forEach((it,i)=>{if(it&&!game.isLocked(i)&&SC.SMALLCATS.includes(SC.ITEMS[it.b].cat)){m.inv[i]=null;toCompItem(it);n++}});UI.log(n?`Filed ${n} stack${n>1?'s':''} into the compendium.`:'Nothing to file.');done()};
+game.split=function(s){const m=G.me,it=m.inv[s.i];if(!it||it.k<2)return;const half=Math.floor(it.k/2);const n=SC.clone(it);n.k=half;delete n.rt;if(!SC.Grid.put(m,n))return UI.log('No room to split.','bad');it.k-=half;done()};
 game.discard=function(s){const m=G.me,it=m.inv[s.i];if(!it)return;m.inv[s.i]=null;UI.sel=null;UI.log('Discarded '+SC.dispName(it,m.sk)+'.');done()};
 game.inscribe=function(s,name){const it=game.itemAt(s);if(!it||it.cl)return;it.c=String(name||'').replace(/[^\w \-'.]/g,'').trim().slice(0,20)||G.name;it.cl=true;UI.log(`Inscribed "${it.c}". This can never be changed.`,'loot');done()};
-game.retryOverflow=function(){const o=G.me.over;G.me.over=[];o.forEach(it=>addItem(it));done()};
+game.retryOverflow=function(){SC.Grid.task('Arranging Bag',G.me.over.length,null,()=>{const o=G.me.over;G.me.over=[];o.sort((a,b)=>SC.Grid.area(b)-SC.Grid.area(a)).forEach(it=>addItem(it));done()})};
 game.takeAll=function(){if(!G.chest||!G.chest.items)return;if(G.chest.local){G.chest.items.forEach((it,i)=>{if(it)game.nestTake(i,-1)});return}let free=freeSlots();G.chest.items.forEach((it,i)=>{if(it&&free-->0)game.pushReq(['ctake',G.chest.key,i])})};
 game.closeChest=function(){if(G.chest){if(!G.chest.local)game.pushReq(['close',G.chest.key]);G.chest=null}};
 

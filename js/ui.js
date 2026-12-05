@@ -41,7 +41,7 @@ UI.initHud=function(){['hudVitals','hudParty','hudMini','hudChat','hudHot','hudP
  const slots=[['act','E','⚔','Act'],['dig','1','⛏','Dig'],['blink','2','✧','Blink'],['bamf','3','✺','Bamf'],['potion','Q','⚗','Quaff'],['q0','4','',''],['q1','5','',''],['q2','6','',''],['c0','7','',''],['c1','8','',''],['c2','9','',''],['tame','R','🐾','Feed'],['tent','G','⛺','Tent'],['book','B','📖','Spells']];
  // 0.21.1: two grouped grids (decided 5 Dec 2026): Q above 1–3 and 4–6; E, then 7–9 beside a column of Feed, Tent and Spells
  const HG={potion:[1,1,3],dig:[1,2,1],blink:[1,2,2],bamf:[1,2,3],q0:[1,3,1],q1:[1,3,2],q2:[1,3,3],act:[2,1,1],tame:[2,1,4],tent:[2,2,4],book:[2,3,4],c0:[2,3,1],c1:[2,3,2],c2:[2,3,3]};
- const hg1=h('div','hg hg1'),hg2=h('div','hg hg2');hot.append(hg1,hg2);
+ const hg1=h('div','hg hg1'),hg2=h('div','hg hg2');hot.append(hg2,hg1);/* left box: E, R/G/B, 7-9 · right box: Q, 1-6 */
  for(const s of slots){const b=h('div','hs'+((s[0][0]==='q'||s[0][0]==='c')&&s[0].length===2?' quick':'')+(s[0][0]==='c'&&s[0].length===2?' cons':''));b.dataset.a=s[0];const HI={act:'s_melee_slash',dig:'c_mining',blink:'s_blink',bamf:'s_lightning_strike',potion:'r_potion',tame:'c_summoner'}[s[0]];const hu=HI&&SC.paintedIcons!==false?SC.imgURL(HI):null;
   b.innerHTML=`<span class="k">${s[1]}</span><span class="g${hu?' hasimg':''}">${UI.icoHTML(hu,s[2])}</span><span class="c"></span><span class="nm">${s[3]}</span><i class="cdv"></i>`;b.addEventListener('click',()=>game().action(s[0]));const P=HG[s[0]];if(P){b.style.gridRow=P[1];b.style.gridColumn=P[2];(P[0]===1?hg1:hg2).appendChild(b)}else hot.appendChild(b)}
  const menu=$('hudMenu');menu.innerHTML='';[['Bag','inv','I','🎒'],['Crafting','craft','K','⚒'],['Compendium','comp','J','❦'],['Skills','skills','C','✦'],['Spells','book','B','✶'],['Tent','tent','G','⛺'],['Companions','pets','P','🐾'],['Appearance','look','L','☺'],['Map','map','M','🗺'],['Pastimes','games','U','♟'],['Settings','settings','Esc','⚙']].forEach(m=>{const mi=SC.MENUIMG&&SC.paintedIcons!==false&&SC.imgURL(SC.MENUIMG[m[1]]);const b=h('button','btn mico'+(mi?' img':''),mi?'':m[3]);if(mi)b.innerHTML=UI.icoHTML(mi,m[3]);b.title=m[0]+' ('+m[2]+')';b.setAttribute('aria-label',m[0]);b.onclick=()=>UI.toggle(m[1]);menu.appendChild(b)});
@@ -61,7 +61,10 @@ let lastVit='';
 UI.HEALTH_RED=[2,78,44];UI.MANA_BLUE=[214,72,48];
 UI.hotGradient=function(hk,mk){const e=$('hudHot');if(!e)return;const sat=(base,k)=>Math.round(base*(.08+.92*k));const R=UI.HEALTH_RED,B=UI.MANA_BLUE;
  const red=`hsla(${R[0]},${sat(R[1],hk)}%,${R[2]-Math.round((1-hk)*10)}%,.92)`,blue=`hsla(${B[0]},${sat(B[1],mk)}%,${B[2]-Math.round((1-mk)*10)}%,.92)`;
- e.style.background=`linear-gradient(90deg,${red} 0%,color-mix(in srgb,${red} 55%,#0c0a10) 22%,rgba(14,12,18,.9) 50%,color-mix(in srgb,${blue} 55%,#0c0a10) 78%,${blue} 100%)`};
+ const g=`linear-gradient(90deg,${red} 0%,color-mix(in srgb,${red} 55%,#0c0a10) 22%,rgba(14,12,18,.9) 50%,color-mix(in srgb,${blue} 55%,#0c0a10) 78%,${blue} 100%)`;
+ const bx=e.querySelectorAll('.hg');if(!bx.length){e.style.background=g;return}e.style.background='';
+ /* one gradient spans both boxes: each box shows its own slice of it */
+ const r0=e.getBoundingClientRect();bx.forEach(b=>{const r=b.getBoundingClientRect();b.style.background=g;b.style.backgroundSize=Math.max(1,r0.width)+'px 100%';b.style.backgroundPosition=(r0.left-r.left)+'px 0'})};
 UI.updateVitals=function(){const g=G(),m=g.me;const key=[Math.ceil(m.hp),m.mhp,Math.floor(m.mp),m.mmp,m.gold,m.sk.join(),m.buffs.length,g.name,m.ward|0,!!g.onBranch,!!g.bootCalm,g.slowed||'',(g.derived||{}).gath|0,(m.quick||[]).join(),Math.floor(performance.now()/250)].join('|');if(key===lastVit)return;lastVit=key;
  const hk=SC.clamp(m.hp/m.mhp,0,1),mk=SC.clamp(m.mp/(m.mmp||1),0,1);$('hvHp').style.height=(hk*100)+'%';$('hvHpT').textContent=Math.ceil(Math.max(0,m.hp))+' / '+m.mhp;$('hvMp').style.height=(mk*100)+'%';$('hvMpT').textContent=Math.floor(m.mp)+' / '+m.mmp;
  $('orbHp').classList.toggle('low',hk<.25);UI.hotGradient(hk,mk);
@@ -117,7 +120,7 @@ UI.refresh=function(){for(const k of ['inv','chest','comp','skills','tent'])if(U
 // ---------- item slot rendering ----------
 UI.slotEl=function(it,src,opts){opts=opts||{};const s=h('div','slot');s._src=src;if(opts.lbl){s.classList.add('eqs');s.dataset.lbl=opts.lbl}
  if(it){const g=G();const img=h('img');img.src=SC.iconURL(it,48);img.alt='';s.appendChild(img);const rb=h('span','rb');rb.style.borderColor=it.r?SC.RARCOL[it.r]+'aa':'transparent';s.appendChild(rb);
-  {const u=SC.HUD14?SC.HUD14.unitOf(it):'';if(it.k>1||u==='kg'||u==='m')s.appendChild(h('span','n',it.k+(u==='kg'||u==='m'?`<small>${u}</small>`:'')))}if(SC.known(it,g.me.sk)===0){s.classList.add('unk');s.appendChild(h('span','u','?'))}s._it=it}
+  {const u=SC.HUD14?SC.HUD14.unitOf(it):'';if(it.k>1||u==='kg'||u==='m')s.appendChild(h('span','n',it.k+(u==='kg'||u==='m'?`<small>${u}</small>`:'')))}{const B=SC.ITEMS[it.b];if(B&&B.stack){const f=h('span','fill');f.style.setProperty('--p',Math.min(100,Math.round((it.k||1)/SC.MAXSTACK*100)));f.title='';s.appendChild(f)}}if(SC.known(it,g.me.sk)===0){s.classList.add('unk');s.appendChild(h('span','u','?'))}s._it=it}
  return s};
 UI.statsHTML=function(it,full){const g=G(),sk=g.me.sk;const B=SC.ITEMS[it.b]||{};const s=SC.stats(it);const kn=SC.known(it,sk);const name=SC.dispName(it,sk);
  const rows=[];const R=(a,b)=>rows.push(`<div class="st"><b>${a}</b><span>${b}</span></div>`);
@@ -162,7 +165,7 @@ function bindSlot(s){
   const up=e2=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);
    if(moved)endDrag(e2);else{const now=performance.now();if(lastClick.el===s._src.c+s._src.i&&now-lastClick.t<330){game().use(s._src);lastClick={t:0,el:null}}else{lastClick={t:now,el:s._src.c+s._src.i};UI.select(s._src)}}};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up)})}
-function startDrag(s,e){UI.tipHide();UI.drag={src:s._src,it:s._it,hover:null,t0:0,combo:null};const gh=$('ghost');gh.querySelector('img').src=SC.iconURL(s._it,52);gh.classList.remove('hidden');s.style.opacity='.35';UI.drag.el=s;dragMove(e)}
+function startDrag(s,e){UI.tipHide();UI.drag={src:s._src,it:s._it,hover:null,t0:0,combo:null,rt:!!(s._it&&s._it.rt),gx:0,gy:0,pid:e.pointerId};{const D=UI.drag,w=+s.dataset.w||1,hh=+s.dataset.h||1;if(w>1||hh>1){const rc=s.getBoundingClientRect();D.gx=Math.min(w-1,Math.floor((e.clientX-rc.left)/rc.width*w));D.gy=Math.min(hh-1,Math.floor((e.clientY-rc.top)/rc.height*hh))}}$('ghost').classList.toggle('turned',UI.drag.rt);const gh=$('ghost');gh.querySelector('img').src=SC.iconURL(s._it,52);gh.classList.remove('hidden');s.style.opacity='.35';UI.drag.el=s;dragMove(e)}
 function targetAt(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;const s=el.closest('.slot');if(s&&s._src)return {el:s,src:s._src};
  if(el.closest('.tentdye'))return {el:el.closest('.tentdye'),src:{c:'tentdye',i:0}};if(el.closest('.tentslot'))return {el:el.closest('.tentslot'),src:{c:'tentslot',i:+el.closest('.tentslot').dataset.k}};
  if(el.closest('#compWin'))return {el:document.querySelector('#compWin .cdrop'),src:{c:'comp',i:null}};if(el.closest('#invWin .grid'))return {el:null,src:{c:'inv',i:-1}};return null}
@@ -174,7 +177,7 @@ function craftFx(show,rect,kind,p,err){if(!show){if(fxEl){fxEl.remove();fxEl=nul
  else if(kind==='cauldron'){const sz=10+36*p;fxEl.innerHTML=`<span class="pot" style="width:${sz}px;height:${sz*.8}px"></span><span class="lbl">Brewing… ${Math.round(p*100)}%</span>`}
  else{const ang=p*360;const icon=kind==='forge'?'🔥':'⚒';fxEl.innerHTML=`<span class="lbl" style="font-size:22px">${icon}</span><span class="lbl">${kind==='forge'?'Smelting':'Forging'}… ${Math.round(p*100)}%</span>`}
  fxEl.style.left=(rect.left+rect.width/2)+'px';fxEl.style.top=(rect.bottom-4)+'px'}
-function dragMove(e){const D=UI.drag;if(!D)return;const gh=$('ghost');gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px';
+function dragMove(e){const D=UI.drag;if(!D)return;const gh=$('ghost');gh.style.left=e.clientX+'px';gh.style.top=e.clientY+'px';D.lx=e.clientX;D.ly=e.clientY;gridPreview(e.clientX,e.clientY);
  const t=targetAt(e.clientX,e.clientY);document.querySelectorAll('.slot.drop,.cdrop.hot').forEach(x=>x.classList.remove('drop','hot'));
  if(t&&t.el){t.el.classList.add(t.el.classList.contains('cdrop')?'hot':'drop')}
  const key=t&&t.src?t.src.c+':'+t.src.i:null;
@@ -188,8 +191,27 @@ function tickCraft(){const D=UI.drag;if(!D||!D.combo||!D.tgt||!D.tgt.el){craftFx
  const p=Math.min(1,(performance.now()-D.t0)/2000);craftFx(true,r,D.combo.kind,p);
  if(p>=1){const src=D.src,dst=D.tgt.src,combo=D.combo;cancelDrag();if(combo.tent){SC.P.dyeInterior(src.i);UI.refresh();return}game().craft(src,dst,combo)}}
 UI.tickCraft=tickCraft;
-function cancelDrag(){const D=UI.drag;if(!D)return;$('ghost').classList.add('hidden');if(D.el)D.el.style.opacity='';UI.drag=null;craftFx(false);document.querySelectorAll('.slot.drop,.cdrop.hot').forEach(x=>x.classList.remove('drop','hot'))}
-function endDrag(e){const D=UI.drag;if(!D)return;const t=targetAt(e.clientX,e.clientY);const src=D.src;cancelDrag();if(t&&t.src){if(t.src.c==='tentslot'&&src.c==='inv'){tentSel[t.src.i]=src.i;WINS.tent.render();return}game().drop(src,t.src)}}
+// v0.21.7 shaped grid: where the dragged item would land, shown as a green (fits) or red outline
+function gridPreview(x,y){const D=UI.drag;let pv=$('fitpv');if(!pv){pv=h('div','hidden');pv.id='fitpv';document.body.appendChild(pv)}pv.className='hidden';
+ if(!D||!D.it||(D.src.c!=='inv'&&D.src.c!=='eq'&&D.src.c!=='comp'))return null;const el=document.elementFromPoint(x,y);const gr=el&&el.closest('#invWin .sgrid');if(!gr||!gr._geo)return null;
+ const Q=gr._geo;const a=gr.querySelector('.slot[data-r]');if(!a)return null;const ra=a.getBoundingClientRect();const gap=parseFloat(getComputedStyle(gr).columnGap)||5;const pitch=(ra.width+gap)/(+a.dataset.w||1);
+ const x0=ra.left-(+a.dataset.c)*pitch,y0=ra.top-(+a.dataset.r)*pitch;const cx=Math.floor((x-x0)/pitch),cy=Math.floor((y-y0)/pitch);if(cx<0||cy<0||cx>=Q.cols||cy>=Q.rows)return null;
+ const sz=SC.Grid.size(D.it);const [w,hh]=D.rt&&sz[0]!==sz[1]?[sz[1],sz[0]]:sz;const gx=Math.min(D.gx,w-1),gy=Math.min(D.gy,hh-1);
+ const ax=SC.clamp(cx-gx,0,Math.max(0,Q.cols-w)),ay=SC.clamp(cy-gy,0,Math.max(0,Q.rows-hh));const i=ay*Q.cols+ax,cell=cy*Q.cols+cx;
+ const m=G().me;const skip=D.src.c==='inv'?new Set([D.src.i]):null;const o=SC.Grid.occ(m.inv,Q.cols,Q.rows,skip);const ok=w<=Q.cols&&hh<=Q.rows&&SC.Grid.fits(o,Q.cols,Q.rows,i,w,hh);
+ const own=o[cell];const stack=own>=0&&m.inv[own]&&SC.canStack(D.it,m.inv[own]);
+ pv.className=stack?'hidden':ok?'ok':'bad';pv.style.left=(x0+ax*pitch)+'px';pv.style.top=(y0+ay*pitch)+'px';pv.style.width=(w*pitch-gap)+'px';pv.style.height=(hh*pitch-gap)+'px';
+ return {i,cell}}
+// turn what you're dragging: R, right-click or the mouse wheel; on touch, tap with a second finger
+function turnDrag(){const D=UI.drag;if(!D||!D.it||!SC.Grid.canTurn(D.it))return false;D.rt=!D.rt;const t=D.gx;D.gx=D.gy;D.gy=t;$('ghost').classList.toggle('turned',D.rt);if(D.lx!=null)gridPreview(D.lx,D.ly);return true}
+UI.turnDrag=turnDrag;let lastTurn=0;const turnOnce=()=>{const n=performance.now();if(n-lastTurn<180)return false;lastTurn=n;return turnDrag()};
+addEventListener('keydown',e=>{if(!UI.drag||e.repeat)return;if(e.key==='r'||e.key==='R'){e.preventDefault();e.stopImmediatePropagation();turnOnce()}},true);
+addEventListener('mousedown',e=>{if(UI.drag&&e.button===2){e.preventDefault();e.stopImmediatePropagation();turnOnce()}},true);
+addEventListener('contextmenu',e=>{if(UI.drag){e.preventDefault();e.stopImmediatePropagation()}},true);
+addEventListener('wheel',e=>{if(UI.drag&&UI.drag.it&&SC.Grid.canTurn(UI.drag.it)){e.preventDefault();turnOnce()}},{capture:true,passive:false});
+addEventListener('pointerdown',e=>{const D=UI.drag;if(D&&e.pointerType==='touch'&&e.pointerId!==D.pid){e.preventDefault();e.stopImmediatePropagation();turnOnce()}},true);
+function cancelDrag(){const D=UI.drag;if(!D)return;$('ghost').classList.add('hidden');$('ghost').classList.remove('turned');{const pv=$('fitpv');if(pv)pv.className='hidden'}if(D.el)D.el.style.opacity='';UI.drag=null;craftFx(false);document.querySelectorAll('.slot.drop,.cdrop.hot').forEach(x=>x.classList.remove('drop','hot'))}
+function endDrag(e){const D=UI.drag;if(!D)return;let t=targetAt(e.clientX,e.clientY);const src=D.src;const gp=gridPreview(e.clientX,e.clientY);if(gp&&t&&t.src&&t.src.c==='inv')t={el:t.el,src:{c:'inv',i:gp.i,cell:gp.cell,rt:D.rt?1:0}};cancelDrag();if(t&&t.src){if(t.src.c==='tentslot'&&src.c==='inv'){tentSel[t.src.i]=src.i;WINS.tent.render();return}game().drop(src,t.src)}}
 
 // ---------- inventory window ----------
 UI.sel=null;
@@ -204,7 +226,11 @@ function buildInv(){const W=makeWin('invWin','Inventory',{key:'inv',pos:{left:'5
   wrap.appendChild(left);
   // grid
   const mid=h('div');const sb=h('div','bar2');sb.innerHTML='<span class="muted" style="align-self:center">Sort:</span>';
-  [['type','Type'],['rarity','Rarity'],['value','Value'],['realm','Biome'],['name','Name'],['date','Date'],['craft','Craft']].forEach(([k,l])=>{const bt=h('button','btn sm'+(m.sortMode===k?' accept':''),l);bt.title='Sort into rows by '+l.toLowerCase()+(m.sortMode===k?' (labels on the left)':'');bt.onclick=()=>game().sortInv(k);sb.appendChild(bt)});
+  const ax=m.sortAxis==='cols'?'cols':'rows';const axB=h('button','btn sm',ax==='rows'?'Rows ▤':'Columns ▥');axB.title='Sort into '+(ax==='rows'?'rows':'columns')+'. Click to sort into '+(ax==='rows'?'columns':'rows')+' instead.';axB.onclick=()=>game().setSortAxis(ax==='rows'?'cols':'rows');sb.appendChild(axB);
+  [['type','Type'],['rarity','Rarity'],['value','Value'],['realm','Biome'],['name','Name'],['date','Date'],['craft','Craft']].forEach(([k,l])=>{const bt=h('button','btn sm'+(m.sortMode===k?' accept':m.sort2===k?' hlB':''),l);const other=ax==='rows'?'columns':'rows';
+   bt.title=`Click: sort into ${ax==='rows'?'rows':'columns'} by ${l.toLowerCase()}. Right-click: after another sort, split each ${ax==='rows'?'row':'column'} into ${other} by ${l.toLowerCase()}.`;
+   bt.onclick=()=>game().sortInv(k);bt.oncontextmenu=e=>{e.preventDefault();if(m.sortMode&&m.sortMode!==k)game().sortInv(m.sortMode,m.sort2===k?null:k);else game().sortInv(k)};sb.appendChild(bt)});
+  {const ar=h('button','btn sm','Arrange');ar.title='Close the gaps, keeping things in order';ar.onclick=()=>game().arrangeInv();sb.appendChild(ar)}
   const bm=h('button','btn sm','+10 materials');bm.title='Add 10 of each basic crafting material to your bag: '+SC.BASIC_MATS.map(id=>SC.ITEMS[id].name).join(', ');bm.onclick=()=>game().spawnBasics();sb.appendChild(bm);
   const tc=h('button','btn sm','→ Compendium');tc.title='Move every small collectable into your compendium';tc.onclick=()=>game().allToComp();sb.appendChild(tc);mid.appendChild(sb);
   // 0.14: search and filter; matching slots stay bright
@@ -212,14 +238,24 @@ function buildInv(){const W=makeWin('invWin','Inventory',{key:'inv',pos:{left:'5
   const fc=h('select');[['','All'],['mat','Materials'],['gear','Gear'],['use','Potions and food'],['col','Collectables'],['misc','Other']].forEach(([v,l])=>{const o=h('option','',l);o.value=v;if(F.c===v)o.selected=true;fc.appendChild(o)});fc.onchange=()=>{F.c=fc.value;applyF()};fb.append(fi,fc);mid.appendChild(fb);
   const catOf=it=>{const c=SC.ITEMS[it.b].cat;if(c==='material'||c==='ore'||c==='ingot')return 'mat';if(c==='weapon'||c==='armor'||c==='bag')return 'gear';if(SC.HUD14&&SC.HUD14.isConsumable(it))return 'use';if(SC.SMALLCATS.includes(c)||c==='fossil'||c==='relic')return 'col';return 'misc'};
   const applyF=()=>{const t=F.t.trim().toLowerCase();for(const el of gr.querySelectorAll('.slot')){const it=el._it;let ok=true;if(it){if(F.c&&catOf(it)!==F.c)ok=false;if(t&&!SC.stats(it).name.toLowerCase().includes(t))ok=false}else if(t||F.c)ok=false;el.classList.toggle('dim',!ok)}};
-  const [bcols,brows]=SC.invDims(m,m.sk);const bagB=m.eq.bag?SC.ITEMS[m.eq.bag.b]:null;mid.appendChild(h('div','note bagnote',`${bagB?esc(bagB.name):'Pockets (no bag)'}: ${bcols} × ${brows} slots · ${m.inv.filter(Boolean).length} used`));
-  const gr=h('div','grid'+(m.sortMode?' lbl':''));gr.style.setProperty('--cols',bcols);let prevL='';m.inv.forEach((it,i)=>{if(m.sortMode&&i%bcols===0){const L=SC.rowLabel(m.inv.slice(i,i+bcols),m.sortMode);const t=L.join(' · ');const lb=h('div','rowlbl'+(t&&t===prevL?' cont':''),t?esc(t):'');lb.title=t;gr.appendChild(lb);if(t)prevL=t}const s=UI.slotEl(it,{c:'inv',i});if(UI.sel&&UI.sel.c==='inv'&&UI.sel.i===i)s.classList.add('sel');if((m.locks||[]).includes(i))s.classList.add('lockd');if(i>=bcols*brows){s.classList.add('sq');s.title=(s.title?s.title+' · ':'')+'Squeezed in'}
-   s.addEventListener('click',e=>{if(e.altKey){e.preventDefault();e.stopPropagation();game().toggleLock(i)}},true);bindSlot(s);gr.appendChild(s)});
-  // squeeze slots (GDD): greyed while the bag is full
-  const full=!m.inv.slice(0,bcols*brows).includes(null);if(full)for(let k=(m.sqn|0);k<3;k++){const e=h('div','slot sqe');e.title='Squeeze slot: with your bag full, squeeze one more thing in. Every other stack of 20 or more loses 5%.';gr.appendChild(e)}
+  const [bcols,brows]=SC.invDims(m,m.sk);const bagB=m.eq.bag?SC.ITEMS[m.eq.bag.b]:null;mid.appendChild(h('div','note bagnote',`${bagB?esc(bagB.name):'Pockets (no bag)'}: ${bcols} × ${brows} · ${SC.Grid.used(m)} of ${bcols*brows} cells used`));
+  const Gr=SC.Grid;const cap=bcols*brows;const occ=Gr.occ(m.inv,bcols,brows);const lblR=!!m.sortMode&&ax==='rows',lblC=!!m.sortMode&&ax==='cols';
+  const gr=h('div','grid sgrid'+(lblR?' lbl':'')+(lblC?' lblc':''));gr.style.setProperty('--cols',bcols);const off=lblR?1:0,roff=lblC?1:0;gr._geo={cols:bcols,rows:brows};
+  const lbl2=it=>m.sort2?SC.sortGroup(it,m.sort2)[1]:'';
+  if(lblR){let prevL='';for(let y=0;y<brows;y++){const row=[];for(let x=0;x<bcols;x++){const k=y*bcols+x;if(occ[k]===k)row.push(m.inv[k])}const t=SC.rowLabel(row,m.sortMode).join(' · ');const lb=h('div','rowlbl'+(t&&t===prevL?' cont':''),t?esc(t):'');lb.title=t;lb.style.gridRow=String(y+1);lb.style.gridColumn='1';gr.appendChild(lb);if(t)prevL=t}}
+  if(lblC){let prevL='';for(let x=0;x<bcols;x++){const col=[];for(let y=0;y<brows;y++){const k=y*bcols+x;if(occ[k]===k)col.push(m.inv[k])}const t=SC.rowLabel(col,m.sortMode).join(' · ');const lb=h('div','collbl'+(t&&t===prevL?' cont':''),t?esc(t):'');lb.title=t;lb.style.gridColumn=String(x+1);lb.style.gridRow='1';gr.appendChild(lb);if(t)prevL=t}}
+  const cellEl=(it,i,y,x)=>{const s=UI.slotEl(it,{c:'inv',i});const [w,hh]=it&&i<cap?Gr.dims(it):[1,1];s.style.gridColumn=`${x+1+off} / span ${w}`;s.style.gridRow=`${y+1+roff} / span ${hh}`;
+   if(i<cap){s.dataset.r=y;s.dataset.c=x;s.dataset.w=w;s.dataset.h=hh}if(w>1||hh>1){s.classList.add('big');const im=s.querySelector('img');if(im){const k=Math.min(w,hh);im.style.width=im.style.height=(k*48+(k-1)*9)+'px'}}if(it&&it.rt)s.classList.add('turned');
+   if(it&&m.sort2){const t2=lbl2(it);if(t2)s.dataset.g2=t2}
+   if(UI.sel&&UI.sel.c==='inv'&&UI.sel.i===i)s.classList.add('sel');if((m.locks||[]).includes(i))s.classList.add('lockd');
+   s.addEventListener('click',e=>{if(e.altKey){e.preventDefault();e.stopPropagation();game().toggleLock(i)}},true);bindSlot(s);gr.appendChild(s);return s};
+  for(let i=0;i<cap;i++){const own=occ[i];if(own>=0&&own!==i)continue;cellEl(own===i?m.inv[i]:null,i,(i/bcols)|0,i%bcols)}
+  // squeeze slots (GDD): one cell each, one-cell things only; greyed while the bag is full
+  let sc=0;for(let i=cap;i<m.inv.length;i++){if(!m.inv[i])continue;const s=cellEl(m.inv[i],i,brows,sc++);s.classList.add('sq');s.title='Squeezed in'}
+  const full=Gr.used(m)>=cap;if(full)for(let k=(m.sqn|0);k<3;k++){const e=h('div','slot sqe');e.title='Squeeze slot: with your bag full, squeeze one more one-cell thing in. Every other stack of 20 or more loses 5%.';e.style.gridRow=String(brows+1+roff);e.style.gridColumn=String(sc+++1+off);gr.appendChild(e)}
   mid.appendChild(gr);applyF();
   if(SC.HUD14){const c=SC.HUD14.carry(m),P=c.parts,f=SC.HUD14.fmtKg;const wd=h('div','note weight'+(c.k<1?' over':''));
-   wd.innerHTML=`<b>Weight ${f(c.w)} of ${f(c.lim)}</b>${c.k<1?` · <b class="slow">${Math.round((1-c.k)*100)}% slower</b>`:''}<br><span class="muted">Worn ${f(P.worn)} · items ${f(P.items)} · materials ${f(P.mats)} · silver ${f(P.money)}. Limit: 30 kg + Might ${c.might} × 3 + bag ${c.fromBag}.</span>`;mid.appendChild(wd)}
+   wd.innerHTML=`<b>Weight ${f(c.w)} of ${f(c.lim)}</b>${c.k<1?` · <b class="slow">${Math.round((1-c.k)*100)}% slower</b>`:''}<br><span class="muted">Worn ${f(P.worn)} · items ${f(P.items)} · materials ${f(P.mats)} · silver ${f(P.money)}. Limit: (30 kg + Might ${c.might} × 3 + bag ${c.fromBag}) × 2.</span>`;mid.appendChild(wd)}
   if(m.over.length){const ov=h('div','note',`Overflow (${m.over.length}): your bag is full. `);const bt=h('button','btn sm','Retry');bt.onclick=()=>game().retryOverflow();ov.appendChild(bt);
    if(full&&(m.sqn|0)<3){const sq=h('button','btn sm hlB','Squeeze one in');sq.title=`Put ${SC.stats(m.over[0]).name} in a squeeze slot. Every other stack of 20 or more loses 5%.`;sq.onclick=()=>game().squeeze();ov.appendChild(sq)}mid.appendChild(ov)}
   mid.appendChild(h('div','note','Drag one item onto another and hold for 2 seconds to craft. Hold a gem over gear to set it; hold a plant or animal specimen over gear (even worn gear) to dye it. Double-click or right-click to use. Shift-click to move. Alt-click locks or unlocks a slot.'));
@@ -235,7 +271,7 @@ function buildInv(){const W=makeWin('invWin','Inventory',{key:'inv',pos:{left:'5
    if(SC.isStone(it)&&SC.hasAb(sk,'transmute'))add('Transmute',()=>game().transmute(UI.sel));
    if(B.cat==='bag'&&SC.HUD14)add('Open',()=>game().openNest(UI.sel.i));
    if(SC.HUD14&&SC.HUD14.isConsumable(it))[0,1,2].forEach(n=>add('To '+(7+n),()=>SC.HUD14.assign(n,UI.sel)));
-   if(it.k>1)add('Split',()=>game().split(UI.sel));add(game().isLocked(UI.sel.i)?'Unlock slot':'Lock slot',()=>game().toggleLock(UI.sel.i));add('Discard',()=>game().discard(UI.sel),'danger')}
+   if(it.k>1)add('Split',()=>game().split(UI.sel));if(SC.Grid.canTurn(it)&&UI.sel.i<SC.invDims(G().me,sk).reduce((a,b)=>a*b,1))add('Turn',()=>game().turn(UI.sel.i));add(game().isLocked(UI.sel.i)?'Unlock slot':'Lock slot',()=>game().toggleLock(UI.sel.i));add('Discard',()=>game().discard(UI.sel),'danger')}
   if(UI.sel.c!=='inv'&&SC.hasRead(it))add('Read',()=>UI.openRead(UI.sel),'accept');
   if(UI.sel.c==='eq'){add('Unequip',()=>game().use(UI.sel));if(SC.hasAb(G().me.sk,'reforge'))add('Reforge',()=>game().reforge(UI.sel))}
   {const bs=[...acts.querySelectorAll('button:not(.danger)')];if(bs[0])UI.hl(bs[0],'g');if(bs[1])UI.hl(bs[1],'b')}

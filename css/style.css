@@ -566,3 +566,39 @@ sub{font-size:.62em;opacity:.72;margin-left:5px;vertical-align:baseline;letter-s
 #hudHot .hg1{grid-template-columns:repeat(3,auto)}
 #hudHot .hg2{grid-template-columns:repeat(4,auto)}
 @media (max-width:760px){#hudHot{gap:8px!important}#hudHot .hg{gap:3px}}
+
+/* v0.21.6: hotbar as two separate boxes sharing one health-to-magic gradient; menu buttons under the chat */
+#hud #hudHot{background:none!important;background-image:none!important;border:none;box-shadow:none;padding:0;border-radius:0}
+#hudHot .hg{padding:7px 9px 19px;border-radius:12px;border:1.5px solid var(--line);box-shadow:0 4px 18px rgba(0,0,0,.5);background-repeat:no-repeat}
+#hudHot{margin-bottom:12px}
+@media (min-width:761px){
+ #hud #hudMenu{left:auto;right:12px;top:auto;bottom:88px;transform:none;flex-wrap:nowrap;justify-content:flex-end;gap:2px;padding:3px}
+ #hud #hudMenu .btn.mico{width:28px;height:26px;font-size:14px;line-height:24px}
+ #hudChat{bottom:126px}
+}
+@media (max-width:760px){#hudHot .hg{padding:4px}}
+/* v0.21.7: shaped inventory grid */
+.sgrid{grid-auto-rows:52px;position:relative}
+.sgrid.lblc{grid-template-rows:auto;grid-auto-rows:52px}
+.sgrid.lbl.lblc{grid-template-columns:repeat(var(--cols,8),52px)}
+.sgrid .slot{width:auto;height:auto;min-width:0;min-height:0}
+.sgrid .slot.big{background:linear-gradient(160deg,#1a120c,#0e0906)}
+.sgrid .slot.big img{image-rendering:pixelated;object-fit:contain}
+.sgrid .slot.turned img{transform:rotate(90deg)}
+.collbl{font-size:11px;line-height:1.1;color:var(--gold);text-align:center;align-self:end;padding-bottom:3px;overflow:hidden;max-height:40px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;word-break:break-word}
+.collbl.cont{color:var(--muted);opacity:.55}
+.sgrid .slot[data-g2]::before{content:attr(data-g2);position:absolute;left:2px;top:1px;font-size:8.5px;color:rgba(160,200,255,.75);max-width:calc(100% - 4px);overflow:hidden;white-space:nowrap;pointer-events:none;z-index:1}
+/* a stack's border fills clockwise with how full it is (50 Units = 100%) */
+.slot .fill{position:absolute;inset:-1.5px;border-radius:8px;padding:2px;pointer-events:none;background:conic-gradient(from 0deg,rgba(232,192,80,.9) calc(var(--p)*1%),transparent 0);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+#ghost.turned img{transform:rotate(90deg)}
+#fitpv{position:fixed;z-index:60;pointer-events:none;border-radius:8px;border:2px solid;box-sizing:border-box}
+#fitpv.ok{border-color:rgba(110,220,120,.9);background:rgba(110,220,120,.12)}
+#fitpv.bad{border-color:rgba(230,90,70,.9);background:rgba(230,90,70,.12)}
+#fitpv.hidden{display:none}
+/* low-priority inventory work: Sorting, Arranging Bag, Taking Stock */
+#invTask{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:70;display:none;min-width:220px;padding:8px 14px 10px;border-radius:10px;background:color-mix(in srgb,var(--bg) 92%,transparent);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.6);text-align:center;pointer-events:none}
+#invTask.on{display:block}
+#invTask b{font-family:var(--tfont);font-weight:400;color:var(--gold);font-size:15px;letter-spacing:.06em}
+#invTask .ibar{margin-top:6px;height:7px;border-radius:4px;background:rgba(0,0,0,.55);border:1px solid rgba(255,220,150,.25);overflow:hidden}
+#invTask .ibar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c8a040,#f0d878)}

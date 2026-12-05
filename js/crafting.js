@@ -77,7 +77,7 @@ function plan(){const F=Craft.FORMS[cs.form];const c=ctx();const used=[],parts={
 function toItem(p){const R=p.item,st=R.stats,F=Craft.FORMS[R.form];const m=G().me;const mainIt=inv()[p.mainSel.i];const mc=partCat(mainIt);
  const x={f:R.form,L:R.level,t:R.tier,du:st.durability,gh:R.graphHash,mk:G().name,mn:SC.TIERS[SC.itemTier(mainIt)]+' '+(CATNAME[mc]||'Wood'),st:p.steps,
   p:{c:R.v.p.cond,u:R.v.p.pure,h:R.v.p.charge},en:[]};
- if(p.dims&&p.dims.length!=null)x.ln=Math.round(p.dims.length*100)/100;
+ if(p.dims&&p.dims.length!=null)x.ln=Math.round(p.dims.length*100)/100;{const sd=p.dims?(p.dims.size!=null?p.dims.size:p.dims.cover):null;if(sd!=null)x.sz=Math.round(sd*100)/100}   /* v0.21.7: shape size sets the bag footprint */
  if(st.damage!=null){x.d=st.damage;x.sp=st.speed;x.rc=st.reach}if(st.armour!=null)x.ar=st.armour;if(st.power)x.pw=st.power;if(st.cols){x.co=st.cols;x.ro=st.rows}
  x.el=(st.elements||[]).map(e=>[SC.CRAFT2EL[Craft.ELEMENTS.indexOf(e.el)],e.v]);
  const it=SC.mkItem('cr.'+R.form,{q:Math.round(R.quality*99),r:SC.clamp(Math.floor(R.level/140),0,5),m:SC.metalOfTier(R.tier),c:G().name,cl:true,x});
