@@ -11,13 +11,13 @@ const q=x=>Math.round(x*1e6)/1e6;
 const clamp=(x,a,b)=>x<a?a:x>b?b:x;
 
 // ---------- the fixed sets (append-only: adding to these changes every hash) ----------
-C.ELEMENTS=['frost','ember','tide','rot','storm','bone','blood','stone','gandr','spirit'];
-C.ELNAMES=['Frost','Ember','Tide','Rot','Storm','Bone','Blood','Stone','Gandr','Spirit'];
+C.ELEMENTS=['spirit','light','storm','fire','earth','frost','water','iron','chthonic'];   // the nine realms (GDD, 3 Dec 2026)
+C.ELNAMES=['Spirit','Light','Storm','Fire','Earth','Frost','Water','Iron','Chthonic'];
 C.TIERS=['Faint','Slight','Minute','Tiny','Small','Minor','Lesser','Low','Generic','Common','Fine','Notable','Greater','Major','Grand','Epic','Legendary','Mythic','Supreme','Divine','Primordial','Transcendent'];
 C.COMMON=9;                       // Common: the Trunk and rings 1–7
 C.PROPS=['hard','tough','dense','flex','cond','pure','charge'];   // + aff[10] + hue
 // elements that weaken each other when blended (a soft guard rail, not a recipe)
-C.OPPOSE=[[0,1],[3,9],[4,7]];      // Frost–Ember, Rot–Spirit, Storm–Stone
+C.OPPOSE=[[5,3],[0,8],[2,4]];      // Frost–Fire, Spirit–Chthonic, Storm–Earth
 
 // ---------- deterministic hashing ----------
 function fnv(str,seed){let h=(seed>>>0)||0x811c9dc5;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,0x01000193)>>>0}return h>>>0}
@@ -36,19 +36,19 @@ C.tierName=t=>C.TIERS[clamp(t|0,0,21)];
 C.KINDS={
  wood:  {n:'Wood',cat:'wood',  v:[.35,.55,.35,.65,.25,.20,.15],el:{spirit:.10},unit:'log'},
  bark:  {n:'Bark',cat:'fibre', v:[.25,.45,.20,.70,.15,.15,.20],el:{spirit:.15},unit:'kg'},
- twig:  {n:'Twigs',cat:'fuel', v:[.15,.25,.15,.55,.10,.10,.10],el:{ember:.05},unit:'kg'},
- hide:  {n:'Hide',cat:'hide',  v:[.20,.70,.30,.75,.10,.20,.10],el:{blood:.10},unit:'kg'},
+ twig:  {n:'Twigs',cat:'fuel', v:[.15,.25,.15,.55,.10,.10,.10],el:{fire:.05},unit:'kg'},
+ hide:  {n:'Hide',cat:'hide',  v:[.20,.70,.30,.75,.10,.20,.10],el:{chthonic:.10},unit:'kg'},
  fibre: {n:'Flax Fibre',cat:'fibre',v:[.10,.50,.10,.85,.10,.25,.10],el:{},unit:'m'},
- leather:{n:'Leather',cat:'hide',v:[.25,.82,.35,.72,.10,.35,.10],el:{blood:.05},unit:'kg'},
+ leather:{n:'Leather',cat:'hide',v:[.25,.82,.35,.72,.10,.35,.10],el:{chthonic:.05},unit:'kg'},
  linen: {n:'Linen',cat:'fibre',v:[.12,.62,.12,.92,.10,.40,.10],el:{},unit:'m'},
- bone:  {n:'Bone',cat:'bone',  v:[.55,.35,.45,.20,.20,.25,.25],el:{bone:.35},unit:'kg'},
- stone: {n:'Stone',cat:'stone',v:[.70,.25,.75,.05,.10,.20,.05],el:{stone:.30},unit:'kg'},
- ore:   {n:'Ore',cat:'ore',    v:[.55,.30,.80,.10,.45,.15,.10],el:{stone:.10},unit:'kg'},
- ingot: {n:'Ingot',cat:'metal',v:[.62,.50,.80,.20,.65,.55,.10],el:{},unit:'kg'},
- crystal:{n:'Crystal',cat:'gem',v:[.85,.15,.55,.05,.80,.60,.55],el:{gandr:.25},unit:'kg'},
- fungus:{n:'Fungus',cat:'herb',v:[.05,.20,.10,.60,.30,.20,.45],el:{rot:.30,spirit:.10},unit:'kg'},
+ bone:  {n:'Bone',cat:'bone',  v:[.55,.35,.45,.20,.20,.25,.25],el:{chthonic:.35},unit:'kg'},
+ stone: {n:'Stone',cat:'stone',v:[.70,.25,.75,.05,.10,.20,.05],el:{earth:.30},unit:'kg'},
+ ore:   {n:'Ore',cat:'ore',    v:[.55,.30,.80,.10,.45,.15,.10],el:{earth:.10,iron:.20},unit:'kg'},
+ ingot: {n:'Ingot',cat:'metal',v:[.62,.50,.80,.20,.65,.55,.10],el:{iron:.30},unit:'kg'},
+ crystal:{n:'Crystal',cat:'gem',v:[.85,.15,.55,.05,.80,.60,.55],el:{light:.25},unit:'kg'},
+ fungus:{n:'Fungus',cat:'herb',v:[.05,.20,.10,.60,.30,.20,.45],el:{chthonic:.30,spirit:.10},unit:'kg'},
  herb:  {n:'Herb',cat:'herb',  v:[.05,.15,.10,.70,.20,.25,.35],el:{spirit:.20},unit:'kg'},
- liquid:{n:'Liquid',cat:'liquid',v:[0,0,.30,.90,.40,.40,.30],el:{tide:.30},unit:'l'},
+ liquid:{n:'Liquid',cat:'liquid',v:[0,0,.30,.90,.40,.40,.30],el:{water:.30},unit:'l'},
  essence:{n:'Essence',cat:'essence',v:[0,0,.05,.50,.85,.70,.85],el:{},unit:'l'},
  pigment:{n:'Pigment',cat:'pigment',v:[0,0,.10,.50,.10,.40,.05],el:{},unit:'kg'}
 };
@@ -100,7 +100,7 @@ C.alloy=function(list,ctx){const tot=list.reduce((a,s)=>a+s.units,0);if(!tot)thr
  return step(out,'alloy',{n:list.length},ctx)};
 
 // heat and forge: temperature × time × local field. temp 0..1 (fuel), seconds are capped.
-C.heat=function(s,temp,secs,ctx){const out=dup(s);const field=1+((ctx&&ctx.field&&ctx.field.ember)||0)*.5;
+C.heat=function(s,temp,secs,ctx){const out=dup(s);const field=1+((ctx&&ctx.field&&ctx.field.fire)||0)*.5;
  const ms=Math.min(C.WAIT_CAP.heat,Math.max(0,secs*1000));const e=q(clamp(temp,0,1)*field*(ms/C.WAIT_CAP.heat));
  out.heat=q(Math.min(1.5,s.heat+e));out.p.flex=q(out.p.flex+e*.25);out.p.pure=q(out.p.pure+e*.05);
  return step(out,'heat',{temp:q(temp),wait:ms},ctx)};
@@ -110,7 +110,7 @@ C.forge=function(s,secs,ctx){const out=dup(s);if(s.heat<.3)throw new Error('too 
  return step(out,'forge',{wait:ms},ctx)};
 
 // quench: hardness against brittleness. The liquid isn't consumed, but each earlier use weakens it by 1/φ, floor ~9%.
-C.LIQUIDS={water:{el:'tide',k:1},oil:{el:'ember',k:.7,tough:.08},heartsap:{el:'spirit',k:.9,charge:.15},blood:{el:'blood',k:1.1},holy:{el:'spirit',k:.8,pure:.08},brine:{el:'tide',k:1.2}};
+C.LIQUIDS={water:{el:'water',k:1},oil:{el:'fire',k:.7,tough:.08},heartsap:{el:'spirit',k:.9,charge:.15},blood:{el:'chthonic',k:1.1},holy:{el:'light',k:.8,pure:.08},brine:{el:'water',k:1.2}};
 C.quenchEff=uses=>uses>=5?.09:q(Math.pow(1/PHI,uses));
 C.quench=function(s,liquid,uses,ctx){const L=C.LIQUIDS[liquid];if(!L)throw new Error('unknown liquid '+liquid);if(s.heat<.3)throw new Error('quench needs hot stock');
  const out=dup(s);const eff=C.quenchEff(uses|0);const k=q(s.heat*L.k*eff);
@@ -132,7 +132,7 @@ C.brew=function(list,liquid,ctx){const s=C.alloy(list,ctx);const L=C.LIQUIDS[liq
  const pot=q(s.p.charge*.6+s.p.pure*.4);const order=s.aff.map((a,i)=>[a,i]).sort((x,y)=>y[0]-x[0]);
  const effects=order.slice(0,2).filter(x=>x[0]>.08).map(([a,i])=>({el:C.ELEMENTS[i],mag:q(a*pot*100)}));
  step(s,'brew',{liquid,wait:C.WAIT_CAP.brew},ctx);s.draught={pot,effects};return s};
-C.DRAUGHT={frost:'cools and resists heat',ember:'warms and resists cold',tide:'quenches thirst',rot:'resists sickness',storm:'quickens',bone:'hardens skin',blood:'heals',stone:'steadies',gandr:'restores Mana',spirit:'heals and wards'};
+C.DRAUGHT={spirit:'heals and wards',light:'sharpens sight',storm:'quickens',fire:'warms and resists cold',earth:'steadies',frost:'cools and resists heat',water:'quenches thirst',iron:'hardens skin',chthonic:'resists sickness'};
 
 // ---------- forms: shapes, not recipes. Any material that suits a part works. ----------
 // parts: [name, accepted cats, share of mass]; dims: parametric sliders [name,min,max,default]

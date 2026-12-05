@@ -6,10 +6,13 @@ const SC=globalThis.SC;
 // ---------- the nine core biomes ----------
 // Names, palettes and folklore follow Ash's Biome Sheet. el = element (Ash's fixed set, without the magic-only Spirit).
 // tier = how far out it starts appearing.
-SC.ELEMENTS=['Bone','Gandr','Tide','Stone','Frost','Ember','Rot','Blood','Storm'];
-SC.ELCOL=['#e8e0cc','#9b6bd6','#2f8f9d','#8a8478','#8fc3e6','#fe7b29','#9aa040','#b3261e','#d8ccff'];
+// the nine realms (GDD, 3 Dec 2026), which are also the elements; built in mAsh 0.21.5
+SC.ELEMENTS=['Spirit','Light','Storm','Fire','Earth','Frost','Water','Iron','Chthonic'];
+// old element index (Bone, Gandr, Tide, Stone, Frost, Ember, Rot, Blood, Storm, Spirit) → realm, following the base biome that carried it
+SC.EL_OLD2NEW=[8,1,6,4,5,3,0,7,2,0];
+SC.ELCOL=['#4cd07a','#ffe58a','#d8ccff','#fe7b29','#8a8478','#8fc3e6','#2f8f9d','#9aa6b2','#8a3a5a'];
 SC.REALMS=[
- {key:'barrow',name:'Barrow Meadow',sub:'Hay meadows, burial mounds and rune stones',el:0,tier:0,tree:'round',special:'hay',spSolid:0,spGlow:0,
+ {key:'barrow',name:'Barrow Meadow',sub:'Hay meadows, burial mounds and rune stones',el:8,tier:0,tree:'round',special:'hay',spSolid:0,spGlow:0,
   pal:{g:['#a89a4e','#9a9a52','#b4a65a'],det:['#f5e0a0','#c7b6e8','#ffffff'],path:'#9a7a52',water:'#4a7fa6',deep:'#355f86',leaf:'#5a6a32',trunk:'#5a4030',rock:'#8a8a86',sp:'#d9b84a',shore:'#d8c890'},
   amb:[1,1,1],water:.30,trees:.50,rocks:.05,sp:.03,
   pre:['Barrow','Mound','Hay','Rune','Oak','Lark','Straw','Cairn']},
@@ -17,23 +20,23 @@ SC.REALMS=[
   pal:{g:['#a8d8c8','#9ccfc0','#b6e0d2'],det:['#f2d16b','#e07bc4','#ffffff'],path:'#e8e0c8',water:'#6fe3e1',deep:'#3aa8b8',leaf:'#f2d16b',trunk:'#e0e8f0',rock:'#c8c8e0',sp:'#e07bc4',shore:'#efe8d0'},
   amb:[1.05,1.05,1],water:.30,trees:.50,rocks:.03,sp:.05,
   pre:['Alf','Sun','Crystal','Gleam','Dawn','Petal','Lumen','Chime']},
- {key:'fens',name:'Lindworm Fens',sub:'A warm reed delta where the serpents wallow',el:2,tier:1,tree:'jungle',special:'bigfern',spSolid:1,spGlow:0,
+ {key:'fens',name:'Lindworm Fens',sub:'A warm reed delta where the serpents wallow',el:6,tier:1,tree:'jungle',special:'bigfern',spSolid:1,spGlow:0,
   pal:{g:['#3e7a62','#356e58','#47866c'],det:['#e6d23a','#e8e0b0','#2f5f86'],path:'#7a7050',water:'#1f6a7a',deep:'#164e5c',leaf:'#3e8a72',trunk:'#4a4030',rock:'#5a6a62',sp:'#9ac8a0',shore:'#9a9a6a'},
   amb:[.95,1.02,1],water:.40,trees:.66,rocks:.03,sp:.06,
   pre:['Fen','Reed','Lily','Wyrm','Delta','Marsh','Haze','Coil']},
- {key:'jotun',name:'Jotun Highlands',sub:'Wind-scoured heather uplands and giant ruins',el:3,tier:2,tree:'pine',special:'boulder',spSolid:1,spGlow:0,
+ {key:'jotun',name:'Jotun Highlands',sub:'Wind-scoured heather uplands and giant ruins',el:4,tier:2,tree:'pine',special:'boulder',spSolid:1,spGlow:0,
   pal:{g:['#6e5a72','#64506a','#7a667e'],det:['#7e5a8c','#c8873a','#9a8aa8'],path:'#8a8070',water:'#4a6a8a',deep:'#344e6a',leaf:'#6f7448',trunk:'#4a3a2a',rock:'#6a6a72',sp:'#7a7a80',shore:'#8a8478'},
   amb:[.95,.95,1],water:.26,trees:.40,rocks:.11,sp:.05,
   pre:['Jotun','Heather','Crag','Giant','Gale','Scree','Thurs','Ridge']},
- {key:'glacier',name:'Frostmark Glacier',sub:'Blue ice fields and crevasses',el:4,tier:2,tree:'icepine',special:'ice',spSolid:0,spGlow:0,
+ {key:'glacier',name:'Frostmark Glacier',sub:'Blue ice fields and crevasses',el:5,tier:2,tree:'icepine',special:'ice',spSolid:0,spGlow:0,
   pal:{g:['#cfe4f2','#c2dbee','#dcecf8'],det:['#8fc3e6','#ffffff','#a8c8e0'],path:'#a8c4d8',water:'#5a9ac8',deep:'#1f4e79',leaf:'#7aa8c8',trunk:'#4e6a80',rock:'#8fa8c0',sp:'#a8d8f8',shore:'#c0d8ea'},
   amb:[.85,.92,1.08],water:.30,trees:.36,rocks:.05,sp:.08,
   pre:['Rime','Hoar','Floe','Crevasse','Frost','Ice','Geyser','Blue']},
- {key:'muspel',name:'Muspel Ember Fields',sub:'Cracked black ground over glowing magma',el:5,tier:3,tree:'charred',special:'lava',spSolid:1,spGlow:1,lava:1,
+ {key:'muspel',name:'Muspel Ember Fields',sub:'Cracked black ground over glowing magma',el:3,tier:3,tree:'charred',special:'lava',spSolid:1,spGlow:1,lava:1,
   pal:{g:['#2e2422','#28201e','#362a26'],det:['#b3261e','#f2a93b','#1a1412'],path:'#4a3a34',water:'#e8641e',deep:'#b3261e',leaf:'#3a2420',trunk:'#1e1614',rock:'#3a2e2c',sp:'#f2a93b',shore:'#4a3028'},
   amb:[1.1,.85,.75],water:.18,trees:.28,rocks:.08,sp:.07,
   pre:['Ember','Cinder','Surt','Magma','Basalt','Ash','Scorch','Glass']},
- {key:'sveppwood',name:'Sveppwood',sub:'A forest where the trees are giant mushrooms',el:6,tier:1,tree:'mushroom',special:'lumflower',spSolid:0,spGlow:1,
+ {key:'sveppwood',name:'Sveppwood',sub:'A forest where the trees are giant mushrooms',el:0,tier:1,tree:'mushroom',special:'lumflower',spSolid:0,spGlow:1,
   pal:{g:['#5a4232','#4e3a2c','#664a38'],det:['#e8d3b0','#ffad7a','#c8a0f0'],path:'#7a5a40',water:'#4a7a7a',deep:'#2e5a5a',leaf:'#c2643a',trunk:'#e8d3b0',rock:'#6a5a4e',sp:'#e6d23a',shore:'#8a7050'},
   amb:[.95,.9,.86],water:.26,trees:.58,rocks:.04,sp:.06,
   pre:['Svepp','Spore','Gill','Cap','Loam','Hush','Mycel','Shelf']},
@@ -41,7 +44,7 @@ SC.REALMS=[
   pal:{g:['#5a2a1c','#4e2418','#663022'],det:['#8a3b22','#c8642a','#4f9a8a'],path:'#6a4030',water:'#7a4a3a',deep:'#4a2a20',leaf:'#a8401e',trunk:'#3a2a26',rock:'#5a3a30',sp:'#e0d8c8',shore:'#7a5040'},
   amb:[1,.85,.8],water:.24,trees:.46,rocks:.06,sp:.07,
   pre:['Iron','Rust','Járn','Wolf','Bloom','Garm','Slag','Red']},
- {key:'valkyr',name:'Valkyr Heights',sub:'A high grass plateau under a stormy sky',el:8,tier:3,tree:'golden',special:'pillar',spSolid:1,spGlow:0,
+ {key:'valkyr',name:'Valkyr Heights',sub:'A high grass plateau under a stormy sky',el:2,tier:3,tree:'golden',special:'pillar',spSolid:1,spGlow:0,
   pal:{g:['#b0a066','#a29460','#bcac70'],det:['#d8ccff','#ffffff','#4c5f86'],path:'#9a9070',water:'#4c5f86',deep:'#36456a',leaf:'#5a6a7a',trunk:'#3a3530',rock:'#7a7f8a',sp:'#c8ccd8',shore:'#c0b488'},
   amb:[.92,.95,1.05],water:.26,trees:.34,rocks:.05,sp:.05,
   pre:['Valkyr','Storm','Shield','Thunder','Gale','Fulgur','Horn','Sky']}

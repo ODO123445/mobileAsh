@@ -16,6 +16,8 @@ P.speed=function(m){let s=1+(m.permSpeed||0);if(SC.hasAb(m.sk,'verdant'))s+=.1;i
 // ---------- helpers ----------
 function monsIn(cx,cy,r){const out=[];for(const m of G().mons.values())if(Math.max(Math.abs(m.tx-cx),Math.abs(m.ty-cy))<=r)out.push(m);return out}
 function lineMon(range){const m=G().me;for(let k=1;k<=range;k++){const x=m.x+SC.DX[m.d]*k,y=m.y+SC.DY[m.d]*k;const mo=g().monAt(x,y);if(mo)return mo;if(G().world.solid(x,y))break}return null}
+// 0.21.5: a spell's realm: immunity and Light's sun (ailments.js)
+function rhit(mo,dmg,reach,el){const r=SC.realmDmg?SC.realmDmg(G(),dmg,el,mo):{dmg};if(r.immune){g().float(mo.tx,mo.ty,'immune',SC.ELCOL[el]);return}hit(mo,r.dmg,reach)}
 function hit(mo,dmg,reach,flags){if(!mo)return;dmg=Math.max(1,Math.round(dmg));g().pushReq(['hit',mo.id,dmg,Math.min(9,reach||1)].concat(flags?[flags]:[]))}
 function spark(x,y,col){P.bleed(x,y,6,'spark',col)}
 function buff(o,sec){G().me.buffs.push(Object.assign({until:now()+sec*1000},o));g().recompute()}
@@ -68,8 +70,8 @@ P.castSpell=function(i){const m=G().me;const sp=m.spells[i];if(!sp)return;const 
  sp.a.forEach((a,j)=>{const el=sp.el?sp.el[j]:-1;const col=el>=0?SC.ELCOL[el]:'#c0a8ff';switch(a){
   case'heal':m.hp=Math.min(m.mhp,m.hp+6+W*2);g().float(m.x,m.y,'+'+(6+W*2),'#70f090');break;
   case'mana':m.mp=Math.min(m.mmp,m.mp+4+W);m.hp-=Math.round(4+W/2);g().float(m.x,m.y,'-'+Math.round(4+W/2),'#ff6060');P.bleed(m.x,m.y,4,'red');break;
-  case'bolt':{const mo=lineMon(7);if(mo){hit(mo,5+W*2,8);spark(mo.tx,mo.ty,col)}break}
-  case'nova':for(const mo of monsIn(m.x,m.y,2))hit(mo,4+W*1.5,3);spark(m.x,m.y,col);break;
+  case'bolt':{const mo=lineMon(7);if(mo){rhit(mo,5+W*2,8,el);spark(mo.tx,mo.ty,col)}break}
+  case'nova':for(const mo of monsIn(m.x,m.y,2))rhit(mo,4+W*1.5,3,el);spark(m.x,m.y,col);break;
   case'bleed':m.bleedHits=2;m.bleedDps=+(1+W*.5).toFixed(1);break;
   case'haste':buff({speed:.2+W/100},15);if(W>=20&&(m.permSpeed||0)<.3){m.permSpeed=Math.min(.3,(m.permSpeed||0)+.01);UI().log(`Your speed is permanently +${Math.round(m.permSpeed*100)}%.`,'xp')}break;
   case'armour':buff({arm:2+W},45);break;

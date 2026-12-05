@@ -40,7 +40,7 @@ addEventListener('keydown',e=>{if(e.key==='Shift')H.shift=true});addEventListene
 H.maxSta=m=>{const L=(m.sk||[]).reduce((a,b)=>a+b,0);return Math.round(60+2*L+5*((SC.condAttrs?SC.condAttrs(m).Vigour:0)|0))};
 H.sprinting=false;
 // speed factor for one step: sprint and the carry limit
-H.moveK=function(moving){const g=G(),m=g.me;if(!m)return 1;const c=g._carry||(g._carry=H.carry(m));let k=c.k;if(SC.Comp15&&SC.Comp15.shadow())k*=.5;
+H.moveK=function(moving){const g=G(),m=g.me;if(!m)return 1;const c=g._carry||(g._carry=H.carry(m));let k=c.k;if(SC.Comp15&&SC.Comp15.shadow())k*=.5;if(SC.ailRooted&&SC.ailRooted(m))k*=.0001;
  if(H.sprinting&&moving)k*=1.5;return k};
 H.tickSta=function(dt,moving){const g=G(),m=g.me;if(!m)return;const mx=H.maxSta(m);if(m.st==null)m.st=mx;m.mst=mx;
  const want=H.shift&&moving&&!g.inside&&!(SC.Console&&SC.Console.open);if(m.st<=0)tired=true;if(tired&&m.st>mx*.2)tired=false;

@@ -138,7 +138,7 @@ SC.BIOMES.forEach((b,bi)=>{const R=SC.rng(SC.hseed('species',bi));const list=[];
   add({id,name:nm,cat,icon:bs1[1],col:[cat==='flora'?glow:cat==='fauna'?SC.mix(b.pal.leaf,glow,.4):SC.mix(b.pal.rock,b.pal.sp,.5),SC.shade(b.pal.g[0],-30)],
    stack:true,small:true,bi,idSk,idLvl:Math.min(9,b.tier+Math.floor(R()*3)+(rar>2?1:0)),rar,el,pot:1+Math.floor(R()*9),
    val:Math.round(3*(1+rar)*(1+b.tier)*(0.8+R()*.5)),latin:genus+' '+b.name.normalize('NFD').replace(/[^A-Za-z]/g,'').toLowerCase().slice(0,9)+'ensis',
-   mag:(b.el===1||b.el===6||b.el===8||b.hybrid)?Math.floor(R()*4):0});
+   mag:(b.el===0||b.el===1||b.el===2||b.hybrid)?Math.floor(R()*4):0});
   list.push(id);SC.SPECIES.push(id)})};
  const A=ASH[b.name]||{};mk('flora',FLORA,8,'botanist','fl',A.fl);mk('fauna',FAUNA,5,'hunter','fa',A.fa);mk('mineral',MINER,4,'study','mi',A.mi);
  if(b.hybrid)list.push('rare.'+(bi-9));
@@ -154,12 +154,12 @@ const UNI1=['Skull','Frost','Dawn','Storm','Grave','Wolf','Raven','Doom','Star',
 const UNI2=['splitter','bite','bringer','song','breaker','fang','wing','reaver','fall','brand','caller','keeper','biter','ward','howl','shard','maw','seeker','cleaver','light'];
 SC.uniqueName=R=>SC.pick(R,UNI1)+SC.pick(R,UNI2);
 SC.potionName=function(e){const a=Math.min(e[0],e[1]),b=Math.max(e[0],e[1]);const k=a+'-'+b;
- const N={'0-2':'Marrow Broth','2-2':'Holy Water Draught','1-4':'Seiðr Tonic','1-6':"Völva's Sight",'3-5':'Forge Wrath','0-3':'Stoneskin Brew','6-7':"Draugr's Step",
-  '2-5':'Geyser Tonic','2-7':'Blood Mead','0-8':'Valkyr Mead','1-2':"Mímir's Draught",'3-8':'Jotun Draught','4-6':'Nifl Elixir','0-6':'Bog Ale','4-5':'Steam Tonic','1-8':'Bifröst Cordial','1-1':"Kvasir's Mead"};
+ const N={'6-8':'Marrow Broth','6-6':'Holy Water Draught','1-5':'Seiðr Tonic','0-1':"Völva's Sight",'3-4':'Forge Wrath','4-8':'Stoneskin Brew','0-7':"Draugr's Step",'3-6':'Geyser Tonic','6-7':'Blood Mead','2-8':'Valkyr Mead','1-6':"Mímir's Draught",'2-4':'Jotun Draught','0-5':'Nifl Elixir','0-8':'Bog Ale','3-5':'Steam Tonic','1-2':'Bifröst Cordial','1-1':"Kvasir's Mead"};
  if(N[k])return N[k];if(a===b)return'Pure '+SC.ELEMENTS[a]+' Draught';return SC.ELEMENTS[a]+'-'+SC.ELEMENTS[b]+' Tincture'};
 // element effects for potions (per element, scaled by potency)
-SC.ELFX=[{arm:3,buff:60},{reveal:14},{hp:14},{arm:4,buff:60},{mp:14},{atk:3,buff:60},{stealth:45},{hp:22,mp:-4},{xp:.5,buff:90},{hp:12,arm:2,buff:60}];
-SC.potionFx=function(it){const fx={},s=0.6+it.q/100;for(const e of it.e||[2,2]){for(const [k,v] of Object.entries(SC.ELFX[e])){fx[k]=(fx[k]||0)+(k==='buff'?v:v*s)}}
+// by realm: Spirit, Light, Storm, Fire, Earth, Frost, Water, Iron, Chthonic
+SC.ELFX=[{hp:12,arm:2,buff:60},{reveal:14},{xp:.5,buff:90},{atk:3,buff:60},{arm:4,buff:60},{mp:14},{hp:14},{arm:3,buff:60},{hp:22,mp:-4}];
+SC.potionFx=function(it){const fx={},s=0.6+it.q/100;for(const e of it.e||[6,6]){for(const [k,v] of Object.entries(SC.ELFX[e])){fx[k]=(fx[k]||0)+(k==='buff'?v:v*s)}}
  for(const k in fx)if(k!=='xp')fx[k]=Math.round(fx[k]);return fx};
 
 // ---------- stats ----------
@@ -175,7 +175,7 @@ SC.stats=function(it){const B=ITEMS[it.b];if(!B)return {name:'???',atk:0,arm:0,m
   s.arm=Math.round(A.arm*M.mul*rm*qm)+(gf.arm||0);s.mp=Math.round(A.mp*rm)+(gf.mp||0);s.hp=gf.hp||0;s.atk=gf.atk||0;s.magic=gf.magic||0;s.find=gf.find||0;s.light=gf.light||0;
   if(A.gath)s.gath=A.gath+3*(it.r|0);s.mc=s.magic?Math.ceil(s.magic/3):0;s.val=Math.round(10*(A.arm+1)*Math.pow(M.mul,1.4)*rm*rm*qm+(G?G.val:0));
   s.name=it.n||`${G?G.adj+' ':''}${M.short||M.n} ${A.n}`;s.sub=it.n?`${G?G.adj+' ':''}${M.short||M.n} ${A.n}`:''}
- else if(B.cat==='potion'){const fx=SC.potionFx(it);s.name=SC.potionName(it.e||[2,2]);s.val=Math.round(8+it.q/4+(fx.hp||0)/2);s.fx=fx;s.mc=0}
+ else if(B.cat==='potion'){const fx=SC.potionFx(it);s.name=SC.potionName(it.e||[6,6]);s.val=Math.round(8+it.q/4+(fx.hp||0)/2);s.fx=fx;s.mc=0}
  else if(B.cat==='gem'||B.cat==='rare'){Object.assign(s,{atk:B.fx.atk||0,arm:B.fx.arm||0,mp:B.fx.mp||0,hp:B.fx.hp||0,magic:B.fx.magic||0,find:B.fx.find||0,light:B.fx.light||0});s.val=Math.round(B.val*rm*qm);s.mc=Math.ceil((B.fx.magic||0)/2)}
  else if(B.cat==='misc'&&it.b==='misc.torch'){s.light=3}
  else{s.val=Math.round((B.val||1)*rm*qm);s.mc=B.mag||0}
@@ -267,7 +267,7 @@ SC.loot=function(R,x,y,bi,n,bonus){const d=SC.dist(x,y),out=[];const mt=SC.metal
   else if(roll<.55){it=SC.mkItem(SC.pick(R,['mat.wood','mat.hide','mat.fibre','mat.bark','mat.heartsap']),{q,k:1+Math.floor(R()*3)})}
   else if(roll<.65){it=SC.mkItem('w.'+SC.pick(R,Object.keys(SC.WEAPONS)),{m:tier(),r,q,c:SC.pname(R),cl:true});if(R()<.15+r*.08)it.g='gem.'+SC.GEMS[Math.floor(R()*16)][0];if(r>=4)it.n=SC.uniqueName(R)}
   else if(roll<.74){it=SC.mkItem('a.'+SC.pick(R,Object.keys(SC.ARMORS)),{m:tier(),r,q,c:SC.pname(R),cl:true});if(r>=4)it.n=SC.uniqueName(R)}
-  else if(roll<.84)it=SC.mkItem('pot',{e:[Math.floor(R()*10),Math.floor(R()*10)],q,r:Math.min(r,3)});
+  else if(roll<.84)it=SC.mkItem('pot',{e:[Math.floor(R()*9),Math.floor(R()*9)],q,r:Math.min(r,3)});
   else if(roll<.9){const mb=SC.pick(R,['misc.bread','misc.mead','misc.torch','misc.chest','misc.crate','misc.barrel','misc.scroll','misc.wardrobe']);it=SC.mkItem(mb,SC.ITEMS[mb].stack?{k:1+Math.floor(R()*2)}:{})}
   else{const sp=SC.SPECIES_BY_BIOME[bi];it=SC.mkItem(SC.pick(R,sp),{q})}
   if(it.r===undefined||ITEMS[it.b].cat!=='weapon'&&ITEMS[it.b].cat!=='armor')it.r=Math.max(it.r|0,Math.min(6,(ITEMS[it.b].rar|0)+(r>2?1:0)));
@@ -275,7 +275,7 @@ SC.loot=function(R,x,y,bi,n,bonus){const d=SC.dist(x,y),out=[];const mt=SC.metal
   out.push(it)}
  return out};
 SC.speciesRoll=function(R,bi,cat){const list=SC.SPECIES_BY_BIOME[bi].filter(id=>!cat||ITEMS[id].cat===cat);return SC.wpick(R,list,id=>1/(1+ITEMS[id].rar*1.6))};
-SC.starterKit=function(name){return [SC.mkItem('w.sword',{m:1,q:40,c:name,cl:true}),SC.mkItem('a.cloak',{m:1,q:40}),SC.mkItem('bag.2',{q:40}),SC.mkItem('pot',{e:[0,2],q:40,k:3}),
+SC.starterKit=function(name){return [SC.mkItem('w.sword',{m:1,q:40,c:name,cl:true}),SC.mkItem('a.cloak',{m:1,q:40}),SC.mkItem('bag.2',{q:40}),SC.mkItem('pot',{e:[8,6],q:40,k:3}),
  SC.mkItem('misc.chest',{k:2}),SC.mkItem('misc.crate',{k:1}),SC.mkItem('misc.torch',{k:1}),SC.mkItem('misc.journal'),SC.mkItem('misc.scroll'),SC.mkItem('misc.bread',{k:4}),SC.mkItem('mat.wood',{k:4,q:40,tr:9}),SC.mkItem('mat.hide',{k:2,q:40,tr:9}),SC.mkItem('ore.1',{k:3,q:40}),SC.mkItem('misc.meat',{k:3})]};
 SC.counts=()=>({base:Object.keys(ITEMS).length,species:SC.SPECIES.length});
 })();

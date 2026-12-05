@@ -5,8 +5,8 @@
 'use strict';
 const SC=globalThis.SC;
 const D=(n,c,els)=>({n,s:'dragon',c,hp:70,atk:14,spd:520,r:-2,size:2,fly:1,dragon:1,els,ds:[[14,'Elder'],[16,'Ancient']]});
-const LIST=[D('Frost Dragon',['#bfe4ff','#4a7ab0'],[4,2]),D('Fire Dragon',['#e8502a','#6a1a0a'],[5]),D('Storm Dragon',['#d8c870','#4a4a70'],[8,1]),
- D('Nidhogg-spawn',['#6a8a3a','#2a3a1a'],[6,7,0]),D('Stone Dragon',['#8a8078','#4a443e'],[3,9])];
+const LIST=[D('Frost Dragon',['#bfe4ff','#4a7ab0'],[5,6]),D('Fire Dragon',['#e8502a','#6a1a0a'],[3]),D('Storm Dragon',['#d8c870','#4a4a70'],[2,1]),
+ D('Nidhogg-spawn',['#6a8a3a','#2a3a1a'],[8,7,0]),D('Stone Dragon',['#8a8078','#4a443e'],[4])];
 SC.DRAGONS=LIST.map(d=>{SC.MONSTERS.push(d);return SC.MONSTERS.length-1});
 SC.isDragon=def=>{const d=def>=0&&def<1000?SC.MONSTERS[def]:null;return !!(d&&d.dragon)};
 SC.monSize=def=>{const d=def>=0&&def<1000?SC.MONSTERS[def]:null;return d&&d.size||1};

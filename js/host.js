@@ -8,9 +8,10 @@ class Host{
   this.chests=new Map();this.enc=new Map();this.fled=new Map();this.encId=1;this.ev=[];this.evId=1;this.R=Math.random;this.tentF=new Map();this.rules={tameAll:true};this.dels=[];}
  // ---------- persistence (host's world state) ----------
  save(){const ch={};for(const [k,c] of this.chests)ch[k]={t:c.type,i:c.items?c.items.map(SC.pack):null,g:c.gold?1:0};
-  const tf={};for(const [cid,m] of this.tentF)tf[cid]=[...m];return {deltas:[...this.w.deltas],chests:ch,time:this.time,tf}}
+  const tf={};for(const [cid,m] of this.tentF)tf[cid]=[...m];return {deltas:[...this.w.deltas],chests:ch,time:this.time,tf,elv:2}}
  load(s){if(!s)return;try{for(const [k,v] of s.deltas||[])this.w.deltas.set(k,v);
   for(const k in s.chests||{}){const c=s.chests[k];this.chests.set(k,{type:c.t,items:c.i?c.i.map(SC.unpack):null,gold:!!c.g,viewers:new Set()})}
+  if((s.elv|0)<2&&SC.migrateItem)for(const c of this.chests.values())for(const it of c.items||[])SC.migrateItem(it);
   for(const k in s.tf||{})this.tentF.set(k,new Map(s.tf[k]));this.time=s.time||0}catch(e){console.warn('world load',e)}}
  // ---------- players ----------
  updatePlayer(id,pr){if(!pr)return;let p=this.players.get(id);

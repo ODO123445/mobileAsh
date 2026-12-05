@@ -5,7 +5,7 @@ const SC=globalThis.SC;
 const OUT='#140e0a';
 SC.itemColors=function(it){const B=SC.ITEMS[it.b]||{};
  if(B.cat==='weapon'||B.cat==='armor'){const M=SC.METALS[it.m||1];const G=it.g?SC.ITEMS[it.g]:null;const gc=SC.gearCol(it);return [gc[0],gc[1],G?G.col[0]:null,it.h===undefined&&M.iri]}
- if(B.cat==='potion'){const e=it.e||[2,2];return [SC.mix(SC.ELCOL[e[0]],SC.ELCOL[e[1]],.5),SC.ELCOL[e[0]],SC.ELCOL[e[1]]]}
+ if(B.cat==='potion'){const e=it.e||[6,6];return [SC.mix(SC.ELCOL[e[0]],SC.ELCOL[e[1]],.5),SC.ELCOL[e[0]],SC.ELCOL[e[1]]]}
  return B.col||['#b0a080','#6a5a40']};
 // draw icon centred in a 32-unit box (ctx should be scaled so 32 units = target size)
 SC.drawIcon=function(g,icon,c){const a=c[0],b=c[1]||SC.shade(a,-60),acc=c[2];

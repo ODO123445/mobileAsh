@@ -7,10 +7,10 @@
 const SC=globalThis.SC;const G=()=>SC.G;
 // highest first: cell size in tiles, canvas px per world unit, blur (canvas px), scroll factor (ground = 1), sun travel (world units over one day), shadow alpha
 const LAYERS=[
- {cell:64,res:.06,blur:3.2,f:.55,drift:2400,a:.25,kind:'bough'},
- {cell:40,res:.10,blur:2.0,f:.75,drift:4200,a:.25,kind:'branch'},
- {cell:24,res:.16,blur:1.1,f:.95,drift:7000,a:.27,kind:'twig'},
- {cell:16,res:.25,blur:.5, f:1.12,drift:11000,a:.25,kind:'leaf'}];
+ {cell:160,res:.024,blur:3.2,f:.55,drift:524,a:.25,kind:'bough'},
+ {cell:100,res:.04,blur:2.0,f:.75,drift:916,a:.25,kind:'branch'},
+ {cell:60,res:.064,blur:1.1,f:.95,drift:1527,a:.27,kind:'twig'},
+ {cell:40,res:.1,blur:.5, f:1.12,drift:2400,a:.25,kind:'leaf'}];
 const C=SC.Canopy={};
 const cache=new Map();let cv=null,ctx=null;const alphaNow=[0,0,0,0];let rayA=0,lastT=0;
 function cellRNG(seed,L,cx,cy){return SC.rng(SC.hseed(seed,'canopy',L,cx,cy))}
@@ -18,11 +18,11 @@ function cellRNG(seed,L,cx,cy){return SC.rng(SC.hseed(seed,'canopy',L,cx,cy))}
 function shapes(seed,L,cx,cy){const D=LAYERS[L],W=D.cell*16,R=cellRNG(seed,L,cx,cy);const out=[];
  const n=D.kind==='bough'?(R()<.7?1:2):D.kind==='branch'?1+Math.floor(R()*3):D.kind==='twig'?2+Math.floor(R()*3):3+Math.floor(R()*4);
  for(let i=0;i<n;i++){const x=R()*W,y=R()*W,a=R()*Math.PI*2,len=W*(D.kind==='bough'?.55+R()*.3:D.kind==='branch'?.45+R()*.35:D.kind==='twig'?.3+R()*.35:.15+R()*.2);   /* kept within a cell's reach so neighbouring cells always cover it */
-  const w=D.kind==='bough'?110+R()*90:D.kind==='branch'?38+R()*30:D.kind==='twig'?10+R()*10:4+R()*4;const bend=(R()-.5)*.7;
+  const w=2.5*(D.kind==='bough'?110+R()*90:D.kind==='branch'?38+R()*30:D.kind==='twig'?10+R()*10:4+R()*4);const bend=(R()-.5)*.7;
   const kids=[];const nk=D.kind==='bough'?2+Math.floor(R()*3):D.kind==='leaf'?0:1+Math.floor(R()*3);
   for(let k=0;k<nk;k++)kids.push({t:.25+R()*.6,a:(R()<.5?-1:1)*(.4+R()*.7),len:len*(.18+R()*.17),w:w*(.3+R()*.25)});
   const leaves=[];const nl=D.kind==='leaf'?5+Math.floor(R()*6):D.kind==='twig'?3+Math.floor(R()*4):D.kind==='branch'?2+Math.floor(R()*3):0;
-  for(let k=0;k<nl;k++)leaves.push({t:R(),o:(R()-.5)*w*3.5,r:(D.kind==='leaf'?10:D.kind==='twig'?18:34)*(.6+R()*.8)});
+  for(let k=0;k<nl;k++)leaves.push({t:R(),o:(R()-.5)*w*3.5,r:2.5*(D.kind==='leaf'?10:D.kind==='twig'?18:34)*(.6+R()*.8)});
   out.push({x,y,a,len,w,bend,kids,leaves})}
  return out}
 function drawShape(g,s,ox,oy,sc){const ex=s.x+Math.cos(s.a)*s.len,ey=s.y+Math.sin(s.a)*s.len;const mx=(s.x+ex)/2+Math.cos(s.a+Math.PI/2)*s.len*s.bend*.5,my=(s.y+ey)/2+Math.sin(s.a+Math.PI/2)*s.len*s.bend*.5;
@@ -60,14 +60,14 @@ C.draw=function(t){const g=G();if(!cv){cv=document.getElementById('canopy');if(!
  const dayT=(ph>=.25&&ph<.75)?(ph-.25)/.5:0;
  // sun shafts first, so the branches shade them; strongest mid-morning and mid-afternoon, none at night
  const sunUp=Math.sin((ph-.25)*2*Math.PI);rayA+=(((sunUp>0?1:0)*(alphaNow[0]>.05?1:0))-rayA)*Math.min(1,dt);
- if(rayA>.02){const ang=Math.round(((ph-.5)*140)/10)*10;const D=LAYERS[0],W=1024;const f=D.f,ox=-dayT*D.drift,oy=0;
+ if(rayA>.02){const ang=Math.round(((ph-.5)*140)/10)*10;const D=LAYERS[0],W=D.cell*16;const f=D.f,ox=-dayT*D.drift,oy=0;
   const vx0=V.cx*f-(V.w/2)/z+ox,vy0=V.cy*f-(V.h/2)/z+oy;ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.13*rayA*Math.min(1,day*1.3);
-  for(let cy=Math.floor(vy0/W);cy<=Math.floor((vy0+V.h/z)/W);cy++)for(let cx=Math.floor(vx0/W);cx<=Math.floor((vx0+V.w/z)/W);cx++){const c=rayCanvas(seed,cx,cy,ang);ctx.drawImage(c,c.pad,c.pad,c.px,c.px,(cx*W-vx0)*z,(cy*W-vy0)*z,W*z+1,W*z+1)}
+  for(let cy=Math.floor(vy0/W);cy<=Math.floor((vy0+V.h/z)/W);cy++)for(let cx=Math.floor(vx0/W);cx<=Math.floor((vx0+V.w/z)/W);cx++){const c=rayCanvas(seed,cx,cy,ang);const x0=Math.floor((cx*W-vx0)*z),y0=Math.floor((cy*W-vy0)*z),x1=Math.floor(((cx+1)*W-vx0)*z),y1=Math.floor(((cy+1)*W-vy0)*z);ctx.drawImage(c,c.pad,c.pad,c.px,c.px,x0,y0,x1-x0,y1-y0)}
   ctx.globalCompositeOperation='source-over'}
  // shadows, highest first; at night only a faint moon-shadow remains
  const lightK=.3+.7*day;
  for(let L=0;L<4;L++){const A=alphaNow[L];if(A<.01)continue;const D=LAYERS[L],W=D.cell*16;const ox=-dayT*D.drift,oy=0;
   const vx0=V.cx*D.f-(V.w/2)/z+ox,vy0=V.cy*D.f-(V.h/2)/z+oy;ctx.globalAlpha=D.a*A*lightK;
-  for(let cy=Math.floor(vy0/W);cy<=Math.floor((vy0+V.h/z)/W);cy++)for(let cx=Math.floor(vx0/W);cx<=Math.floor((vx0+V.w/z)/W);cx++){const c=cellCanvas(seed,L,cx,cy);ctx.drawImage(c,c.pad,c.pad,c.px,c.px,Math.floor((cx*W-vx0)*z),Math.floor((cy*W-vy0)*z),Math.ceil(W*z)+1,Math.ceil(W*z)+1)}}
+  for(let cy=Math.floor(vy0/W);cy<=Math.floor((vy0+V.h/z)/W);cy++)for(let cx=Math.floor(vx0/W);cx<=Math.floor((vx0+V.w/z)/W);cx++){const c=cellCanvas(seed,L,cx,cy);const x0=Math.floor((cx*W-vx0)*z),y0=Math.floor((cy*W-vy0)*z),x1=Math.floor(((cx+1)*W-vx0)*z),y1=Math.floor(((cy+1)*W-vy0)*z);ctx.drawImage(c,c.pad,c.pad,c.px,c.px,x0,y0,x1-x0,y1-y0)}}   /* exact edges: neighbouring cells never overlap, so no seams */
  ctx.globalAlpha=1};
 })();

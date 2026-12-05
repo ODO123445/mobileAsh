@@ -18,7 +18,7 @@ const CATNAME={metal:'Iron',wood:'Wood',hide:'Leather',fibre:'Linen',bone:'Bone'
 const partCat=it=>{const k=SC.craftKind(it);if(!k)return null;return k==='ore'?'metal':Craft.KINDS[k].cat};
 
 // ---------- stats of a crafted item ----------
-const ENFX={onhit:['atk',10,'Element on hit'],aura:['magic',8,'Aura'],ward:['arm',8,'Ward'],regen:['hp',15,'Vigour'],swift:['mp',10,'Swiftness'],gather:['find',6,'Gathering boon']};
+const ENFX={onhit:['atk',10,'Realm on hit'],aura:['magic',8,'Aura'],ward:['arm',8,'Ward'],regen:['hp',15,'Vigour'],swift:['mp',10,'Swiftness'],gather:['find',6,'Gathering boon']};
 SC.craftedStats=function(it,B){const x=it.x,im=x.im?1.05:1;const s={name:'',cat:B.cat,atk:0,arm:0,mc:0,val:1,mp:0,hp:0,magic:0,find:0,light:0,r:it.r|0,crafted:1,L:x.L};
  const F=Craft.FORMS[x.f]||{n:B.name};
  if(B.cat==='weapon'){s.atk=Math.round((x.d||0)/10*im);s.magic=Math.round((x.pw||0)/6*im)}
@@ -51,7 +51,7 @@ function fitting(part){const F=Craft.FORMS[cs.form];const P=F.parts.find(p=>p[0]
 function defaultUnits(part){const F=Craft.FORMS[cs.form];const P=F.parts.find(p=>p[0]===part);return Math.max(1,Math.round(P[2]*(MASS[F.slot]||3)))}
 function fuelIndex(skip){let best=-1;inv().forEach((it,i)=>{if(best<0&&it&&(it.b==='mat.twig'||it.b==='mat.wood')&&!skip.includes(i))best=i});return best}
 function findItem(b,skip){let r=-1;inv().forEach((it,i)=>{if(r<0&&it&&it.b===b&&!skip.includes(i))r=i});return r}
-function ctx(){const m=G().me;const B=SC.BIOMES[G().world.biome(m.x,m.y)];return {skill:SC.skLv(m.sk[0]),tile:[m.x,m.y],field:{ember:B&&B.el===5?.5:0}}}
+function ctx(){const m=G().me;const B=SC.BIOMES[G().world.biome(m.x,m.y)];return {skill:SC.skLv(m.sk[0]),tile:[m.x,m.y],field:{fire:B&&B.el===3?.5:0}}}
 const isMetal=s=>s&&(s.cat==='metal');
 // work out the item from the current choices: {item, uses:[{i,n}], quenchI, err}
 function plan(){const F=Craft.FORMS[cs.form];const c=ctx();const used=[],parts={};
@@ -150,7 +150,7 @@ function buildCraft(){h=UI._h;makeWin=UI._makeWin;WINS=UI._WINS;
   const pr=h('div','cfstep');pr.appendChild(h('h4','sech','3 · Process'));const mainSel=cs.parts[F.parts[0][0]];const mainIt=mainSel&&inv()[mainSel.i];const metal=mainIt&&partCat(mainIt)==='metal';
   if(!metal)pr.appendChild(h('div','note','Heat, forge, fold and quench apply when the first part is metal or ore. Ore is smelted on the way.'));
   const chk=(label,key,dis,title)=>{const l=h('label','cchk');const c=h('input');c.type='checkbox';c.checked=!!cs[key];c.disabled=!!dis;c.onchange=()=>{cs[key]=c.checked;W.render()};l.append(c,document.createTextNode(' '+label));if(title)l.title=title;return l};
-  pr.appendChild(chk('Heat and forge (uses 1 Wood or Twigs)','heat',!metal,'Temperature × time. A forge in an Ember biome runs hotter.'));
+  pr.appendChild(chk('Heat and forge (uses 1 Wood or Twigs)','heat',!metal,'Temperature × time. A forge in a Fire biome runs hotter.'));
   const fo=h('div','cpart');fo.appendChild(h('span','cpn','Folds'));const fs=h('select');for(let k=0;k<=3;k++){const o=h('option','',String(k));o.value=k;fs.appendChild(o)}fs.value=cs.folds;fs.disabled=!metal||!cs.heat;fs.onchange=()=>{cs.folds=+fs.value;W.render()};fo.append(fs,h('span','muted',' tougher and purer, a little lost each fold'));pr.appendChild(fo);
   const qu=h('div','cpart');qu.appendChild(h('span','cpn','Quench'));const qs=h('select');for(const [v,l] of [['none','none (stays softer)'],['water','water'],['blood','Blood Flask'],['heartsap','Heartsap']]){const o=h('option','',l);o.value=v;qs.appendChild(o)}qs.value=cs.quench;qs.disabled=!metal||!cs.heat;qs.onchange=()=>{cs.quench=qs.value;W.render()};
   qu.append(qs,h('span','muted',' harder but more brittle; the liquid lends its element. A flask isn\'t used up, but each use weakens it.'));pr.appendChild(qu);

@@ -22,7 +22,7 @@ SC.TIERED=['material','flora','fauna','mineral'];               // item categori
 SC.tierWord=t=>SC.TIERS[SC.clamp(t|0,0,21)];
 
 // ---------- Spirit, the tenth element ----------
-SC.ELEMENTS.push('Spirit');SC.ELCOL.push('#4cd07a');
+/* Spirit is now the first of the nine realms (data.js) */
 
 // ---------- skills: Ash's seven, levels 1–10 ----------
 // m.sk keeps each skill's strength on the ability scale, so abilities and formulas still read it; the level you see is 1–10.
@@ -78,7 +78,7 @@ SC.craftKind=function(it){const B=SC.ITEMS[it.b];if(!B)return null;const id=it.b
 // the tier an item carries: its own tr, its metal tier, or Common
 SC.itemTier=function(it){const B=SC.ITEMS[it.b]||{};if(it.tr!=null)return it.tr;if(B.cat==='ore'||B.cat==='ingot')return 8+(B.tier||1);if(B.cat==='gem')return 10+(B.rar|0);if(B.cat==='rare')return 14;return 9};
 // mAsh's element order (Bone, Gandr, Tide, Stone, Frost, Ember, Rot, Blood, Storm, Spirit) mapped into the crafting core's (Frost, Ember, Tide, Rot, Storm, Bone, Blood, Stone, Gandr, Spirit)
-SC.EL2CRAFT=[5,8,2,7,0,1,3,6,4,9];SC.CRAFT2EL=SC.EL2CRAFT.map((_,i)=>SC.EL2CRAFT.indexOf(i));
+SC.EL2CRAFT=[0,1,2,3,4,5,6,7,8];   /* 0.21.5: the crafting core uses the same nine realms in the same order */SC.CRAFT2EL=SC.EL2CRAFT.map((_,i)=>SC.EL2CRAFT.indexOf(i));
 SC.craftMaterial=function(it){const kind=SC.craftKind(it);if(!kind)return null;const B=SC.ITEMS[it.b];const tier=SC.itemTier(it);
  const biomeEl={};(B.el||[]).forEach(e=>{const k=Craft.ELEMENTS[SC.EL2CRAFT[e]];biomeEl[k]=(biomeEl[k]||0)+.45});
  const mat=Craft.material(kind,{tier,biome:B.bi!=null?SC.BIOMES[B.bi].key||'b'+B.bi:'any',biomeEl,stage:B.cat==='ingot'?1:0,hue:it.h});

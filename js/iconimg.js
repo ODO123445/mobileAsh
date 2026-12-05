@@ -3,7 +3,7 @@
 (function(){
 'use strict';
 const SC=globalThis.SC;
-const DIR='img/icons/',V='?v=0.21.4';
+const DIR='img/icons/',V='?v=0.21.5';
 const IMG={};
 const url=k=>DIR+k+'.webp'+V;
 function load(k){if(IMG[k]||typeof Image==='undefined')return IMG[k];const im=new Image();IMG[k]=im;
@@ -60,8 +60,8 @@ SC.SKILLIMG={crafting:'c_blacksmithing',botanist:'c_herbalism',hunter:'c_warrior
 SC.ABIMG={blink:'s_blink',bamf:'s_lightning_strike',heal:'s_healing_spell',mending:'s_healing_spell_2',lifebloom:'s_healing_spell_2',
  bolt:'s_lightning_bolt',chain:'s_lightning_strike',starfall:'s_fire_rain',flask:'s_fireball',bleed:'s_life_drain',ambush:'s_melee_slash',
  quake:'s_melee_aoe',seismic:'s_melee_cone',mark:'s_curse',timeslip:'s_ice_nova',beastlord:'s_summon',apex:'s_summon',volley:'x_fire_claw',reforge:'x_hammer',runesmith:'x_runestone'};
-// spells by their first element (mAsh order: Bone Gandr Tide Stone Frost Ember Rot Blood Storm Spirit)
-SC.SPELLIMG=['x_skull','c_mage','s_ice_nova','s_melee_aoe','s_ice_shards','x_fire_hand','s_curse','s_life_drain','s_lightning_bolt','s_healing_spell'];
+// spells by their first realm (Spirit Light Storm Fire Earth Frost Water Iron Chthonic)
+SC.SPELLIMG=['s_healing_spell','c_mage','s_lightning_bolt','x_fire_hand','s_melee_aoe','s_ice_shards','s_ice_nova','x_hammer','x_skull'];
 SC.MENUIMG={craft:'c_blacksmithing',skills:'c_man',pets:'s_summon',book:'s_fire'};
 SC.imgURL=k=>{if(!k)return null;load(k);return url(k)};
 SC.abImg=k=>SC.paintedIcons===false?null:SC.imgURL(SC.ABIMG[k]);

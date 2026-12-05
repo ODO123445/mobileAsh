@@ -129,7 +129,7 @@ UI.statsHTML=function(it,full){const g=G(),sk=g.me.sk;const B=SC.ITEMS[it.b]||{}
  if((B.cat==='weapon'||B.cat==='armor')&&!it.x){R('Metal',(SC.METALS[it.m||1]||{}).n);R('Gem',s.gem||'none set');if(s.magic)R('Magic power',s.magic);if(s.mp)R('Max magic','+'+s.mp);if(s.hp)R('Max health','+'+s.hp);if(s.find)R('Fortune','+'+s.find);if(s.light)R('Light','+'+s.light)}
  if(B.cat==='gem'||B.cat==='rare'){const f=B.fx;R('When set',Object.keys(f).map(k=>({atk:'ATK',arm:'ARM',mp:'MP',hp:'HP',magic:'Magic',find:'Fortune',light:'Light'}[k])+' +'+f[k]).join(', '))}
  if(B.cat==='potion'){const fx=SC.potionFx(it);R('Effect',Object.entries(fx).filter(([k])=>k!=='buff').map(([k,v])=>({hp:'Heal',mp:'Magic',atk:'ATK',arm:'ARM',reveal:'Reveal',stealth:'Stealth s',xp:'XP boost'}[k]||k)+' '+(k==='xp'?'+'+Math.round(v*100)+'%':(v>0?'+':'')+v)).join(', '))}
- if(B.el){const al=(sk[4]|0)>=1&&kn>0;R('Elements',al?B.el.map(e=>`<span class="elchip" style="background:${SC.ELCOL[e]}">${SC.ELEMENTS[e]}</span>`).join(''):'?<span class="muted"> (Alchemist 1)</span>')}
+ if(B.el){const al=(sk[4]|0)>=1&&kn>0;R('Realms',al?B.el.map(e=>`<span class="elchip" style="background:${SC.ELCOL[e]}">${SC.ELEMENTS[e]}</span>`).join(''):'?<span class="muted"> (Alchemist 1)</span>')}
  if(B.pot&&kn>0)R('Potency',B.pot);
  if(B.bi!==undefined)R('Origin',SC.BIOMES[B.bi].name);
  if(B.latin)R('Latin',kn>=2?`<i>${B.latin}</i>`:'?');

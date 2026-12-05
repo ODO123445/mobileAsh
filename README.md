@@ -6,6 +6,15 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.21.5 — the nine realms
+
+- **Ash's nine realms replace the old ten elements**: Spirit, Light, Storm, Fire, Earth, Frost, Water, Iron and Chthonic. One set for biomes, materials, potions, enchanting, spells and dragons.
+- **Each base biome carries one realm**: Sveppwood Spirit, Alfheim Glade Light, Valkyr Heights Storm, Muspel Ember Fields Fire, Jotun Highlands Earth, Frostmark Glacier Frost, Lindworm Fens Water, Ironwood Iron, Barrow Meadow Chthonic. Hybrids carry both of theirs.
+- **An ailment per realm**: a creature's hit can leave the ailment of the biome's realm (up to 11%, more likely the lower your health). New: Afraid (Spirit: your blows land 30% softer), Blinded (Light: a quarter of your swings miss), Stunned (Storm: you can't move for a second), Slowed (Earth: 20% slower; a second hit while Slowed petrifies you for 1.5 s) and Soaked (Water: Storm and Frost hit 25% harder). Burning (Fire), Chilled (Frost) and Poisoned (Chthonic) stay. Bleeding is now Iron's: armed folk leave it wherever you meet them.
+- **Spells keep their realm**: a Bolt or Nova cast in a creature's own realm does nothing to it ("immune"). Light is full strength under open sky by day, weaker under the canopy and at night, and bites Chthonic creatures 50% harder.
+- **Your things come with you**: potions, crafted leanings, enchantments, spells and chest contents move to the realm of the biome that gave them their old element. Potions keep their names where they can.
+- **Canopy shadows are 2.5 times larger and move far more slowly**: the fastest layer now moves at the speed the slowest one had.
+
 ## New in 0.21.4 — canopy shadows follow the sun
 
 - The canopy shadows no longer drift with a random wind. From sunrise to sundown each layer slides slowly from left to right, as the sun moves across the branches; lower layers travel farther. At sundown they start over. They follow the host's clock, so every player sees the same shadows, and the same at the same hour every day.
