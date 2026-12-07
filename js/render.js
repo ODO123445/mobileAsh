@@ -21,10 +21,15 @@ precision mediump float;in vec2 vL;in vec4 vC;out vec4 o;void main(){float d=dot
 const VS_FULL=`#version 300 es
 const vec2 P[3]=vec2[3](vec2(-1,-1),vec2(3,-1),vec2(-1,3));out vec2 vUv;void main(){vec2 p=P[gl_VertexID];vUv=p*.5+.5;gl_Position=vec4(p,0,1);}`;
 const FS_COMP=`#version 300 es
-precision highp float;in vec2 vUv;uniform sampler2D uScene,uLight,uFog;uniform vec3 uAmb;uniform vec2 uCam,uView,uFogO,uFogS;uniform float uFogOn,uLightOn,uTime;uniform vec4 uMist;uniform vec2 uMistP;out vec4 o;
+precision highp float;in vec2 vUv;uniform sampler2D uScene,uLight,uFog;uniform vec3 uAmb;uniform vec2 uCam,uView,uFogO,uFogS;uniform float uFogOn,uLightOn,uTime,uLG;uniform vec4 uMist;uniform vec2 uMistP;uniform vec3 uBlur;uniform vec2 uVig;out vec4 o;
 float h2(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}float vn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h2(i),h2(i+vec2(1,0)),f.x),mix(h2(i+vec2(0,1)),h2(i+vec2(1,1)),f.x),f.y);}
 float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*vn(p);p=p*2.03+vec2(1.7,9.2);a*=.5;}return v;}
-void main(){vec4 s=texture(uScene,vUv);vec3 L=texture(uLight,vUv).rgb*1.8*uLightOn;float em=s.a<.75?1.:0.;
+void main(){vec4 s=texture(uScene,vUv);
+ // 0.21.12 edge blur, done here instead of a full-screen CSS backdrop blur: only pixels near the edges take extra samples
+ if(uBlur.x>0.){float e=length((vUv-.5)/vec2(.62,.58));float bm=smoothstep(uBlur.z,uBlur.z+.38,e);
+  if(bm>.01){vec2 r=uBlur.xy*bm;vec3 a=s.rgb*2.;a+=texture(uScene,vUv+vec2(r.x,0.)).rgb+texture(uScene,vUv-vec2(r.x,0.)).rgb+texture(uScene,vUv+vec2(0.,r.y)).rgb+texture(uScene,vUv-vec2(0.,r.y)).rgb;
+   a+=texture(uScene,vUv+r*.7).rgb+texture(uScene,vUv-r*.7).rgb+texture(uScene,vUv+vec2(r.x,-r.y)*.7).rgb+texture(uScene,vUv+vec2(-r.x,r.y)*.7).rgb;s.rgb=a/10.;}}
+ vec3 L=texture(uLight,vUv).rgb*uLG*uLightOn;float em=s.a<.75?1.:0.;
  vec3 amb=mix(vec3(1.),uAmb,uLightOn);float al=dot(amb,vec3(.333));vec3 Ld=L*max(.1,1.15-al);vec3 lit=s.rgb*(amb+Ld);lit=mix(lit,s.rgb*max(vec3(1.05),amb+Ld*.6),em);
  vec2 wp=uCam+vec2(vUv.x-.5,.5-vUv.y)*uView;vec2 ft=(wp/16.-uFogO)/uFogS;float f=texture(uFog,ft).r;
  if(uFogOn<.5)f=1.;
@@ -34,7 +39,10 @@ void main(){vec4 s=texture(uScene,vUv);vec3 L=texture(uLight,vUv).rgb*1.8*uLight
  float n=fract(sin(dot(floor(wp/2.),vec2(12.9898,78.233)))*43758.5453);col*=1.-(1.-ex)*0.;col+= (1.-ex)*vec3(.03,.025,.02)*n;
  if(uMist.a>0.001){vec2 mp=wp/(150.*uMistP.x);float t=uTime*uMistP.y*6.;float n=fbm(mp+vec2(t,t*.6))*.62+fbm(mp*2.3-vec2(t*1.4,-t*.5))*.38;float ma=smoothstep(.36,.82,n)*uMist.a;
   vec3 mc=uMist.rgb*mix(.3,1.,clamp(dot(amb,vec3(.333)),0.,1.));col=mix(col,mc,ma*ex);}
- vec2 q=vUv-.5;col*=1.-dot(q,q)*.55;o=vec4(col,1.);}`;
+ vec2 q=vUv-.5;col*=1.-dot(q,q)*.55;
+ // 0.21.12 vignette: an oval darkening toward the edges, separate from the blur
+ if(uVig.x>0.){float ev=length(q/vec2(.72,.68));col*=1.-uVig.x*smoothstep(uVig.y,uVig.y+.45,ev);}
+ o=vec4(col,1.);}`;
 
 function sh(gl,type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(s));return s}
 function prog(gl,vs,fs){const p=gl.createProgram();gl.attachShader(p,sh(gl,gl.VERTEX_SHADER,vs));gl.attachShader(p,sh(gl,gl.FRAGMENT_SHADER,fs));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error(gl.getProgramInfoLog(p));
@@ -394,7 +402,7 @@ SC.Renderer=class{
   gl.bindVertexArray(this.vao);gl.bindBuffer(gl.ARRAY_BUFFER,this.vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,this.buf,0,this.n*54);gl.drawArrays(gl.TRIANGLES,0,this.n*6);
   // lights
   gl.bindFramebuffer(gl.FRAMEBUFFER,this.lT.fb);gl.viewport(0,0,this.lT.w,this.lT.h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
-  if(opts.lights&&this.lights.length){const L=this.lights.slice(0,400);const B=this.buf;let k=0;
+  if(opts.lights&&this.lights.length){const L=this.lights.slice(0,SC.T?SC.T('light.max'):400);const B=this.buf;let k=0;
    for(const l of L){const [x,y,r,cr,cg,cb,I]=l;const q=[[x-r,y-r,-1,-1],[x+r,y-r,1,-1],[x-r,y+r,-1,1],[x+r,y-r,1,-1],[x+r,y+r,1,1],[x-r,y+r,-1,1]];
     for(const v of q){B[k]=v[0];B[k+1]=v[1];B[k+2]=v[2];B[k+3]=v[3];B[k+4]=cr;B[k+5]=cg;B[k+6]=cb;B[k+7]=I;B[k+8]=0;k+=9}}
    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.useProgram(this.light.p);gl.uniform2f(this.light.u.uS,z*2/w,z*2/h);
@@ -407,7 +415,7 @@ SC.Renderer=class{
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.lT.t);gl.uniform1i(u.uLight,1);
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,this.fogTex);gl.uniform1i(u.uFog,2);
   gl.uniform3f(u.uAmb,opts.amb[0],opts.amb[1],opts.amb[2]);gl.uniform2f(u.uCam,this.cx,this.cy);gl.uniform2f(u.uView,w/z,h/z);
-  gl.uniform2f(u.uFogO,opts.fog.x0,opts.fog.y0);gl.uniform2f(u.uFogS,opts.fog.w,opts.fog.h);gl.uniform1f(u.uFogOn,opts.fogOn?1:0);gl.uniform1f(u.uLightOn,opts.lights?1:0);gl.uniform1f(u.uTime,opts.time);const mi=opts.mist||{c:[0,0,0],a:0,s:1,v:0};gl.uniform4f(u.uMist,mi.c[0],mi.c[1],mi.c[2],mi.a);gl.uniform2f(u.uMistP,mi.s,mi.v);
+  gl.uniform2f(u.uFogO,opts.fog.x0,opts.fog.y0);gl.uniform2f(u.uFogS,opts.fog.w,opts.fog.h);gl.uniform1f(u.uFogOn,opts.fogOn?1:0);gl.uniform1f(u.uLightOn,opts.lights?1:0);gl.uniform1f(u.uLG,opts.lightGain||1.8);{const bp=opts.blurPx||0,dp=opts.dpr||1;gl.uniform3f(u.uBlur,bp*dp/w,bp*dp/h,opts.blurIn||.57);gl.uniform2f(u.uVig,opts.vigStr||0,opts.vigIn||.5)}gl.uniform1f(u.uTime,opts.time);const mi=opts.mist||{c:[0,0,0],a:0,s:1,v:0};gl.uniform4f(u.uMist,mi.c[0],mi.c[1],mi.c[2],mi.a);gl.uniform2f(u.uMistP,mi.s,mi.v);
   gl.bindVertexArray(this.emptyVao);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0)}
 };
 })();

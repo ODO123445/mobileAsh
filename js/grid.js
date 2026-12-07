@@ -89,7 +89,7 @@ Gd.allFit=(items,cols,rows)=>!!Gd.pack(items,cols,rows,{keepOrder:true,keepTurn:
 // Sorting, Arranging Bag or Taking Stock: shown for at least 1 s and up to 3 s. The work is done
 // in idle time behind the world; it's checked again against the bag before it lands.
 Gd.busy=null;
-Gd.task=function(label,n,compute,apply){if(Gd.busy)return false;const t0=performance.now();const dur=Math.max(1000,Math.min(3000,700+40*(n|0)));
+Gd.task=function(label,n,compute,apply){if(Gd.busy)return false;const t0=performance.now();const tmin=SC.T('inv.tmin'),tmax=Math.max(tmin,SC.T('inv.tmax'));const dur=Math.max(tmin,Math.min(tmax,700+40*(n|0)));
  const T=Gd.busy={label,t0,dur,res:undefined,done:false};let el=document.getElementById('invTask');
  if(!el){el=document.createElement('div');el.id='invTask';el.innerHTML='<b></b><div class="ibar"><i></i></div>';document.body.appendChild(el)}
  el.querySelector('b').textContent=label;el.classList.add('on');const bar=el.querySelector('i');bar.style.width='0%';

@@ -29,7 +29,7 @@ H.carry=function(m){m=m||G().me;if(!m)return {w:0,lim:1,k:1};const p={worn:0,ite
  for(const it of m.over||[])if(it)p.items+=H.weightOf(it);
  p.money=(m.gold|0)*.005;
  const might=10+((SC.condAttrs?SC.condAttrs(m).Might:0)|0);const [c,r]=SC.invDims(m,m.sk);const fromBag=Math.round(c*r*.6);
- const lim=2*(30+3*might+fromBag);   /* v0.21.7: doubled (5 Dec 2026) */const w=p.worn+p.items+p.mats+p.money;const k=w<=lim?1:Math.max(.4,lim/w);
+ const lim=SC.T('carry.mul')*(SC.T('carry.base')+SC.T('carry.might')*might+fromBag);   /* v0.21.7: doubled (5 Dec 2026) */const w=p.worn+p.items+p.mats+p.money;const k=w<=lim?1:Math.max(.4,lim/w);
  return {w,lim,k,parts:p,might,fromBag}};
 H.fmtKg=v=>v>=100?Math.round(v)+' kg':(Math.round(v*10)/10)+' kg';
 
@@ -41,7 +41,7 @@ H.maxSta=m=>{const L=(m.sk||[]).reduce((a,b)=>a+b,0);return Math.round(60+2*L+5*
 H.sprinting=false;
 // speed factor for one step: sprint and the carry limit
 H.moveK=function(moving){const g=G(),m=g.me;if(!m)return 1;const c=g._carry||(g._carry=H.carry(m));let k=c.k;if(SC.Comp15&&SC.Comp15.shadow())k*=.5;if(SC.ailRooted&&SC.ailRooted(m))k*=.0001;
- if(H.sprinting&&moving)k*=1.5;return k};
+ if(H.sprinting&&moving)k*=SC.T('move.sprint');return k};
 H.tickSta=function(dt,moving){const g=G(),m=g.me;if(!m)return;const mx=H.maxSta(m);if(m.st==null)m.st=mx;m.mst=mx;
  const want=H.shift&&moving&&!g.inside&&!(SC.Console&&SC.Console.open);if(m.st<=0)tired=true;if(tired&&m.st>mx*.2)tired=false;
  H.sprinting=want&&!tired&&m.st>0;
@@ -159,7 +159,7 @@ function slotUse(a){const g=G(),m=g.me;const out={hp:false,mp:false};
  if(a==='blink'||a==='bamf'){const A=SC.ACTIONS.find(x=>x.k===a);if(A&&A.mp)out.mp=true}
  return out}
 H.growTethers=function(){tKey=''};
-function drawTethers(g){const sv=$('tethers');if(!sv)return;const hp=$('orbHp'),mp=$('orbMp');if(!hp||!mp||$('hudHot').classList.contains('off')){sv.innerHTML='';return}
+function drawTethers(g){const sv=$('tethers');if(!sv)return;if(document.body.classList.contains('perf-noteth')){if(sv.innerHTML)sv.innerHTML='';tKey='';return}const hp=$('orbHp'),mp=$('orbMp');if(!hp||!mp||$('hudHot').classList.contains('off')){sv.innerHTML='';return}
  const sl=[...document.querySelectorAll('#hudHot .hs')];const t=now();
  const rh=hp.getBoundingClientRect(),rm=mp.getBoundingClientRect();if(!rh.width||!rm.width){sv.innerHTML='';return}
  const items=[];for(const b of sl){const u=slotUse(b.dataset.a);if(!u.hp&&!u.mp)continue;const r=b.getBoundingClientRect();const id=b.dataset.a+':'+((G().me.quick||[]).join()+(G().me.qi||[]).join());

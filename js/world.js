@@ -67,7 +67,7 @@ class World{
    {k:'chest',x:S[0]+3,y:S[1]-1,solid:1,camp:1},{k:'chest',x:S[0]-3,y:S[1]-1,solid:1,camp:1}])if(SC.cof(cp.x)===c.cx&&SC.cof(cp.y)===c.cy)put(Object.assign({},cp));
   // 0.21.9 seam flora (decided 5 Dec 2026): faint glowing growth where a tunnel floor meets the Trunk's wood, gathered for Heartsap
   if(SC.inTrunk(x0+CH/2,y0+CH/2,CH)){const T=SC.TK;for(let j=1;j<CH-1;j++)for(let i=1;i<CH-1;i++){if(c.t[j*CH+i]!==T.FLOOR||c.pm.has(j*CH+i))continue;
-   const wall=c.t[(j-1)*CH+i]===T.TRUNK||c.t[(j+1)*CH+i]===T.TRUNK||c.t[j*CH+i-1]===T.TRUNK||c.t[j*CH+i+1]===T.TRUNK;if(wall&&SC.h2(x0+i,y0+j,this.seed^0x5ea)<.03)put({k:'col',x:x0+i,y:y0+j,id:'mat.seamglow',seam:1})}}
+   const wall=c.t[(j-1)*CH+i]===T.TRUNK||c.t[(j+1)*CH+i]===T.TRUNK||c.t[j*CH+i-1]===T.TRUNK||c.t[j*CH+i+1]===T.TRUNK;if(wall&&SC.h2(x0+i,y0+j,this.seed^0x5ea)<SC.T('seam.dens'))put({k:'col',x:x0+i,y:y0+j,id:'mat.seamglow',seam:1})}}
   if(SC.inTrunk(x0+CH/2,y0+CH/2,-CH))return;   // nothing else grows or waits in the Trunk's wood
   // Ash groves: Ash Buds around the pool
   for(const gv of this.gen.groves)if(SC.cof(gv.x)===c.cx&&SC.cof(gv.y)===c.cy){const GR=SC.rng(SC.hseed(this.seed,'buds',gv.id));for(let n=0;n<4;n++){const a=GR()*Math.PI*2,rr=2.5+GR()*(gv.r-3.5);const x=Math.round(gv.x+Math.cos(a)*rr),y=Math.round(gv.y+Math.sin(a)*rr);const i=x-x0,j=y-y0;if(i>=0&&j>=0&&i<CH&&j<CH&&free(i,j))put({k:'col',x,y,id:'mat.ashbud'})}}

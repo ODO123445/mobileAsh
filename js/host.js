@@ -151,7 +151,7 @@ class Host{
    else if(what==='tame'&&!m.owner){this.mons.delete(m.id);this.send(p.id,{pet:{def:m.def,lvl:m.lvl,n:D.n,custom:m.custom?{n:m.custom.n,s:m.custom.s,c:m.custom.c}:null},msg:`${D.n} is yours.`})}
    return}
   case 'poi':{const x=num(1),y=num(2);const po=this.w.poi(x,y);if(!po){this.msg(p.id,'Nothing there to remove.');return}const code={col:'t',ore:'m',npc:'n',dig:'d'}[po.k];if(!code||(po.k==='npc'&&po.t==='str')){this.msg(p.id,`Can't remove that (${po.k}).`);return}this.edit(po.key,code);this.msg(p.id,'Removed.');return}
-  case 'tod':{const f=((num(1)%1)+1)%1;const T=this.time/1000;const ph=((T/720)+.32)%1;let dPh=(f-ph+1)%1;this.time+=dPh*720000;this.msg(p.id,`Time moves forward to ${(f*24).toFixed(1).replace('.0','')}h of the day cycle.`);return}
+  case 'tod':{const f=((num(1)%1)+1)%1;const T=this.time/1000;const DL=SC.T?SC.T('day.len'):720;const ph=((T/DL)+.32)%1;let dPh=(f-ph+1)%1;this.time+=dPh*DL*1000;this.msg(p.id,`Time moves forward to ${(f*24).toFixed(1).replace('.0','')}h of the day cycle.`);return}
   case 'skip':{const ms=SC.clamp(num(1),0,86400000);this.time+=ms;this.msg(p.id,`Skipped ${Math.round(ms/1000)} s.`);return}
   case 'rule':{if(!isHost)return;if(a[1]==='devAll')this.rules.devAll=!!a[2];this.msg(p.id,`Guests ${this.rules.devAll?'may':'may not'} use world-edit and dev commands.`);return}
   }}

@@ -377,7 +377,7 @@ function onStep(force){const m=G.me;if(!force)stepSound();const n=G.fog.reveal(m
 function locked(){return !G.inGame||document.activeElement===$('chatIn')||(UI.isOpen('games')&&SC.Games&&SC.Games.cur&&!SC.Games.cur.done)||(G.bound&&UI.isOpen('enc')&&!$('encWin').querySelector('.res'))}   // only a binding encounter holds you (GDD); others end at 20 m
 function updateMove(dt){const m=G.me;SC.ailTick(G,hurt);if(SC.ailSpread)SC.ailSpread(G);m.mcd-=dt;let d=held.length?held[held.length-1]:tdir;if(locked()||(SC.ailRooted&&SC.ailRooted(m)))d=-1;const onBranch=!G.inside&&G.world&&G.world.tile(m.x,m.y)===TK.PATH;{const tc=G.inside||!G.world?1:terr(m.x,m.y);G.slowed=tc===2?(G.world.tile(m.x,m.y)===TK.MIST?'the Mist':'thicket'):tc===3?'water':''}if(onBranch!==G.onBranch){G.onBranch=onBranch;if(onBranch&&(!G._brMsg||now()-G._brMsg>60000)){G._brMsg=now();UI.caption('On a Branch: you travel twice as fast','biome')}}
  if(!G._bcT||now()-G._bcT>300){G._bcT=now();G.bootCalm=SC.bootCalm(G)}
- const step=Math.max(25,SC.STEP/((SC.HUD14?SC.HUD14.moveK(true):1)*(G.derived.speed||1)*SC.bootMoveK(G)*SC.ailSlowK(m)*((SC.Console&&SC.Console.speedK)||1)*(onBranch?SC.BRANCH_SPEED:1)*((G.path&&!held.length&&tdir<0&&G.pathLen)?SC.pathPace(G.pathLen):1)));
+ const step=Math.max(25,SC.STEP/((SC.HUD14?SC.HUD14.moveK(true):1)*(G.derived.speed||1)*SC.bootMoveK(G)*SC.ailSlowK(m)*((SC.Console&&SC.Console.speedK)||1)*(onBranch?SC.T('move.branch'):1)*((G.path&&!held.length&&tdir<0&&G.pathLen)?SC.pathPace(G.pathLen):1)));
  if(G.digging)digTick(m);
  if(d>=0)G.path=null;else if(G.path&&!locked()&&!(SC.ailRooted&&SC.ailRooted(m))&&m.mcd<=0)d=pathDir();
  if(G.inside){const I=G.inside;if(d>=0&&m.mcd<=0){m.mcd=Math.max(m.mcd,-60)+step;const ox=I.x,oy=I.y;SC.P.insideStep(d);if(G.inside&&(I.x!==ox||I.y!==oy))SC.sfx('step_wood',{vol:.28,gap:90});if(G.path&&G.inside&&I.x===ox&&I.y===oy)pathBump()}if(G.inside){const sp=dt/step*1.06;const ox=I.rx,oy=I.ry;I.rx+=SC.clamp(I.x-I.rx,-sp,sp);I.ry+=SC.clamp(I.y-I.ry,-sp,sp);if(ox!==I.rx||oy!==I.ry)I.walk=now()}if(G.path&&!G.path.length&&m.mcd<=0)pathArrive();return}
@@ -504,11 +504,13 @@ function float(x,y,text,col){if(!UI.S.feat.dmg&&/^\d+$/.test(text))return;G.floa
 
 // ---------- rendering ----------
 const glc=$('gl'),ov=$('ov'),oc=ov.getContext('2d');
-game.dayPhase=function(){const T=(G.hostTime+(now()-G.hostTimeAt))/1000;return ((T/720)+.32)%1};
+game.dayPhase=function(){const T=(G.hostTime+(now()-G.hostTimeAt))/1000;return ((T/SC.T('day.len'))+.32)%1};
 game.dayK=()=>dayK();
-function dayK(){if(!UI.S.feat.daynight)return 1;const T=(G.hostTime+(now()-G.hostTimeAt))/1000;const ph=((T/720)+.32)%1;const day=.5-.5*Math.cos(ph*Math.PI*2);return SC.clamp((day-.18)/.5,0,1)}
-function dayAmb(bi){const T=(G.hostTime+(now()-G.hostTimeAt))/1000;const ph=((T/720)+.32)%1;const day=.5-.5*Math.cos(ph*Math.PI*2);const k=SC.clamp((day-.18)/.5,0,1);const B=SC.BIOMES[bi].amb;
- if(!UI.S.feat.daynight)return B;const n=[.17,.19,.32];return [SC.lerp(n[0]*B[0],B[0],k),SC.lerp(n[1]*B[1],B[1],k),SC.lerp(n[2]*B[2],B[2],k)]}
+function dayK(){if(!UI.S.feat.daynight)return 1;const T=(G.hostTime+(now()-G.hostTimeAt))/1000;const ph=((T/SC.T('day.len'))+.32)%1;const day=.5-.5*Math.cos(ph*Math.PI*2);return SC.clamp((day-.18)/.5,0,1)}
+function dayAmb(bi){const T=(G.hostTime+(now()-G.hostTimeAt))/1000;const ph=((T/SC.T('day.len'))+.32)%1;const day=.5-.5*Math.cos(ph*Math.PI*2);const k=SC.clamp((day-.18)/.5,0,1);const B=SC.BIOMES[bi].amb;
+ /* 0.21.12: under the canopy the ground is dim; direct sun comes only through its gaps (canopy.js). Tuning: Light and sky */
+ const f=UI.S.feat.canopy===false?1:SC.lerp(SC.T('amb.night'),SC.T('amb.day'),UI.S.feat.daynight?k:1);
+ if(!UI.S.feat.daynight)return B.map(v=>v*f);const n=[.17,.19,.32];return [SC.lerp(n[0]*B[0],B[0],k)*f,SC.lerp(n[1]*B[1],B[1],k)*f,SC.lerp(n[2]*B[2],B[2],k)*f]}
 function render(t){const dpr=Math.min(2,devicePixelRatio||1);const w=Math.round(innerWidth*dpr),h=Math.round(innerHeight*dpr);R.resize(w,h);if(ov.width!==w||ov.height!==h){ov.width=w;ov.height=h}
  const m=G.me,W=G.world,D=G.derived;
  const across=SC.clamp(innerWidth/94,9,26);const zoom=w/(across*16)*G.zoomMul;
@@ -575,7 +577,7 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1);const w=Math.round(
  const fw=x1-x0+1,fh=y1-y0+1;if(!G.fogBuf||G.fogBuf.length<fw*fh)G.fogBuf=new Uint8Array(fw*fh*2);const fb=G.fogBuf;const sg=D.sight*sgM;
  for(let j=0;j<fh;j++)for(let i=0;i<fw;i++){const x=x0+i,y=y0+j;let v=G.fog.isExp(x,y)?expV:0;const d=Math.hypot(x-m.rx,y-m.ry);if(d<sg+.5){const k=SC.clamp((sg+.5-d)/1.6,0,1);v=Math.max(v,Math.round(135+120*k))}fb[j*fw+i]=v}
  const MT=SC.MIST[W.biome(m.x,m.y)];const mk=Math.min(1,(G._dt||16)/1500);const mc=SC.rgb(MT.c).map(v=>v/255);const mi=G.mist;mi.c=mi.c.map((v,i)=>v+(mc[i]-v)*mk);const ma=UI.S.feat.mist?MT.a*(1.15-.4*dk):0;mi.a+=(ma-mi.a)*mk;mi.s+=(MT.s-mi.s)*mk;mi.v+=(MT.v-mi.v)*mk;
- R.end({mist:mi,time:t/1000,lights:UI.S.feat.lights,fogOn:UI.S.feat.fog,amb:dayAmb(W.biome(m.x,m.y)),fog:{x0,y0,w:fw,h:fh,data:fb.subarray(0,fw*fh)}});
+ if(SC.Canopy&&SC.Canopy.sunLights)SC.Canopy.sunLights(R,x0,y0,x1,y1,dayK());SC.Perf.m('world: tiles, creatures, effects (CPU)');R.end({lightGain:SC.T('light.gain'),dpr,blurPx:UI.S.feat.edgeblur!==false?SC.T('blur.px'):0,blurIn:SC.T('blur.inner'),vigStr:UI.S.feat.vignette?SC.T('vig.str'):0,vigIn:SC.T('vig.inner'),mist:mi,time:t/1000,lights:UI.S.feat.lights,fogOn:UI.S.feat.fog,amb:dayAmb(W.biome(m.x,m.y)),fog:{x0,y0,w:fw,h:fh,data:fb.subarray(0,fw*fh)}});SC.Perf.m('world: WebGL draw and fog');
  // overlay
  oc.setTransform(1,0,0,1,0,0);oc.clearRect(0,0,w,h);const S=(x,y)=>[(x*16-cx)*zoom+w/2,(y*16-cy)*zoom+h/2];const fs=Math.max(12,Math.round(13*dpr));
  const vis=(x,y)=>!UI.S.feat.fog||Math.hypot(x-m.rx,y-m.ry)<sg+.5||(expV>250&&G.fog.isExp(x,y));
@@ -616,14 +618,14 @@ function promptText(){const m=G.me;if(locked())return'';if(G.inside){const I=G.i
 
 // ---------- main loop ----------
 let last=now(),tick=0;
-function frame(t){requestAnimationFrame(frame);{const vg=!!(UI.S.feat.vignette&&G.inGame);if(G._vg!==vg){G._vg=vg;document.body.classList.toggle('novig',!vg)}}const dt=Math.min(100,t-last);last=t;G._dt=dt;G._fid=(G._fid|0)+1;if(!G.inGame||!R)return;
- try{updateMove(dt);const m=G.me;tick+=dt;if(SC.Console&&SC.Console.flags.nocost)m.mp=m.mmp;
-  if(tick>1000){tick=0;const rg=G.inside?4:1;if(now()-m.lastHurt>5000||G.inside){m.hp=Math.min(m.mhp,m.hp+(1+m.mhp*.02)*rg);m.mp=Math.min(m.mmp,m.mp+(1+m.mmp*.03)*rg)}SC.P.tick();const nb=m.buffs.length;recompute();if(nb!==m.buffs.length)UI.log('An effect wore off.')}
-  if(SC.Comp15)SC.Comp15.tick();if(SC.HUD14)SC.HUD14.tick(dt,held.length>0||!!(G.path&&G.path.length));render(t);if(SC.Canopy)SC.Canopy.draw(t);UI.hudTick();UI.tickCraft();UI.updateVitals();UI.updateParty(G.peerList.filter(p=>!p.me));
-  if(!G._pt||t-G._pt>150){G._pt=t;UI.prompt(promptText());UI.setTarget(G.inside?null:targetFrame())}
-  if(G.miniDirty&&(!G._mt||t-G._mt>250)){G._mt=t;G.miniDirty=false;UI.drawMini()}
+function frame(t){requestAnimationFrame(frame);{const vg=!!(UI.S.feat.vignette&&G.inGame);if(G._vg!==vg){G._vg=vg;document.body.classList.toggle('novig',!vg)}}const dt=Math.min(100,t-last);last=t;G._dt=dt;G._fid=(G._fid|0)+1;if(!G.inGame||!R)return;const PF=SC.Perf;PF.f0(t);
+ try{updateMove(dt);PF.m('movement');const m=G.me;tick+=dt;if(SC.Console&&SC.Console.flags.nocost)m.mp=m.mmp;
+  if(tick>1000){tick=0;const rg=G.inside?4:1;if(now()-m.lastHurt>5000||G.inside){m.hp=Math.min(m.mhp,m.hp+(1+m.mhp*.02)*rg);m.mp=Math.min(m.mmp,m.mp+(1+m.mmp*.03)*rg)}SC.P.tick();const nb=m.buffs.length;recompute();if(nb!==m.buffs.length)UI.log('An effect wore off.')}PF.m('once-a-second (regen, stats)');
+  if(SC.Comp15)SC.Comp15.tick();PF.m('companions');if(SC.HUD14)SC.HUD14.tick(dt,held.length>0||!!(G.path&&G.path.length));PF.m('HUD: stamina, tethers, compass, dial');render(t);PF.m('world: overlay (paths, names)');if(SC.Canopy)SC.Canopy.draw(t);PF.m('canopy shadows and Giants');UI.hudTick();UI.tickCraft();UI.updateVitals();UI.updateParty(G.peerList.filter(p=>!p.me));PF.m('HUD: plate, orbs, party');
+  if(!G._pt||t-G._pt>150){G._pt=t;UI.prompt(promptText());UI.setTarget(G.inside?null:targetFrame())}PF.m('prompt and target frame');
+  if(G.miniDirty&&(!G._mt||t-G._mt>250)){G._mt=t;G.miniDirty=false;UI.drawMini()}PF.m('minimap');
   if(G.closeEnc){G.closeEnc=false;UI.close('enc')}
-  sendPresence()}catch(e){console.error(e);if(!G._errShown){G._errShown=1;UI.log('Error: '+e.message,'bad')}}}
+  sendPresence();PF.m('presence (network)');PF.fend()}catch(e){console.error(e);if(!G._errShown){G._errShown=1;UI.log('Error: '+e.message,'bad')}}}
 
 // ---------- input ----------
 const KD={ArrowDown:0,s:0,S:0,ArrowLeft:1,a:1,A:1,ArrowRight:2,d:2,D:2,ArrowUp:3,w:3,W:3};
@@ -637,7 +639,7 @@ addEventListener('keydown',e=>{if(e.key==='F5'){e.preventDefault();if(SC.Console
  else if(k>='4'&&k<='6')game.action('q'+(+k-4));else if(k>='7'&&k<='9')game.action('c'+(+k-7));else if(e.key==='Tab'){e.preventDefault();if(SC.HUD14)SC.HUD14.cycleOverlay()}else if(k==='r')game.action('tame');else if(k==='v'){if(SC.Comp15)SC.Comp15.cycleCmd()}else if(k==='l')UI.toggle('look');else if(k==='p')UI.toggle('pets');else if(k==='g')UI.toggle('tent');else if(k==='b')UI.toggle('book');else if(k==='u')UI.toggle('games');
  else if(k==='1')game.action('dig');else if(k==='2')game.action('blink');else if(k==='3')game.action('bamf');else if(k==='q')game.action('potion');
  else if(k==='i'){if(SC.HUD14)SC.HUD14.openBag(e.shiftKey);else UI.toggle('inv')}else if(k==='j')UI.toggle('comp');else if(k==='c')UI.toggle('skills');else if(k==='k')UI.toggle('craft');else if(k==='m')UI.toggle('map');
- else if(k==='t'){e.preventDefault();UI.poke('chat');$('chatIn').focus()}else if(k===','){UI.zoomMini(1)}else if(k==='.'){UI.zoomMini(-1)}else if(k==='+'||k==='='){G.zoomMul=SC.clamp(G.zoomMul*1.15,.175,2.5)}else if(k==='-'){G.zoomMul=SC.clamp(G.zoomMul/1.15,.175,2.5)}});
+ else if(k==='t'){e.preventDefault();UI.poke('chat');$('chatIn').focus()}else if(k===','){UI.zoomMini(1)}else if(k==='.'){UI.zoomMini(-1)}else if(k==='+'||k==='='){G.zoomMul=SC.clamp(G.zoomMul*SC.T('zoom.step'),SC.T('zoom.min'),SC.T('zoom.max'))}else if(k==='-'){G.zoomMul=SC.clamp(G.zoomMul/SC.T('zoom.step'),SC.T('zoom.min'),SC.T('zoom.max'))}});
 addEventListener('keyup',e=>{if(e.key in KD){const i=held.indexOf(KD[e.key]);if(i>=0)held.splice(i,1)}});
 addEventListener('blur',()=>{held.length=0;tdir=-1});
 let pan=null;
@@ -667,7 +669,7 @@ addEventListener('mousemove',e=>{if(!pan||!G.view)return;const V=G.view;const dx
 addEventListener('mouseup',e=>{if(e.button!==1||!pan)return;if(pan.moved<5){G.cam.x=G.cam.y=0;G.camSnap=false}pan=null;glc.style.cursor=''});
 glc.addEventListener('mousemove',e=>{if(G.inGame&&!G.inside)G.cursor=scrTile(e)});glc.addEventListener('mouseleave',()=>{G.cursor=null});
 glc.addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()});
-glc.addEventListener('wheel',e=>{if(!G.inGame)return;e.preventDefault();G.zoomMul=SC.clamp(G.zoomMul*(e.deltaY<0?1.12:1/1.12),.175,2.5)},{passive:false});
+glc.addEventListener('wheel',e=>{if(!G.inGame)return;e.preventDefault();G.zoomMul=SC.clamp(G.zoomMul*(e.deltaY<0?SC.T('zoom.step'):1/SC.T('zoom.step')),SC.T('zoom.min'),SC.T('zoom.max'))},{passive:false});
 addEventListener('pagehide',()=>{if(G.inGame&&UI.S.autosave)game.saveNow()});
 setInterval(()=>{if(G.inGame&&UI.S.autosave)game.saveNow()},20000);
 
@@ -712,7 +714,7 @@ function titleInit(){const ch=LS.get('mash.char');const locked=!!(ch&&ch.name);$
  const last=LS.get('mash.last');const cb=$('contBtn');if(last){cb.textContent='Continue world '+last;cb.classList.remove('hidden');cb.onclick=()=>{$('seedIn').value=last;$('hostBtn').click()}}else cb.classList.add('hidden');
  if(!$('seedIn').value)$('seedIn').value=randomSeed();preview()}
 function boot(){UI.loadSettings();UI.build();if(SC.Music){SC.Music.setVolume(UI.S.vol);SC.Music.muted=!!UI.S.mute;const un=()=>{SC.Music.unlock();if(SC.Audio){SC.Audio.unlock();SC.Audio.apply()}if(!G.inGame)SC.Music.play(SC.MUSIC_TITLE);removeEventListener('pointerdown',un,true);removeEventListener('keydown',un,true)};addEventListener('pointerdown',un,true);addEventListener('keydown',un,true)}
- try{R=new SC.Renderer(glc)}catch(e){$('titleErr').textContent='This game needs WebGL2, which this browser could not start: '+e.message}
+ try{R=new SC.Renderer(glc);G.R=R}catch(e){$('titleErr').textContent='This game needs WebGL2, which this browser could not start: '+e.message}
  titleInit();$('seedIn').addEventListener('input',preview);$('rerollBtn').onclick=()=>{$('seedIn').value=randomSeed();preview()};
  $('hostBtn').onclick=()=>{if(!R)return;$('titleErr').textContent='';G.name=clean($('nameIn').value);G.nick=clean($('nickIn').value);startHost(normSeed($('seedIn').value)||randomSeed())};
  $('joinBtn').onclick=()=>{if(!R)return;const pc=parseCode($('joinIn').value);$('titleErr').textContent='';if(!pc){$('titleErr').textContent='That code doesn\'t look right. It should look like SEED.hostcode.';return}

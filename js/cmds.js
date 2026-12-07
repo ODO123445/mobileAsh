@@ -67,6 +67,7 @@ C.cmds.god=flagCmd('god','God','God mode: nothing can hurt you.','God mode off.'
 C.cmds.ghost=flagCmd('ghost','Ghost','Ghost: creatures ignore you.','Ghost off: creatures notice you again.');
 C.cmds.fly=flagCmd('fly','Fly','Fly: you pass over rock, water and walls.','Fly off.');
 C.cmds.noclip=C.cmds.fly;
+C.cmds.perf=a=>{const v=a&&a[0]!=null?!/^(0|off|false)$/i.test(String(a[0])):undefined;SC.Perf.toggle(v);P('Performance display '+(SC.Perf.on?'on':'off')+' (F3 switches it).','c-good')};
 C.cmds.heal=()=>{if(!inWorld())return;const m=G().me;m.hp=m.mhp;m.mp=m.mmp;P('Healed.','c-good')};
 C.cmds.speed=(a)=>{const n=+a[0];if(!(n>=.25&&n<=5))return P('speed takes 0.25 to 5 (1 is normal)','c-err');C.speedK=n;P(`Speed {${n}}×.`,'c-good')};
 const skillOf=q=>{q=String(q||'').toLowerCase();return SC.SKILLS.findIndex(s=>s.k===q||s.n.toLowerCase().startsWith(q))};
@@ -86,7 +87,7 @@ Object.assign(C.help,{
  killall:'killall [radius] · remove nearby wild creatures (no loot)',tod:'tod <0–1 | hour | dawn | noon | dusk | midnight> · move time forward to that point of the day',skiptime:'skiptime <90 | 90s | 5m | 2h | 1d> · move time forward',
  wind:'wind <0–4> · how hard the wind sways plants on your screen',devcommands:'devcommands guests on|off · host: let guests use world-changing commands',
  god:'god [on|off] · take no damage',ghost:'ghost [on|off] · creatures ignore you',fly:'fly [on|off] · pass over rock, water and walls (also noclip)',noclip:'noclip · same as fly',
- heal:'heal · fill health and magic',speed:'speed <0.25–5> · walking speed multiplier',raiseskill:'raiseskill <skill> <levels>',resetskill:'resetskill <skill>',pos:'pos · your position',goto:'goto <x,z> | <player> · same as tp',findmobs:'findmobs [radius] · list nearby creatures'});
+ heal:'heal · fill health and magic',speed:'speed <0.25–5> · walking speed multiplier',perf:'perf [on|off] · performance display (F3)',raiseskill:'raiseskill <skill> <levels>',resetskill:'resetskill <skill>',pos:'pos · your position',goto:'goto <x,z> | <player> · same as tp',findmobs:'findmobs [radius] · list nearby creatures'});
 const oldHelp=C.cmds.help;
 C.cmds.help=a=>{if(a[0])return oldHelp(a);
  P('Information:','c-info');P('  help · clear · where · pos · players · findmobs · object info · fps · version · console');

@@ -149,7 +149,7 @@ SC.SMALLCATS=['flora','fauna','mineral','gem','rare'];
 SC.mkItem=function(b,o){const it=Object.assign({b,k:1,r:0,q:50},o||{});const base=ITEMS[b];if(base&&base.rar!==undefined&&o&&o.r===undefined)it.r=base.rar;if(base&&base.read&&typeof it.t!=='string')it.t='';return it};
 SC.clone=it=>JSON.parse(JSON.stringify(it));
 SC.canStack=(a,b)=>a&&b&&a.b===b.b&&ITEMS[a.b]&&ITEMS[a.b].stack&&a.r===b.r&&a.t===b.t&&(a.tr|0)===(b.tr|0)&&a.h===b.h&&!a.x&&!b.x&&(a.b!=='pot'||(a.e&&b.e&&a.e[0]===b.e[0]&&a.e[1]===b.e[1]&&Math.abs(a.q-b.q)<8));
-SC.MAXSTACK=50;
+SC.MAXSTACK=50;if(SC.Tune)SC.Tune.onChange(()=>{SC.MAXSTACK=Math.round(SC.T('inv.stack'))});
 const UNI1=['Skull','Frost','Dawn','Storm','Grave','Wolf','Raven','Doom','Star','Ash','Shade','Rune','Oath','Thunder','Ember','Night','Gold','Bone','Wyrm','Sun'];
 const UNI2=['splitter','bite','bringer','song','breaker','fang','wing','reaver','fall','brand','caller','keeper','biter','ward','howl','shard','maw','seeker','cleaver','light'];
 SC.uniqueName=R=>SC.pick(R,UNI1)+SC.pick(R,UNI2);

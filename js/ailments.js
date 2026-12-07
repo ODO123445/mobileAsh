@@ -73,7 +73,7 @@ SC.ailMhpK=m=>SC.ailHas(m,'disease')?1-SC.AILMENTS.disease.mhpK:1;
 SC.ailCure=function(m,k){if(!m||!m.ails)return false;const n=m.ails.length;m.ails=m.ails.filter(a=>a.k!==k);if(m.ails.length!==n){if(SC.game&&SC.game.recompute)SC.game.recompute();return true}return false};
 // Diseased spreads: a party member within 3 m who is Diseased has a 10% chance a second to pass it on
 let lastSpread=0;SC.ailSpread=function(G){const t=now();if(t-lastSpread<1000)return;lastSpread=t;const m=G.me;if(!m||G.inside||SC.ailHas(m,'disease'))return;
- for(const [,p] of G.peers||[]){const pr=p.presence||{};if(!pr.dz||pr.in)continue;if(Math.hypot((pr.x|0)-m.x,(pr.y|0)-m.y)<=3&&Math.random()<.1){SC.ailAdd(m,'disease');if(SC.UI)SC.UI.log(`You caught ${pr.n||'someone'}'s sickness.`,'bad');return}}};
+ for(const [,p] of G.peers||[]){const pr=p.presence||{};if(!pr.dz||pr.in)continue;if(Math.hypot((pr.x|0)-m.x,(pr.y|0)-m.y)<=SC.T('dis.range')&&Math.random()<SC.T('dis.spread')){SC.ailAdd(m,'disease');if(SC.UI)SC.UI.log(`You caught ${pr.n||'someone'}'s sickness.`,'bad');return}}};
 
 // ---------- resistances (GDD Magic: Might and Magic-style rolls) ----------
 // gear first (decided 5 Dec 2026): worn armour, shields, cloaks and trinkets add resistance from their
@@ -88,12 +88,12 @@ SC.itemRes=function(it){const r=new Array(9).fill(0);if(!it)return r;const B=SC.
  return r};
 SC.gearRes=function(m){const r=new Array(9).fill(0);for(const sl of RESSLOTS){const it=m&&m.eq&&m.eq[sl];if(!it)continue;const a=SC.itemRes(it);for(let i=0;i<9;i++)r[i]+=a[i]}return r};
 // realm damage is halved up to four times; each halving succeeds at 1 − 30/(30 + resistance + fortune)
-SC.resistRoll=function(dmg,res,fortune){const p=1-30/(30+Math.max(0,res)+Math.max(0,fortune|0));let n=0;for(let i=0;i<4;i++){if(Math.random()<p){dmg/=2;n++}else break}return {dmg,halved:n,p}};
+SC.resistRoll=function(dmg,res,fortune){const K=SC.T('res.k');const p=1-K/(K+Math.max(0,res)+Math.max(0,fortune|0));let n=0;for(let i=0;i<SC.T('res.halve');i++){if(Math.random()<p){dmg/=2;n++}else break}return {dmg,halved:n,p}};
 // a creature's hit on you: until creatures carry their own damage split, half of a beast's blow is its realm (its biome's),
 // armed folk hit with plain steel, and dragons are all realm. A hit you halved at least once leaves no ailment.
 SC.resistHit=function(G,dmg,def){const m=G.me;const D=def!=null&&SC.monDef?SC.monDef(def):null;if(!G.world||G.inside)return {dmg,halved:0};
  if(D&&D.s==='hum'&&!D.dragon)return {dmg,halved:0};const el=SC.realmOf(G,m.x,m.y);if(el<0)return {dmg,halved:0};
- const share=D&&D.dragon?1:.5;const res=(G.derived&&G.derived.res?G.derived.res[el]:0)|0;const r=SC.resistRoll(dmg*share,res,G.derived?G.derived.find:0);
+ const share=D&&D.dragon?1:SC.T('res.share');const res=(G.derived&&G.derived.res?G.derived.res[el]:0)|0;const r=SC.resistRoll(dmg*share,res,G.derived?G.derived.find:0);
  if(r.halved&&SC.game&&SC.game.float)SC.game.float(m.x,m.y,r.halved>1?'resisted ×'+r.halved:'resisted',SC.ELCOL[el]);
  return {dmg:dmg*(1-share)+r.dmg,halved:r.halved,el}};
 
@@ -107,8 +107,10 @@ SC.realmUse=function(m,el){if(el==null||el<0||el>8)return;const R=SC.realmRanks(
  while(R.r[el]<5&&R.x[el]>=SC.RANKXP[R.r[el]+1]){if(R.r[el]>=cap){if(!R.capNote||R.capNote[el]!==R.r[el]){R.capNote=R.capNote||{};R.capNote[el]=R.r[el];if(SC.UI)SC.UI.log(`${SC.ELEMENTS[el]} is ready for rank ${R.r[el]+1}, but your Wizardry holds it at ${R.r[el]}.`,'bad')}break}
   R.r[el]++;if(SC.UI)SC.UI.log(`${SC.ELEMENTS[el]} rises to rank ${R.r[el]}.`,'xp')}};
 // a realm's spell power and its chance to leave the realm's ailment on a creature
-SC.realmPowK=(m,el)=>1+.15*(SC.realmRank(m,el)-1);
-SC.realmAilChance=(m,el)=>.12+.06*(SC.realmRank(m,el)-1);
+SC.realmPowK=(m,el)=>1+SC.T('rank.pow')*(SC.realmRank(m,el)-1);
+SC.realmAilChance=(m,el)=>SC.T('ail.base')+SC.T('ail.rank')*(SC.realmRank(m,el)-1);
+// tuned durations and strengths (Settings → Tuning → Combat and realms)
+if(SC.Tune)SC.Tune.onChange(()=>{const A=SC.AILMENTS;A.charm.s=SC.T('charm.s');A.rust.s=SC.T('rust.s');A.rust.armK=SC.T('rust.arm');A.disease.s=SC.T('dis.s');A.disease.mhpK=SC.T('dis.mhp')});
 // what a realm's Bolt or Nova can leave on a creature (Iron cuts, Chthonic poisons)
 SC.MON_AIL_BY_EL={0:'afraid',1:'blind',2:'stun',3:'burning',4:'slow',5:'chill',6:'soaked',7:'bleed',8:'poison'};
 })();

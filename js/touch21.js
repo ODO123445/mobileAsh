@@ -14,13 +14,13 @@ P.attach=function(el,get,set,onStart){if(!el||el._pinch)return;el._pinch=true;el
  el.addEventListener('pointerup',up,true);el.addEventListener('pointercancel',up,true);el.addEventListener('pointerleave',up,true)};
 P.active=false;
 function hookWorld(){const gl=$('gl');if(!gl||!SC.G)return;
- P.attach(gl,()=>SC.G.zoomMul||1,v=>{SC.G.zoomMul=SC.clamp(v,.175,2.5)},()=>{SC.G.lhold=null})}
+ P.attach(gl,()=>SC.G.zoomMul||1,v=>{SC.G.zoomMul=SC.clamp(v,SC.T('zoom.min'),SC.T('zoom.max'))},()=>{SC.G.lhold=null})}
 hookWorld();
 // the joystick zones cover the bottom corners; a pinch that starts on the world still works anywhere
 
 // ---------- long-press tooltips ----------
 // hold a finger still on a slot, hotbar button or anything with a title for half a second
-const LP_MS=500;let lp=null,shown=false,lastShown=0,lastTouch=0;
+const LP_MS=()=>SC.T('touch.lp');let lp=null,shown=false,lastShown=0,lastTouch=0;
 function tipText(x,y,text){const t=$('tip');if(!t)return;t.innerHTML='<div style="max-width:240px;font-size:13px">'+UI.esc(text)+'</div>';t.classList.remove('hidden');
  const w=t.offsetWidth,hh=t.offsetHeight;t.style.left=Math.max(4,Math.min(innerWidth-w-4,x-w/2))+'px';t.style.top=Math.max(4,y-hh-28)+'px'}
 function show(e,el){shown=true;lastShown=performance.now();
@@ -29,7 +29,7 @@ function show(e,el){shown=true;lastShown=performance.now();
 addEventListener('pointerdown',e=>{if(e.pointerType!=='touch')return;lastTouch=performance.now();if(shown){UI.tipHide&&UI.tipHide();shown=false}
  const el=e.target;if(!el||!el.closest||el.closest('#joy .jzone')||el.closest('input,textarea,select'))return;
  if(!(el.closest('.slot')||el.closest('[title],[data-tip],[aria-label]')))return;
- const p={x:e.clientX,y:e.clientY,id:e.pointerId};clearTimeout(lp&&lp.t);lp={p,t:setTimeout(()=>{if(!SC.UI.drag&&!P.active)show(p,el);lp=null},LP_MS)}},true);
+ const p={x:e.clientX,y:e.clientY,id:e.pointerId};clearTimeout(lp&&lp.t);lp={p,t:setTimeout(()=>{if(!SC.UI.drag&&!P.active)show(p,el);lp=null},LP_MS())}},true);
 addEventListener('pointermove',e=>{if(lp&&e.pointerId===lp.p.id&&Math.hypot(e.clientX-lp.p.x,e.clientY-lp.p.y)>10){clearTimeout(lp.t);lp=null}},true);
 const end=e=>{if(lp&&e.pointerId===lp.p.id){clearTimeout(lp.t);lp=null}if(shown)setTimeout(()=>{if(performance.now()-lastShown>1400){UI.tipHide&&UI.tipHide();shown=false}},1500)};
 addEventListener('pointerup',end,true);addEventListener('pointercancel',end,true);

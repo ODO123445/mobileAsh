@@ -1,0 +1,81 @@
+// mAsh 0.21.12 — tuning: every adjustable number in one place (Settings → Tuning).
+// Each entry belongs to a category tab and to one of two groups:
+//   engine — how mAsh's WebGL engine draws and handles (mAsh only)
+//   ash    — values that test Ash's own design, worth carrying into the GDD
+// Code reads values with SC.T('key'). Changed values are kept in this browser; "Export to Clipboard" lists
+// every value that differs from its default, as a report for the next version.
+(function(){
+'use strict';
+const SC=globalThis.SC;const LS='mash.tune';
+const CATS=[['light','Light and sky'],['sun','Canopy and sun'],['fx','Screen effects'],['cam','Camera and touch'],['move','Movement and carrying'],['combat','Combat and realms'],['inv','Inventory'],['world','World'],['audio','Sound']];
+// [key, cat, group, label, default, min, max, step, unit, description]
+const D=[
+ ['amb.day','light','engine','Daylight ambient',.5,.1,1,.05,'×','Ambient light by day, as a share of the biome\'s full light. Sunlit patches show against it.'],
+ ['amb.night','light','engine','Night ambient',.9,.3,1.2,.05,'×','Ambient light at night, as a share of the old night level.'],
+ ['light.gain','light','engine','Point-light strength',1.8,.5,4,.1,'×','How strongly lamps, glows and sun patches add light.'],
+ ['light.max','light','engine','Most lights drawn',400,50,800,10,'','Cap on point lights per frame (lamps, glows and sun patches together).'],
+ ['day.len','light','ash','Day length',720,120,3600,30,'s','Seconds for a full day and night. The host\'s value sets the clock for everyone.'],
+ ['sun.cell','sun','ash','Canopy cell size',8,3,24,1,'tiles','The canopy is laid out in square cells; each may hold a gap that lets sun through.'],
+ ['sun.density','sun','ash','Gaps per cell',.32,0,1,.02,'','Chance that a cell has a gap in the canopy.'],
+ ['sun.group','sun','ash','Patches per gap (most)',3,1,6,1,'','A gap lights one patch or a small group of patches.'],
+ ['sun.rmin','sun','ash','Patch size (smallest)',1.2,.4,6,.1,'tiles','Radius of the smallest sunlit patch.'],
+ ['sun.rmax','sun','ash','Patch size (largest)',3.2,.6,10,.1,'tiles','Radius of the largest sunlit patch.'],
+ ['sun.int','sun','ash','Sunlight strength',1,0,3,.05,'×','How bright a sunlit patch is at midday.'],
+ ['sun.step','sun','ash','Time between moves',15,1,120,1,'s','The patches stay put, then step to their next place this often.'],
+ ['sun.travel','sun','ash','Travel across the day',5,0,20,.5,'tiles','How far the patches drift west to east from sunrise to sundown; they reset at sundown.'],
+ ['sun.warm','sun','ash','Sun warmth',.25,0,1,.05,'','0 is white light, 1 is deep gold.'],
+ ['sun.max','sun','engine','Most sun patches drawn',240,0,400,10,'','Cap on sunlit patches per frame.'],
+ ['vig.str','fx','engine','Vignette darkness',.42,0,1,.02,'','How dark the screen\'s edges get.'],
+ ['vig.inner','fx','engine','Vignette starts at',.5,.2,1,.01,'','Where the darkening begins, from the centre (1 is the screen edge).'],
+ ['blur.px','fx','engine','Edge blur',2.4,0,8,.1,'px','How soft the world gets at the screen\'s edges.'],
+ ['blur.inner','fx','engine','Edge blur starts at',.57,.2,1,.01,'','Where the blur begins, from the centre.'],
+ ['zoom.min','cam','engine','Furthest zoom out',.175,.1,1,.025,'','Smallest zoom allowed.'],
+ ['zoom.max','cam','engine','Closest zoom in',2.5,1,5,.1,'','Largest zoom allowed.'],
+ ['zoom.step','cam','engine','Zoom step',1.15,1.02,1.5,.01,'×','How much each wheel notch or key press zooms.'],
+ ['touch.lp','cam','engine','Long-press for tooltip',500,200,1500,50,'ms','How long to hold a finger still to see a tooltip.'],
+ ['move.branch','move','ash','Branch speed',2,1,5,.1,'×','Walking speed on a Branch.'],
+ ['move.sprint','move','ash','Sprint speed',1.5,1,3,.05,'×','Speed while sprinting (Shift).'],
+ ['carry.base','move','ash','Carry limit base',30,0,200,5,'kg','Carry limit before Might and bags.'],
+ ['carry.might','move','ash','Carry per Might',3,0,10,.5,'kg','Added to the carry limit for each point of Might.'],
+ ['carry.mul','move','ash','Carry limit multiplier',2,.5,5,.1,'×','The whole carry limit is multiplied by this.'],
+ ['res.k','combat','ash','Resistance constant',30,5,100,1,'','Each halving succeeds at 1 − K/(K + resistance + fortune).'],
+ ['res.halve','combat','ash','Most halvings',4,0,8,1,'','How many times one realm hit can be halved.'],
+ ['res.share','combat','ash','Realm share of a beast\'s blow',.5,0,1,.05,'','Share of a creature\'s hit that is its realm\'s damage (dragons: all of it).'],
+ ['rank.pow','combat','ash','Power per realm rank',.15,0,.5,.01,'','Spell power added by each realm rank above 1.'],
+ ['ail.base','combat','ash','Spell ailment chance',.12,0,1,.01,'','Chance a realm Bolt or Nova leaves its ailment, at rank 1.'],
+ ['ail.rank','combat','ash','Ailment chance per rank',.06,0,.3,.01,'','Added for each realm rank above 1.'],
+ ['charm.s','combat','ash','Charmed lasts',3,.5,15,.5,'s','Time you can\'t attack the creature that charmed you.'],
+ ['rust.s','combat','ash','Rusted lasts',8,1,60,1,'s',''],
+ ['rust.arm','combat','ash','Rusted armour loss',.25,0,1,.05,'',''],
+ ['dis.s','combat','ash','Diseased lasts',60,5,600,5,'s',''],
+ ['dis.mhp','combat','ash','Diseased max Health loss',.15,0,.8,.01,'',''],
+ ['dis.spread','combat','ash','Disease spread chance',.1,0,1,.01,'/s','Chance a second to catch it from a sick party member nearby.'],
+ ['dis.range','combat','ash','Disease spread range',3,1,15,.5,'m',''],
+ ['inv.stack','inv','ash','Full stack',50,5,500,5,'Units','Units in a full stack; a stack\'s border fills to this.'],
+ ['inv.tmin','inv','ash','Inventory task bar (shortest)',1000,0,5000,100,'ms','Sorting, Arranging Bag and Taking Stock show for at least this long.'],
+ ['inv.tmax','inv','ash','Inventory task bar (longest)',3000,0,10000,100,'ms',''],
+ ['giant.space','world','ash','Ash Giant slot spacing',46,10,200,1,'tiles','Distance between possible Giants along a Branch. Everyone in a session must match; new areas only.'],
+ ['giant.chance','world','ash','Ash Giant chance per slot',.34,0,1,.01,'','Everyone in a session must match; new areas only.'],
+ ['giant.rmin','world','ash','Ash Giant radius (smallest)',2,1,8,.5,'tiles','Everyone in a session must match; new areas only.'],
+ ['giant.rmax','world','ash','Ash Giant radius (largest)',4,1,10,.5,'tiles','Everyone in a session must match; new areas only.'],
+ ['seam.dens','world','ash','Seamglow density',.03,0,.3,.005,'','Share of Trunk tunnel floor beside the wood that grows Seamglow. New areas only.'],
+ ['creak.chance','audio','ash','Giant creak chance',.4,0,1,.05,'','Chance a Giant creaks in each 9 s slot.'],
+ ['creak.range','audio','ash','Giant creak range',22,4,60,1,'tiles','How far away a creak can be heard.'],
+];
+const T=SC.Tune={CATS,DEFS:D,byKey:{},vals:{}};
+for(const d of D)T.byKey[d[0]]={key:d[0],cat:d[1],group:d[2],label:d[3],def:d[4],min:d[5],max:d[6],step:d[7],unit:d[8],desc:d[9]};
+try{const s=JSON.parse(localStorage.getItem(LS)||'{}');for(const k in s)if(T.byKey[k]&&typeof s[k]==='number'&&isFinite(s[k]))T.vals[k]=s[k]}catch(e){}
+SC.T=k=>{const v=T.vals[k];return v!=null?v:(T.byKey[k]?T.byKey[k].def:undefined)};
+const hooks=[];T.onChange=f=>{hooks.push(f);try{f()}catch(e){}};
+const save=()=>{try{localStorage.setItem(LS,JSON.stringify(T.vals))}catch(e){}};
+T.set=function(k,v){const d=T.byKey[k];if(!d)return;v=Math.min(d.max,Math.max(d.min,+v));if(!isFinite(v))return;if(Math.abs(v-d.def)<1e-9)delete T.vals[k];else T.vals[k]=v;save();for(const f of hooks)try{f(k)}catch(e){}};
+T.reset=function(k){if(k)delete T.vals[k];else T.vals={};save();for(const f of hooks)try{f(k)}catch(e){}};
+T.changed=()=>D.filter(d=>T.vals[d[0]]!=null).map(d=>T.byKey[d[0]]);
+// the report for the next version
+T.report=function(){const ver=(([...document.scripts].map(s=>s.src).join(' ').match(/[?]v=([\d.]+)/)||[])[1]||'');const lines=[`mAsh v${ver} — tuning report (${new Date().toISOString().slice(0,10)})`,''];
+ const ch=T.changed();const fmt=(d,v)=>`${+v.toFixed(4)}${d.unit?' '+d.unit:''}`;
+ for(const [grp,title] of [['ash','Ash design (candidate GDD defaults)'],['engine','WebGL engine (mAsh only)']]){const L=ch.filter(d=>d.group===grp);lines.push(`## ${title}`);
+  if(!L.length)lines.push('- no changes');for(const d of L){const cat=CATS.find(c=>c[0]===d.cat)[1];lines.push(`- ${cat} › ${d.label} (${d.key}): ${fmt(d,d.def)} → ${fmt(d,SC.T(d.key))}`)}lines.push('')}
+ const U=SC.UI;if(U&&U.S&&U.DEF){const fd=[];for(const k in U.DEF.feat||{})if(!!U.S.feat[k]!==!!U.DEF.feat[k])fd.push(`- ${k}: ${U.DEF.feat[k]?'on':'off'} → ${U.S.feat[k]?'on':'off'}`);if(fd.length){lines.push('## Feature switches changed from default');lines.push(...fd);lines.push('')}}
+ lines.push(`${ch.length} value${ch.length===1?'':'s'} changed of ${D.length}.`);return lines.join('\n')};
+})();

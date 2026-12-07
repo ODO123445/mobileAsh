@@ -135,7 +135,7 @@ input:focus,select:focus{outline:none;border-color:var(--gold)}
 #ghost{position:fixed;z-index:60;pointer-events:none;width:52px;height:52px;margin:-26px 0 0 -26px}
 #ghost img{width:52px;height:52px;filter:drop-shadow(0 4px 6px #000)}
 #ghost .cauldron{position:absolute;left:50%;top:50%;width:0;height:0}
-.craftfx{position:fixed;z-index:59;pointer-events:none;transform:translate(-50%,-30%);font-size:20px;text-align:center}
+.craftfx{position:fixed;z-index:9000;pointer-events:none;transform:translate(-50%,-30%);font-size:20px;text-align:center}
 .craftfx .pot{display:block;border-radius:50% 50% 40% 40%;background:radial-gradient(circle at 50% 30%,#3a3a44,#101014);border:2px solid #000;box-shadow:0 0 14px var(--gc,#7fdc8a);position:relative}
 .craftfx .pot::before{content:'';position:absolute;left:12%;right:12%;top:8%;height:28%;border-radius:50%;background:var(--gc,#7fdc8a);opacity:.85;animation:bub .5s infinite alternate}
 @keyframes bub{to{transform:scaleY(1.25);opacity:1}}
@@ -637,3 +637,28 @@ sub{font-size:.62em;opacity:.72;margin-left:5px;vertical-align:baseline;letter-s
 #tethers .tflow.blue{stroke:#4aa8f0;stroke-width:1.6;stroke-dasharray:1.6 9;opacity:.95}
 @keyframes tflow{to{stroke-dashoffset:-27}}
 @media (prefers-reduced-motion:reduce){#tethers .tflow{animation:none}}
+/* 0.21.11 performance display */
+#perfPanel{position:fixed;left:8px;top:130px;z-index:80;width:300px;max-height:calc(100vh - 150px);overflow:auto;padding:8px 10px;border-radius:8px;background:rgba(10,8,12,.88);border:1px solid rgba(255,220,150,.25);color:#e8e0d0;font:12px/1.35 ui-monospace,Consolas,monospace;box-shadow:0 4px 18px rgba(0,0,0,.6)}
+#perfPanel .ph{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:4px}#perfPanel .ph b{font:15px var(--tfont);color:var(--gold)}#perfPanel .pk{opacity:.55}
+#perfPanel canvas{width:260px;height:46px;display:block;margin:2px 0 4px;background:rgba(0,0,0,.35);border-radius:4px}
+#perfPanel .big{font-size:16px;font-weight:700;margin-right:6px}#perfPanel .ok{color:#6fd47a}#perfPanel .mid{color:#e6c24a}#perfPanel .bad{color:#e0604a}
+#perfPanel table{width:100%;border-collapse:collapse;margin:6px 0 2px}#perfPanel th{text-align:left;opacity:.6;font-weight:400}#perfPanel th:not(:first-child),#perfPanel td:not(:first-child){text-align:right;width:52px}
+#perfPanel td{padding:1px 0;position:relative}#perfPanel td i{position:absolute;right:0;top:2px;bottom:2px;background:rgba(230,180,80,.22);border-radius:2px;z-index:-1}
+#perfPanel tr.tot td{border-top:1px solid rgba(255,255,255,.15);color:var(--gold)}
+#perfPanel .pl{opacity:.6;font-size:11px;margin:3px 0}#perfPanel .po{display:flex;flex-wrap:wrap;gap:3px;margin:6px 0}#perfPanel .po .pl{width:100%}#perfPanel .po .btn{font-size:11px;padding:2px 6px}
+#perfPanel .pn{opacity:.8;font-size:11px;margin-top:4px}
+body.perf-noteth #tethers{display:none}
+
+/* 0.21.12: the vignette and edge blur are drawn in the WebGL composite pass now; the old full-screen layers stay hidden */
+#fxBlur,#fxVig{display:none!important}
+/* 0.21.12 Settings → Tuning */
+.tunetop .bar2{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.tunetabs{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
+.tunecols{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media (max-width:900px){.tunecols{grid-template-columns:1fr}}
+.tunecol h4{margin:0}.tunecol>p{margin:2px 0 8px;font-size:12px}.tunecol.engine{border-left:3px solid #6a8fb0}.tunecol.ash{border-left:3px solid #7aa860}
+.trow{display:flex;flex-direction:column;gap:3px;padding:6px 0;border-top:1px solid rgba(255,255,255,.07)}.trow .tl{font-size:13px;line-height:1.3}.trow .tl .muted{font-size:11.5px}
+.trow .tc{display:flex;align-items:center;gap:6px}.trow .tc input[type=range]{flex:1;min-width:80px}.trow .tc input[type=number]{width:74px}.trow .tu{font-size:11px;min-width:34px;opacity:.7}
+.trow.ch .tl b{color:var(--gold)}.tch{font-size:10.5px;padding:0 5px;border-radius:6px;background:rgba(230,180,80,.25);color:var(--gold)}
+.tunerep{white-space:pre-wrap;font:12px/1.4 ui-monospace,Consolas,monospace;background:rgba(0,0,0,.35);padding:8px;border-radius:6px;max-height:260px;overflow:auto;margin-top:8px}
+.trow .tc input[type=number]{background:rgba(0,0,0,.4);color:var(--ink,#eee);border:1px solid var(--line);border-radius:4px;padding:2px 5px;font:13px ui-monospace,Consolas,monospace}
+.trow .tc input[type=range]{accent-color:var(--gold)}

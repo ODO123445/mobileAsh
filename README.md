@@ -6,6 +6,21 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.21.12 — sunlight through the canopy, a lighter screen, and Tuning
+
+- The canopy is now sunlight, not shadow. The ground under Yggdrasil's canopy is dimmer (half the ambient light by day, 10% less at night), and direct sun reaches it through gaps: one seeded layer of sunlit patches, alone or in small groups. The patches hold still, then step every 15 s, drifting west to east by at most 5 tiles from sunrise to sundown, and reset at sundown. Everyone sees the same patches at the same hour. There are none in the Trunk or over a Void, and fewer where the canopy is thick. The old shadow layers, sun shafts and the Giants' crown shade are gone.
+- The sun patches are drawn as lights in the WebGL lighting pass, and the vignette and edge blur are drawn in the final WebGL pass, so none of them need a full-screen page layer any more. On the test machine this raised the frame rate by about half.
+- The vignette and the edge blur are separate switches now (Settings → Features), and both start 5% further in.
+- Hover-crafting works again inside the full-screen menu: its progress ring had been hidden behind the menu since the menu went full-screen, and the bag's red "no room" outline covered the target. Holding an item over another now makes only basic combinations (smelting, brewing, dyeing, setting a gem and the like). Anything that needs a shape, such as a blade's length or a bow's curve, says "Shaped in the Crafting screen (K)" instead of opening it.
+- New: Settings → Tuning. Every adjustable number in one place, in tabs (Light and sky, Canopy and sun, Screen effects, Camera and touch, Movement and carrying, Combat and realms, Inventory, World, Sound). Each tab is split into WebGL engine values (mAsh only) and Ash design values (candidates for the GDD). Changes apply at once. **Export to Clipboard** copies a report of every value that differs from its default, plus any feature switch you changed, to paste as the defaults for the next version.
+
+## New in 0.21.11 — performance display
+
+- Press F3 (or Settings → Features → Performance display, or the console command `perf`) to see frames per second, a frame-time graph, and how many milliseconds each part of the game uses per second: movement, companions, the HUD, world drawing (split into building the scene, the WebGL draw and the overlay), canopy shadows and Giants, the minimap, the network, the host simulation, and every timer by the file that set it.
+- It also shows quads and lights drawn, creatures, chunks held, JS memory (Chrome) and page elements.
+- "Try off" buttons switch an effect off until you click again (canopy shadows, vignette and blur, biome mist, fungal glow, lights, hotbar tethers), so you can see what each one costs on your machine.
+- If fps is low while the game code's share is small, the cost is in drawing the page rather than in the game's own work.
+
 ## New in 0.21.10
 
 - The hotbar is two rows high. Right box: 1–3 and Q on top, 4–6 below. Left box: E and Feed on top, 7–9 and Spells below. The Tent is with the menu buttons under the chat (G still opens it).

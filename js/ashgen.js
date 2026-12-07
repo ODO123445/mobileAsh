@@ -146,9 +146,9 @@ class AshGen{
  // Seeded slots every 46 tiles along each Branch segment; about one slot in three grows a Giant on one side,
  // radius 2–4 tiles, standing just clear of the Branch's swayed band. Not on twigs, not in the Trunk.
  giantsOf(sg){const b=sg.b;if(b.kind==='twig')return [];const key=(b.id!=null?b.id:'s'+Math.round(b.pts[0][0])+','+Math.round(b.pts[0][1]))+':'+sg.i;this.gC=this.gC||new Map();let L=this.gC.get(key);if(L)return L;L=[];
-  const P=b.pts[sg.i-1],Q=b.pts[sg.i];const dx=Q[0]-P[0],dy=Q[1]-P[1],l=Math.hypot(dx,dy);if(l>1){const nx=dy/l,ny=-dx/l;const slots=Math.floor(l/46);
-   for(let k=0;k<slots;k++){const R=SC.rng(SC.hseed(this.s,'giant',key,k));if(R()>.34)continue;const t=(k+.3+R()*.4)*46/l;if(t<=0||t>=1)continue;const sl=b.cum[sg.i-1]+t*l;
-    const env=Math.min(1,sl/(b.lam/2),(b.L-sl)/(b.lam/2));const off=b.A*Math.max(0,env)*Math.sin(TAU*sl/b.lam+b.ph);const r=2+R()*2;const side=R()<.5?-1:1;const o=off+side*(b.w/2+r+.8);
+  const P=b.pts[sg.i-1],Q=b.pts[sg.i];const dx=Q[0]-P[0],dy=Q[1]-P[1],l=Math.hypot(dx,dy);if(l>1){const nx=dy/l,ny=-dx/l;const SP=SC.T('giant.space'),GC=SC.T('giant.chance'),R0=SC.T('giant.rmin'),R1=Math.max(R0,SC.T('giant.rmax'));const slots=Math.floor(l/SP);
+   for(let k=0;k<slots;k++){const R=SC.rng(SC.hseed(this.s,'giant',key,k));if(R()>GC)continue;const t=(k+.3+R()*.4)*SP/l;if(t<=0||t>=1)continue;const sl=b.cum[sg.i-1]+t*l;
+    const env=Math.min(1,sl/(b.lam/2),(b.L-sl)/(b.lam/2));const off=b.A*Math.max(0,env)*Math.sin(TAU*sl/b.lam+b.ph);const r=R0+R()*(R1-R0);const side=R()<.5?-1:1;const o=off+side*(b.w/2+r+.8);
     const x=P[0]+dx*t+nx*o,y=P[1]+dy*t+ny*o;if(SC.dist(x,y)<=RR[5]+r+6)continue;const S=this.spawn;if(S&&Math.hypot(x-S[0],y-S[1])<14)continue;
     /* a curving or crossing Branch must not run through it */const near=this.branchSegs(x-r-2,y-r-2,x+r+2,y+r+2);let hit=false;for(let q=0;q<=16&&!hit;q++){const aa=q/16*TAU,rr=q===16?0:r+.7;if(this.onBranch(x+Math.cos(aa)*rr,y+Math.sin(aa)*rr,near))hit=true}if(hit)continue;
     L.push({x,y,r,id:key+'#'+k})}}
