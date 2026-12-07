@@ -11,7 +11,7 @@ const H=SC.HUD14={};
 
 // ---------- Units and weight ----------
 // Every material is counted in Units (GDD): 1 log for wood, 1 kg, 1 litre or 1 m. Weight is in kg.
-const UNIT={'mat.wood':['log',8],'mat.bark':['kg',1],'mat.twig':['kg',1],'mat.hide':['m',2],'mat.leather':['m',1.5],'mat.linen':['m',.5],'mat.fibre':['kg',1],'mat.ashbud':['',.1]};
+const UNIT={'mat.wood':['log',8],'mat.bark':['kg',1],'mat.twig':['kg',1],'mat.hide':['m',2],'mat.leather':['m',1.5],'mat.linen':['m',.5],'mat.fibre':['kg',1],'mat.ashbud':['',.1],'mat.seamglow':['',.1]};
 const CATW={gem:.02,rare:.1,ore:1,ingot:1,pattern:.2,potion:.5,relic:.5,flora:.05,fauna:.1,mineral:.2,fossil:2,bag:1,misc:.5};
 const MISCW={'misc.chest':8,'misc.crate':6,'misc.barrel':8,'misc.wardrobe':12,'misc.scroll':.1,'misc.journal':.5,'misc.torch':.5,'misc.bread':.3,'misc.mead':.5};
 const WEAPW={dagger:1,sword:3,axe:3,spear:3,mace:4,hammer:6,bow:1.5,staff:2,atgeir:4};
@@ -170,9 +170,13 @@ function drawTethers(g){const sv=$('tethers');if(!sv)return;const hp=$('orbHp'),
  const growing=[...tGrow.values()].some(v=>t-v.t0<2000);if(key===tKey&&!growing)return;tKey=key;
  let s='';for(const [k,a,r] of items){const o=k==='hp'?rh:rm;const sx=k==='hp'?o.left+o.width*.72:o.left+o.width*.28,sy=o.top+o.height*.25;const ex=r.left+r.width/2,ey=r.top+2;
   const mx=(sx+ex)/2,my=Math.min(sy,ey)-26-Math.abs(ex-sx)*.06;const d=`M${sx.toFixed(1)},${sy.toFixed(1)} Q${mx.toFixed(1)},${my.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}`;
-  const gv=tGrow.get(k+a);const p=Math.min(1,(t-gv.t0)/2000);const col=k==='hp'?'#7a8a3a':'#4f7f5a';
-  s+=`<path class="vine" d="${d}" stroke="${col}" pathLength="100" style="stroke-dasharray:100;stroke-dashoffset:${(100-p*100).toFixed(1)}"/>`;
-  if(p>=1){const lx=mx*.5+(sx+ex)/4,ly=my*.5+(sy+ey)/4;s+=`<ellipse cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" rx="3.2" ry="1.6" fill="${col}" transform="rotate(${k==='hp'?-30:30} ${lx.toFixed(1)} ${ly.toFixed(1)})"/>`}}
+  const gv=tGrow.get(k+a);const p=Math.min(1,(t-gv.t0)/2000);const grow=`pathLength="100" style="stroke-dasharray:100;stroke-dashoffset:${(100-p*100).toFixed(1)}"`;
+  // GDD (decided 6 Dec 2026): Health's tether is a vine with a little red running through it; Mana's a slime-mould strand with bits of blue running through it
+  if(k==='hp'){s+=`<path class="vine" d="${d}" stroke="#6e7c34" ${grow}/>`;
+   if(p>=1){s+=`<path class="tflow red" d="${d}"/>`;const lx=mx*.5+(sx+ex)/4,ly=my*.5+(sy+ey)/4;s+=`<ellipse cx="${lx.toFixed(1)}" cy="${ly.toFixed(1)}" rx="3.2" ry="1.6" fill="#6e7c34" transform="rotate(-30 ${lx.toFixed(1)} ${ly.toFixed(1)})"/>`}}
+  else{s+=`<path class="slime" d="${d}" ${grow}/><path class="slimec" d="${d}" ${grow}/>`;
+   if(p>=1){s+=`<path class="tflow blue" d="${d}"/>`;const rx=mx*.5+(sx+ex)/4,ry=my*.5+(sy+ey)/4;   /* a small rivulet off the strand */
+    s+=`<path class="slimer" d="M${rx.toFixed(1)},${ry.toFixed(1)} q${(ex>sx?-6:6)},5 ${(ex>sx?-4:4)},11"/>`}}}
  sv.innerHTML=s}
 
 // ---------- hotbar: quick slots 7–9 ----------

@@ -50,6 +50,7 @@ class Host{
    if(m.hp<=0)this.kill(m,p);return}
   case 'take':{const x=a[2]|0,y=a[3]|0;const po=this.w.poi(x,y);if(!po||po.k!=='col'||!this.near(p,x,y,1))return;
    this.w.setDelta(po.key,'t');const R=this.R,B=SC.ITEMS[po.id];const r=Math.max(B.rar|0,SC.rollRarity(R,SC.lootDist(x,y),0));
+   if(po.id==='mat.seamglow'){const q=()=>Math.floor(R()*100);this.send(p.id,{it:[SC.pack(SC.mkItem('mat.seamglow',{q:q(),k:1})),SC.pack(SC.mkItem('mat.heartsap',{q:q(),k:1+(R()<.3?1:0)}))],xp:[['botanist',2]],msg:'You ease Seamglow from the seam, and Heartsap wells after it.'});return}   /* 0.21.9 seam flora */
    if(B.cat==='fossil'){const f=SC.Fossil.roll(SC.rng(SC.hseed(this.w.seed,'fos',x,y)),x,y,this.w.biome(x,y),B.bone);this.send(p.id,{it:[SC.pack(f)],xp:[['study',4]],msg:'You lift a fossil from the ground.'});return}
    const it=SC.mkItem(po.id,{r:Math.min(6,r),q:Math.floor(R()*100),tr:SC.tierAt(x,y,R)});
    if(B.cat==='flora'&&(p.sk[1]|0)>=2&&R()<.2+(p.sk[1]|0)*.02)it.k=2;
@@ -267,6 +268,7 @@ class Host{
  nisseHarvest(t,m){const W=this.w,R=this.R,q=()=>Math.floor(R()*100);
   if(t.k==='tree')return this.chopYield(t.x,t.y,R);
   const po=W.poi(t.x,t.y);if(!po)return [];
+  if(po.k==='col'&&po.id==='mat.seamglow'){W.setDelta(po.key,'t');return [SC.mkItem('mat.seamglow',{q:q(),k:1}),SC.mkItem('mat.heartsap',{q:q(),k:1+(R()<.3?1:0)})]}   /* 0.21.9 seam flora */
   if(po.k==='col'){W.setDelta(po.key,'t');const B=SC.ITEMS[po.id];const it=SC.mkItem(po.id,{r:Math.min(6,Math.max(B.rar|0,SC.rollRarity(R,SC.lootDist(t.x,t.y),0))),q:q(),tr:SC.tierAt(t.x,t.y,R)});const out=[it];if(B.cat==='flora'&&R()<.4)out.push(SC.mkItem('mat.fibre',{q:q(),tr:it.tr}));return out}
   return []}
  petWalk(m,gx,gy,o){if(m.cd>0)return;m.cd=m.spd;const ax=gx-m.x,ay=gy-m.y;if(!ax&&!ay)return;

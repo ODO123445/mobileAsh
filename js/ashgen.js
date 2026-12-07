@@ -7,11 +7,12 @@
 //  · Biomes from the Biome Sheet: unlock and fade rings, climate centres, elevation picks mountains, ley picks magic biomes,
 //    in log-polar cells per band; ~12% of cells hold the biome's microbiome. Void and Mist on a coarser region grid; every Void
 //    is ringed by Mist; Branches are the only way across a Void.
-// Left out for now (mAsh): Bridge obstacles, Ash Giants, seam flora, satellite Trunks in ring 26, Void Hollows, levitation.
+// Left out for now (mAsh): satellite Trunks in ring 26, Void Hollows, levitation. Bridge obstacles stay Ash-only (decided 5 Dec 2026).
+// 0.21.9: Ash Giants (solid landmarks beside Branches) and seam flora in the Trunk's tunnels.
 (function(){
 'use strict';
 const SC=globalThis.SC;const TK=SC.TK;const CH=SC.CH;
-TK.TRUNK=13;TK.VOID=14;TK.MIST=15;
+TK.TRUNK=13;TK.VOID=14;TK.MIST=15;TK.GIANT=16;
 const PHI=(1+Math.sqrt(5))/2,TAU=Math.PI*2,LNPHI=Math.log(PHI);
 // ---------- rings ----------
 const r0=250,N=26;   /* 0.13.1: Ash's original scale, 1 tile = 1 m (0.13.0 used 24) */const RR=[0];for(let n=1;n<=N;n++)RR.push(r0*Math.pow(PHI,n-1));
@@ -141,6 +142,19 @@ class AshGen{
    let t=((x-P[0])*dx+(y-P[1])*dy)/l2;if(t<-.02||t>1.02)continue;t=SC.clamp(t,0,1);const l=Math.sqrt(l2);const sd=((x-P[0])*dy-(y-P[1])*dx)/l;
    const s=b.cum[sg.i-1]+t*l;const env=Math.min(1,s/(b.lam/2),(b.L-s)/(b.lam/2));const off=b.A*Math.max(0,env)*Math.sin(TAU*s/b.lam+b.ph);
    if(Math.abs(sd-off)<=b.w/2)return b}return null}
+ // ---------- Ash Giants (GDD Branch flora: 4–8 m wide, an extension of the Branch) ----------
+ // Seeded slots every 46 tiles along each Branch segment; about one slot in three grows a Giant on one side,
+ // radius 2–4 tiles, standing just clear of the Branch's swayed band. Not on twigs, not in the Trunk.
+ giantsOf(sg){const b=sg.b;if(b.kind==='twig')return [];const key=(b.id!=null?b.id:'s'+Math.round(b.pts[0][0])+','+Math.round(b.pts[0][1]))+':'+sg.i;this.gC=this.gC||new Map();let L=this.gC.get(key);if(L)return L;L=[];
+  const P=b.pts[sg.i-1],Q=b.pts[sg.i];const dx=Q[0]-P[0],dy=Q[1]-P[1],l=Math.hypot(dx,dy);if(l>1){const nx=dy/l,ny=-dx/l;const slots=Math.floor(l/46);
+   for(let k=0;k<slots;k++){const R=SC.rng(SC.hseed(this.s,'giant',key,k));if(R()>.34)continue;const t=(k+.3+R()*.4)*46/l;if(t<=0||t>=1)continue;const sl=b.cum[sg.i-1]+t*l;
+    const env=Math.min(1,sl/(b.lam/2),(b.L-sl)/(b.lam/2));const off=b.A*Math.max(0,env)*Math.sin(TAU*sl/b.lam+b.ph);const r=2+R()*2;const side=R()<.5?-1:1;const o=off+side*(b.w/2+r+.8);
+    const x=P[0]+dx*t+nx*o,y=P[1]+dy*t+ny*o;if(SC.dist(x,y)<=RR[5]+r+6)continue;const S=this.spawn;if(S&&Math.hypot(x-S[0],y-S[1])<14)continue;
+    /* a curving or crossing Branch must not run through it */const near=this.branchSegs(x-r-2,y-r-2,x+r+2,y+r+2);let hit=false;for(let q=0;q<=16&&!hit;q++){const aa=q/16*TAU,rr=q===16?0:r+.7;if(this.onBranch(x+Math.cos(aa)*rr,y+Math.sin(aa)*rr,near))hit=true}if(hit)continue;
+    L.push({x,y,r,id:key+'#'+k})}}
+  if(this.gC.size>8000)this.gC.clear();this.gC.set(key,L);return L}
+ giantAt(x,y,segs){for(const sg of segs)for(const gt of this.giantsOf(sg)){const dx=x-gt.x,dy=y-gt.y;if(dx*dx+dy*dy<=gt.r*gt.r)return gt}return null}
+ giantsNear(x0,y0,x1,y1){const segs=this.branchSegs(x0-6,y0-6,x1+6,y1+6);const out=[],seen=new Set();for(const sg of segs)for(const gt of this.giantsOf(sg)){if(seen.has(gt.id))continue;seen.add(gt.id);if(gt.x+gt.r>=x0&&gt.x-gt.r<=x1&&gt.y+gt.r>=y0&&gt.y-gt.r<=y1)out.push(gt)}return out}
  // ---------- biomes: log-polar cells per band ----------
  cellAt(x,y){const d=SC.dist(x,y);if(d<=RR[5])return null;
   const wob=(SC.fbm(this.nW,x/Math.max(30,d*.12),y/Math.max(30,d*.12),2)-.5)*.3;   // ±0.15 W wobble on the ring coordinate
@@ -180,6 +194,7 @@ class AshGen{
   const ci=this.cellAt(x,y);let bi=ci.c.bi;if(ci.c.micro&&ci.c.mbi>=0&&ci.dist<.32)bi=ci.c.mbi;
   const br=this.onBranch(x,y,segs);if(br)return [TK.PATH,bi];
   const reg=this.regionAt(x,y,ci);if(reg===2)return [TK.VOID,bi];if(reg===1)return [TK.MIST,bi];
+  if(this.giantAt(x,y,segs))return [TK.GIANT,bi];
   for(const gv of this.groves){const dd=(x-gv.x)*(x-gv.x)+(y-gv.y)*(y-gv.y);if(dd<=gv.r*gv.r){if(dd<=gv.r*gv.r*.06)return [TK.WATER,bi];if(dd>=(gv.r-1.2)*(gv.r-1.2)&&SC.h2(x,y,this.s^91)<.35)return [TK.TREE,bi];return [SC.h2(x,y,this.s^92)<.2?TK.DET:TK.G,bi]}}
   // the waking camp: a clearing round the fire
   {const S=this.spawn;const dx=x-S[0],dy=y-(S[1]-2);if(dx*dx+dy*dy<=42)return [SC.h2(x,y,this.s)<.1?TK.DET:TK.G,bi]}
@@ -196,13 +211,13 @@ Object.defineProperty(W,'gen',{get(){if(!this._gen){this._gen=new AshGen(this);t
 Object.defineProperty(W,'spawn',{get(){return this.gen.spawn}});
 W.onRoad=function(x,y){return this.tile(x,y)===TK.PATH};
 W.biomeAt=function(x,y){return this.biome(x,y)};
-const oSolid=W.solidKind;W.solidKind=function(t,bi){return t===TK.TRUNK||t===TK.VOID||oSolid.call(this,t,bi)};
-W.fillChunk=function(c){const x0=c.cx*CH,y0=c.cy*CH;const G=this.gen;const segs=G.branchSegs(x0-1,y0-1,x0+CH+1,y0+CH+1);
+const oSolid=W.solidKind;W.solidKind=function(t,bi){return t===TK.TRUNK||t===TK.VOID||t===TK.GIANT||oSolid.call(this,t,bi)};
+W.fillChunk=function(c){const x0=c.cx*CH,y0=c.cy*CH;const G=this.gen;const segs=G.branchSegs(x0-12,y0-12,x0+CH+12,y0+CH+12);
  for(let j=0;j<CH;j++)for(let i=0;i<CH;i++){const [t,b]=G.tile(this,x0+i,y0+j,segs);c.t[j*CH+i]=t;c.b[j*CH+i]=b}};
-const oCol=W.colorTB;W.colorTB=function(t,b,x,y){if(t===TK.TRUNK){const n=SC.ringAt(x,y);return ['#4a3220','#5a3c26','#4e3522','#5e4028','#523824'][n%5]}if(t===TK.VOID)return '#08060e';if(t===TK.MIST)return '#b8bcc8';return oCol.call(this,t,b,x,y)};
+const oCol=W.colorTB;W.colorTB=function(t,b,x,y){if(t===TK.TRUNK){const n=SC.ringAt(x,y);return ['#4a3220','#5a3c26','#4e3522','#5e4028','#523824'][n%5]}if(t===TK.VOID)return '#08060e';if(t===TK.GIANT)return ['#4a3422','#523a26','#46301f'][(((x*3+y)%3)+3)%3];if(t===TK.MIST)return '#b8bcc8';return oCol.call(this,t,b,x,y)};
 // 0.13.2: colours for a chunk sampled every st tiles, straight from the generator (no chunk is built or cached), for far-out map views
 W.sampleChunk=function(cx,cy,st){const x0=cx*CH,y0=cy*CH,n=CH/st,out=new Array(n*n);const c=this.chunks.get(cx+':'+cy);
- const segs=c?null:this.gen.branchSegs(x0-1,y0-1,x0+CH+1,y0+CH+1);
+ const segs=c?null:this.gen.branchSegs(x0-12,y0-12,x0+CH+12,y0+CH+12);
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=x0+i*st,y=y0+j*st;let t,b;if(c){t=c.t[(j*st)*CH+i*st];b=c.b[(j*st)*CH+i*st]}else{const r=this.gen.tile(this,x,y,segs);t=r[0];b=r[1]}out[j*n+i]=this.colorTB(t,b,x,y)}
  return out};
 })();

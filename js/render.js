@@ -128,6 +128,20 @@ function paintTile(g,bi,kind,v,layer){const B=SC.BIOMES[bi],P=B.pal;const r=i=>S
  case TK.TRUNK:{if(layer==='t')break;speck('#563a24',['#4a3020','#64462e','#5c3e28','#46301e'],26);   // the Trunk's wood: end grain, growth-ring arcs
   g.lineWidth=.8;for(let i=0;i<3;i++){g.strokeStyle=i%2?'rgba(110,76,46,.55)':'rgba(34,20,10,.5)';g.beginPath();g.arc(-6+r(140)*4,22+r(141)*6,8+i*5+r(142+i)*2,-1.1,.2);g.stroke()}
   if(r(150)<.12){nat(g,'#2e1c10',(r(151)*12)|0,(r(152)*12)|0,3,2)}if(r(153)<.05){nat(g,'#5ee08a',(r(154)*14)|0,(r(155)*14)|0,1,1)}break}
+ case TK.GIANT:{if(layer==='t')break;   // 0.21.9 Ash Giant: the top of a great living Branch-trunk, bark ridges and growth rings, a rim where it meets the ground
+  const open=v&15,var_=v>>4;ground(0);const bark=['#5a3e28','#62442c','#563a26'][var_],dk='#2e1e12',hi='#8a6440';
+  // body: fill, then cut rounded corners where two neighbouring sides are open
+  g.fillStyle=bark;g.beginPath();const rr=7,N=open&1,E=open&2,S=open&4,Wd=open&8;const i0=Wd?1.5:0,j0=N?1.5:0,i1=E?14.5:CELL,j1=S?14.5:CELL;
+  g.moveTo(i0+(N&&Wd?rr:0),j0);g.lineTo(i1-(N&&E?rr:0),j0);if(N&&E)g.quadraticCurveTo(i1,j0,i1,j0+rr);g.lineTo(i1,j1-(S&&E?rr:0));if(S&&E)g.quadraticCurveTo(i1,j1,i1-rr,j1);
+  g.lineTo(i0+(S&&Wd?rr:0),j1);if(S&&Wd)g.quadraticCurveTo(i0,j1,i0,j1-rr);g.lineTo(i0,j0+(N&&Wd?rr:0));if(N&&Wd)g.quadraticCurveTo(i0,j0,i0+rr,j0);g.closePath();g.fill();
+  g.save();g.clip();speck(bark,[SC.shade(bark,-14),SC.shade(bark,12),SC.shade(bark,-24)],18);
+  g.lineWidth=.9;for(let i=0;i<3;i++){g.strokeStyle=i%2?'rgba(140,100,60,.45)':'rgba(30,18,8,.45)';g.beginPath();g.arc(8+(r(300)-.5)*20,8+(r(301)-.5)*20,6+i*6+r(302+i)*3,0,Math.PI*2);g.stroke()}
+  if(r(310)<.2){nat(g,dk,(r(311)*11)|0,(r(312)*11)|0,4,3);nat(g,SC.shade(bark,30),((r(311)*11)|0)+1,((r(312)*11)|0),2,1)}
+  if(r(313)<.07){nat(g,'#5ee08a',(r(314)*14)|0,(r(315)*14)|0,1,1)}g.restore();
+  // rim: dark where it meets the ground, a lit edge to the north-west
+  g.lineWidth=1.4;g.strokeStyle='rgba(20,12,6,.75)';if(S){g.beginPath();g.moveTo(i0+(Wd?rr:0),j1);g.lineTo(i1-(E?rr:0),j1);g.stroke()}if(E){g.beginPath();g.moveTo(i1,j0+(N?rr:0));g.lineTo(i1,j1-(S?rr:0));g.stroke()}
+  g.strokeStyle=hi;g.lineWidth=1;if(N){g.beginPath();g.moveTo(i0+(Wd?rr:0),j0+.6);g.lineTo(i1-(E?rr:0),j0+.6);g.stroke()}if(Wd){g.beginPath();g.moveTo(i0+.6,j0+(N?rr:0));g.lineTo(i0+.6,j1-(S?rr:0));g.stroke()}
+  if(S)px('rgba(0,0,0,.25)',0,15,16,1);break}
  case TK.VOID:{if(layer==='t')break;nat(g,'#06040b',0,0,CELL,CELL);for(let i=0;i<3;i++)if(r(160+i)<.55)nat(g,r(170+i)<.3?'#b8a0ff':'#e8e4ff',(r(180+i)*CELL)|0,(r(190+i)*CELL)|0);   // a gap in the world, faint points of light
   if(r(199)<.25)nat(g,'#1a1030',(r(200)*12)|0,(r(201)*12)|0,4,3);break}
  case TK.MIST:{ground(0);if(layer==='t')break;g.fillStyle='rgba(214,220,232,.74)';g.fillRect(0,0,CELL,CELL);for(let i=0;i<3;i++)nat(g,'rgba(250,252,255,.8)',(r(210+i)*10)|0,(r(214+i)*16)|0,4+((r(218+i)*5)|0),1);break}

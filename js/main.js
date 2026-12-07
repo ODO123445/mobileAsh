@@ -524,7 +524,7 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1);const w=Math.round(
  const seed=W.seed;let em=0;
  const TKs=SC.TK,sway=[],tw=t/1000;
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=W.tile(x,y),bi=W.biome(x,y);let v=(SC.h2(x,y,seed^5)*4)|0;
-  const B=SC.BIOMES[bi];if(k===TKs.TREE||(k===TKs.SP&&B.special==='bigfern')){const fh=SC.h2(x,y,seed^0x51f);v+=fh<.2?4:fh<.4?8:0}   /* 0.21.2: one in five smaller, one in five worn */const sw=k===TKs.TREE||k===TKs.DET||(k===TKs.SP&&(B.special==='hay'||B.special==='lumflower'||B.special==='bigfern'));
+  const B=SC.BIOMES[bi];if(k===TKs.GIANT){/* 0.21.9 Ash Giant: which sides are open sets the rounded rim */v=(W.tile(x,y-1)!==k?1:0)|(W.tile(x+1,y)!==k?2:0)|(W.tile(x,y+1)!==k?4:0)|(W.tile(x-1,y)!==k?8:0)|(((SC.h2(x,y,seed^77)*3)|0)<<4)}else if(k===TKs.TREE||(k===TKs.SP&&B.special==='bigfern')){const fh=SC.h2(x,y,seed^0x51f);v+=fh<.2?4:fh<.4?8:0}   /* 0.21.2: one in five smaller, one in five worn */const sw=k===TKs.TREE||k===TKs.DET||(k===TKs.SP&&(B.special==='hay'||B.special==='lumflower'||B.special==='bigfern'));
   if(sw){R.quad(R.tileCell(bi,k,v,'g'),x*16,y*16,16,16,1,1,1,0);
    // own phase and rate per tile, so nothing moves in step; a slow gust rolls across the land
    const wk=SC.windK==null?1:SC.windK;const ph=SC.h2(x,y,seed^41)*6.283,rate=(.85+SC.h2(x,y,seed^43)*.4)*B.sway*(.4+.6*wk);const gust=.65+.35*Math.sin(tw*.35*B.sway+x*.07+y*.05);
@@ -540,7 +540,7 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1);const w=Math.round(
  // entities
  const ents=[];const tx=Math.round(m.rx),ty=Math.round(m.ry);const rng=Math.ceil(Math.max(hw,hh)/16)+2;const geo=m.sk[3];
  for(const po of W.nearbyPois(tx,ty,rng)){const px=po.x*16,py=po.y*16;const st=W.deltas.get(po.key);
-  if(po.k==='col'){const it={b:po.id,r:0,q:50};const bob=Math.sin(t/400+po.x)*1.2;ents.push({y:po.y,f:()=>{R.quad(R.iconCell(it),px+2,py+1+bob,12,12,1,1,1,po.rare?1:0)}});if(po.rare){const c=SC.rgb(SC.ITEMS[po.id].col[0]);R.addLight(px+8,py+8,40,[c[0]/255,c[1]/255,c[2]/255],.7)}}
+  if(po.k==='col'){const it={b:po.id,r:0,q:50};const bob=Math.sin(t/400+po.x)*1.2;ents.push({y:po.y,f:()=>{R.quad(R.iconCell(it),px+2,py+1+bob,12,12,1,1,1,po.rare||po.seam?1:0)}});if(po.seam&&G.fog.isExp(po.x,po.y))R.addLight(px+8,py+8,34,[.37,.88,.54],.5);if(po.rare){const c=SC.rgb(SC.ITEMS[po.id].col[0]);R.addLight(px+8,py+8,40,[c[0]/255,c[1]/255,c[2]/255],.7)}}
   else if(po.k==='tent'){if(G._tdf!==G._fid){G._tdf=G._fid;G._td=new Set()}if(G._td.has(po.key))continue;G._td.add(po.key);const N=po.size,hf=(N-1)/2;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const X=(po.x-hf+i)*16,Y=(po.y-hf+j)*16;ents.push({y:po.y-hf+j-.4,f:()=>R.quad(R.tentCell(N,po.hue,i,j),X,Y,16,16,1,1,1,0)})}R.addLight(po.x*16+8,(po.y+hf)*16+8,30,[1,.8,.5],.3*po.light/100+.05)}
   else if(po.k==='chest'){const kk=po.sk&&po.sk!=='misc.chest'?po.sk.slice(5):po.storage||po.camp?'chests':st==='o'?'chesto':'chest';ents.push({y:po.y,f:()=>R.quad(R.miscCell(kk),px,py,16,16,1,1,1,0)})}
   else if(po.k==='ore')ents.push({y:po.y,f:()=>R.quad(R.miscCell('ore',po.tier),px,py,16,16,1,1,1,0)});
@@ -599,6 +599,7 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1);const w=Math.round(
  if(now()-m.swingT<160){const [sx,sy]=S(m.rx+.5+SC.DX[m.d]*.7,m.ry+.5+SC.DY[m.d]*.7);oc.strokeStyle='rgba(255,240,200,.8)';oc.lineWidth=3*dpr;oc.beginPath();oc.arc(sx,sy,10*dpr,0,Math.PI*2*(now()-m.swingT)/160);oc.stroke()}
  function label(x,y,s,col){const tw=oc.measureText(s).width;oc.fillStyle='rgba(10,7,5,.65)';oc.fillRect(x-tw/2-5,y-fs,tw+10,fs+4);oc.fillStyle=col;oc.fillText(s,x,y)}}
 function drawPath(S,zoom,dpr){
+ if(G.rdraw&&G.rdraw.pts.length>1){const P=G.rdraw.pts;oc.strokeStyle='rgba(255,226,140,.85)';oc.lineWidth=3*dpr;oc.setLineDash([6*dpr,5*dpr]);oc.beginPath();const [ax,ay]=S(G.me.rx+.5,G.me.ry+.5);oc.moveTo(ax,ay);for(const p of P){const [sx,sy]=S(p[0]+.5,p[1]+.5);oc.lineTo(sx,sy)}oc.stroke();oc.setLineDash([])}
  {const H=G.lhold;if(H&&H.t){const [hx,hy]=S(H.t[0],H.t[1]);const s=16*zoom;oc.lineWidth=2*dpr;
   if(H.p&&H.goal){const P=H.p;oc.strokeStyle='rgba(150,220,255,.9)';oc.setLineDash([5*dpr,4*dpr]);oc.beginPath();const I=G.inside;const [ax,ay]=I?S(I.x+.5,I.y+.5):S(G.me.rx+.5,G.me.ry+.5);oc.moveTo(ax,ay);for(const p of P){const [sx,sy]=S(p.x+.5,p.y+.5);oc.lineTo(sx,sy)}oc.stroke();oc.setLineDash([]);
    oc.strokeStyle='rgba(150,220,255,.95)';oc.strokeRect(hx+1,hy+1,s-2,s-2);oc.fillStyle='rgba(10,7,5,.7)';const lb=P.length+' steps';const fs=Math.max(11,Math.round(12*dpr));oc.font=fs+'px Averia Serif Libre, serif';const tw=oc.measureText(lb).width;oc.fillRect(hx+s/2-tw/2-4,hy-fs-6,tw+8,fs+5);oc.fillStyle='#cfeeff';oc.textAlign='center';oc.fillText(lb,hx+s/2,hy-5);oc.textAlign='left'}
@@ -643,14 +644,24 @@ let pan=null;
 function scrTile(e){const V=G.view;if(!V)return null;const r=glc.getBoundingClientRect();const sx=(e.clientX-r.left)*V.dpr,sy=(e.clientY-r.top)*V.dpr;return [Math.floor(((sx-V.w/2)/V.zoom+V.cx)/16),Math.floor(((sy-V.h/2)/V.zoom+V.cy)/16)]}
 glc.addEventListener('contextmenu',e=>e.preventDefault());
 // 0.13.2: hold the left button to see the way you'd take to the square under the pointer; let go to set it and walk there (the right-button route tracing is gone for now)
+// 0.21.10: route tracing, an optional alternative to hold-to-preview (Settings → Route tracing).
+// Hold LMB and draw a line over explored land; on release you walk it. A click without drawing still walks or acts as usual.
+function rdAdd(t){const D=G.rdraw;if(!D||!t)return;const l=D.pts[D.pts.length-1];if(l&&l[0]===t[0]&&l[1]===t[1])return;D.pts.push(t);if(D.pts.length>400)D.pts.shift()}
+function rdFinish(){const D=G.rdraw;G.rdraw=null;if(!D||!D.pts.length)return;if(locked()||(SC.Console&&SC.Console.open))return;
+ if(D.pts.length<=2&&Math.max(Math.abs(D.pts[D.pts.length-1][0]-D.pts[0][0]),Math.abs(D.pts[D.pts.length-1][1]-D.pts[0][1]))<=1){const t=D.pts[D.pts.length-1];planTo(t[0],t[1]);return}
+ const m=G.me;let cx=m.x,cy=m.y,path=[];const pts=D.pts.filter(p=>(G.inside||G.fog.isExp(p[0],p[1]))&&(()=>{const c=terr(p[0],p[1]);return c&&c!==4})());
+ const way=[];for(const p of pts){const l=way[way.length-1];if(!l||Math.max(Math.abs(p[0]-l[0]),Math.abs(p[1]-l[1]))>=2)way.push(p)}const last=pts[pts.length-1];if(last&&(!way.length||way[way.length-1]!==last))way.push(last);
+ for(const w of way){if(w[0]===cx&&w[1]===cy)continue;const seg=astar(cx,cy,[w],nbOut,2500);if(!seg)continue;path=path.concat(seg);cx=w[0];cy=w[1]}
+ if(!path.length){UI.log('No way along that line through the land you\'ve explored.','bad');return}
+ G.path=path;G.pathGoal={x:cx,y:cy,act:null,fails:0,replans:9};G.pathLen=path.length}
 function lPreview(t){const H=G.lhold;if(!H||!t)return;if(H.t&&H.t[0]===t[0]&&H.t[1]===t[1])return;H.t=t;H.p=null;H.goal=null;
  if(!G.inside&&!G.fog.isExp(t[0],t[1]))return;const sp=G.path,sg=G.pathGoal,sl=G.pathLen;try{planTo(t[0],t[1],1)}catch(e){}H.p=G.path;H.goal=G.pathGoal;G.path=sp;G.pathGoal=sg;G.pathLen=sl}
 function lRelease(){const H=G.lhold;G.lhold=null;if(!H||!H.t)return;if(locked()||(SC.Console&&SC.Console.open))return;planTo(H.t[0],H.t[1])}
-addEventListener('mouseup',e=>{if(e.button===0&&G.lhold)lRelease()});
-glc.addEventListener('mousemove',e=>{if(G.lhold){if(!(e.buttons&1)){G.lhold=null;return}lPreview(scrTile(e))}});
+addEventListener('mouseup',e=>{if(e.button===0&&G.rdraw)rdFinish();else if(e.button===0&&G.lhold)lRelease()});
+glc.addEventListener('mousemove',e=>{if(G.rdraw){if(!(e.buttons&1)){rdFinish();return}rdAdd(scrTile(e));return}if(G.lhold){if(!(e.buttons&1)){G.lhold=null;return}lPreview(scrTile(e))}});
 glc.addEventListener('mousedown',e=>{if(!G.inGame)return;
  if(e.button===1){e.preventDefault();if(G.inside)return;pan={x:e.clientX,y:e.clientY,moved:0};G.camSnap=false;glc.style.cursor='grabbing';return}
- if(e.button===0){if(locked()||(SC.Console&&SC.Console.open))return;const ae=document.activeElement;if(ae&&ae.blur&&ae!==document.body)ae.blur();G.lhold={t:null};lPreview(scrTile(e))}});
+ if(e.button===0){if(locked()||(SC.Console&&SC.Console.open))return;const ae=document.activeElement;if(ae&&ae.blur&&ae!==document.body)ae.blur();if(UI.S.feat.route){G.rdraw={pts:[]};rdAdd(scrTile(e));return}G.lhold={t:null};lPreview(scrTile(e))}});
 addEventListener('mousemove',e=>{if(!pan||!G.view)return;const V=G.view;const dx=e.clientX-pan.x,dy=e.clientY-pan.y;pan.x=e.clientX;pan.y=e.clientY;pan.moved+=Math.abs(dx)+Math.abs(dy);
  const lim=48*16;G.cam.x=SC.clamp(G.cam.x-dx*V.dpr/V.zoom,-lim,lim);G.cam.y=SC.clamp(G.cam.y-dy*V.dpr/V.zoom,-lim,lim)});
 addEventListener('mouseup',e=>{if(e.button!==1||!pan)return;if(pan.moved<5){G.cam.x=G.cam.y=0;G.camSnap=false}pan=null;glc.style.cursor=''});

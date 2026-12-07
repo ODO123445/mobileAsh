@@ -6,6 +6,18 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.21.10
+
+- The hotbar is two rows high. Right box: 1–3 and Q on top, 4–6 below. Left box: E and Feed on top, 7–9 and Spells below. The Tent is with the menu buttons under the chat (G still opens it).
+- Route tracing is back, as an option: Settings → Features → Route tracing. With it on, hold the left mouse button and draw the way you want to walk over explored land; let go and you walk it. A plain click still walks or acts as usual. Off (the default) keeps hold-to-preview.
+- Hotbar tethers follow Ash's new look: Health's is a vine with red running through it, Magic's a slime-mould strand with flecks of blue.
+
+## New in 0.21.9 — Ash Giants and seam flora
+
+- Ash Giants: great living trunks rise beside the Branches, 4 to 8 m across, about one every 140 m of Branch on average. They're solid, so you walk around them; their crowns, far overhead, cast a soft shadow that leans away from the sun. Stand near one and you'll hear it creak in the wind. The creak is seeded by the Giant and the time, so everyone nearby hears it at the same moment.
+- Seam flora: Seamglow grows where the Trunk's tunnels meet its wood, glowing faintly. Gathering it gives Seamglow and a little Heartsap, and some Botanist experience.
+- Fixed: the minimap could throw an error west of the Trunk when a Giant was in view.
+
 ## New in 0.21.8 — touch, equipment sets and the realms filled in
 
 - Touch: pinch with two fingers to zoom the world and the World map. Hold a finger on a slot, hotbar button or anything with a tip for half a second to see its tooltip (it won't press the button). The full-screen menu now fits a phone: tabs scroll, panels stack, and the bag's cells shrink to fit.
