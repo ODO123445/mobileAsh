@@ -542,11 +542,12 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1);const w=Math.round(
  const TKs=SC.TK,sway=[],tw=t/1000;
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=W.tile(x,y),bi=W.biome(x,y);let v=(SC.h2(x,y,seed^5)*4)|0;
   const B=SC.BIOMES[bi];if(k===TKs.GIANT){/* 0.21.9 Ash Giant: which sides are open sets the rounded rim */v=(W.tile(x,y-1)!==k?1:0)|(W.tile(x+1,y)!==k?2:0)|(W.tile(x,y+1)!==k?4:0)|(W.tile(x-1,y)!==k?8:0)|(((SC.h2(x,y,seed^77)*3)|0)<<4)}else if(k===TKs.TREE||(k===TKs.SP&&B.special==='bigfern')){const fh=SC.h2(x,y,seed^0x51f);v+=fh<.2?4:fh<.4?8:0}   /* 0.21.2: one in five smaller, one in five worn */const sw=k===TKs.TREE||k===TKs.DET||(k===TKs.SP&&(B.special==='hay'||B.special==='lumflower'||B.special==='bigfern'));
-  if(sw){R.quad(R.tileCell(bi,k,v,'g'),x*16,y*16,16,16,1,1,1,0);
+  const GR=SC.Ground&&SC.Ground.on()?SC.Ground:null;
+  if(sw){if(GR)GR.draw(R,bi,TKs.G,x,y);else R.quad(R.tileCell(bi,k,v,'g'),x*16,y*16,16,16,1,1,1,0);
    // own phase and rate per tile, so nothing moves in step; a slow gust rolls across the land
    const wk=SC.windK==null?1:SC.windK;const ph=SC.h2(x,y,seed^41)*6.283,rate=(.85+SC.h2(x,y,seed^43)*.4)*B.sway*(.4+.6*wk);const gust=.65+.35*Math.sin(tw*.35*B.sway+x*.07+y*.05);
    const amp=(k===TKs.TREE?1.25:k===TKs.DET?.8:1.05)*Math.min(2.2,wk);sway.push([R.tileCell(bi,k,v,'t'),x*16,y*16,amp*gust*Math.sin(tw*1.6*rate+ph)+amp*.35*gust,SC.tileFlag(bi,k)])}
-  else R.quad(R.tileCell(bi,k,v),x*16,y*16,16,16,1,1,1,SC.tileFlag(bi,k));
+  else{const gd=GR&&GR.draw(R,bi,k,x,y);if(gd!=='only')R.quad(R.tileCell(bi,k,v),x*16,y*16,16,16,1,1,1,SC.tileFlag(bi,k))}
   const lc=SC.tileLight(bi,k);if(lc&&em<90&&G.fog.isExp(x,y)&&((x*7+y*13)&1)===0){em++;const c=SC.rgb(lc);R.addLight(x*16+8,y*16+8,38,[c[0]/255,c[1]/255,c[2]/255],.42)}}
  for(const q of sway)R.quadSway(q[0],q[1],q[2],16,16,q[3],q[4]);
  // fungal glow: dull baked glow always, a bright flare now and then (with real light when lights are on)

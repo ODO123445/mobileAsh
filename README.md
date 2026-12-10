@@ -6,6 +6,12 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.21.20 — painted ground
+- **The ground is painted now**, from your Textures_Small set: 15 grounds (grass, moss, dirt, stone and cobble roads) in six looks each. Each was cut from 2048 to 512 px (25%) and saved as WebP, so all 90 together weigh 2.7 MB; mAsh loads the 26 it uses into one WebGL2 texture array (about 36 MB of video memory with mipmaps).
+- **Like Ash, the grit comes from the textures, not the render:** the ground is sampled in world space, so one texture runs across 8 tiles without seams and its features sit about one texel to a screen pixel. Trees, rocks, flowers, water, the Branches and everything else still draw on top as before.
+- **Every biome gets the ground nearest its look** (Barrow Meadow dry grass, Moss Bog heavy moss, Greyfell and Jotun Highlands stone, Frostmark Glacier winter stone, Ironwood autumn brown moss, and so on), tinted part-way toward its own palette so blue Glimmerwood or violet Wisp Hollow still read as themselves. The Trunk's tunnel floors use the old cobble road.
+- **Settings → Overview → Painted ground** switches back to the pixel-art ground. **Settings → Tuning → World** holds the texture size (tiles per repeat, default 8) and the biome tint (0 shows the textures as painted, default 0.45).
+
 ## New in 0.21.16–0.21.19 — the Ash In-game UI canvas (10 Dec 2026)
 Everything on the canvas that mAsh can show is now in the game. The **Wood panels** setting (on by default) carries the new look.
 - **Look (0.21.16):** windows are framed in dark, grained wood with a bevelled edge; inset cards are stone slabs with a grey bevelled lip; buttons are dark planks; corners are rounded and a little uneven everywhere.

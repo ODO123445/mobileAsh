@@ -14,6 +14,8 @@ const D=[
  ['amb.night','light','engine','Night ambient',.9,.3,1.2,.05,'×','Ambient light at night, as a share of the old night level.'],
  ['light.gain','light','engine','Point-light strength',1.8,.5,4,.1,'×','How strongly lamps, glows and sun patches add light.'],
  ['light.max','light','engine','Most lights drawn',400,50,800,10,'','Cap on point lights per frame (lamps, glows and sun patches together).'],
+ ['ground.scale','world','engine','Ground texture size',8,1,24,.5,'tiles','How many tiles one painted ground texture spans before it repeats.'],
+ ['ground.tint','world','engine','Ground tint',.45,0,1,.05,'','How far each biome tints its painted ground toward its own colours (0: the textures as painted).'],
  ['day.len','light','ash','Day length',720,120,3600,30,'s','Seconds for a full day and night. The host\'s value sets the clock for everyone.'],
  ['sun.cell','sun','ash','Canopy cell size',8,3,24,1,'tiles','The canopy is laid out in square cells; each may hold a gap that lets sun through.'],
  ['sun.density','sun','ash','Gaps per cell',.32,0,1,.02,'','Chance that a cell has a gap in the canopy.'],

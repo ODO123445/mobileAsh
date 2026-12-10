@@ -4,11 +4,14 @@
 const SC=globalThis.SC,TK=SC.TK;
 const VS_SCENE=`#version 300 es
 layout(location=0) in vec2 aP;layout(location=1) in vec2 aT;layout(location=2) in vec4 aC;layout(location=3) in float aF;
-uniform vec2 uS;uniform vec2 uCam;out vec2 vT;out vec4 vC;out float vF;out vec2 vW;
+uniform vec2 uS;uniform vec2 uCam;out vec2 vT;out vec4 vC;out float vF;out highp vec2 vW;
 void main(){vT=aT;vC=aC;vF=aF;vW=(aP+uCam)/16.0;gl_Position=vec4(aP.x*uS.x,-aP.y*uS.y,0.,1.);}`;
 const FS_SCENE=`#version 300 es
-precision mediump float;in vec2 vT;in vec4 vC;in float vF;in vec2 vW;uniform sampler2D uTex;uniform float uTime;out vec4 o;
-void main(){vec4 c=texture(uTex,vT);if(c.a<0.5)discard;c.rgb*=vC.rgb;float em=0.;
+precision mediump float;precision mediump sampler2DArray;in vec2 vT;in vec4 vC;in float vF;in highp vec2 vW;uniform sampler2D uTex;uniform sampler2DArray uGround;uniform highp float uGS;uniform float uTime;out vec4 o;
+void main(){
+ /* v0.21.20 painted ground textures (flag 10 + layer): sampled in world space so they tile seamlessly across tiles, tinted per biome */
+ if(vF>9.5){highp vec2 gw=vW/uGS;vec3 gc=texture(uGround,vec3(gw,floor(vF-10.+.5))).rgb*vC.rgb;o=vec4(min(gc,vec3(1.)),1.);return;}
+ vec4 c=texture(uTex,vT);if(c.a<0.5)discard;c.rgb*=vC.rgb;float em=0.;
  if(vF>2.5){float w=sin(vW.x*1.7+uTime*1.3)+sin(vW.y*2.1-uTime*1.1);c.rgb*=0.9+0.12*w;em=1.;}
  else if(vF>1.5){float w=sin(vW.x*1.9+vW.y*.7+uTime*1.6)+sin(vW.y*2.3-uTime*1.2);c.rgb*=0.93+0.06*w;c.rgb+=vec3(.06)*smoothstep(1.6,2.,w);}
  else if(vF>.5)em=1.;
@@ -104,12 +107,12 @@ function paintTile(g,bi,kind,v,layer){const B=SC.BIOMES[bi],P=B.pal;const r=i=>S
  const px=mkpx(g);
  const speck=(base,cols,n)=>{nat(g,base,0,0,CELL,CELL);for(let i=0;i<Math.round(n*1.6);i++)nat(g,cols[(r(i)*cols.length)|0],(r(i+40)*CELL)|0,(r(i+80)*CELL)|0)};
  // layer 't' paints only what stands on the tile (so it can sway); layer 'g' only the ground under it
- const ground=(alt)=>{if(layer==='t')return;const g0=P.g[alt?1:0];speck(g0,[P.g[1],P.g[2],SC.shade(g0,-14),SC.shade(g0,12)],18);
+ const ground=(alt)=>{if(layer==='t'||SC._clearGround)return;const g0=P.g[alt?1:0];speck(g0,[P.g[1],P.g[2],SC.shade(g0,-14),SC.shade(g0,12)],18);
   for(let i=0;i<3;i++)if(r(3+i)<.35){const a=2+((r(4+i)*15)|0),b=3+((r(5+i)*14)|0),c=SC.shade(g0,-26-i*4);nat(g,c,a,b+1,1,2);nat(g,c,a+1,b,1,3);nat(g,SC.shade(g0,20),a+2,b+1,1,2)}};
  // a worn one: a bark scar, a snapped limb, browned or nibbled spots; no holes, so it reads the same on the map
  const wear=(kind,L,T)=>{const dead=kind==='dead'||kind==='charred';const bark=SC.shade(T,50),scar=SC.shade(T,-35);
   // a bite out of the crown's edge: cleared on the swaying layer (the ground shows through), ground-coloured otherwise
-  const notch=(x,y,w,h)=>{if(layer==='t')g.clearRect(x,y,w,h);else nat(g,P.g[0],x,y,w,h)};
+  const notch=(x,y,w,h)=>{if(layer==='t'||SC._clearGround)g.clearRect(x,y,w,h);else nat(g,P.g[0],x,y,w,h)};
   const side=r(140)<.5;if(kind==='mushroom'){notch(side?14:2,6,1,2);notch(side?13:3,6,1,1)}else if(!dead){const pine=kind==='pine'||kind==='icepine';if(pine){notch(side?12:3,9,1,2);notch(side?11:4,10,1,1)}else{notch(side?12:2,1,2,2);notch(side?14:1,3,1,2)}}
   px(bark,8,11,1,2);nat(g,scar,7,13,1,1);
   if(kind==='mushroom'){const nib=SC.shade(L,-55);nat(g,nib,2,7,1,1);nat(g,nib,3,6,1,1);nat(g,nib,14,6,1,2);nat(g,'#e8e0c8',4,4,1,1);nat(g,SC.mix(L,'#6a4a2a',.5),9,5,2,1);return}
@@ -343,6 +346,7 @@ SC.Renderer=class{
   this.emptyVao=gl.createVertexArray();
   this.fogTex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.fogTex);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
+  {const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D_ARRAY,t);gl.texImage3D(gl.TEXTURE_2D_ARRAY,0,gl.RGBA8,1,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([90,80,60,255]));this.ground=t}
   this.w=0;this.h=0;}
  mkTarget(w,h,lin){const gl=this.gl;const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,w,h);
   const f=lin?gl.LINEAR:gl.NEAREST;gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,f);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,f);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -352,6 +356,7 @@ SC.Renderer=class{
   this.sT=this.mkTarget(w,h,false);this.lT=this.mkTarget(Math.max(1,w>>1),Math.max(1,h>>1),true)}
  // queue a quad; x,y = world px of top-left
  quad(cell,x,y,w,h,r,g,b,f,flip){this.quadUV(this.atlas.uv(cell),x,y,w,h,r,g,b,f,flip)}
+ quadGround(layer,x,y,r,g,b){this.quadUV([0,0,1,1],x,y,16,16,r,g,b,10+layer,false)}
  quadBig(i,x,y,w,h,r,g,b,f){this.quadUV(this.atlas.uvBig(i),x,y,w,h,r,g,b,f,false)}
  quadUV(uv,x,y,w,h,r,g,b,f,flip,sk){if(this.n>=this.max)return;let u0=uv[0],u1=uv[2];if(flip){const t=u0;u0=u1;u1=t}sk=sk||0;
   const X=x-this.cx,Y=y-this.cy,o=this.n*54,B=this.buf;
@@ -360,7 +365,7 @@ SC.Renderer=class{
  // a quad whose top edge is shifted sideways by sk (wind sway); the bottom stays rooted
  quadSway(cell,x,y,w,h,sk,f){this.quadUV(this.atlas.uv(cell),x,y,w,h,1,1,1,f,false,sk)}
  // ---- cells ----
- tileCell(bi,kind,v,layer){return this.atlas.get('t'+bi+'_'+kind+'_'+v+(layer||''),g=>paintTile(g,bi,kind,v,layer))}
+ tileCell(bi,kind,v,layer){const cl=SC.Ground&&SC.Ground.on()?'c':'';return this.atlas.get('t'+bi+'_'+kind+'_'+v+(layer||'')+cl,g=>{SC._clearGround=!!cl;try{paintTile(g,bi,kind,v,layer)}finally{SC._clearGround=false}})}
  humCell(key,pal,dir,frame){return this.atlas.get('h'+key+'_'+dir+'_'+frame,g=>SC.paintPx(g,SC.humRows(dir,frame),pal,dir===1,2,4))}
  charCell(look,dir,frame){const key='c'+JSON.stringify(look)+dir+frame;return this.atlas.get(key,g=>{if(dir===1){const t=document.createElement('canvas');t.width=t.height=CELL;const tg=t.getContext('2d',{willReadFrequently:true});paintChar(tg,look,2,frame);g.save();g.scale(-1,1);g.drawImage(t,-CELL,0);g.restore()}else paintChar(g,look,dir,frame)})}
  playerBig(look,cust,cstr,dir,frame){const key='P'+JSON.stringify(look)+(cstr||'')+dir+frame;return this.atlas.getBig(key,g=>{
@@ -400,7 +405,7 @@ SC.Renderer=class{
   // scene
   gl.bindFramebuffer(gl.FRAMEBUFFER,this.sT.fb);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.BLEND);
   gl.useProgram(this.scene.p);gl.uniform2f(this.scene.u.uS,z*2/w,z*2/h);gl.uniform2f(this.scene.u.uCam,this.cx,this.cy);gl.uniform1f(this.scene.u.uTime,opts.time);
-  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.atlas.tex);gl.uniform1i(this.scene.u.uTex,0);
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.atlas.tex);gl.uniform1i(this.scene.u.uTex,0);if(this.ground){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D_ARRAY,this.ground);gl.uniform1i(this.scene.u.uGround,1);gl.uniform1f(this.scene.u.uGS,SC.T?SC.T('ground.scale'):8);gl.activeTexture(gl.TEXTURE0)}
   gl.bindVertexArray(this.vao);gl.bindBuffer(gl.ARRAY_BUFFER,this.vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,this.buf,0,this.n*54);gl.drawArrays(gl.TRIANGLES,0,this.n*6);
   // lights
   gl.bindFramebuffer(gl.FRAMEBUFFER,this.lT.fb);gl.viewport(0,0,this.lT.w,this.lT.h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
