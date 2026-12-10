@@ -87,8 +87,8 @@ UI.MINIZ=[[90,1],[60,1.5],[45,2],[30,3],[18,5],[12,7.5]];UI.miniZ=3;try{const v=
 UI.zoomMini=function(d){UI.miniZ=SC.clamp(UI.miniZ+d,0,UI.MINIZ.length-1);try{localStorage.setItem('mash.miniZ',UI.miniZ)}catch(e){}UI._mimg=null;UI._mcv=null;UI.drawMini();UI.poke('mini')};
 UI.drawMini=function(){const g=G();if(!g.world)return;const cv=$('mini'),c=cv.getContext('2d');const [R,S]=UI.MINIZ[UI.miniZ],px=g.me.x,py=g.me.y;
  if(!UI._mimg||UI._mimg.width!==R*2)UI._mimg=c.createImageData(R*2,R*2);const img=UI._mimg,d=img.data;
- for(let j=0;j<R*2;j++)for(let i=0;i<R*2;i++){const x=px-R+i,y=py-R+j,o=(j*R*2+i)*4;if(!g.fog.isExp(x,y)){d[o]=8;d[o+1]=6;d[o+2]=5;d[o+3]=255;continue}
-  const col=SC.rgb(g.world.miniColor(x,y));d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=255}
+ for(let j=0;j<R*2;j++)for(let i=0;i<R*2;i++){const x=px-R+i,y=py-R+j,o=(j*R*2+i)*4;if(!g.fog.isExp(x,y)){d[o]=8;d[o+1]=6;d[o+2]=5;d[o+3]=UI._seeThru?0:255;continue}
+  const col=SC.rgb(g.world.miniColor(x,y));d[o]=col[0];d[o+1]=col[1];d[o+2]=col[2];d[o+3]=UI._seeThru?205:255}
  if(!UI._mcv||UI._mcv.width!==R*2){UI._mcv=document.createElement('canvas');UI._mcv.width=UI._mcv.height=R*2}UI._mcv.getContext('2d').putImageData(img,0,0);
  c.imageSmoothingEnabled=false;c.clearRect(0,0,180,180);c.drawImage(UI._mcv,0,0,180,180);
  const dot=(x,y,col,r)=>{c.fillStyle='#000';c.fillRect(90+(x-px)*S-r-1,90+(y-py)*S-r-1,r*2+2,r*2+2);c.fillStyle=col;c.fillRect(90+(x-px)*S-r,90+(y-py)*S-r,r*2,r*2)};
@@ -215,7 +215,10 @@ addEventListener('contextmenu',e=>{if(UI.drag){e.preventDefault();e.stopImmediat
 addEventListener('wheel',e=>{if(UI.drag&&UI.drag.it&&SC.Grid.canTurn(UI.drag.it)){e.preventDefault();turnOnce()}},{capture:true,passive:false});
 addEventListener('pointerdown',e=>{const D=UI.drag;if(D&&e.pointerType==='touch'&&e.pointerId!==D.pid){e.preventDefault();e.stopImmediatePropagation();turnOnce()}},true);
 function cancelDrag(){const D=UI.drag;if(!D)return;$('ghost').classList.add('hidden');$('ghost').classList.remove('turned');{const pv=$('fitpv');if(pv)pv.className='hidden'}if(D.el)D.el.style.opacity='';UI.drag=null;craftFx(false);document.querySelectorAll('.slot.drop,.cdrop.hot').forEach(x=>x.classList.remove('drop','hot'))}
-function endDrag(e){const D=UI.drag;if(!D)return;let t=targetAt(e.clientX,e.clientY);const src=D.src;const gp=gridPreview(e.clientX,e.clientY);if(gp&&t&&t.src&&t.src.c==='inv')t={el:t.el,src:{c:'inv',i:gp.i,cell:gp.cell,rt:D.rt?1:0}};cancelDrag();if(t&&t.src){if(t.src.c==='tentslot'&&src.c==='inv'){tentSel[t.src.i]=src.i;WINS.tent.render();return}game().drop(src,t.src)}}
+function endDrag(e){const D=UI.drag;if(!D)return;
+ /* v0.21.16: dropping an item on a hotbar slot puts it there (it stays in the bag) */
+ {const he=document.elementFromPoint(e.clientX,e.clientY);const hs=he&&he.closest&&he.closest('.hs[data-k]');if(hs&&SC.HB&&D.it&&(D.src.c==='inv'||D.src.c==='eq')){cancelDrag();SC.HB.put('it:'+SC.HB.sigOf(D.it),hs.dataset.k);return}}
+ let t=targetAt(e.clientX,e.clientY);const src=D.src;const gp=gridPreview(e.clientX,e.clientY);if(gp&&t&&t.src&&t.src.c==='inv')t={el:t.el,src:{c:'inv',i:gp.i,cell:gp.cell,rt:D.rt?1:0}};cancelDrag();if(t&&t.src){if(t.src.c==='tentslot'&&src.c==='inv'){tentSel[t.src.i]=src.i;WINS.tent.render();return}game().drop(src,t.src)}}
 
 // ---------- inventory window ----------
 UI.sel=null;
@@ -248,7 +251,7 @@ function buildInv(){const W=makeWin('invWin','Inventory',{key:'inv',pos:{left:'5
   const lbl2=it=>m.sort2?SC.sortGroup(it,m.sort2)[1]:'';
   if(lblR){let prevL='';for(let y=0;y<brows;y++){const row=[];for(let x=0;x<bcols;x++){const k=y*bcols+x;if(occ[k]===k)row.push(m.inv[k])}const t=SC.rowLabel(row,m.sortMode).join(' · ');const lb=h('div','rowlbl'+(t&&t===prevL?' cont':''),t?esc(t):'');lb.title=t;lb.style.gridRow=String(y+1);lb.style.gridColumn='1';gr.appendChild(lb);if(t)prevL=t}}
   if(lblC){let prevL='';for(let x=0;x<bcols;x++){const col=[];for(let y=0;y<brows;y++){const k=y*bcols+x;if(occ[k]===k)col.push(m.inv[k])}const t=SC.rowLabel(col,m.sortMode).join(' · ');const lb=h('div','collbl'+(t&&t===prevL?' cont':''),t?esc(t):'');lb.title=t;lb.style.gridColumn=String(x+1);lb.style.gridRow='1';gr.appendChild(lb);if(t)prevL=t}}
-  const cellEl=(it,i,y,x)=>{const s=UI.slotEl(it,{c:'inv',i});const [w,hh]=it&&i<cap?Gr.dims(it):[1,1];s.style.gridColumn=`${x+1+off} / span ${w}`;s.style.gridRow=`${y+1+roff} / span ${hh}`;
+  const cellEl=(it,i,y,x)=>{const s=UI.slotEl(it,{c:'inv',i});{const hk=it&&SC.HB&&SC.HB.badgeFor(it);if(hk){const bd=document.createElement('b');bd.className='hbk';bd.textContent=hk;bd.title='On hotbar '+hk;s.appendChild(bd)}}const [w,hh]=it&&i<cap?Gr.dims(it):[1,1];s.style.gridColumn=`${x+1+off} / span ${w}`;s.style.gridRow=`${y+1+roff} / span ${hh}`;
    if(i<cap){s.dataset.r=y;s.dataset.c=x;s.dataset.w=w;s.dataset.h=hh}if(w>1||hh>1){s.classList.add('big');const im=s.querySelector('img');if(im){const k=Math.min(w,hh);im.style.width=im.style.height=(k*48+(k-1)*9)+'px'}}if(it&&it.rt)s.classList.add('turned');
    if(it&&m.sort2){const t2=lbl2(it);if(t2)s.dataset.g2=t2}
    if(UI.sel&&UI.sel.c==='inv'&&UI.sel.i===i)s.classList.add('sel');if((m.locks||[]).includes(i))s.classList.add('lockd');
@@ -332,7 +335,7 @@ function buildSkills(){const W=makeWin('skillWin','Skills',{key:'skills',pos:{le
   for(const A of SC.ABILITIES.filter(a=>a.sk===S.k)){const ok=L>=A.lv;const r=h('div','card srow abrow'+(ok?'':' lockedrow'));
    r.innerHTML=`<div style="display:flex;gap:10px;align-items:center"><div class="si sm${SC.abImg(A.k)?' img':''}">${UI.icoHTML(SC.abImg(A.k),UI.abIcon(A.k))}</div><div><h4>${esc(A.n)} <span class="muted" style="font-weight:400;font-size:13px">· level ${SC.lvReq(A.lv)} · ${A.act?'active'+(A.mp?', '+A.mp+' MP':'')+(A.cd?', '+A.cd+'s cooldown':''):'passive'}</span></h4><p>${esc(A.d(Math.max(L,A.lv)))}</p></div></div>`;
    if(ok&&A.act){const bx=h('div','bar2');const u=h('button','btn sm accept','Use');u.onclick=()=>SC.P.cast(A.k);bx.appendChild(u);
-    for(let q=0;q<3;q++){const bt=h('button','btn sm'+(m.quick[q]===A.k?' accept':''),String(q+4));bt.title='Put in quick slot '+(q+4);bt.onclick=()=>{m.quick[q]=A.k;UI.updateHot();W.render()};bx.appendChild(bt)}r.appendChild(bx)}
+    {const hk=SC.HB.keyOf('ab:'+A.k);const bt=h('button','btn sm'+(hk?' accept':''),hk?'On hotbar '+hk.toUpperCase():'To hotbar');bt.title='Put it on the first free hotbar slot (or drag a slot to move it)';bt.onclick=()=>{SC.HB.put('ab:'+A.k);W.render()};bx.appendChild(bt)}r.appendChild(bx)}
    b.appendChild(r)}
   // 0.21.8: realm ranks (GDD: Wizardry is the ceiling) and resistances from gear
   if(S.k==='wizardry'&&SC.realmRanks){const R=SC.realmRanks(m),cap=SC.realmCap(m),res=(G().derived&&G().derived.res)||[];const c=h('div','card realms');
@@ -348,8 +351,8 @@ function buildBook(){const W=makeWin('bookWin','Spellbook',{key:'book',pos:{left
   b.appendChild(h('div','info',`Weave up to three aspects into a spell. Power scales with Wizardry (level ${SC.skLv(Wz)}). Transmute and Chromatic act on the item selected in your bag.`));
   if(m.spells.length){b.appendChild(h('h4','sech','Your spells'));for(let i=0;i<m.spells.length;i++){const sp=m.spells[i];const r=h('div','card srow');
     r.innerHTML=`<div style="display:flex;gap:10px;align-items:flex-start"><div class="si sm img">${UI.icoHTML(SC.spellImg(sp),'✶')}</div><div><h4>${esc(sp.n)} <span class="muted" style="font-weight:400;font-size:13px">· ${SC.P.spellCost(sp)} MP</span></h4><p>${sp.a.map((k,j)=>esc(SC.ASI[k].n)+(SC.ASI[k].el&&sp.el[j]>=0?' ('+SC.ELEMENTS[sp.el[j]]+')':'')+': '+(k==='command'?'<code>'+esc(sp.cmd||'')+'</code>':esc(SC.ASI[k].d(Wz)))).join('<br>')}</p></div></div>`;
-    const bx=h('div','bar2');const c=h('button','btn sm accept','Cast');c.onclick=()=>SC.P.castSpell(i);bx.appendChild(c);for(let q=0;q<3;q++){const bt=h('button','btn sm'+(m.quick[q]==='sp:'+i?' accept':''),String(q+4));bt.onclick=()=>{m.quick[q]='sp:'+i;UI.updateHot();W.render()};bx.appendChild(bt)}
-    const del=h('button','btn sm danger','Forget');del.onclick=()=>{m.spells.splice(i,1);m.quick=m.quick.map(q=>q==='sp:'+i?'':q.startsWith('sp:')&&+q.slice(3)>i?'sp:'+(+q.slice(3)-1):q);W.render();UI.updateHot()};bx.appendChild(del);r.appendChild(bx);b.appendChild(r)}}
+    const bx=h('div','bar2');const c=h('button','btn sm accept','Cast');c.onclick=()=>SC.P.castSpell(i);bx.appendChild(c);{const hk=SC.HB.keyOf('sp:'+i);const bt=h('button','btn sm'+(hk?' accept':''),hk?'On hotbar '+hk.toUpperCase():'To hotbar');bt.onclick=()=>{SC.HB.put('sp:'+i);W.render()};bx.appendChild(bt)}
+    const del=h('button','btn sm danger','Forget');del.onclick=()=>{m.spells.splice(i,1);m.quick=m.quick.map(q=>q==='sp:'+i?'':q.startsWith('sp:')&&+q.slice(3)>i?'sp:'+(+q.slice(3)-1):q);SC.HB.spellForgotten(i);W.render();UI.updateHot()};bx.appendChild(del);r.appendChild(bx);b.appendChild(r)}}
   b.appendChild(h('h4','sech','Weave a new spell'));const card=h('div','card');
   const nm=h('input');nm.placeholder='Spell name';nm.maxLength=20;nm.value=draft.n;nm.oninput=()=>draft.n=nm.value;card.appendChild(nm);
   const grid=h('div','aspgrid');for(const A of SC.ASPECTS){const i=draft.a.indexOf(A.k);const bt=h('button','btn sm asp'+(i>=0?' accept':''),`${esc(A.n)}`);bt.title=A.d(Wz);
@@ -448,8 +451,9 @@ UI.openBamf=function(){mapState.bamf=true;UI.open('map')};
 
 // ---------- settings ----------
 let setPane='overview';
+UI._setPane=function(k){if(k&&PANES[k]){setPane=k;if(WINS.settings)WINS.settings.render()}return setPane};
 function buildSettings(){const W=makeWin('setWin','mAsh Settings',{key:'settings',foot:true,pos:{left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(1040px,96vw)'}});WINS.settings=W;
- W.foot.innerHTML='';const rs=h('button','btn','Reset');rs.onclick=()=>{const theme=UI.S.theme;UI.S=JSON.parse(JSON.stringify(UI.DEF));UI.S.theme=theme;UI.saveSettings();UI.applyHud();W.render()};const cl=h('button','btn','Close');cl.onclick=()=>UI.close('settings');W.foot.append(rs,cl);
+ W.foot.innerHTML='';const rs=h('button','btn','Reset');rs.onclick=()=>{const theme=UI.S.theme;UI.S=JSON.parse(JSON.stringify(UI.DEF));UI.S.theme=theme;UI.saveSettings();UI.applyHud();W.render()};const cl=h('button','btn','Close · Esc');cl.onclick=()=>UI.close('settings');W.foot.append(rs,cl);
  W.render=function(){const b=W.body;b.innerHTML='';const wrap=h('div','setwrap');const nav=h('div','nav');const pane=h('div');
   const NAV=[['Interface',[['overview','Overview'],['theme','Theme'],['hud','HUD']]],['Controls',[['keys','Keys']]],['Game',[['gameplay','Gameplay'],['graphics','Graphics'],['audio','Audio'],['saves','Saves'],['mp','Multiplayer'],['about','About']]],['Tuning',[['tune','Tuning']]]];
   for(const [sec,items] of NAV){nav.appendChild(h('div','sec',sec.toUpperCase()));for(const [k,l] of items){const bt=h('button',k===setPane?'on':'',l);bt.onclick=()=>{setPane=k;W.render()};nav.appendChild(bt)}}

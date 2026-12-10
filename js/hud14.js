@@ -153,6 +153,7 @@ function drawOverlay(g){const cv=$('ovMap');if(!cv)return;const mode=H.ovMode();
 // vines from the Health and Mana orbs to the slots that draw on them or restore them; a moved ability regrows its vine over 2 s
 const tGrow=new Map();let tKey='';
 function slotUse(a){const g=G(),m=g.me;const out={hp:false,mp:false};
+ if(a&&a.startsWith('h:')&&SC.HB)return SC.HB.slotUse(a.slice(2));
  if(a==='potion'){out.hp=true;return out}
  if(/^q\d$/.test(a)){const q=(m.quick||[])[+a[1]]||'';if(q.startsWith('sp:')){out.mp=true;return out}const A=SC.ABI[q];if(A){out.mp=A.mp>0;let d='';try{d=typeof A.d==='function'?A.d(1):String(A.d||'')}catch(e){}out.hp=/\bheal|regenerat|mend/i.test(d)}return out}
  if(/^c\d$/.test(a)){const sig=(m.qi||[])[+a[1]]||'';if(sig.startsWith('misc.bread')||sig.startsWith('pot'))out.hp=true;if(sig.startsWith('misc.mead'))out.mp=true;return out}
@@ -196,7 +197,7 @@ function buildQbag(){const W=makeWin('qbagWin','Quick bag',{key:'qbag',pos:{left
   for(const sig of H.recent){const i=H.findSig(sig);if(i<0)continue;const it=m.inv[i];shown++;const r=h('div','qbr');
    r.innerHTML=`<img src="${SC.iconURL(it,40)}"><span class="nm">${esc(SC.stats(it).name)}${it.k>1?' ×'+it.k:''}${H.unitOf(it)?` <small>(${esc(H.unitText(it))})</small>`:''}</span>`;
    const add=(l,f,t)=>{const bt=h('button','btn sm',l);bt.title=t||'';bt.onclick=e=>{e.stopPropagation();f();W.render()};r.appendChild(bt)};
-   add('Use',()=>game().use({c:'inv',i}),'Use, equip, eat or drink');if(isConsumable(it))[0,1,2].forEach(n=>add(String(7+n),()=>H.assign(n,{c:'inv',i}),'Put on quick slot '+(7+n)));
+   add('Use',()=>game().use({c:'inv',i}),'Use, equip, eat or drink');if(SC.HB)add('To hotbar',()=>SC.HB.put('it:'+sigOf(it)),'Put it on the first free hotbar slot');
    list.appendChild(r);if(shown>=8)break}
   if(!shown)list.appendChild(h('div','muted','Nothing picked up or used yet this session.'));b.appendChild(list);
   const c=H.carry(m);b.appendChild(h('div','note',`Carrying ${H.fmtKg(c.w)} of ${H.fmtKg(c.lim)}${c.k<1?` · <b style="color:#e08a60">${Math.round((1-c.k)*100)}% slower</b>`:''}`));

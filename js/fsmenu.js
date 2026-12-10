@@ -7,11 +7,14 @@
 const SC=globalThis.SC,UI=SC.UI;const $=id=>document.getElementById(id);
 const TABS=[
  {k:'inv',n:'Inventory',key:'I',wins:[['inv','invWin']]},
- {k:'char',n:'Character',key:'C',wins:[['skills','skillWin'],['conds','condWin'],['pets','petWin']],hint:'P jumps to Companions'},
+ {k:'char',n:'Character',key:'C',wins:[['char22','char22Win'],['pets','petWin'],['conds','condWin']],hint:'P jumps to Companions'},
  {k:'craft',n:'Crafting',key:'K',wins:[['craft','craftWin']]},
- {k:'book',n:'Spellbook',key:'B',wins:[['book','bookWin']]},
+ {k:'skills',n:'Skills',key:'U',wins:[['gifts','giftWin']]},
+ {k:'book',n:'Spellbook',key:'Y',wins:[['realms22','realms22Win'],['book','bookWin']]},
+ {k:'music',n:'Music',key:'B',wins:[['music22','music22Win']]},
  {k:'journal',n:'Journal',key:'J',wins:[['diary','diaryWin'],['comp','compWin']]},
  {k:'map',n:'World map',key:'M',wins:[['map','mapWin']]}];
+/* v0.21.18 (Ash In-game UI, 10 Dec 2026): eight tabs, Skills on U and Spellbook on Y; the old Skills window still opens on its own */
 const TABOF={};for(const t of TABS)for(const [w] of t.wins)TABOF[w]=t;
 const FS=UI.FS={cur:null,el:null};
 // Conditions (Character tab, right column in Ash): what encounters have left on you
@@ -29,7 +32,7 @@ let busy=false;   // our own open/close calls skip the wrappers
 function build(){if(FS.el)return FS.el;const d=document.createElement('div');d.id='fsMenu';d.className='hidden';
  d.innerHTML=`<div class="fsdim"></div><div class="fsframe frame">
   <div class="fshead"><div class="fsme"><b id="fsName"></b><span id="fsLvl"></span></div>
-   <div class="fstabs"><kbd class="fsq">Q</kbd>${TABS.map(t=>`<button class="fstab" data-t="${t.k}">${t.n}<i>${t.key}</i></button>`).join('')}<kbd class="fsq">E</kbd></div>
+   <div class="fstabs"><svg class="fswood" aria-hidden="true" preserveAspectRatio="none" viewBox="0 0 940 64"><path d="M0 0 H940 V40 C 860 50 760 46 640 52 C 520 58 420 50 300 54 C 180 58 80 48 0 56 Z"/><path class="lip" d="M0 56 C 80 48 180 58 300 54 C 420 50 520 58 640 52 C 760 46 860 50 940 40" fill="none"/></svg><kbd class="fsq">Q</kbd>${TABS.map(t=>`<button class="fstab" data-t="${t.k}">${t.n}<i>${t.key}</i></button>`).join('')}<kbd class="fsq">E</kbd></div>
    <div class="fsright"><span id="fsSilver"></span><button class="btn" data-a="x">Close <i>Esc</i></button></div></div>
   <div class="fsbody" id="fsBody"></div>
   <div class="fsfoot" id="fsFoot"></div></div>`;
@@ -40,7 +43,7 @@ function build(){if(FS.el)return FS.el;const d=document.createElement('div');d.i
  return d}
 function park(k,id){const r=$(id);if(!r)return;if(r.classList.contains('infs')){r.classList.remove('infs');$('wins').appendChild(r)}busy=true;try{oClose(k)}finally{busy=false}}
 FS.header=function(){if(!FS.el||!FS.cur)return;const G=SC.G,m=G&&G.me;if(!m)return;
- $('fsName').innerHTML=G.nick?`${G.nick.replace(/[<>&]/g,'')}<sub>${(G.name||'').replace(/[<>&]/g,'')}</sub>`:(G.name||'Traveler').replace(/[<>&]/g,'');$('fsLvl').textContent='Level '+m.sk.reduce((a,b)=>a+b,0);$('fsSilver').textContent=SC.silver?SC.silver(m.gold|0):((m.gold|0)+' silver');
+ $('fsName').innerHTML=G.nick?`${G.nick.replace(/[<>&]/g,'')}<sub>${(G.name||'').replace(/[<>&]/g,'')}</sub>`:(G.name||'Traveler').replace(/[<>&]/g,'');$('fsLvl').textContent='Level '+m.sk.reduce((a,b)=>a+b,0)+(m.ham?' · '+m.ham.side+' · '+m.ham.animal:'');$('fsSilver').textContent=SC.silver?SC.silver(m.gold|0):((m.gold|0)+' silver');
  const T=TABS.find(t=>t.k===FS.cur);$('fsFoot').innerHTML=`<span><kbd>Q</kbd> <kbd>E</kbd> change tab</span>${TABS.map(t=>`<span><kbd>${t.key}</kbd> ${t.n}</span>`).join('')}<span><kbd>Esc</kbd> close</span>${T&&T.hint?`<span class="muted">${T.hint}</span>`:''}`};
 FS.show=function(tk,focus){const T=TABS.find(t=>t.k===tk);if(!T)return;build();
  for(const t of TABS)if(t!==T)for(const [k,id] of t.wins)if(UI.isOpen(k)||($(id)&&$(id).classList.contains('infs')))park(k,id);
