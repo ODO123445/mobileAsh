@@ -6,6 +6,23 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.21.15 — Thirsty and the affinity meter
+- **Thirsty** (Ash's GDD, causes and fainting confirmed 9 Dec 2026). Thirst is a condition, not a meter. You become Thirsty after about 4 minutes in a hot or dry (Fire) biome without drinking, or from a fever (Diseased). While Thirsty you lose 5 Health every 5 seconds until you drink: press **F** beside water, or drink a potion or mead. A 💧 icon shows under your character plate. If thirst takes your last Health you faint instead of dying: you rise as a Shadow where you stood, keep everything you carry, and take a body to go on. Salted food and encounter causes wait until those exist.
+- **Affinity meter** (decided 9 Dec 2026). Feeding a creature now fills a pink ♥ meter over it, shown to everyone nearby (grey when someone else is feeding it). When it fills, the creature becomes your companion. Affinity holds for 45 s after a feed, then fades slowly instead of resetting. The words "tame" and "tamed" are gone from the messages.
+- New tuning (Settings → Tuning → Movement): thirst time in Fire biomes, thirst Health cost and tick, affinity hold and fade.
+
+## New in 0.21.14 — the bag's faded grid and a new squeeze
+- **Faded grid behind big items** (decided 9 Dec 2026). A sword, helm or cuirass still reshapes its border around its cells, and the plain grid now shows faintly through it, so you can count the cells it covers.
+- **Squeeze, reworked** (decided 9 Dec 2026, as the GDD now words it). There's no limit on squeeze slots any more, and single items (gear, bags, anything that doesn't stack) are always safe. A squeeze is paid by the first group that has stacks: stacked basic materials first, then stackable consumables, then stackable craftables. Every stack in that group loses 5% of its count, rounded down, so stacks under 20 lose nothing; the next group only pays once the one before is used up. If a Rare or better stack would lose something, it asks first; say no and nothing is lost. **Squeeze styles** (Settings → Game → Gameplay): Default, Spare consumables (craftables pay before consumables) or Spare materials (craftables, then consumables, then materials). Squeeze cost and the rarity that asks are in Settings → Tuning.
+
+## New in 0.21.13 — the Rootchest
+
+- A new kind of companion: the Rootchest. Place a Storage Chest at the Trunk camp, open it, and press **Wake it (1 Heartsap)**: it grows root-legs and follows you with everything inside. It comes along beside your companion and your Nisse.
+- Within 2 tiles, E opens it next to your bag. What it carries doesn't weigh on you, but a full chest walks slower (up to 2.2× slower when completely full) and can fall behind.
+- Creatures can attack it. If it faints it spills 1–3 stacks into a crate beside it; take them back and the crate goes. Tend it back up with Space like any companion.
+- Pick it in the Companions window to send it home to the camp or call it out again (at the camp). Its contents are kept in your save.
+- The sunlit patches have firmer edges: the fade is a quarter shorter, at the same size (Settings → Tuning → Canopy and sun → Patch edge sharpness).
+
 ## New in 0.21.12 — sunlight through the canopy, a lighter screen, and Tuning
 
 - The canopy is now sunlight, not shadow. The ground under Yggdrasil's canopy is dimmer (half the ambient light by day, 10% less at night), and direct sun reaches it through gaps: one seeded layer of sunlit patches, alone or in small groups. The patches hold still, then step every 15 s, drifting west to east by at most 5 tiles from sunrise to sundown, and reset at sundown. Everyone sees the same patches at the same hour. There are none in the Trunk or over a Void, and fewer where the canopy is thick. The old shadow layers, sun shafts and the Giants' crown shade are gone.

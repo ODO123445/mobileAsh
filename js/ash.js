@@ -100,6 +100,10 @@ SC.tameNeed=(m,D,hunterEff)=>Math.max(1,2+Math.max(0,SC.tierOf(m.lvl)-9)+((D.hp|
 SC.NISSE=SC.MONSTERS.length;
 SC.MONSTERS.push({n:'Nisse',s:'wisp',c:['#e8d070','#8a6a30'],hp:12,atk:0,spd:300,r:0,re:[0,1,2,6,7],nisse:1});   // wild Nisse: rare in wooded biomes (0.11)
 SC.isNisse=def=>def===SC.NISSE;
+// 0.21.13 the Rootchest: a Storage Chest woken with Heartsap at the Trunk camp; it follows you and carries what's inside. Never found wild.
+SC.CHESTPET=SC.MONSTERS.length;
+SC.MONSTERS.push({n:'Rootchest',s:'rootchest',c:['#8a5228','#e8c050'],hp:40,atk:0,spd:340,r:-9,re:[],box:1});
+SC.isBox=def=>def===SC.CHESTPET;SC.PEN_R=24;
 SC.NISSE_GATHER=30000;           // 30 s to collect
 SC.NISSE_RANGE=9;                // how far from you it will look
 })();

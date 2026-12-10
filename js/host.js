@@ -7,7 +7,7 @@ class Host{
  constructor(world){this.w=world;this.time=0;this.players=new Map();this.mons=new Map();this.monId=1;this.spawned=new Map();this.killed=new Map();
   this.chests=new Map();this.enc=new Map();this.fled=new Map();this.encId=1;this.ev=[];this.evId=1;this.R=Math.random;this.tentF=new Map();this.rules={tameAll:true};this.dels=[];}
  // ---------- persistence (host's world state) ----------
- save(){const ch={};for(const [k,c] of this.chests)ch[k]={t:c.type,i:c.items?c.items.map(SC.pack):null,g:c.gold?1:0};
+ save(){const ch={};for(const [k,c] of this.chests)if(!k.startsWith('pet:'))ch[k]={t:c.type,i:c.items?c.items.map(SC.pack):null,g:c.gold?1:0};
   const tf={};for(const [cid,m] of this.tentF)tf[cid]=[...m];return {deltas:[...this.w.deltas],chests:ch,time:this.time,tf,elv:2}}
  load(s){if(!s)return;try{for(const [k,v] of s.deltas||[])this.w.deltas.set(k,v);
   for(const k in s.chests||{}){const c=s.chests[k];this.chests.set(k,{type:c.t,items:c.i?c.i.map(SC.unpack):null,gold:!!c.g,viewers:new Set()})}
@@ -21,13 +21,22 @@ class Host{
   const q=Array.isArray(pr.q)?pr.q:[];
   if(!p.seen){p.seen=true;p.lastSeq=q.reduce((m,a)=>Math.max(m,Array.isArray(a)?+a[0]||0:0),-1)}
   for(const a of q){if(!Array.isArray(a))continue;const s=+a[0];if(s>p.lastSeq){p.lastSeq=s;try{this.req(p,a)}catch(e){console.warn('req',a,e)}}}}
- removePlayer(id){this.players.delete(id);for(const m of [...this.mons.values()])if(m.owner===id)this.mons.delete(m.id);for(const c of this.chests.values())c.viewers&&c.viewers.delete(id);for(const [k,e] of this.enc)if(e.by===id)this.enc.delete(k)}
+ syncBox(key){const c=this.chests.get(key);if(!c||!c.box)return;const m=this.mons.get(c.box);if(!m)return;this.send(m.owner,{pbox:[m.pi,c.items.map(x=>x?SC.pack(x):0)]})}
+ // a Rootchest that faints spills a few stacks into a crate nearby, to be picked up again
+ boxSpill(m){const key='pet:'+m.id;const c=this.chests.get(key);if(!c)return;const full=c.items.map((x,i)=>x?i:-1).filter(i=>i>=0);if(!full.length)return;const R=this.R;
+  const n=Math.min(full.length,1+Math.floor(R()*3));const out=[];for(let k=0;k<n;k++){const j=full.splice(Math.floor(R()*full.length),1)[0];out.push(c.items[j]);c.items[j]=null}
+  let at=null;for(let r=1;r<4&&!at;r++)for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const X=m.x+dx*r,Y=m.y+dy*r;if(!this.w.solid(X,Y)&&!this.w.poi(X,Y)&&!SC.inTrunk(X,Y)&&!this.monAt(X,Y)){at=[X,Y];break}}
+  if(!at){for(const it of out)c.items[c.items.indexOf(null)]=it;return}const k=at[0]+','+at[1];this.w.setDelta(k,SC.CODE_OF['misc.crate']);const items=new Array(SC.STORE['misc.crate']).fill(null);out.forEach((it,i)=>items[i]=it);
+  this.chests.set(k,{type:'s',items,viewers:new Set(),spill:true});this.syncBox(key);this.fx(at[0],at[1],'spilled',1);this.msg(m.owner,`${m.pname||'Your Rootchest'} spills ${n} stack${n>1?'s':''} into a crate beside it.`)}
+ removePlayer(id){this.players.delete(id);for(const m of [...this.mons.values()])if(m.owner===id){this.mons.delete(m.id);this.chests.delete('pet:'+m.id)}for(const c of this.chests.values())c.viewers&&c.viewers.delete(id);for(const [k,e] of this.enc)if(e.by===id)this.enc.delete(k)}
  send(to,pl){this.ev.push([this.evId++,to,pl,this.time])}
  msg(to,text){this.send(to,{msg:text})}
  near(p,x,y,r){return Math.max(Math.abs(p.x-x),Math.abs(p.y-y))<=r}
  // ---------- storage, addressed by key: "x,y" in the world, or "tent:<cid>@ix,iy" inside a tent ----------
  tentOf(cid){for(const t of this.w.tents.values())if(t.cid===cid)return t;return null}
  chestFor(p,key,opening){key=String(key);
+  // 0.21.13 Rootchest: its owner opens it from within 2 tiles
+  if(key.startsWith('pet:')){const m=this.mons.get(+key.slice(4));if(!m||!m.box||m.owner!==p.id||!this.near(p,m.x,m.y,2))return null;return this.chests.get(key)||null}
   if(key.startsWith('tent:')){const at=key.indexOf('@');const cid=key.slice(5,at),ixy=key.slice(at+1);const F=this.tentF.get(cid);const t=this.tentOf(cid);if(!t||p.inTentKey!==t.key)return null;
    // placed furniture, or the tent's own built-in chest
    let kind=F&&F.has(ixy)?F.get(ixy):null;if(!kind){const L=SC.TentLayout(t.size);const [ix,iy]=ixy.split(',').map(Number);if(L.t[iy*L.W+ix]==='chest')kind='misc.chest'}if(!kind)return null;
@@ -72,14 +81,15 @@ class Host{
    return}
   case 'open':{const c=this.chestFor(p,a[2],true);if(c)c.viewers.add(p.id);return}
   case 'close':{const c=this.chests.get(String(a[2]));if(c&&c.viewers)c.viewers.delete(p.id);return}
-  case 'ctake':{const c=this.chests.get(String(a[2]));const s=a[3]|0;if(!c||!c.items||!c.viewers||!c.viewers.has(p.id))return;const it=c.items[s];if(!it)return;c.items[s]=null;this.send(p.id,{it:[SC.pack(it)]});return}
+  case 'ctake':{const c=this.chests.get(String(a[2]));const s=a[3]|0;if(!c||!c.items||!c.viewers||!c.viewers.has(p.id))return;const it=c.items[s];if(!it)return;c.items[s]=null;this.send(p.id,{it:[SC.pack(it)]});
+   if(c.box)this.syncBox(String(a[2]));if(c.spill&&!c.items.some(Boolean)){this.w.setDelta(String(a[2]),'-');this.chests.delete(String(a[2]))}return}
   case 'cput':{const c=this.chests.get(String(a[2]));const it=SC.unpack(a[4]);if(!it)return;
    if(!c||!c.items||!c.viewers||!c.viewers.has(p.id)){this.send(p.id,{it:[SC.pack(it)]});return}
-   let s=a[3]|0;const n=c.items.length;if(s<0||s>=n||c.items[s]){if(s>=0&&s<n&&c.items[s]&&SC.canStack(c.items[s],it)){c.items[s].k+=it.k;return}s=c.items.indexOf(null)}
-   if(s<0){this.send(p.id,{it:[SC.pack(it)],msg:'That is full.'});return}c.items[s]=it;return}
+   let s=a[3]|0;const n=c.items.length;if(s<0||s>=n||c.items[s]){if(s>=0&&s<n&&c.items[s]&&SC.canStack(c.items[s],it)){c.items[s].k+=it.k;if(c.box)this.syncBox(String(a[2]));return}s=c.items.indexOf(null)}
+   if(s<0){this.send(p.id,{it:[SC.pack(it)],msg:'That is full.'});return}c.items[s]=it;if(c.box)this.syncBox(String(a[2]));return}
   case 'cmove':{const c=this.chests.get(String(a[2]));const f=a[3]|0,to=a[4]|0;if(!c||!c.items||!c.viewers||!c.viewers.has(p.id)||f<0||to<0||f>=c.items.length||to>=c.items.length)return;
-   const A=c.items[f],B=c.items[to];if(A&&B&&SC.canStack(A,B)){B.k+=A.k;c.items[f]=null}else{c.items[f]=B;c.items[to]=A}return}
-  case 'csort':{const c=this.chests.get(String(a[2]));if(!c||!c.items||!c.viewers||!c.viewers.has(p.id))return;const n=c.items.length;c.items=SC.sortItems(c.items.filter(Boolean),a[3]||'type');while(c.items.length<n)c.items.push(null);return}
+   const A=c.items[f],B=c.items[to];if(A&&B&&SC.canStack(A,B)){B.k+=A.k;c.items[f]=null}else{c.items[f]=B;c.items[to]=A}if(c.box)this.syncBox(String(a[2]));return}
+  case 'csort':{const c=this.chests.get(String(a[2]));if(!c||!c.items||!c.viewers||!c.viewers.has(p.id))return;const n=c.items.length;c.items=SC.sortItems(c.items.filter(Boolean),a[3]||'type');while(c.items.length<n)c.items.push(null);if(c.box)this.syncBox(String(a[2]));return}
   case 'place':{const x=a[2]|0,y=a[3]|0;const k=x+','+y;const kind=SC.STORE[a[4]]?a[4]:'misc.chest';
    if(!this.near(p,x,y,1)||this.w.solid(x,y)||this.w.poi(x,y)||SC.inTrunk(x,y)||this.monAt(x,y)){this.send(p.id,{it:[SC.pack(SC.mkItem(kind))],msg:'You can\'t place that there.'});return}
    this.w.setDelta(k,SC.CODE_OF[kind]);this.chests.set(k,{type:'s',items:new Array(SC.STORE[kind]).fill(null),viewers:new Set()});this.msg(p.id,SC.ITEMS[kind].name+' placed.');return}
@@ -94,21 +104,28 @@ class Host{
    const ck='tent:'+t.cid+'@'+k;const c=this.chests.get(ck);if(c&&c.items&&c.items.some(Boolean))return this.msg(p.id,'Empty it before picking it up.');
    const kind=F.get(k);F.delete(k);this.chests.delete(ck);this.send(p.id,{it:[SC.pack(SC.mkItem(kind))]});return}
   case 'feed':{const m=this.mons.get(a[2]|0);if(!m||m.owner)return;if(Math.max(Math.abs(m.x-p.x),Math.abs(m.y-p.y))>2)return;const D=m.custom||SC.monDef(m.def)||{};
-   if(SC.untameable(D,m.def)||(!this.rules.tameAll&&(SC.isHumanoidShape(D.s)||m.custom))){this.msg(p.id,`${D.n} cannot be tamed.`);return}
+   if(SC.untameable(D,m.def)||(!this.rules.tameAll&&(SC.isHumanoidShape(D.s)||m.custom))){this.msg(p.id,`${D.n} won't become a companion.`);return}
    const food=String(a[3]||'');if(!SC.eats(SC.dietOf(D),food)){this.msg(p.id,`${D.n} sniffs it and turns away.`);return}
    if(m.hit&&this.time-m.hit<20000){this.msg(p.id,`${D.n} is too wary after being hurt. Give it time.`);return}
-   m.tame=m.tame&&m.tame.by===p.id?m.tame:{by:p.id,n:0};m.tame.n++;m.tame.t=this.time;m.calm=m.calm||{};m.calm[p.id]=this.time+20000;m.acd=Math.max(m.acd,1500);
+   m.tame=m.tame&&m.tame.by===p.id?m.tame:{by:p.id,n:0};m.tame.n=Math.floor(m.tame.n+1e-6)+1;m.tame.t=this.time;m.calm=m.calm||{};m.calm[p.id]=this.time+20000;m.acd=Math.max(m.acd,1500);
    const need=SC.tameNeed(m,D,p.sk[2]|0);
-   if(m.tame.n>=need){this.mons.delete(m.id);if(m.spawn)this.killed.set(m.spawn,this.time);this.fx(m.x,m.y,'Tamed!',2);
+   m.tame.need=need;if(m.tame.n>=need){this.mons.delete(m.id);if(m.spawn)this.killed.set(m.spawn,this.time);this.fx(m.x,m.y,'Companion!',2);
     this.send(p.id,{pet:{def:m.def,lvl:m.lvl,n:D.n,custom:m.custom?{n:m.custom.n,s:m.custom.s,c:m.custom.c}:null},xp:[['hunter',10+Math.min(400,m.lvl)]],msg:`${D.n} eats from your hand and follows you now.`})}
-   else{this.fx(m.x,m.y,`Calmer ${m.tame.n}/${need}`,2);this.msg(p.id,`${D.n} eats. It calms a little (${m.tame.n} of ${need}). Stay close and feed it again.`);this.send(p.id,{xp:[['hunter',2]]})}return}
-  case 'summon':{for(const m of [...this.mons.values()])if(m.owner===p.id)this.mons.delete(m.id);const list=Array.isArray(a[2])?a[2].slice(0,8):a[2]?[a[2]]:[];
+   else{this.fx(m.x,m.y,`♥ ${m.tame.n}/${need}`,2);this.msg(p.id,`${D.n} eats. Its affinity for you grows (${m.tame.n} of ${need}). Feed it again before it fades.`);this.send(p.id,{xp:[['hunter',2]]})}return}
+  case 'summon':{for(const m of [...this.mons.values()])if(m.owner===p.id){this.mons.delete(m.id);this.chests.delete('pet:'+m.id)}const list=Array.isArray(a[2])?a[2].slice(0,8):a[2]?[a[2]]:[];
    for(const pt of list){if(!pt||typeof pt!=='object')continue;const def=pt.def|0;const base=SC.monDef(def);
     const custom=pt.custom&&pt.custom.s?{n:String(pt.custom.n||'Beast').slice(0,24),s:String(pt.custom.s),c:[String(pt.custom.c[0]),String(pt.custom.c[1])],hp:base?base.hp:14,atk:base?base.atk:5,spd:base?base.spd:500}:null;
     if(!custom&&!base)continue;let x=p.x,y=p.y+1;for(let r=1;r<5;r++){let found=false;for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1],[1,1],[-1,1],[1,-1],[-1,-1]]){const X=p.x+dx*r,Y=p.y+dy*r;if(!this.w.solid(X,Y)&&!this.monAt(X,Y)){x=X;y=Y;found=true;break}}if(found)break}
     const m=this.spawnMon(def,x,y,SC.clamp(pt.lvl|0,1,SC.MAXLVL),null,custom);m.owner=p.id;m.cmd=['follow','stay','guard'].includes(pt.cmd)?pt.cmd:'follow';m.home=[x,y];m.pname=String(pt.pn||'').slice(0,20);m.cust=String(pt.cu||'').slice(0,1600);m.spd=Math.min(m.spd,420);
-    if(pt.fx&&typeof pt.fx==='object'){const hp=SC.clamp(+pt.fx.hp||1,.2,1.2),sp=SC.clamp(+pt.fx.spd||1,.6,1.6);m.mhp=Math.max(1,Math.round(m.mhp*hp));m.hp=m.mhp;m.spd=Math.round(m.spd*sp)}}return}
+    if(pt.fx&&typeof pt.fx==='object'){const hp=SC.clamp(+pt.fx.hp||1,.2,1.2),sp=SC.clamp(+pt.fx.spd||1,.6,1.6);m.mhp=Math.max(1,Math.round(m.mhp*hp));m.hp=m.mhp;m.spd=Math.round(m.spd*sp)}
+    if(SC.isBox&&SC.isBox(def)){const n=SC.clamp(pt.size|0||24,4,48);const items=new Array(n).fill(null);(Array.isArray(pt.items)?pt.items:[]).slice(0,n).forEach((a,i)=>{items[i]=a?SC.unpack(a):null});
+     m.box=true;m.atk=0;m.pi=pt.pi|0;m.baseSpd=m.spd;m.cmd='follow';this.chests.set('pet:'+m.id,{type:'s',items,viewers:new Set(),box:m.id})}}return}
   case 'petcmd':{const c=String(a[2]||'');if(!['follow','stay','guard'].includes(c))return;for(const m of this.mons.values())if(m.owner===p.id&&!SC.isNisse(m.def)){m.cmd=c;m.home=[m.x,m.y]}return}
+  // 0.21.13: Heartsap fed to a Storage Chest at the Trunk camp wakes it into a Rootchest, contents and all (the client has already spent the Heartsap)
+  case 'awaken':{const key=String(a[2]);const back=why=>this.send(p.id,{it:[SC.pack(SC.mkItem('mat.heartsap',{k:1}))],msg:why});const [x,y]=key.split(',').map(Number);const po=this.w.poi(x,y);
+   if(!po||po.k!=='chest'||po.sk!=='misc.chest'||po.camp||!this.near(p,x,y,1))return back('Only a placed Storage Chest can be woken.');const S=this.w.spawn;if(S&&Math.hypot(p.x-S[0],p.y-S[1])>(SC.PEN_R||24))return back('Chests only wake at the Trunk camp.');
+   const c=this.chests.get(key);const items=c&&c.items?c.items:new Array(SC.STORE['misc.chest']).fill(null);this.w.setDelta(key,'-');this.chests.delete(key);this.fx(x,y,'stirs',2);
+   this.send(p.id,{awoke:{items:items.map(x=>x?SC.pack(x):0),size:items.length}});return}
   case 'tend':{const m=this.mons.get(a[2]|0);if(!m||m.owner!==p.id||!m.faint)return;if(Math.max(Math.abs(m.x-p.x),Math.abs(m.y-p.y))>2)return;m.faint=0;m.hp=Math.max(1,Math.round(m.mhp*.6));this.fx(m.x,m.y,'♥',2);this.msg(p.id,`You tend ${m.pname||'your companion'}, who gets back up.`);return}
   case 'petlvl':{const L=a[2]|0;for(const m of this.mons.values())if(m.owner===p.id&&!SC.isNisse(m.def)&&L===m.lvl+1&&L<=SC.MAXLVL){const k=m.hp/Math.max(1,m.mhp);m.lvl=L;m.mhp=Math.round(m.mhp*1.05)+1;m.atk=Math.round(m.atk*1.04)+1;m.hp=Math.max(1,Math.round(m.mhp*k));this.fx(m.x,m.y,'Level '+L,2)}return}
   case 'dismiss':{for(const m of [...this.mons.values()])if(m.owner===p.id)this.mons.delete(m.id);return}
@@ -195,6 +212,7 @@ class Host{
     for(const po of this.w.nearbyPois(p.x,p.y,2))if(po.k==='npc'&&po.disp==='hostile'&&!this.w.deltas.get(po.key)&&![...this.enc.values()].some(e=>e.key===po.key)&&(this.fled||new Map()).get(po.key+'|'+p.id)!==this.encSlot()){this._confront=1;try{this.startEnc(p,po)}finally{this._confront=0}break}}
    // chest viewers walk away
    for(const [k,c] of this.chests){if(!c.viewers||!c.viewers.size)continue;if(k.startsWith('tent:')){const cid=k.slice(5,k.indexOf('@'));const t=this.tentOf(cid);for(const id of [...c.viewers]){const p=this.players.get(id);if(!p||!t||p.inTentKey!==t.key)c.viewers.delete(id)}continue}
+    if(c.box){const bm=this.mons.get(c.box);for(const id of [...c.viewers]){const p=this.players.get(id);if(!p||!bm||!this.near(p,bm.x,bm.y,3))c.viewers.delete(id)}continue}
     const [x,y]=k.split(',').map(Number);for(const id of [...c.viewers]){const p=this.players.get(id);if(!p||!this.near(p,x,y,3))c.viewers.delete(id)}}
   }
   // monster AI
@@ -205,13 +223,14 @@ class Host{
     if(m.dz>this.time&&m.hp>Math.floor(m.mhp*.85))m.hp=Math.floor(m.mhp*.85);this.petStep(m);continue}
    const ail=m.ail&&m.ail.until>this.time?SC.AILMENTS[m.ail.k]:null;if(m.ail&&!ail)m.ail=null;
    if(ail&&ail.root)continue;   /* Stunned or Petrified: no moving, no attacking */
-   if(m.tame&&this.time-m.tame.t>45000)m.tame=null;
+   /* v0.21.15 (decided 9 Dec 2026): affinity is a meter that fades slowly after the last feed, instead of resetting */
+   if(m.tame&&this.time-m.tame.t>SC.T('aff.hold')*1000){m.tame.n-=SC.T('aff.fade')*dt/60000;if(m.tame.n<=0)m.tame=null}
    let tgt=null,bd=99;const passive=SC.isNisse(m.def);for(const p of this.players.values()){if(passive||p.dead||p.stealth||p.inTent||(p.bl&&m.lvl<=p.bl-5)||(m.calm&&m.calm[p.id]>this.time))continue;const d=m.big?SC.footDist(m.x,m.y,2,p.x,p.y):Math.abs(p.x-m.x)+Math.abs(p.y-m.y);if(d<bd){bd=d;tgt=p}}
    // 0.15: a creature next to a fighting companion may turn on it instead
    let petT=null;if(!passive&&bd>1)for(const q of this.mons.values()){if(!q.owner||q.faint||SC.isNisse(q.def))continue;if(Math.abs(q.x-m.x)+Math.abs(q.y-m.y)===1){petT=q;break}}
    const onSafe=this.keepsAway(m)&&!passive&&this.inSafe(m.x,m.y);
    if(petT&&!onSafe){if(m.acd<=0){m.acd=1100;const ow=this.players.get(petT.owner);const arm=ow&&Math.hypot(ow.x-petT.x,ow.y-petT.y)<=30?(ow.br|0):0;const dmg=Math.max(1,m.atk-Math.floor(arm/2)+Math.floor(this.R()*3)-1);petT.hp-=dmg;this.fx(petT.x,petT.y,String(dmg),1);
-     if(petT.hp<=0){petT.hp=0;petT.faint=this.time+30000;this.fx(petT.x,petT.y,'faints',1);if(ow)this.msg(ow.id,`${petT.pname||'Your companion'} faints! Stand by it and press Space to tend it, or it gets up after a rest.`)}}continue}
+     if(petT.hp<=0){petT.hp=0;petT.faint=this.time+30000;this.fx(petT.x,petT.y,'faints',1);if(petT.box)this.boxSpill(petT);if(ow)this.msg(ow.id,`${petT.pname||'Your companion'} faints! Stand by it and press Space to tend it, or it gets up after a rest.`)}}continue}
    if(onSafe){if(m.cd>0)continue;m.cd=m.spd;const d0=this.safeD2(m.x,m.y);let bx=0,by=0,bdd=d0;for(let d=0;d<4;d++){const a=SC.DX[d],b=SC.DY[d];if(this.w.solid(m.x+a,m.y+b)||this.monAt(m.x+a,m.y+b))continue;const dd=this.safeD2(m.x+a,m.y+b);if(dd>bdd){bdd=dd;bx=a;by=b}}m.x+=bx;m.y+=by;if(bdd===Infinity){m.hx=m.x;m.hy=m.y}continue}
    if(tgt&&bd===1&&ail&&ail.weak){/* Afraid: it backs off instead of biting */if(m.cd>0)continue;m.cd=m.spd;const bx=Math.sign(m.x-tgt.x),by=Math.sign(m.y-tgt.y);if(!this.blockedFor(m,m.x+bx,m.y))m.x+=bx;else if(!this.blockedFor(m,m.x,m.y+by))m.y+=by;continue}
    if(tgt&&bd===1){if(m.acd<=0){m.acd=1100;if(ail&&ail.miss&&this.R()<ail.miss){this.fx(m.x,m.y,'miss',0);continue}const dmg=Math.max(1,m.atk-Math.floor(tgt.arm/2)+Math.floor(this.R()*3)-1);this.send(tgt.id,{hp:-dmg,from:m.id});for(const e of this.enc.values())if(e.bind&&e.by===tgt.id&&!e.res&&!m.enc){e.bind=0;this.msg(tgt.id,'Something else hurts you, and the hold breaks.')}this.fx(tgt.x,tgt.y,String(dmg),1);if(tgt.th){m.hp-=tgt.th;this.fx(m.x,m.y,String(tgt.th),0);if(m.hp<=0){this.kill(m,tgt);continue}}}continue}
@@ -229,6 +248,7 @@ class Host{
   if(this.fxl)this.fxl=this.fxl.filter(f=>now-f[4]<1200);
  }
  petStep(m){const o=this.players.get(m.owner);if(!o){this.mons.delete(m.id);return}m.hx=m.x;m.hy=m.y;const R=this.R;if(SC.isNisse(m.def))return this.nisseStep(m,o);
+  if(m.box){const c=this.chests.get('pet:'+m.id);const f=c?c.items.filter(Boolean).length/c.items.length:0;m.spd=Math.round(m.baseSpd*(1+SC.T('box.slow')*f));if(m.cmd!=='stay')m.cmd='follow'}
   // 0.15: a companion that falls faints instead of dying, and gets up after a rest (or when you tend it)
   if(m.faint){if(this.time<m.faint)return;m.faint=0;m.hp=Math.max(1,Math.round(m.mhp*.4));this.fx(m.x,m.y,'up',2);this.msg(o.id,`${m.pname||'Your companion'} gets back up.`)}
   const cmd=m.cmd||'follow';const near30=Math.hypot(o.x-m.x,o.y-m.y)<=30;
@@ -366,7 +386,8 @@ class Host{
   {const all=[...this.w.deltas];const n=all.length;this.dlCur=(this.dlCur||0)%Math.max(1,n);for(let j=0;j<n&&dl.length<150;j++){const [k,v]=all[(this.dlCur+j)%n];if(sent.has(k))continue;const i=k.indexOf(',');const x=+k.slice(0,i),y=+k.slice(i+1);if(near(x,y,40))dl.push([x,y,v])}this.dlCur+=40}
   if(this.dels&&this.dels.length){for(const k of this.dels.slice(-10)){const [x,y]=k.split(',').map(Number);dl.push([x,y,'-'])}if(this.dels.length>10)this.dels=this.dels.slice(-10)}
   const tf={};for(const t of this.w.tents.values())if(near(t.x,t.y,40)){const F=this.tentF.get(t.cid);if(F&&F.size)tf[t.cid]=[...F].map(([k,v])=>k+':'+v)}
-  return {t:Math.round(this.time),m,e,c,dl,tf,ru:this.rules,ev:this.ev.map(v=>[v[0],v[1],v[2]]),fx:(this.fxl||[]).map(f=>[f[0],f[1],f[2],f[3],f[5]])}}
+  const af=[];for(const x of this.mons.values())if(x.tame&&!x.owner&&near(x.x,x.y,16))af.push([x.id,x.tame.by,Math.round(100*x.tame.n/Math.max(1,x.tame.need||SC.tameNeed(x,x.custom||SC.monDef(x.def)||{},0)))]);
+  return {t:Math.round(this.time),m,e,c,dl,tf,af,ru:this.rules,ev:this.ev.map(v=>[v[0],v[1],v[2]]),fx:(this.fxl||[]).map(f=>[f[0],f[1],f[2],f[3],f[5]])}}
 }
 SC.Host=Host;
 SC.sortItems=function(items,mode){const ord=['weapon','armor','bag','potion','gem','rare','material','ore','ingot','pattern','relic','flora','fauna','mineral','misc'];

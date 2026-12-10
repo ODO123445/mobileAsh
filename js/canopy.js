@@ -33,7 +33,7 @@ C.sunLights=function(R,x0,y0,x1,y1,dayK){const g=G();if(!g||!g.world||g.inside||
  const cs=T('sun.cell'),ox=C.offset(),seed=g.world.seed|0,warm=T('sun.warm');const col=[1,1-.12*warm*2,1-.35*warm*2].map(v=>Math.max(.3,v));
  const cx0=Math.floor((x0-ox)/cs)-1,cx1=Math.floor((x1-ox)/cs)+1,cy0=Math.floor(y0/cs)-1,cy1=Math.floor(y1/cs)+1;let n=0;const max=T('sun.max');
  for(let cy=cy0;cy<=cy1;cy++)for(let cx=cx0;cx<=cx1;cx++){for(const p of cellPatches(seed,cx,cy,cs)){if(n>=max)return n;const wx=cx*cs+p[0]+ox,wy=cy*cs+p[1];
-  if(wx<x0-4||wx>x1+4||wy<y0-4||wy>y1+4)continue;R.addLight(wx*16,wy*16,p[2]*16,col,I*p[3]);n++}}
+  if(wx<x0-4||wx>x1+4||wy<y0-4||wy>y1+4)continue;R.addLight(wx*16,wy*16,p[2]*16,col,I*p[3],T('sun.sharp'));n++}}
  return n};
 // the old shadow canvas is gone; keep the call harmless
 C.draw=function(){const cv=document.getElementById('canopy');if(cv&&cv.style.display!=='none')cv.style.display='none'};

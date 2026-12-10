@@ -14,10 +14,12 @@ void main(){vec4 c=texture(uTex,vT);if(c.a<0.5)discard;c.rgb*=vC.rgb;float em=0.
  else if(vF>.5)em=1.;
  o=vec4(min(c.rgb,vec3(1.)),1.-em*.5);}`;
 const VS_LIGHT=`#version 300 es
-layout(location=0) in vec2 aP;layout(location=1) in vec2 aT;layout(location=2) in vec4 aC;uniform vec2 uS;out vec2 vL;out vec4 vC;
-void main(){vL=aT;vC=aC;gl_Position=vec4(aP.x*uS.x,-aP.y*uS.y,0.,1.);}`;
+layout(location=0) in vec2 aP;layout(location=1) in vec2 aT;layout(location=2) in vec4 aC;layout(location=3) in float aF;uniform vec2 uS;out vec2 vL;out vec4 vC;out float vH;
+void main(){vL=aT;vC=aC;vH=aF;gl_Position=vec4(aP.x*uS.x,-aP.y*uS.y,0.,1.);}`;
 const FS_LIGHT=`#version 300 es
-precision mediump float;in vec2 vL;in vec4 vC;out vec4 o;void main(){float d=dot(vL,vL);float a=max(0.,1.-d);a*=a;o=vec4(vC.rgb*a*vC.a,1.);}`;
+precision mediump float;in vec2 vL;in vec4 vC;in float vH;out vec4 o;
+// vH: edge hardness, the share of the radius that stays fully lit (0 = the usual soft glow; sun patches use more)
+void main(){float d=dot(vL,vL);float a;if(vH>0.){float u=clamp((sqrt(d)-vH)/(1.-vH),0.,1.);a=1.-u*u;a*=a;}else{a=max(0.,1.-d);a*=a;}o=vec4(vC.rgb*a*vC.a,1.);}`;
 const VS_FULL=`#version 300 es
 const vec2 P[3]=vec2[3](vec2(-1,-1),vec2(3,-1),vec2(-1,3));out vec2 vUv;void main(){vec2 p=P[gl_VertexID];vUv=p*.5+.5;gl_Position=vec4(p,0,1);}`;
 const FS_COMP=`#version 300 es
@@ -393,7 +395,7 @@ SC.Renderer=class{
   else if(k==='mark'){px('#140e0a',6,0,4,11);px('#140e0a',6,12,4,4);px(a||'#ffd040',7,1,2,9);px(a||'#ffd040',7,13,2,2)}})}
  // ---- frame ----
  begin(camX,camY,zoom){this.cx=camX;this.cy=camY;this.zoom=zoom;this.n=0;this.lights=[]}
- addLight(x,y,rad,col,intensity){this.lights.push([x-this.cx,y-this.cy,rad,col[0],col[1],col[2],intensity])}
+ addLight(x,y,rad,col,intensity,hard){this.lights.push([x-this.cx,y-this.cy,rad,col[0],col[1],col[2],intensity,hard||0])}
  end(opts){const gl=this.gl,w=this.w,h=this.h,z=this.zoom;
   // scene
   gl.bindFramebuffer(gl.FRAMEBUFFER,this.sT.fb);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.BLEND);
@@ -403,8 +405,8 @@ SC.Renderer=class{
   // lights
   gl.bindFramebuffer(gl.FRAMEBUFFER,this.lT.fb);gl.viewport(0,0,this.lT.w,this.lT.h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
   if(opts.lights&&this.lights.length){const L=this.lights.slice(0,SC.T?SC.T('light.max'):400);const B=this.buf;let k=0;
-   for(const l of L){const [x,y,r,cr,cg,cb,I]=l;const q=[[x-r,y-r,-1,-1],[x+r,y-r,1,-1],[x-r,y+r,-1,1],[x+r,y-r,1,-1],[x+r,y+r,1,1],[x-r,y+r,-1,1]];
-    for(const v of q){B[k]=v[0];B[k+1]=v[1];B[k+2]=v[2];B[k+3]=v[3];B[k+4]=cr;B[k+5]=cg;B[k+6]=cb;B[k+7]=I;B[k+8]=0;k+=9}}
+   for(const l of L){const [x,y,r,cr,cg,cb,I,H]=l;const q=[[x-r,y-r,-1,-1],[x+r,y-r,1,-1],[x-r,y+r,-1,1],[x+r,y-r,1,-1],[x+r,y+r,1,1],[x-r,y+r,-1,1]];
+    for(const v of q){B[k]=v[0];B[k+1]=v[1];B[k+2]=v[2];B[k+3]=v[3];B[k+4]=cr;B[k+5]=cg;B[k+6]=cb;B[k+7]=I;B[k+8]=H||0;k+=9}}
    gl.enable(gl.BLEND);gl.blendFunc(gl.ONE,gl.ONE);gl.useProgram(this.light.p);gl.uniform2f(this.light.u.uS,z*2/w,z*2/h);
    gl.bufferSubData(gl.ARRAY_BUFFER,0,B,0,k);gl.drawArrays(gl.TRIANGLES,0,k/9);gl.disable(gl.BLEND)}
   // fog
