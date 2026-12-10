@@ -6,6 +6,10 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.21.21
+- The title screen now reads: Ash and mAsh are © Sacred Roots Studios, a division of Sacred Rings Games.
+- Fixed: realm ranks only reloaded from a save when you had also chosen a bag sort mode, so they could fall back to rank 1.
+
 ## New in 0.21.20 — painted ground
 - **The ground is painted now**, from your Textures_Small set: 15 grounds (grass, moss, dirt, stone and cobble roads) in six looks each. Each was cut from 2048 to 512 px (25%) and saved as WebP, so all 90 together weigh 2.7 MB; mAsh loads the 26 it uses into one WebGL2 texture array (about 36 MB of video memory with mipmaps).
 - **Like Ash, the grit comes from the textures, not the render:** the ground is sampled in world space, so one texture runs across 8 tiles without seams and its features sit about one texel to a screen pixel. Trees, rocks, flowers, water, the Branches and everything else still draw on top as before.
