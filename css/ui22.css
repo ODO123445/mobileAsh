@@ -251,3 +251,15 @@ body.th-stone.ui22 #invWin.infs .invwrap>*{border:16px solid transparent!importa
 /* 0.21.25 Graphics pane */
 .gfxsec{margin:14px 0 6px;font-size:15px;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
 .gfxr{display:flex;gap:8px;align-items:center;margin-top:6px}.gfxr input{flex:1}.gfxr span{min-width:4.2em;text-align:right}
+
+/* 0.21.27 item info column: larger text, left-justified, and right up against the bag grid */
+#invWin .details{text-align:left;font-size:16px;line-height:1.4}
+#invWin .details h3{font-size:23px}
+#invWin .details .sub{font-size:15px}
+#invWin .details .desc{font-size:15px}
+#invWin .details .st{display:grid;grid-template-columns:minmax(7em,auto) 1fr;justify-content:start;gap:10px;font-size:16px;text-align:left}
+#invWin .details .st>*{text-align:left}
+#invWin .details .bar2{justify-content:flex-start}
+#invWin:not(.infs) .invwrap{gap:14px}#invWin:not(.infs) .invwrap>div:nth-child(2){margin-right:-14px}
+body.ui22 #invWin.infs .invwrap{grid-template-columns:375px min-content minmax(375px,1fr)}
+body.ui22 #invWin.infs .invwrap>.details{margin-left:-27px}

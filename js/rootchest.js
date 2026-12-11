@@ -19,7 +19,7 @@ const oPaint=SC.paintCreature;SC.paintCreature=function(gx,shape,c0,c1,ox,oy){if
 // ---------- which companions are out: your one companion, your Nisse, and your Rootchest ----------
 const P=SC.P;const oOut=P.out;P.out=function(){const m=G().me;const L=oOut();const i=m.box;if(i!=null&&i>=0&&m.pets[i]&&SC.isBox(m.pets[i].def)&&!L.includes(m.pets[i]))L.push(m.pets[i]);return L};
 const oSum=P.summon;P.summon=function(){const m=G().me;if(!G().inGame||!m)return;const L=P.out();if(!L.length){g().pushReq(['dismiss']);return}
- g().pushReq(['summon',L.map(pt=>{const o={def:pt.def,lvl:pt.lvl,custom:pt.custom||null,pn:pt.pn||pt.n,cu:pt.cu||'',fx:pt.fx||null,cmd:pt.cmd||'follow'};if(SC.isBox(pt.def)&&pt.box){o.items=pt.box.items||[];o.size=pt.box.n||24;o.pi=m.pets.indexOf(pt)}return o})])};
+ g().pushReq(['summon',L.map(pt=>{const o={def:pt.def,lvl:pt.lvl,custom:pt.custom||null,pn:pt.pn||pt.n,cu:pt.cu||'',fx:pt.fx||null,cmd:pt.cmd||'follow'};if(SC.isBox(pt.def)&&pt.box){o.items=pt.box.items||[];o.size=pt.box.n||24;o.pi=m.pets.indexOf(pt);o.bcmd=pt.bcmd||'follow'}return o})])};
 // choosing a Rootchest in the Companions window calls it out or sends it home, without replacing your companion
 const oSet=P.setPet;P.setPet=function(i){const m=G().me;const pt=m.pets[i];if(pt&&SC.isBox(pt.def)){
  if(m.box===i){m.box=-1;UI().log(`${pt.pn||'Your Rootchest'} goes home to the camp.`);if(G().chest&&String(G().chest.key).startsWith('pet:'))g().closeChest()}
@@ -31,9 +31,14 @@ RC.onAwoke=function(d){const m=G().me;if(m.pets.length>=12){UI().log('You have n
  SC.sfx&&SC.sfx('tame');UI().log('The chest stirs, roots uncurling beneath it. Your Rootchest follows you now (E to open it when you\'re close).','good');G().dirty=true;P.summon()};
 RC.onBox=function(d){const m=G().me;const pt=m.pets[d[0]|0];if(!pt||!SC.isBox(pt.def))return;pt.box=pt.box||{n:24};pt.box.items=(d[1]||[]).map(a=>a||0);G().dirty=true};
 // ---------- E: open the Rootchest beside you ----------
-RC.near=function(){const g0=G();const m=g0.me;let best=null,bd=99;for(const mo of g0.mons.values()){if(!mo.owner||mo.owner!==g0.myId||!SC.isBox(mo.def))continue;const d=Math.max(Math.abs(mo.tx-m.x),Math.abs(mo.ty-m.y));if(d<=2&&d<bd){bd=d;best=mo}}return best};
+RC.near=function(){const g0=G();const m=g0.me;let best=null,bd=99;for(const mo of g0.mons.values()){if(!mo.owner||mo.owner!==g0.myId||mo.pen||String(mo.id).startsWith('pen')||!SC.isBox(mo.def))continue;const d=Math.max(Math.abs(mo.tx-m.x),Math.abs(mo.ty-m.y));if(d<=2&&d<bd){bd=d;best=mo}}return best};
 RC.open=function(mo){const g0=G();if(g0.chest)g().closeChest();SC.sfx&&SC.sfx('chest_open');const key='pet:'+mo.id;
  g0.chest={key,x:mo.tx,y:mo.ty,storage:true,box:mo.id,kind:'misc.chest',items:null,t0:performance.now()};g().pushReq(['open',key]);UI().open('inv');UI().open('chest')};
+// ---------- 0.21.26 commands: follow, stay, root (it roots in place and creatures can't see it) ----------
+RC.CMDS={follow:['Follow','follows you, and never runs after creatures'],stay:['Stay','waits where it is'],root:['Root','roots itself in place, hidden from creatures']};
+RC.active=function(){const m=G().me;const i=m.box;return i!=null&&i>=0&&m.pets[i]&&SC.isBox(m.pets[i].def)?m.pets[i]:null};
+RC.setCmd=function(c){const pt=RC.active();if(!pt){UI().log('Your Rootchest is at the camp.','bad');return}pt.bcmd=c;g().pushReq(['boxcmd',c]);UI().log(`${pt.pn||'Your Rootchest'} ${RC.CMDS[c][1]}.`);G().dirty=true;if(UI().isOpen('chest'))UI().refresh&&UI().refresh();if(UI().isOpen('pets'))UI().refresh&&UI().refresh()};
+RC.cmdRow=function(h){const pt=RC.active();if(!pt)return null;const row=h('div','seg rccmd');for(const k of ['follow','stay','root']){const b=h('button',(pt.bcmd||'follow')===k?'on':'',RC.CMDS[k][0]);b.title=RC.CMDS[k][1];b.onclick=()=>RC.setCmd(k);row.appendChild(b)}return row};
 // ---------- the chest window: wake a Storage Chest at camp ----------
 RC.canAwaken=function(){const g0=G();const C=g0.chest;if(!C||C.local||C.box||!C.storage||C.camp||C.tent||(C.kind&&C.kind!=='misc.chest'))return false;return true};
 RC.awaken=function(){const g0=G(),m=g0.me;const C=g0.chest;if(!RC.canAwaken())return;if(SC.Comp15&&!SC.Comp15.atCamp()){UI().log('Chests only wake at the Trunk camp.','bad');return}

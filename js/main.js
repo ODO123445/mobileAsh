@@ -285,6 +285,10 @@ game.discard=function(s){const m=G.me,it=m.inv[s.i];if(!it)return;m.inv[s.i]=nul
 game.inscribe=function(s,name){const it=game.itemAt(s);if(!it||it.cl)return;it.c=String(name||'').replace(/[^\w \-'.]/g,'').trim().slice(0,20)||G.name;it.cl=true;UI.log(`Inscribed "${it.c}". This can never be changed.`,'loot');done()};
 game.retryOverflow=function(){SC.Grid.task('Arranging Bag',G.me.over.length,null,()=>{const o=G.me.over;G.me.over=[];o.sort((a,b)=>SC.Grid.area(b)-SC.Grid.area(a)).forEach(it=>addItem(it));done()})};
 game.takeAll=function(){if(!G.chest||!G.chest.items)return;if(G.chest.local){G.chest.items.forEach((it,i)=>{if(it)game.nestTake(i,-1)});return}let free=freeSlots();G.chest.items.forEach((it,i)=>{if(it&&free-->0)game.pushReq(['ctake',G.chest.key,i])})};
+game.placeStacks=function(){const m=G.me,C=G.chest;if(!C||!C.items){UI.log('Open a container first.','bad');return}let n=0;
+ m.inv.forEach((it,i)=>{if(!it||game.isLocked(i))return;const j=C.items.findIndex(x=>x&&SC.canStack(x,it));if(j<0)return;
+  if(C.local){game.nestPut({c:'inv',i},j);n++;return}m.inv[i]=null;game.pushReq(['cput',C.key,j,SC.pack(it)]);n++});
+ if(n){SC.sfx&&SC.sfx('chest_close',{vol:.6});UI.log(`${n} stack${n>1?'s':''} placed.`);done()}else UI.log('Nothing in your bag stacks with what\'s in there.')};
 game.closeChest=function(){if(G.chest){if(!G.chest.local)game.pushReq(['close',G.chest.key]);G.chest=null}};
 
 // ---------- skills ----------
@@ -298,12 +302,13 @@ function addXP(sk,n){const m=G.me;const i=SC.SKI[sk];if(i===undefined||!n)return
 game.pushReq=function(a){G.q.push([++G.seq].concat(a));if(G.q.length>12)G.q.shift();G.dirty=true;if(G.isHost&&G.host)G.host.updatePlayer(G.myId,presence())};
 game.say=function(t){G.say.push([++G.saySeq,t.slice(0,90)]);if(G.say.length>4)G.say.shift();G.dirty=true;UI.chat(SC.showName(G.name,G.nick),t,SC.PCOL[G.col][0])};
 function presence(){const m=G.me,D=G.derived;return {r:G.isHost?'h':'c',g:G.code,n:G.name,nk:G.nick||'',col:G.col,x:m.x,y:m.y,d:m.d,hp:Math.ceil(m.hp),mhp:m.mhp,sk:m.sk,atk:D.atk,arm:D.arm,ga:D.gath|0,cn:SC.condActive(m).map(x=>x[0]),gold:m.gold,
- st:(m.buffs.some(b=>b.stealth)||(SC.Console&&SC.Console.flags.ghost))?1:0,free:freeSlots(),ba:m.buffs.reduce((a,b)=>a+(b.atk|0),0),br:m.buffs.reduce((a,b)=>a+(b.arm|0),0),q:G.q,say:G.say,ms:SC.MapShare?SC.MapShare.piece():0,gm:G.gm||[],ap:SC.lookPack(Object.assign({},G.look||SC.lookFromEq(m.eq,G.col),{ln:G.lean|0})),th:SC.P.thorns(),bl:SC.hasAb(m.sk,'beastlord')?m.sk.reduce((a,b)=>a+b,0)/2|0:0,lv:m.sk.reduce((a,b)=>a+b,0),
+ sn:G.stance|0,st:(m.buffs.some(b=>b.stealth)||(SC.Console&&SC.Console.flags.ghost))?1:0,free:freeSlots(),ba:m.buffs.reduce((a,b)=>a+(b.atk|0),0),br:m.buffs.reduce((a,b)=>a+(b.arm|0),0),q:G.q,say:G.say,ms:SC.MapShare?SC.MapShare.piece():0,gm:G.gm||[],ap:SC.lookPack(Object.assign({},G.look||SC.lookFromEq(m.eq,G.col),{ln:G.lean|0,st:G.stance|0})),th:SC.P.thorns(),bl:SC.hasAb(m.sk,'beastlord')?m.sk.reduce((a,b)=>a+b,0)/2|0:0,lv:m.sk.reduce((a,b)=>a+b,0),
  dz:SC.ailHas&&SC.ailHas(m,'disease')?1:0,in:G.inside?G.inside.key:0,ix:G.inside?G.inside.x:0,iy:G.inside?G.inside.y:0,cu:G.custStr||''}}
 function sendPresence(force){if(!G.roomH)return;const t=now();if(!force&&(!G.dirty||t-G.lastSend<70))return;G.lastSend=t;G.dirty=false;if(!G.isHost)G.roomH.setPresence(presence())}
 
 // ---------- incoming world state ----------
 function grant(p){const m=G.me;
+ if(p.healby&&G.me&&G.me.body!=null){const m=G.me,n=p.healby[0]|0;const h0=m.hp;m.hp=Math.min(m.mhp,m.hp+n);if(m.hp>h0){game.float(m.x,m.y,'+'+(m.hp-h0),'#70f090');UI.log(`${String(p.healby[1]).slice(0,24)} heals you (+${m.hp-h0}).`,'good');G.dirty=true}}
  if(p.awoke&&SC.Rootchest)SC.Rootchest.onAwoke(p.awoke);if(p.pbox&&SC.Rootchest)SC.Rootchest.onBox(p.pbox);
  if(p.it)for(const a of p.it){const it=SC.unpack(a);if(!it)continue;const nm=SC.dispName(it,m.sk);addItem(it);SC.sfx((it.r|0)>=3?'rare':'loot',{gap:120,vol:p.nis?.75:1});UI.log('+ '+(it.k>1?it.k+'× ':'')+nm+(it.r?' ['+SC.RARITY[it.r]+']':''),'loot')}
  if(p.gold){m.gold=Math.max(0,m.gold+p.gold);if(p.gold>0)SC.sfx('coins',{vol:.7});UI.log((p.gold>0?'+':'')+p.gold+' silver',p.gold>0?'loot':'bad')}
@@ -373,9 +378,9 @@ game.face=d=>{if(!G.me||d<0)return;G.me.d=d;G.dirty=true};
 function monAt(x,y){for(const m of G.mons.values()){if(m.tx===x&&m.ty===y)return m;if(!m.owner&&SC.isDragon(m.def)&&x>=m.tx&&x<m.tx+2&&y>=m.ty&&y<m.ty+2)return m}return null}
 // player terrain: 0 blocked, 1 open, 2 thicket (half speed), 3 water (half speed, hurts), 4 low rock (jump over)
 function terr(x,y){const w=G.world,TK=SC.TK;if(SC.Console&&SC.Console.flags.fly)return 1;if(w.tents.size){const tt=w.tentAt(x,y);if(tt)return (x===tt.x&&y===tt.y+(tt.size-1)/2)?1:0}const p=w.poi(x,y);if(p&&p.solid)return 0;const t=w.tile(x,y);
- if(t===TK.TRUNK||t===TK.VOID)return 0;if(t===TK.ROCK)return 5;   /* 0.21.24: you squeeze under big rocks at 5% speed */if(t===TK.MIST)return 2;if(t===TK.LOWROCK)return 4;if(t===TK.TREE)return 2;if(t===TK.WATER||t===TK.DEEP)return 3;
+ if(t===TK.ROCK||t===TK.TRUNK||t===TK.VOID)return 0;   /* 0.21.27: big rocks block again (0.21.24's squeezing under them is undone) */if(t===TK.MIST)return 2;if(t===TK.LOWROCK)return 4;if(t===TK.TREE)return 2;if(t===TK.WATER||t===TK.DEEP)return 3;
  if(t===TK.SP){const B=SC.BIOMES[w.biome(x,y)];if(!B.spSolid)return 1;return B.special==='bigfern'?2:0}return 1}
-function stepK(tc,m){return tc===5?1/SC.T('rock.pace'):tc>=2?1/(1-.5*(1-SC.bootSlowRes(m))):1}
+function stepK(tc,m){return (tc>=2?1/(1-.5*(1-SC.bootSlowRes(m))):1)*(1<<(G.stance|0))}   // 0.21.26: crouched half speed, prone a quarter
 function blocked(x,y){const c=terr(x,y);return c===0||c===4||!!monAt(x,y)}
 function sightNow(){const k=G.dayK==null?1:G.dayK;return G.derived.sight*(1.25+.25*k)}
 function isLava(x,y){return SC.isLava(G.world.biome(x,y))}
@@ -390,7 +395,7 @@ function onStep(force){const m=G.me;if(!force)stepSound();const n=G.fog.reveal(m
  if(G.chest&&Math.max(Math.abs(G.chest.x-m.x),Math.abs(G.chest.y-m.y))>2){UI.close('chest')}
  if(force||n)G.miniDirty=true}
 function locked(){return !G.inGame||document.activeElement===$('chatIn')||(UI.isOpen('games')&&SC.Games&&SC.Games.cur&&!SC.Games.cur.done)||(G.bound&&UI.isOpen('enc')&&!$('encWin').querySelector('.res'))}   // only a binding encounter holds you (GDD); others end at 20 m
-function updateMove(dt){const m=G.me;SC.ailTick(G,hurt);if(SC.ailSpread)SC.ailSpread(G);m.mcd-=dt;let d=held.length?held[held.length-1]:tdir;if(locked()||(SC.ailRooted&&SC.ailRooted(m)))d=-1;const onBranch=!G.inside&&G.world&&G.world.tile(m.x,m.y)===TK.PATH;{const tc=G.inside||!G.world?1:terr(m.x,m.y);G.slowed=tc===5?'rock':tc===2?(G.world.tile(m.x,m.y)===TK.MIST?'the Mist':'thicket'):tc===3?'water':''}if(onBranch!==G.onBranch){G.onBranch=onBranch;if(onBranch&&(!G._brMsg||now()-G._brMsg>60000)){G._brMsg=now();UI.caption('On a Branch: you travel twice as fast','biome')}}
+function updateMove(dt){const m=G.me;SC.ailTick(G,hurt);if(SC.ailSpread)SC.ailSpread(G);m.mcd-=dt;let d=held.length?held[held.length-1]:tdir;if(locked()||(SC.ailRooted&&SC.ailRooted(m)))d=-1;const onBranch=!G.inside&&G.world&&G.world.tile(m.x,m.y)===TK.PATH;{const tc=G.inside||!G.world?1:terr(m.x,m.y);G.slowed=tc===2?(G.world.tile(m.x,m.y)===TK.MIST?'the Mist':'thicket'):tc===3?'water':''}if(onBranch!==G.onBranch){G.onBranch=onBranch;if(onBranch&&(!G._brMsg||now()-G._brMsg>60000)){G._brMsg=now();UI.caption('On a Branch: you travel twice as fast','biome')}}
  if(!G._bcT||now()-G._bcT>300){G._bcT=now();G.bootCalm=SC.bootCalm(G)}
  {const c=G._carry||(SC.HUD14&&SC.HUD14.carry(m));const k=c?c.k:1;G.lean=k>=.995?0:Math.min(3,1+Math.floor((1-k)/.6*3))}   // 0.21.25: how far you bend under the load
  const step=Math.max(25,SC.STEP/((SC.HUD14?SC.HUD14.moveK(true):1)*(G.derived.speed||1)*SC.bootMoveK(G)*SC.ailSlowK(m)*((SC.Console&&SC.Console.speedK)||1)*(onBranch?SC.T('move.branch'):1)*((G.path&&!held.length&&tdir<0&&G.pathLen)?SC.pathPace(G.pathLen):1)));
@@ -464,12 +469,13 @@ function pathArrive(){const g=G.pathGoal,m=G.me;G.path=null;G.pathGoal=null;if(!
 function facing(){const m=G.me;return [m.x+SC.DX[m.d],m.y+SC.DY[m.d]]}
 function targetMon(){const m=G.me,r=G.derived.reach;if(m.diag&&now()-m.diag[2]<1500){const [a,b]=m.diag;for(let k=1;k<=Math.max(1,r>>1);k++){const x=m.x+a*k,y=m.y+b*k;const mo=monAt(x,y);if(mo&&mo.owner)break;if(mo)return mo;if(G.world.solid(x,y))break}}for(let k=1;k<=r;k++){const x=m.x+SC.DX[m.d]*k,y=m.y+SC.DY[m.d]*k;const mo=monAt(x,y);if(mo&&mo.owner)return null;if(mo)return mo;if(G.world.solid(x,y))break}return null}
 function interact(){const m=G.me;if(G.inside)return SC.P.insideAct();G.digging=null;if(SC.Comp15&&SC.Comp15.tryTend())return;
- /* 0.21.13: open your Rootchest when it's beside you */if(SC.Rootchest){const b=SC.Rootchest.near();if(b&&!b.faint){SC.Rootchest.open(b);return}}
+ /* 0.21.26: your Rootchest opens with E only when you face it, or when there's nothing else here to use */if(SC.Rootchest){const b=SC.Rootchest.near();const [f0,f1]=facing();if(b&&!b.faint&&b.tx===f0&&b.ty===f1){SC.Rootchest.open(b);return}}
  // 0.13.1: someone you can talk to, right in front (or one step beside you), comes before a passing creature
  {const [ax,ay]=facing();if(!monAt(ax,ay)){let tp=G.world.poi(ax,ay);if(!(tp&&tp.k==='npc')){tp=null;for(let d=0;d<4&&!tp;d++){const q=G.world.poi(m.x+SC.DX[d],m.y+SC.DY[d]);if(q&&q.k==='npc'){tp=q;if(m.d!==d){m.d=d;G.dirty=true}}}}
   if(tp){if(G.world.deltas.get(tp.key)==='n'&&!tp.special){UI.log(tp.name+' has nothing more to say.');return}G.encDismissed.clear();game.pushReq(['talk',tp.x,tp.y]);return}}}
  {const dt=dangerTarget();if(dt){if(m.d!==dt[1]){m.d=dt[1];G.dirty=true}if(dt[2])m.diag=[dt[2][0],dt[2][1],now()];return attack(dt[0])}}const [fx,fy]=facing();const mo=targetMon();if(mo)return attack(mo);
- let po=G.world.poi(fx,fy)||G.world.poi(m.x,m.y);if(!po){const p2=G.world.poi(fx+SC.DX[m.d],fy+SC.DY[m.d]);if(p2&&p2.k==='npc'&&!G.world.solid(fx,fy))po=p2}if(!po){m.swingT=now();if(G.world.tile(fx,fy)===SC.TK.TREE&&!G.world.tentAt(fx,fy)){SC.sfx('chest_close',{vol:.7});game.pushReq(['chop',fx,fy])}return}
+ let po=G.world.poi(fx,fy)||G.world.poi(m.x,m.y);if(!po){const p2=G.world.poi(fx+SC.DX[m.d],fy+SC.DY[m.d]);if(p2&&p2.k==='npc'&&!G.world.solid(fx,fy))po=p2}if(!po&&SC.Rootchest&&G.world.tile(fx,fy)!==SC.TK.TREE){const b=SC.Rootchest.near();if(b&&!b.faint){SC.Rootchest.open(b);return}}
+ if(!po){m.swingT=now();if(G.world.tile(fx,fy)===SC.TK.TREE&&!G.world.tentAt(fx,fy)){SC.sfx('chest_close',{vol:.7});game.pushReq(['chop',fx,fy])}return}
  if(po.k==='tent'){if(po.door||(fx===po.x&&fy===po.y+(po.size-1)/2)){SC.P.enter(po);return}UI.log(po.name?po.name+'\'s tent. The way in is the flap at the front.':'A tent.');return}
  if(po.k==='chest'){SC.sfx('chest_open');G.chest={key:po.key,x:po.x,y:po.y,camp:!!po.camp,storage:!!(po.storage||po.camp),kind:po.sk||'misc.chest',items:null,t0:now()};game.pushReq(['open',po.key]);UI.open('inv');UI.open('chest');return}
  if(po.k==='npc'){if(G.world.deltas.get(po.key)==='n'&&!po.special){UI.log(po.name+' has nothing more to say.');return}G.encDismissed.clear();game.pushReq(['talk',po.x,po.y]);return}
@@ -503,6 +509,9 @@ game.doBamf=function(x,y){const m=G.me;if(!G.fog.isExp(x,y)){UI.log('You can onl
  const ids=G.peerList.filter(p=>!p.me&&Math.max(Math.abs(p.x-m.x),Math.abs(p.y-m.y))<=1).map(p=>p.id);m.mp-=20;game.pushReq(['bamf',x,y,ids]);float(m.x,m.y,'BAMF!','#ffd060');SC.sfx('teleport');teleport(x,y);
  addXP('wizardry',6);UI.log('Bamf!'+(ids.length?` (${ids.length} companion${ids.length>1?'s':''} came along)`:''),'xp');return true};
 game.setZoom=v=>{G.zoomMul=v};
+// 0.21.26: crouch and prone. Each step down halves your speed, how far creatures notice you, and how clearly other players see you; your name plate hides.
+game.stance=function(s){s=SC.clamp(s|0,0,2);if(G.me.body==null&&s){UI.log('A Shadow can\'t crouch.','bad');return}if((G.stance|0)===s)return;G.stance=s;G.dirty=true;G.look=null;SC.sfx&&SC.sfx('step_grass1',{vol:.4});
+ UI.log(['You stand up.','You crouch: half speed, harder to notice. A crouched hit on a creature that hasn\'t noticed you is a sneak attack.','You lie prone and crawl: a quarter speed, very hard to notice, but your blows are weak.'][s])};
 Object.assign(game,{addXP,hurt:n=>hurt(n),float:(x,y,t,c)=>float(x,y,t,c),teleport:(x,y)=>teleport(x,y),onStep:f=>onStep(f),monAt:(x,y)=>monAt(x,y),blocked:(x,y)=>blocked(x,y),terr:(x,y)=>terr(x,y),done:()=>done(),addItem:it=>addItem(it),consume:(i,n)=>consume(i,n),recompute:()=>recompute()});
 game.setText=function(s,text){const it=game.itemAt(s);if(!it||!SC.hasRead(it)||SC.readText(it.t).signed)return false;it.t=String(text).slice(0,SC.TEXTMAX);done();return true};
 game.signText=function(s){const it=game.itemAt(s);if(!it||!SC.hasRead(it)||SC.readText(it.t).signed)return false;it.t=SC.signText(it.t,G.name);UI.log('Signed and sealed. The words can never be changed.','good');done();return true};
@@ -583,7 +592,7 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1)*(SC.Gfx?SC.Gfx.dprK
  for(const e of G.mons.values()){const px=e.rx*16,py=e.ry*16;const D2=e.custom||SC.monDef(e.def)||{s:'blob',c:['#888','#444']};const hit=now()-e.hit<140;const tint=hit?3:1;const mov=now()-(e.walk||0)<120;
   const bob=D2.s==='bat'||D2.s==='bird'||D2.s==='wisp'?Math.sin(t/120+e.id)*2-3:D2.s==='blob'?Math.sin(t/200+e.id):0;
   if(D2.dragon&&!e.owner){const fr=Math.floor(t/180+e.id)%2;const fb=Math.sin(t/260+e.id)*2;ents.push({y:e.ry+1.2,f:()=>{SC.Gfx&&SC.Gfx.shadow(R,px+8,py+16,2.2,1);return R.quadBig(R.dragonBig(D2.c[0],D2.c[1],e.dir===1,fr),px,py-10+fb,32,32,tint,tint,tint,0)}});continue}
-  if(e.owner){const cu=e.cust?custObj(e.cust):null;ents.push({y:e.ry,f:()=>{SC.Gfx&&SC.Gfx.shadow(R,px+8,py+15,.9,bob?.6:1);return R.quadBig(R.creatureBig(D2.s,D2.c[0],D2.c[1],cu,e.cust,e.dir===1,e.dir|0),px-4.8,py-6.4+bob-(mov?1:0),25.6,25.6,1,1,1,D2.s==='wisp'?1:0)}})}
+  if(e.owner){const cu=e.cust?custObj(e.cust):null;ents.push({y:e.ry,f:()=>{SC.Gfx&&SC.Gfx.shadow(R,px+8,py+15,.9,bob?.6:1);const rt=e.cmd==='root'&&SC.isBox(e.def)?1:0;return R.quadBig(R.creatureBig(D2.s,D2.c[0],D2.c[1],cu,e.cust,e.dir===1,e.dir|0),px-4.8,py-6.4+bob-(mov?1:0)+rt*3,25.6,25.6,1-rt*.25,1-rt*.15,1-rt*.3,D2.s==='wisp'?1:0)}})}   /* 0.21.26: rooted, it sinks a little into the ground */
   else ents.push({y:e.ry,f:()=>{SC.Gfx&&SC.Gfx.shadow(R,px+8,py+15,D2.big?1.3:.9,bob?.6:1);if(SC.Art22&&SC.Art22.draw(R,D2,px,py+bob-(mov?1:0),e.dir===1,tint,tint,tint,D2.s==='wisp'?1:0))return;const cell=D2.s==='hum'?R.shapeCell('hum',D2.c[0],D2.c[1],false,e.dir|0):R.shapeCell(D2.s,D2.c[0],D2.c[1],e.dir===1);R.quad(cell,px,py+bob-(mov?1:0),16,16,tint,tint,tint,D2.s==='wisp'?1:0)}});
   if(D2.s==='wisp'){const c=SC.rgb(D2.c[0]);R.addLight(px+8,py+8,48,[c[0]/255,c[1]/255,c[2]/255],.6)}}
  // players
@@ -593,8 +602,8 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1)*(SC.Gfx?SC.Gfx.dprK
  for(const k of [...G.prender.keys()])if(!G.peers.has(k))G.prender.delete(k);
  G.peerList=plist;
  for(const p of plist){const mov=now()-(p.walk||0)<120;const fr=mov?(((t/130)|0)%2)+1:0;const px=p.rx*16;let py=p.ry*16;if(p.me&&m.jump){const q=(now()-m.jump.t0)/m.jump.dur;if(q>=1)m.jump=null;else py-=Math.sin(q*Math.PI)*7}const wade=terr(p.x,p.y)===3&&Math.abs(p.rx-p.x)+Math.abs(p.ry-p.y)<.6;if(wade)py+=3;p.wade=wade;const hit=p.me&&now()-m.hitT<160;const tint=hit?3:1;
-  if(p.inTent)continue;let look=p.me?(G.look||SC.lookFromEq(m.eq,G.col)):SC.lookUnpack(p.ap,p.col);if(p.me&&G.lean)look=Object.assign({},look,{ln:G.lean});const cs=p.me?G.custStr:(p.cu||'');const cu=cs?custObj(cs):null;
-  ents.push({y:p.ry+.01,f:()=>{SC.Gfx&&SC.Gfx.shadow(R,px+8,py+15,1,1);return R.quadBig(R.playerBig(look,cu,cs,p.d,fr),px-4.8,py-7.2-(mov&&fr===1?1:0),25.6,25.6,tint,tint,tint,0)}});
+  if(p.inTent)continue;let look=p.me?(G.look||SC.lookFromEq(m.eq,G.col)):SC.lookUnpack(p.ap,p.col);if(p.me&&(G.lean||G.stance))look=Object.assign({},look,{ln:G.lean|0,st:G.stance|0});const cs=p.me?G.custStr:(p.cu||'');const cu=cs?custObj(cs):null;
+  const stA=look&&look.st?(p.me?(look.st>1?.5:.7):Math.pow(.5,look.st)):1;ents.push({y:p.ry+.01,f:()=>{SC.Gfx&&SC.Gfx.shadow(R,px+8,py+15,look&&look.st>1?1.3:1,stA);R.alpha=stA;const _r=R.quadBig(R.playerBig(look,cu,cs,p.d,fr),px-4.8,py-7.2-(mov&&fr===1?1:0),25.6,25.6,tint,tint,tint,0);R.alpha=1;return _r}});
   const sight=p.me?D.sight:6;R.addLight(px+8,py+8,(sight+.5)*16,[1,.84,.6],p.me?.9:.6)}
  ents.sort((a,b)=>a.y-b.y);for(const e of ents)e.f();SC.P.renderParts(R,G._dt||16);
  // fog grid
@@ -611,7 +620,7 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1)*(SC.Gfx?SC.Gfx.dprK
  drawPath(S,zoom,dpr);
  oc.textAlign='center';
  if(UI.S.feat.names){oc.font=`${fs}px Averia Serif Libre, serif`;
-  for(const p of plist){if(p.me)continue;const [sx,sy]=S(p.rx+.5,p.ry);if(p.nk){label(sx,sy-4*dpr-fs*.8,p.nk,SC.PCOL[p.col][0]);const f0=oc.font;oc.font=`${Math.round(fs*.7)}px Averia Serif Libre, serif`;label(sx,sy-4*dpr+1,p.n,'#c8b8a0');oc.font=f0}else label(sx,sy-4*dpr,p.n,SC.PCOL[p.col][0])}
+  for(const p of plist){if(p.me||(Array.isArray(p.ap)&&(p.ap[11]|0)>0))continue;const [sx,sy]=S(p.rx+.5,p.ry);if(p.nk){label(sx,sy-4*dpr-fs*.8,p.nk,SC.PCOL[p.col][0]);const f0=oc.font;oc.font=`${Math.round(fs*.7)}px Averia Serif Libre, serif`;label(sx,sy-4*dpr+1,p.n,'#c8b8a0');oc.font=f0}else label(sx,sy-4*dpr,p.n,SC.PCOL[p.col][0])}
   for(const e of G.mons.values()){if(!vis(e.tx,e.ty))continue;const D2=e.custom||SC.monDef(e.def);const [sx,sy]=S(e.rx+.5,e.ry);
    if(e.hp<e.mhp){oc.fillStyle='#000';oc.fillRect(sx-14*dpr,sy-6*dpr,28*dpr,5*dpr);oc.fillStyle='#e04848';oc.fillRect(sx-13*dpr,sy-5*dpr,26*dpr*Math.max(0,e.hp/e.mhp),3*dpr)}
    /* v0.21.15: affinity meter while you're feeding a creature (pink for your own, grey for someone else's) */
@@ -663,7 +672,7 @@ addEventListener('keydown',e=>{if(e.key==='F5'){e.preventDefault();if(SC.Console
  if(e.key==='Home'){G.cam.x=G.cam.y=0;G.camSnap=false;return}
  if(e.repeat)return;const k=e.key.toLowerCase();
  if(k===' '||k==='e'||k==='enter'){e.preventDefault();const enc=$('encWin');if(UI.isOpen('enc')&&enc.querySelector('.res')){enc.querySelector('.res').nextSibling.click();return}game.action('act')}
- else if(SC.HB&&SC.HB.KEYS.includes(k)){SC.HB.use(k)}else if(e.key==='Tab'){e.preventDefault();if(SC.HUD14)SC.HUD14.cycleOverlay()}else if(k==='r')game.action('tame');else if(k==='f'){if(SC.Thirst)SC.Thirst.drinkWater()}else if(k==='v'){if(SC.Comp15)SC.Comp15.cycleCmd()}else if(k==='l')UI.toggle('look');else if(k==='p')UI.toggle('pets');else if(k==='g')UI.toggle('tent');else if(k==='y')UI.toggle('book');else if(k==='u')UI.toggle(UI.S.fsMenu!==false?'gifts':'skills');else if(k==='o')UI.toggle('games');else if(k==='b')UI.toggle('music22');
+ else if(SC.HB&&SC.HB.KEYS.includes(k)){SC.HB.use(k)}else if(e.key==='Tab'){e.preventDefault();if(SC.HUD14)SC.HUD14.cycleOverlay()}else if(k==='r')game.action('tame');else if(k==='f'){if(SC.Thirst)SC.Thirst.drinkWater()}else if(k==='v'){if(SC.Comp15)SC.Comp15.cycleCmd()}else if(k==='n'){game.stance(e.shiftKey?0:((G.stance|0)+1)%3)}else if(k==='l')UI.toggle('look');else if(k==='p')UI.toggle('pets');else if(k==='g')UI.toggle('tent');else if(k==='y')UI.toggle('book');else if(k==='u')UI.toggle(UI.S.fsMenu!==false?'gifts':'skills');else if(k==='o')UI.toggle('games');else if(k==='b')UI.toggle('music22');
  else if(k==='q')game.action('potion');
  else if(k==='i'){if(SC.HUD14)SC.HUD14.openBag(e.shiftKey);else UI.toggle('inv')}else if(k==='j')UI.toggle('comp');else if(k==='c')UI.toggle(UI.FS&&UI.S.fsMenu!==false?'char22':'skills');else if(k==='k')UI.toggle('craft');else if(k==='m')UI.toggle('map');
  else if(k==='t'){e.preventDefault();UI.poke('chat');$('chatIn').focus()}else if(k===','){UI.zoomMini(1)}else if(k==='.'){UI.zoomMini(-1)}else if(k==='+'||k==='='){G.zoomMul=SC.clamp(G.zoomMul*SC.T('zoom.step'),SC.T('zoom.min'),SC.T('zoom.max'))}else if(k==='-'){G.zoomMul=SC.clamp(G.zoomMul/SC.T('zoom.step'),SC.T('zoom.min'),SC.T('zoom.max'))}});

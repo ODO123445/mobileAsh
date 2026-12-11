@@ -6,6 +6,18 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.21.27 — rocks block again, container buttons, a clearer item column
+- **Big rocks block** you, your companions and Nisse again; squeezing under them at 5% speed (0.21.24) is gone.
+- **Take all** and **Place stacks** in the bag while a chest, Rootchest or spare bag is open: Place stacks tops up every stack the container already holds from your bag (locked slots stay put).
+- **Ctrl-click** (Cmd-click on a Mac) moves a thing into the open container or out of it, like Shift-click.
+- **Item info column**: bigger text, left-justified, and right up against the bag grid.
+
+## New in 0.21.26 — Rootchest fixes, crouch and prone, friendly healing
+- **Rootchest**: E opens it only when you face it, or when there's nothing else in front of you, so chests and people nearby work again. The copy that appeared in the camp pen (a Rootchest that's out was also being shown as penned) is gone.
+- **Rootchest commands** (in its chest window and the Companions window): Follow (it never runs after creatures now), Stay, and Root: it roots itself in place, sinking a little into the ground, and creatures can't see it or attack it.
+- **Healing reaches friends**: Heal, Mending, Poultice, the Philosopher's Stone and spellcrafted heals also heal every companion, Nisse and Rootchest (yours or anyone's; a fainted one gets up) and every other player within 3 tiles.
+- **Crouch and prone** (N; Shift+N stands up): each step down halves your speed and how far creatures notice you (6 tiles standing, 3 crouched, 1–2 prone) and halves how opaque you look to other players, and hides your name plate. A crouched hit on a creature that hasn't noticed anyone is a sneak attack (×2); a hit from prone does half damage (both in Tuning). Painted bodies fold their legs to crouch and lie along the ground when prone.
+
 ## New in 0.21.25 — bark Branches, shadows, a new Graphics menu
 - **Bark Branches**: Branch tiles are bark now, with the grain running out from the Trunk. Raised ridges cross from tile to tile where another Branch tile lies beyond, meeting at a point set by the shared edge, so they join up into long branching ribs (like Carcassonne roads). The darkest cracks open onto green and orange Heartsap light that always flows away from the Trunk, without end.
 - **Shadows** under every player, person, animal and creature, lighter under flyers. See-through objects now use a fine ordered dither, so any amount works.

@@ -27,7 +27,7 @@ C.atCamp=function(){const g=G();const S=g.world&&g.world.spawn;if(!S)return true
 const oSet=SC.P.setPet;SC.P.setPet=function(i){const m=G().me;const pt=m.pets[i];if(pt&&!SC.isNisse(pt.def)&&i!==m.pet&&!C.atCamp()){UI.log(`${pt.pn||pt.n} is waiting in the pen at the Trunk camp. Go back to the camp to swap companions.`,'bad');return}return oSet(i)};
 const penPos=new Map();
 C.pen=function(live){const g=G(),m=g.me;if(!g.world||!g.world.spawn||g.inside)return;const S=g.world.spawn;if(Math.hypot(m.x-S[0],m.y-S[1])>60){for(const k of [...g.mons.keys()])if(String(k).startsWith('pen'))g.mons.delete(k);return}
- const t=Date.now();m.pets.forEach((pt,i)=>{if(i===m.pet||SC.isNisse(pt.def))return;const id='pen'+i;live.add(id);let e=g.mons.get(id);
+ const t=Date.now();m.pets.forEach((pt,i)=>{if(i===m.pet||SC.isNisse(pt.def)||(i===m.box&&SC.isBox(pt.def)))return;   /* 0.21.26: a Rootchest that's out isn't in the pen too */const id='pen'+i;live.add(id);let e=g.mons.get(id);
   let p=penPos.get(id);if(!p){const R=SC.rng(SC.hseed(g.world.seed||1,'pen',i));for(let k=0;k<40;k++){const x=S[0]+6+Math.floor(R()*8),y=S[1]-3+Math.floor(R()*7);if(!g.world.solid(x,y)){p={x,y,hx:x,hy:y,nt:0};break}}if(!p)p={x:S[0]+6,y:S[1],hx:S[0]+6,hy:S[1],nt:0};penPos.set(id,p)}
   if(t>p.nt){p.nt=t+1500+Math.random()*2500;const d=(Math.random()*4)|0,nx=p.x+SC.DX[d],ny=p.y+SC.DY[d];if(Math.abs(nx-p.hx)<=3&&Math.abs(ny-p.hy)<=2&&!g.world.solid(nx,ny))p={...p,x:nx,y:ny};penPos.set(id,p)}
   if(!e){e={rx:p.x,ry:p.y,hit:0,dir:0};g.mons.set(id,e)}
@@ -79,6 +79,7 @@ UI.build15=function(){h=UI._h;makeWin=UI._makeWin;WINS=UI._WINS;buildAwake();
   const card=h('div','card');card.innerHTML=`<h4 style="margin:0 0 4px">Commands</h4><p class="muted" style="margin:0 0 6px">${pt?esc(pt.pn||pt.n)+' '+CMDD[pt.cmd||'follow']+'.':'Summon a companion to give it commands.'} Within 30 m it shares your blessings, food and potion effects, buffs and XP. If it falls it faints instead of dying; stand by it and press Space to tend it. The others wait in the pen at the Trunk camp, where you swap companions.</p>`;
   if(pt){const bar=h('div','bar2');for(const c of CMDS){const bt=h('button','btn sm'+((pt.cmd||'follow')===c?' accept':''),CMDN[c]);bt.onclick=()=>C.setCmd(c);bar.appendChild(bt)}card.appendChild(bar)}
   b.insertBefore(card,b.children[1]||null);
+  if(SC.Rootchest&&SC.Rootchest.active()){const rc=h('div','card');rc.innerHTML='<h4 style="margin:0 0 4px">Rootchest</h4><p class="muted" style="margin:0 0 6px">Never fights. Root it to hide it from creatures where it stands.</p>';const r=SC.Rootchest.cmdRow(h);if(r)rc.appendChild(r);b.insertBefore(rc,card.nextSibling)}
   if(!C.atCamp())b.insertBefore(h('div','note','You are away from the Trunk camp, so you can only call back your companion, not swap it for one in the pen.'),card.nextSibling)}}
  // Skills (Character) window: Haming and body
  const sw=WINS.skills;if(sw){const or=sw.render;sw.render=function(){or.apply(this,arguments);const m=G().me;const b=sw.body;const c=h('div','card hamcard');

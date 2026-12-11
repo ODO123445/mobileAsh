@@ -38,8 +38,10 @@ P.cast=function(k){const m=G().me;const A=SC.ABI[k];if(!A)return;const L=lv(A.sk
  if(m.mp<A.mp){UI().log('Not enough magic.','bad');return}
  const ok=EFFECTS[k]?EFFECTS[k](L,m):false;if(ok===false)return;
  m.mp-=A.mp;P.cd[k]=now()+A.cd*1000*(1-SC.bootCdr(m));g().addXP(A.sk,2+Math.round(A.mp/4));g().done()};
+// 0.21.26: healing reaches friends too: your companions, Nisse and Rootchest, other players and their companions, within 3 tiles
+P.healFriends=function(n){n=Math.round(n);if(n>0)g().pushReq(['healf',n])};
 const EFFECTS={
- poultice(L,m){const i=m.inv.findIndex(it=>it&&SC.ITEMS[it.b].cat==='flora');if(i<0){UI().log('You need a plant in your bag.','bad');return false}g().consume(i);m.hp=Math.min(m.mhp,m.hp+6+L*3);g().float(m.x,m.y,'+'+(6+L*3),'#70f090')},
+ poultice(L,m){const i=m.inv.findIndex(it=>it&&SC.ITEMS[it.b].cat==='flora');if(i<0){UI().log('You need a plant in your bag.','bad');return false}g().consume(i);m.hp=Math.min(m.mhp,m.hp+6+L*3);g().float(m.x,m.y,'+'+(6+L*3),'#70f090');P.healFriends(6+L*3)},
  thornward(L,m){buff({thorns:Math.ceil(L/2)},60);UI().log('Thorns bristle across your skin.','good')},
  seedcall(L,m){const R=Math.random,bi=G().world.biome(m.x,m.y);const n=2+Math.floor(R()*3);for(let i=0;i<n;i++)g().addItem(SC.mkItem(SC.speciesRoll(R,bi,'flora'),{q:Math.floor(R()*100),r:SC.rollRarity(R,SC.dist(m.x,m.y),0)}));UI().log(`${n} wild plants answer your call.`,'loot')},
  bleed(L,m){m.bleedHits=3;m.bleedDps=+(L*.8+1).toFixed(1);UI().log('Your edge is serrated: the next 3 hits will bleed.','good')},
@@ -51,9 +53,9 @@ const EFFECTS={
  quake(L,m){const ms=monsIn(m.x,m.y,2);for(const mo of ms)hit(mo,L*2.5,3);P.bleed(m.x,m.y,10,'dust');if(!ms.length)UI().log('The earth shakes, harmlessly.')},
  flask(L,m){const i=m.inv.findIndex(it=>it&&it.b==='pot');if(i<0){UI().log('You need a potion to throw.','bad');return false}g().consume(i);const tx=m.x+SC.DX[m.d]*3,ty=m.y+SC.DY[m.d]*3;
   for(const mo of monsIn(tx,ty,2))hit(mo,8+L*3,6);P.bleed(tx,ty,14,'spark','#a0ff60');g().float(tx,ty,'Boom!','#c0ff70')},
- philosopher(L,m){m.hp=m.mhp;m.mp=m.mmp;g().float(m.x,m.y,'Restored','#ffd860')},
- heal(L,m){const n=10+L*4;m.hp=Math.min(m.mhp,m.hp+n);g().float(m.x,m.y,'+'+n,'#70f090');spark(m.x,m.y,'#a0ffb0')},
- mending(L,m){m.hots.push({per:2+L*.6,until:now()+20000,next:now()+1000});UI().log('Warm light knits your wounds.','good')},
+ philosopher(L,m){m.hp=m.mhp;m.mp=m.mmp;g().float(m.x,m.y,'Restored','#ffd860');P.healFriends(999)},
+ heal(L,m){const n=10+L*4;m.hp=Math.min(m.mhp,m.hp+n);g().float(m.x,m.y,'+'+n,'#70f090');spark(m.x,m.y,'#a0ffb0');P.healFriends(n)},
+ mending(L,m){m.hots.push({per:2+L*.6,until:now()+20000,next:now()+1000});UI().log('Warm light knits your wounds, and those of everyone friendly near you.','good');P.healFriends((2+L*.6)*12)},
  bolt(L,m){const mo=lineMon(7);if(!mo){UI().log('No target ahead.','bad');return false}hit(mo,8+L*3,8);spark(mo.tx,mo.ty,'#b8a0ff')},
  ward(L,m){m.ward=L*4;m.wardUntil=now()+60000;UI().log(`A ward of ${L*4} shimmers around you.`,'good')},
  chain(L,m){const ms=monsIn(m.x,m.y,5).sort((a,b)=>(Math.abs(a.tx-m.x)+Math.abs(a.ty-m.y))-(Math.abs(b.tx-m.x)+Math.abs(b.ty-m.y))).slice(0,3);if(!ms.length){UI().log('No targets.','bad');return false}
@@ -70,7 +72,7 @@ P.castSpell=function(i){const m=G().me;const sp=m.spells[i];if(!sp)return;const 
  if(sp.a.includes('mana')&&m.hp<=4+W/2+1){UI().log('Too weak to draw aether from your own blood.','bad');return}
  m.mp-=cost;P.cd[key]=now()+2500*(1-SC.bootCdr(m));if(SC.realmUse&&Array.isArray(sp.el))[...new Set(sp.el.filter(v=>v!=null&&v>=0))].forEach(el=>SC.realmUse(m,el));const sel=UI().sel?g().itemAt(UI().sel):null;
  sp.a.forEach((a,j)=>{const el=sp.el?sp.el[j]:-1;const col=el>=0?SC.ELCOL[el]:'#c0a8ff';switch(a){
-  case'heal':m.hp=Math.min(m.mhp,m.hp+6+W*2);g().float(m.x,m.y,'+'+(6+W*2),'#70f090');break;
+  case'heal':m.hp=Math.min(m.mhp,m.hp+6+W*2);g().float(m.x,m.y,'+'+(6+W*2),'#70f090');P.healFriends(6+W*2);break;
   case'mana':m.mp=Math.min(m.mmp,m.mp+4+W);m.hp-=Math.round(4+W/2);g().float(m.x,m.y,'-'+Math.round(4+W/2),'#ff6060');P.bleed(m.x,m.y,4,'red');break;
   case'bolt':{const mo=lineMon(7);if(mo){rhit(mo,5+W*2,8,el);spark(mo.tx,mo.ty,col)}break}
   case'nova':for(const mo of monsIn(m.x,m.y,2))rhit(mo,4+W*1.5,3,el);spark(m.x,m.y,col);break;

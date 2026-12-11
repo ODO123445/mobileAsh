@@ -291,10 +291,10 @@ SC.lookFromEq=function(eq,col){const PC=SC.PCOL[col%8];const L={skin:'#f0c8a0',h
  const w=eq.weapon;if(w){const c=SC.gearCol(w);L.wt=SC.ITEMS[w.b].wt;L.wc=c[0];L.wc2=c[1]}
  for(const k of ['head','body','legs','shield','cloak']){const it=eq[k];if(it)L[k]=SC.gearCol(it)[0]}
  const t=eq.trinket;if(t)L.trinket=t.b==='misc.torch'?'torch':'amulet';return L};
-SC.lookPack=L=>[L.wt||'',L.wc||'',L.wc2||'',L.head||'',L.body||'',L.legs||'',L.shield||'',L.cloak||'',L.trinket||'',L.bt==null?'':String(L.bt),L.ln|0];
+SC.lookPack=L=>[L.wt||'',L.wc||'',L.wc2||'',L.head||'',L.body||'',L.legs||'',L.shield||'',L.cloak||'',L.trinket||'',L.bt==null?'':String(L.bt),L.ln|0,L.st|0];
 SC.lookUnpack=function(a,col){const PC=SC.PCOL[col%8];const L={skin:'#f0c8a0',hair:SC.PHAIR[col%8],tunic:PC[0],tunic2:PC[1],trousers:'#4a3a2a'};if(!Array.isArray(a))return L;
  const ok=s=>typeof s==='string'&&/^#[0-9a-f]{6}$/i.test(s)?s:'';const wt=String(a[0]||'');if(SC.WEAPONS[wt]){L.wt=wt;L.wc=ok(a[1])||'#999999';L.wc2=ok(a[2])||'#cccccc'}
- ['head','body','legs','shield','cloak'].forEach((k,i)=>{const c=ok(a[3+i]);if(c)L[k]=c});if(a[8]==='torch'||a[8]==='amulet')L.trinket=a[8];if(a[9]==='s')L.bt='s';else if(/^[0-4]$/.test(String(a[9]||'')))L.bt=+a[9];const ln=a[10]|0;if(ln>0&&ln<4)L.ln=ln;return SC.shadowLook(L)};
+ ['head','body','legs','shield','cloak'].forEach((k,i)=>{const c=ok(a[3+i]);if(c)L[k]=c});if(a[8]==='torch'||a[8]==='amulet')L.trinket=a[8];if(a[9]==='s')L.bt='s';else if(/^[0-4]$/.test(String(a[9]||'')))L.bt=+a[9];const ln=a[10]|0;if(ln>0&&ln<4)L.ln=ln;const st=a[11]|0;if(st>0&&st<3)L.st=st;return SC.shadowLook(L)};
 SC.shadowLook=L=>{if(L.bt==='s')Object.assign(L,SHADOWL);return L};
 
 // ---------- structures, objects, tents, interiors, blood ----------

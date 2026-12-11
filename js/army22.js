@@ -25,9 +25,12 @@ function tint(g,w,m,col,dx,dy){if(!w)return;if(!m||!col){lay(g,w,dx,dy);return}c
 function compose(L,fr){cv();const A=D.A[B.arch(L)]||D.A.Peasant;const g=W.getContext('2d');const F=D.F;g.clearRect(0,0,F,F);
  const s1=fr===1?-4:fr===2?4:0;const col=L.tunic,col2=L.tunic2||L.tunic;
  const gear=L.arch==='Merchant'||B.arch(L)==='Merchant'?'hat':B.arch(L)==='Knight'?'helmet':B.arch(L)==='Soldier'?'chain':B.arch(L)==='Thief'?'hood':L.head?'chain':'hair';
- const ln=Math.max(0,Math.min(3,L.ln|0));   // 0.21.25: bend forward under a heavy load (0–3)
+ const st=Math.max(0,Math.min(2,L.st|0));   // 0.21.26: 1 crouched (legs folded, body lowered), 2 prone (lying along the ground, head forward)
+ const ln=Math.max(0,Math.min(3,(L.ln|0)+(st===1?1:0)));   // 0.21.25: bend forward under a heavy load (0–3); crouching bends you a step more
+ const base=()=>{g.setTransform(1,0,0,1,0,0);if(st===2){g.translate(30,-12);g.translate(64,112);g.rotate(-Math.PI/2);g.translate(-64,-112)}};
  for(const it of A.items){const k=it[0];const legItem=k==='img'&&(it[2]==='Front leg'||it[2]==='Back leg');
-  g.setTransform(1,0,0,1,0,0);if(ln&&!legItem){g.translate(64,86);g.rotate(-ln*0.17);g.translate(-64+ln*2,-86+ln*2)}
+  base();if(st===1){if(legItem){g.translate(0,112);g.scale(1,.55);g.translate(0,-112)}else g.translate(0,12)}
+  if(ln&&!legItem&&st!==2){g.translate(64,86);g.rotate(-ln*0.17);g.translate(-64+ln*2,-86+ln*2)}
   if(k==='img'){const f=it[2]==='Front leg',bk=it[2]==='Back leg';lay(g,it[1],f?s1:bk?-s1:0,(f&&fr===1)||(bk&&fr===2)?-6:0)}
   else if(k==='tint')tint(g,it[1],it[2],col);
   else if(k==='slot'){const s=it[1];

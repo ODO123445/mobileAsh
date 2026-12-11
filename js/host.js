@@ -17,7 +17,7 @@ class Host{
  updatePlayer(id,pr){if(!pr)return;let p=this.players.get(id);
   if(!p){p={id,lastSeq:-1,seen:false};this.players.set(id,p)}
   p.name=String(pr.n||'Traveler').slice(0,16);p.x=pr.x|0;p.y=pr.y|0;p.sk=Array.isArray(pr.sk)?pr.sk.map(v=>SC.clamp(v|0,0,30)):[0,0,0,0,0,0];
-  p.atk=SC.clamp(pr.atk|0,0,90000);p.dz=pr.dz?1:0;p.ba=SC.clamp(pr.ba|0,0,500);p.br=SC.clamp(pr.br|0,0,500);p.th=SC.clamp(pr.th|0,0,200);p.bl=pr.bl|0;p.inTent=!!pr.in;p.inTentKey=pr.in?String(pr.in):null;p.ix=pr.ix|0;p.iy=pr.iy|0;p.lvl=pr.lv|0;p.arm=SC.clamp(pr.arm|0,0,400);p.cn=Array.isArray(pr.cn)?pr.cn.filter(k=>SC.CONDITIONS&&SC.CONDITIONS[k]).slice(0,12):[];p.ga=SC.clamp(pr.ga|0,0,60)/100;p.gold=Math.max(0,pr.gold|0);p.hp=pr.hp|0;p.stealth=!!pr.st;p.free=pr.free|0;p.dead=(pr.hp|0)<=0;
+  p.atk=SC.clamp(pr.atk|0,0,90000);p.dz=pr.dz?1:0;p.ba=SC.clamp(pr.ba|0,0,500);p.br=SC.clamp(pr.br|0,0,500);p.th=SC.clamp(pr.th|0,0,200);p.bl=pr.bl|0;p.inTent=!!pr.in;p.stance=SC.clamp(pr.sn|0,0,2);p.inTentKey=pr.in?String(pr.in):null;p.ix=pr.ix|0;p.iy=pr.iy|0;p.lvl=pr.lv|0;p.arm=SC.clamp(pr.arm|0,0,400);p.cn=Array.isArray(pr.cn)?pr.cn.filter(k=>SC.CONDITIONS&&SC.CONDITIONS[k]).slice(0,12):[];p.ga=SC.clamp(pr.ga|0,0,60)/100;p.gold=Math.max(0,pr.gold|0);p.hp=pr.hp|0;p.stealth=!!pr.st;p.free=pr.free|0;p.dead=(pr.hp|0)<=0;
   const q=Array.isArray(pr.q)?pr.q:[];
   if(!p.seen){p.seen=true;p.lastSeq=q.reduce((m,a)=>Math.max(m,Array.isArray(a)?+a[0]||0:0),-1)}
   for(const a of q){if(!Array.isArray(a))continue;const s=+a[0];if(s>p.lastSeq){p.lastSeq=s;try{this.req(p,a)}catch(e){console.warn('req',a,e)}}}}
@@ -51,7 +51,9 @@ class Host{
  req(p,a){const t=a[1];
   switch(t){
   case 'hit':{const m=this.mons.get(a[2]|0);if(!m||m.owner)return;const reach=SC.clamp(a[4]|0,1,9);if(Math.abs(m.x-p.x)+Math.abs(m.y-p.y)>reach+2)return;
-   let dmg=SC.clamp(a[3]|0,1,Math.max(40,p.atk*4+400));if(m.ail&&m.ail.until>this.time&&(m.ail.k==='rust'||m.ail.k==='soaked'))dmg=Math.round(dmg*1.25);m.hp-=dmg;m.hit=this.time;this.fx(m.x,m.y,String(dmg),0);m.aggro=p.id;m.lastBy=p.id;if(m.tame){m.tame=null;m.calm=null}
+   let dmg=SC.clamp(a[3]|0,1,Math.max(40,p.atk*4+400));
+   /* 0.21.26: a crouched blow on a creature that hasn't noticed anyone is a sneak attack; blows from prone are weak */
+   if(p.stance===1&&!(m.alert&&this.time-m.alert<8000)&&m.aggro==null){dmg=Math.round(dmg*SC.T('sneak.mult'));this.fx(m.x,m.y,'Sneak attack!',0)}else if(p.stance===2)dmg=Math.max(1,Math.round(dmg*SC.T('prone.mult')));m.alert=this.time;if(m.ail&&m.ail.until>this.time&&(m.ail.k==='rust'||m.ail.k==='soaked'))dmg=Math.round(dmg*1.25);m.hp-=dmg;m.hit=this.time;this.fx(m.x,m.y,String(dmg),0);m.aggro=p.id;m.lastBy=p.id;if(m.tame){m.tame=null;m.calm=null}
    if(a[5]&&a[5].b)m.bleed={dps:SC.clamp(+a[5].b,0,200),until:this.time+6000,next:this.time+1000,by:p.id};
    /* 0.21.8: a realm spell can leave its realm's ailment on a creature; damage ailments tick like bleeding */
    if(a[5]&&typeof a[5].a==='string'&&SC.AILMENTS&&SC.AILMENTS[a[5].a]&&m.hp>0){const A=SC.AILMENTS[a[5].a];let k=a[5].a;if(k==='slow'&&m.ail&&m.ail.k==='slow'&&m.ail.until>this.time)k='petrify';
@@ -119,13 +121,18 @@ class Host{
     const m=this.spawnMon(def,x,y,SC.clamp(pt.lvl|0,1,SC.MAXLVL),null,custom);m.owner=p.id;m.cmd=['follow','stay','guard'].includes(pt.cmd)?pt.cmd:'follow';m.home=[x,y];m.pname=String(pt.pn||'').slice(0,20);m.cust=String(pt.cu||'').slice(0,1600);m.spd=Math.min(m.spd,420);
     if(pt.fx&&typeof pt.fx==='object'){const hp=SC.clamp(+pt.fx.hp||1,.2,1.2),sp=SC.clamp(+pt.fx.spd||1,.6,1.6);m.mhp=Math.max(1,Math.round(m.mhp*hp));m.hp=m.mhp;m.spd=Math.round(m.spd*sp)}
     if(SC.isBox&&SC.isBox(def)){const n=SC.clamp(pt.size|0||24,4,48);const items=new Array(n).fill(null);(Array.isArray(pt.items)?pt.items:[]).slice(0,n).forEach((a,i)=>{items[i]=a?SC.unpack(a):null});
-     m.box=true;m.atk=0;m.pi=pt.pi|0;m.baseSpd=m.spd;m.cmd='follow';this.chests.set('pet:'+m.id,{type:'s',items,viewers:new Set(),box:m.id})}}return}
-  case 'petcmd':{const c=String(a[2]||'');if(!['follow','stay','guard'].includes(c))return;for(const m of this.mons.values())if(m.owner===p.id&&!SC.isNisse(m.def)){m.cmd=c;m.home=[m.x,m.y]}return}
+     m.box=true;m.atk=0;m.pi=pt.pi|0;m.baseSpd=m.spd;m.cmd=['follow','stay','root'].includes(pt.bcmd)?pt.bcmd:'follow';this.chests.set('pet:'+m.id,{type:'s',items,viewers:new Set(),box:m.id})}}return}
+  case 'petcmd':{const c=String(a[2]||'');if(!['follow','stay','guard'].includes(c))return;for(const m of this.mons.values())if(m.owner===p.id&&!SC.isNisse(m.def)&&!m.box){m.cmd=c;m.home=[m.x,m.y]}return}
+  // 0.21.26: the Rootchest's own commands: follow, stay, or root (roots itself in place, unseen by creatures)
+  case 'boxcmd':{const c=String(a[2]||'');if(!['follow','stay','root'].includes(c))return;for(const m of this.mons.values())if(m.owner===p.id&&m.box){m.cmd=c;m.home=[m.x,m.y];if(c==='root')this.fx(m.x,m.y,'roots',2)}return}
   // 0.21.13: Heartsap fed to a Storage Chest at the Trunk camp wakes it into a Rootchest, contents and all (the client has already spent the Heartsap)
   case 'awaken':{const key=String(a[2]);const back=why=>this.send(p.id,{it:[SC.pack(SC.mkItem('mat.heartsap',{k:1}))],msg:why});const [x,y]=key.split(',').map(Number);const po=this.w.poi(x,y);
    if(!po||po.k!=='chest'||po.sk!=='misc.chest'||po.camp||!this.near(p,x,y,1))return back('Only a placed Storage Chest can be woken.');const S=this.w.spawn;if(S&&Math.hypot(p.x-S[0],p.y-S[1])>(SC.PEN_R||24))return back('Chests only wake at the Trunk camp.');
    const c=this.chests.get(key);const items=c&&c.items?c.items:new Array(SC.STORE['misc.chest']).fill(null);this.w.setDelta(key,'-');this.chests.delete(key);this.fx(x,y,'stirs',2);
    this.send(p.id,{awoke:{items:items.map(x=>x?SC.pack(x):0),size:items.length}});return}
+  // 0.21.26: a healing spell reaches every friendly thing within 3 tiles: companions, Nisse and Rootchests (anyone's; a fainted one gets up), and other players
+  case 'healf':{const n=SC.clamp(a[2]|0,1,999);for(const m of this.mons.values()){if(!m.owner||Math.max(Math.abs(m.x-p.x),Math.abs(m.y-p.y))>3)continue;const was=m.hp;if(m.faint){m.faint=0;m.hp=0}m.hp=Math.min(m.mhp,m.hp+n);if(m.hp>was||was===0)this.fx(m.x,m.y,'+'+(m.hp-was),2)}
+   for(const q of this.players.values()){if(q.id===p.id||q.dead||Math.max(Math.abs(q.x-p.x),Math.abs(q.y-p.y))>3)continue;this.send(q.id,{healby:[n,p.name||'A friend']})}return}
   case 'tend':{const m=this.mons.get(a[2]|0);if(!m||m.owner!==p.id||!m.faint)return;if(Math.max(Math.abs(m.x-p.x),Math.abs(m.y-p.y))>2)return;m.faint=0;m.hp=Math.max(1,Math.round(m.mhp*.6));this.fx(m.x,m.y,'♥',2);this.msg(p.id,`You tend ${m.pname||'your companion'}, who gets back up.`);return}
   case 'petlvl':{const L=a[2]|0;for(const m of this.mons.values())if(m.owner===p.id&&!SC.isNisse(m.def)&&L===m.lvl+1&&L<=SC.MAXLVL){const k=m.hp/Math.max(1,m.mhp);m.lvl=L;m.mhp=Math.round(m.mhp*1.05)+1;m.atk=Math.round(m.atk*1.04)+1;m.hp=Math.max(1,Math.round(m.mhp*k));this.fx(m.x,m.y,'Level '+L,2)}return}
   case 'dismiss':{for(const m of [...this.mons.values()])if(m.owner===p.id)this.mons.delete(m.id);return}
@@ -225,9 +232,9 @@ class Host{
    if(ail&&ail.root)continue;   /* Stunned or Petrified: no moving, no attacking */
    /* v0.21.15 (decided 9 Dec 2026): affinity is a meter that fades slowly after the last feed, instead of resetting */
    if(m.tame&&this.time-m.tame.t>SC.T('aff.hold')*1000){m.tame.n-=SC.T('aff.fade')*dt/60000;if(m.tame.n<=0)m.tame=null}
-   let tgt=null,bd=99;const passive=SC.isNisse(m.def);for(const p of this.players.values()){if(passive||p.dead||p.stealth||p.inTent||(p.bl&&m.lvl<=p.bl-5)||(m.calm&&m.calm[p.id]>this.time))continue;const d=m.big?SC.footDist(m.x,m.y,2,p.x,p.y):Math.abs(p.x-m.x)+Math.abs(p.y-m.y);if(d<bd){bd=d;tgt=p}}
+   let tgt=null,bd=99;const passive=SC.isNisse(m.def);for(const p of this.players.values()){if(passive||p.dead||p.stealth||p.inTent||(p.bl&&m.lvl<=p.bl-5)||(m.calm&&m.calm[p.id]>this.time))continue;const d=m.big?SC.footDist(m.x,m.y,2,p.x,p.y):Math.abs(p.x-m.x)+Math.abs(p.y-m.y);if(p.stance&&m.aggro!==p.id&&d*(1<<p.stance)>6)continue;   /* 0.21.26: crouched and prone players are noticed from half and a quarter as far */if(d<bd){bd=d;tgt=p}}
    // 0.15: a creature next to a fighting companion may turn on it instead
-   let petT=null;if(!passive&&bd>1)for(const q of this.mons.values()){if(!q.owner||q.faint||SC.isNisse(q.def))continue;if(Math.abs(q.x-m.x)+Math.abs(q.y-m.y)===1){petT=q;break}}
+   let petT=null;if(!passive&&bd>1)for(const q of this.mons.values()){if(!q.owner||q.faint||SC.isNisse(q.def)||(q.box&&q.cmd==='root'))continue;if(Math.abs(q.x-m.x)+Math.abs(q.y-m.y)===1){petT=q;break}}
    const onSafe=this.keepsAway(m)&&!passive&&this.inSafe(m.x,m.y);
    if(petT&&!onSafe){if(m.acd<=0){m.acd=1100;const ow=this.players.get(petT.owner);const arm=ow&&Math.hypot(ow.x-petT.x,ow.y-petT.y)<=30?(ow.br|0):0;const dmg=Math.max(1,m.atk-Math.floor(arm/2)+Math.floor(this.R()*3)-1);petT.hp-=dmg;this.fx(petT.x,petT.y,String(dmg),1);
      if(petT.hp<=0){petT.hp=0;petT.faint=this.time+30000;this.fx(petT.x,petT.y,'faints',1);if(petT.box)this.boxSpill(petT);if(ow)this.msg(ow.id,`${petT.pname||'Your companion'} faints! Stand by it and press Space to tend it, or it gets up after a rest.`)}}continue}
@@ -235,7 +242,7 @@ class Host{
    if(tgt&&bd===1&&ail&&ail.weak){/* Afraid: it backs off instead of biting */if(m.cd>0)continue;m.cd=m.spd;const bx=Math.sign(m.x-tgt.x),by=Math.sign(m.y-tgt.y);if(!this.blockedFor(m,m.x+bx,m.y))m.x+=bx;else if(!this.blockedFor(m,m.x,m.y+by))m.y+=by;continue}
    if(tgt&&bd===1){if(m.acd<=0){m.acd=1100;if(ail&&ail.miss&&this.R()<ail.miss){this.fx(m.x,m.y,'miss',0);continue}const dmg=Math.max(1,m.atk-Math.floor(tgt.arm/2)+Math.floor(this.R()*3)-1);this.send(tgt.id,{hp:-dmg,from:m.id});for(const e of this.enc.values())if(e.bind&&e.by===tgt.id&&!e.res&&!m.enc){e.bind=0;this.msg(tgt.id,'Something else hurts you, and the hold breaks.')}this.fx(tgt.x,tgt.y,String(dmg),1);if(tgt.th){m.hp-=tgt.th;this.fx(m.x,m.y,String(tgt.th),0);if(m.hp<=0){this.kill(m,tgt);continue}}}continue}
    if(m.cd>0)continue;m.cd=m.spd*(0.8+this.R()*0.4)/(ail&&ail.slow?1-ail.slow:1);if(m.tame&&this.time-m.tame.t<10000)continue;let mx=0,my=0;
-   if(tgt&&bd<=6){const ax=tgt.x-m.x,ay=tgt.y-m.y;const o=Math.abs(ax)>Math.abs(ay)?[[Math.sign(ax),0],[0,Math.sign(ay)]]:[[0,Math.sign(ay)],[Math.sign(ax),0]];
+   if(tgt&&bd<=6){m.alert=this.time;const ax=tgt.x-m.x,ay=tgt.y-m.y;const o=Math.abs(ax)>Math.abs(ay)?[[Math.sign(ax),0],[0,Math.sign(ay)]]:[[0,Math.sign(ay)],[Math.sign(ax),0]];
     for(const [a,b] of o)if((a||b)&&!this.blockedFor(m,m.x+a,m.y+b)){mx=a;my=b;break}}
    else if(this.R()<.5){const d=(this.R()*4)|0,a=SC.DX[d],b=SC.DY[d];if(Math.abs(m.x+a-m.hx)<=7&&Math.abs(m.y+b-m.hy)<=7&&!this.blockedFor(m,m.x+a,m.y+b)){mx=a;my=b}}
    m.x+=mx;m.y+=my}
@@ -248,13 +255,15 @@ class Host{
   if(this.fxl)this.fxl=this.fxl.filter(f=>now-f[4]<1200);
  }
  petStep(m){const o=this.players.get(m.owner);if(!o){this.mons.delete(m.id);return}m.hx=m.x;m.hy=m.y;const R=this.R;if(SC.isNisse(m.def))return this.nisseStep(m,o);
-  if(m.box){const c=this.chests.get('pet:'+m.id);const f=c?c.items.filter(Boolean).length/c.items.length:0;m.spd=Math.round(m.baseSpd*(1+SC.T('box.slow')*f));if(m.cmd!=='stay')m.cmd='follow'}
+  if(m.box){const c=this.chests.get('pet:'+m.id);const f=c?c.items.filter(Boolean).length/c.items.length:0;m.spd=Math.round(m.baseSpd*(1+SC.T('box.slow')*f));if(!['follow','stay','root'].includes(m.cmd))m.cmd='follow'}
   // 0.15: a companion that falls faints instead of dying, and gets up after a rest (or when you tend it)
   if(m.faint){if(this.time<m.faint)return;m.faint=0;m.hp=Math.max(1,Math.round(m.mhp*.4));this.fx(m.x,m.y,'up',2);this.msg(o.id,`${m.pname||'Your companion'} gets back up.`)}
   const cmd=m.cmd||'follow';const near30=Math.hypot(o.x-m.x,o.y-m.y)<=30;
+  /* 0.21.26: a rooted Rootchest stays where it is, hidden from creatures */if(cmd==='root')return;
   const dO=Math.max(Math.abs(o.x-m.x),Math.abs(o.y-m.y));if(cmd!=='stay'&&(dO>14||o.inTent)){if(!o.inTent){for(const [dx,dy] of [[0,1],[1,0],[-1,0],[0,-1]]){if(!this.w.solid(o.x+dx,o.y+dy)&&!this.monAt(o.x+dx,o.y+dy)){m.x=o.x+dx;m.y=o.y+dy;break}}}return}
   // follow: fights anything within 6 of you; guard: only what comes within 2 of you; stay: holds its spot and fights only what's next to it
   const reachO=cmd==='guard'?2:6;let tgt=null,bd=99;for(const e of this.mons.values()){if(e.owner)continue;const d=Math.abs(e.x-m.x)+Math.abs(e.y-m.y);if(cmd==='stay'?d===1:(d<bd&&Math.max(Math.abs(e.x-o.x),Math.abs(e.y-o.y))<=reachO)){if(d<bd){bd=d;tgt=e}}}
+  if(m.box){tgt=null;bd=99}   // 0.21.26: a Rootchest never runs after creatures
   if(tgt&&bd===1){if(m.acd<=0){m.acd=1000;const dmg=Math.max(1,Math.round((m.atk+(near30?o.ba|0:0))*(0.85+R()*.3)));tgt.hp-=dmg;tgt.hit=this.time;this.fx(tgt.x,tgt.y,String(dmg),0);if(tgt.hp<=0)this.kill(tgt,o)}return}
   if(cmd==='stay'){if(m.home&&(m.x!==m.home[0]||m.y!==m.home[1])&&!tgt)return this.petWalk(m,m.home[0],m.home[1],o);return}
   if(m.cd>0)return;m.cd=m.spd;const goal=tgt?[tgt.x,tgt.y]:dO>(cmd==='guard'?1:2)?[o.x,o.y]:null;if(!goal)return;const ax=goal[0]-m.x,ay=goal[1]-m.y;
@@ -291,10 +300,10 @@ class Host{
   if(po.k==='col'&&po.id==='mat.seamglow'){W.setDelta(po.key,'t');return [SC.mkItem('mat.seamglow',{q:q(),k:1}),SC.mkItem('mat.heartsap',{q:q(),k:1+(R()<.3?1:0)})]}   /* 0.21.9 seam flora */
   if(po.k==='col'){W.setDelta(po.key,'t');const B=SC.ITEMS[po.id];const it=SC.mkItem(po.id,{r:Math.min(6,Math.max(B.rar|0,SC.rollRarity(R,SC.lootDist(t.x,t.y),0))),q:q(),tr:SC.tierAt(t.x,t.y,R)});const out=[it];if(B.cat==='flora'&&R()<.4)out.push(SC.mkItem('mat.fibre',{q:q(),tr:it.tr}));return out}
   return []}
- // 0.21.24: companions and Nisse go wherever you can: through trees, water and the Mist, and under big rocks at 5% speed
+ // 0.21.24: companions and Nisse go wherever you can: through trees, water and the Mist (big rocks block, as for you, since 0.21.27)
  petSolid(x,y){const W=this.w,TK=SC.TK;if(W.tents.size){const tt=W.tentAt(x,y);if(tt)return !(x===tt.x&&y===tt.y+(tt.size-1)/2)}const p=W.poi(x,y);if(p&&p.solid)return true;const t=W.tile(x,y);
-  if(t===TK.TRUNK||t===TK.VOID||t===TK.LOWROCK)return true;if(t===TK.SP){const B=SC.BIOMES[W.biome(x,y)];return !!B.spSolid&&B.special!=='bigfern'}return false}
- petSlow(m){const t=this.w.tile(m.x,m.y),TK=SC.TK;if(t===TK.ROCK)m.cd+=m.spd*(1/SC.T('rock.pace')-1);else if(t===TK.TREE||t===TK.MIST||t===TK.WATER||t===TK.DEEP)m.cd+=m.spd}
+  if(t===TK.TRUNK||t===TK.VOID||t===TK.LOWROCK||t===TK.ROCK)return true;if(t===TK.SP){const B=SC.BIOMES[W.biome(x,y)];return !!B.spSolid&&B.special!=='bigfern'}return false}
+ petSlow(m){const t=this.w.tile(m.x,m.y),TK=SC.TK;if(t===TK.TREE||t===TK.MIST||t===TK.WATER||t===TK.DEEP)m.cd+=m.spd}
  petWalk(m,gx,gy,o){if(m.cd>0)return;m.cd=m.spd;const ax=gx-m.x,ay=gy-m.y;if(!ax&&!ay)return;
   const sx=Math.sign(ax),sy=Math.sign(ay);const opts=Math.abs(ax)>Math.abs(ay)?[[sx,0],[0,sy],[0,sy||1],[0,-(sy||1)]]:[[0,sy],[sx,0],[sx||1,0],[-(sx||1),0]];
   for(const [a,b] of opts)if((a||b)&&!(gx===m.x+a&&gy===m.y+b&&this.w.solid(gx,gy))&&!this.petSolid(m.x+a,m.y+b)&&!this.monAt(m.x+a,m.y+b)&&!(o.x===m.x+a&&o.y===m.y+b)){m.x+=a;m.y+=b;this.petSlow(m);return}}
