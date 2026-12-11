@@ -373,8 +373,9 @@ game.face=d=>{if(!G.me||d<0)return;G.me.d=d;G.dirty=true};
 function monAt(x,y){for(const m of G.mons.values()){if(m.tx===x&&m.ty===y)return m;if(!m.owner&&SC.isDragon(m.def)&&x>=m.tx&&x<m.tx+2&&y>=m.ty&&y<m.ty+2)return m}return null}
 // player terrain: 0 blocked, 1 open, 2 thicket (half speed), 3 water (half speed, hurts), 4 low rock (jump over)
 function terr(x,y){const w=G.world,TK=SC.TK;if(SC.Console&&SC.Console.flags.fly)return 1;if(w.tents.size){const tt=w.tentAt(x,y);if(tt)return (x===tt.x&&y===tt.y+(tt.size-1)/2)?1:0}const p=w.poi(x,y);if(p&&p.solid)return 0;const t=w.tile(x,y);
- if(t===TK.ROCK||t===TK.TRUNK||t===TK.VOID)return 0;if(t===TK.MIST)return 2;if(t===TK.LOWROCK)return 4;if(t===TK.TREE)return 2;if(t===TK.WATER||t===TK.DEEP)return 3;
+ if(t===TK.TRUNK||t===TK.VOID)return 0;if(t===TK.ROCK)return 5;   /* 0.21.24: you squeeze under big rocks at 5% speed */if(t===TK.MIST)return 2;if(t===TK.LOWROCK)return 4;if(t===TK.TREE)return 2;if(t===TK.WATER||t===TK.DEEP)return 3;
  if(t===TK.SP){const B=SC.BIOMES[w.biome(x,y)];if(!B.spSolid)return 1;return B.special==='bigfern'?2:0}return 1}
+function stepK(tc,m){return tc===5?1/SC.T('rock.pace'):tc>=2?1/(1-.5*(1-SC.bootSlowRes(m))):1}
 function blocked(x,y){const c=terr(x,y);return c===0||c===4||!!monAt(x,y)}
 function sightNow(){const k=G.dayK==null?1:G.dayK;return G.derived.sight*(1.25+.25*k)}
 function isLava(x,y){return SC.isLava(G.world.biome(x,y))}
@@ -389,7 +390,7 @@ function onStep(force){const m=G.me;if(!force)stepSound();const n=G.fog.reveal(m
  if(G.chest&&Math.max(Math.abs(G.chest.x-m.x),Math.abs(G.chest.y-m.y))>2){UI.close('chest')}
  if(force||n)G.miniDirty=true}
 function locked(){return !G.inGame||document.activeElement===$('chatIn')||(UI.isOpen('games')&&SC.Games&&SC.Games.cur&&!SC.Games.cur.done)||(G.bound&&UI.isOpen('enc')&&!$('encWin').querySelector('.res'))}   // only a binding encounter holds you (GDD); others end at 20 m
-function updateMove(dt){const m=G.me;SC.ailTick(G,hurt);if(SC.ailSpread)SC.ailSpread(G);m.mcd-=dt;let d=held.length?held[held.length-1]:tdir;if(locked()||(SC.ailRooted&&SC.ailRooted(m)))d=-1;const onBranch=!G.inside&&G.world&&G.world.tile(m.x,m.y)===TK.PATH;{const tc=G.inside||!G.world?1:terr(m.x,m.y);G.slowed=tc===2?(G.world.tile(m.x,m.y)===TK.MIST?'the Mist':'thicket'):tc===3?'water':''}if(onBranch!==G.onBranch){G.onBranch=onBranch;if(onBranch&&(!G._brMsg||now()-G._brMsg>60000)){G._brMsg=now();UI.caption('On a Branch: you travel twice as fast','biome')}}
+function updateMove(dt){const m=G.me;SC.ailTick(G,hurt);if(SC.ailSpread)SC.ailSpread(G);m.mcd-=dt;let d=held.length?held[held.length-1]:tdir;if(locked()||(SC.ailRooted&&SC.ailRooted(m)))d=-1;const onBranch=!G.inside&&G.world&&G.world.tile(m.x,m.y)===TK.PATH;{const tc=G.inside||!G.world?1:terr(m.x,m.y);G.slowed=tc===5?'rock':tc===2?(G.world.tile(m.x,m.y)===TK.MIST?'the Mist':'thicket'):tc===3?'water':''}if(onBranch!==G.onBranch){G.onBranch=onBranch;if(onBranch&&(!G._brMsg||now()-G._brMsg>60000)){G._brMsg=now();UI.caption('On a Branch: you travel twice as fast','biome')}}
  if(!G._bcT||now()-G._bcT>300){G._bcT=now();G.bootCalm=SC.bootCalm(G)}
  const step=Math.max(25,SC.STEP/((SC.HUD14?SC.HUD14.moveK(true):1)*(G.derived.speed||1)*SC.bootMoveK(G)*SC.ailSlowK(m)*((SC.Console&&SC.Console.speedK)||1)*(onBranch?SC.T('move.branch'):1)*((G.path&&!held.length&&tdir<0&&G.pathLen)?SC.pathPace(G.pathLen):1)));
  if(G.digging)digTick(m);
@@ -399,11 +400,11 @@ function updateMove(dt){const m=G.me;SC.ailTick(G,hurt);if(SC.ailSpread)SC.ailSp
  let vx=0,vy=0;if(d>=0){vx=SC.DX[d];vy=SC.DY[d];if(held.length>1&&!locked()){const hz=[...held].reverse().find(k=>k===1||k===2),vt=[...held].reverse().find(k=>k===0||k===3);if(hz!==undefined&&vt!==undefined){vx=SC.DX[hz];vy=SC.DY[vt]}}}
  if(G.path&&G.path.length&&!G.inside&&d>=0&&!held.length&&tdir<0){const n=G.path[0];vx=Math.sign(n.x-m.x);vy=Math.sign(n.y-m.y)}
  if(vx&&vy&&m.mcd<=0){m.d=d;let moved=false;const nx=m.x+vx,ny=m.y+vy,tc=terr(nx,ny),c1=terr(m.x+vx,m.y),c2=terr(m.x,m.y+vy);
-  if(tc&&tc!==4&&!monAt(nx,ny)&&c1&&c1!==4&&c2&&c2!==4){const k=(tc>=2?1/(1-.5*(1-SC.bootSlowRes(m))):1)*1.414;m.x=nx;m.y=ny;m.mcd=Math.max(m.mcd,-60)+step*k;m.curStep=step*k/1.414;moved=true;onStep()}
+  if(tc&&tc!==4&&!monAt(nx,ny)&&c1&&c1!==4&&c2&&c2!==4){const k=stepK(tc,m)*1.414;m.x=nx;m.y=ny;m.mcd=Math.max(m.mcd,-60)+step*k;m.curStep=step*k/1.414;moved=true;onStep()}
   if(!moved){if(G.path){m.mcd=90;pathBump()}else{const alt=terr(m.x,m.y+vy)&&!monAt(m.x,m.y+vy)&&terr(m.x,m.y+vy)!==4?(vy<0?3:0):(vx<0?1:2);d=alt}}else d=-1}
  if(d>=0&&m.mcd<=0){m.d=d;const nx=m.x+SC.DX[d],ny=m.y+SC.DY[d];const tc=terr(nx,ny);let moved=false;
   if(tc===4){const jx=nx+SC.DX[d],jy=ny+SC.DY[d],t2=terr(jx,jy);if(t2&&t2!==4&&!monAt(jx,jy)){m.x=jx;m.y=jy;const js=step*1.7;m.mcd=Math.max(m.mcd,-60)+js;m.curStep=js/2;m.jump={t0:now(),dur:js};SC.sfx('jump',{vol:.35});moved=true;onStep()}}
-  else if(tc&&!monAt(nx,ny)){const k=tc>=2?1/(1-.5*(1-SC.bootSlowRes(m))):1;m.x=nx;m.y=ny;m.mcd=Math.max(m.mcd,-60)+step*k;m.curStep=step*k;moved=true;onStep()}
+  else if(tc&&!monAt(nx,ny)){const k=stepK(tc,m);m.x=nx;m.y=ny;m.mcd=Math.max(m.mcd,-60)+step*k;m.curStep=step*k;moved=true;onStep()}
   if(!moved){m.mcd=90;G.dirty=true;if(G.path)pathBump()}}
  if(!G.inside){const wc=terr(m.x,m.y)===3;if(wc){G.wetT=(G.wetT||0)+dt;if(G.wetT>=1000){G.wetT-=1000;const lava=isLava(m.x,m.y);const n=Math.max(1,Math.round(m.mhp*(lava?.2:.05)));if(lava)SC.ailAdd(m,'burning',3);if(m.hp>0)hurt(n,{nobleed:true,col:lava?'#ff8a30':'#7ac8ff'});if(!G._wetMsg||now()-G._wetMsg>20000){G._wetMsg=now();UI.log(lava?'The molten stream sears you! Get out!':'The cold water saps your strength. Get to dry land.','bad')}}}else G.wetT=0}
  if(G.path&&!G.path.length&&m.mcd<=0&&Math.abs(m.rx-m.x)+Math.abs(m.ry-m.y)<.05)pathArrive();
@@ -421,10 +422,10 @@ function astar(sx,sy,goals,nb,maxN){const key=(x,y)=>x+','+y;const H=(x,y)=>{let
 const DIAG=[[1,1],[1,-1],[-1,1],[-1,-1]];
 function nbOut(x,y,out){const me=G.me;
  for(const [dx,dy] of DIAG){const nx=x+dx,ny=y+dy;if(Math.abs(nx-me.x)>60||Math.abs(ny-me.y)>60)continue;const c=terr(nx,ny),a=terr(x+dx,y),b=terr(x,y+dy);
-  if(c&&c!==4&&a&&a!==4&&b&&b!==4&&G.fog.isExp(nx,ny)&&!monAt(nx,ny))out.push(nx,ny,(c===1?1:c===2?2:9)*1.414)}
+  if(c&&c!==4&&a&&a!==4&&b&&b!==4&&G.fog.isExp(nx,ny)&&!monAt(nx,ny))out.push(nx,ny,(c===1?1:c===2?2:c===5?20:9)*1.414)}
  for(let d=0;d<4;d++){const nx=x+SC.DX[d],ny=y+SC.DY[d];if(Math.abs(nx-me.x)>60||Math.abs(ny-me.y)>60)continue;const c=terr(nx,ny);
   if(c===4){const jx=nx+SC.DX[d],jy=ny+SC.DY[d],c2=terr(jx,jy);if(c2&&c2!==4&&G.fog.isExp(jx,jy)&&!monAt(jx,jy))out.push(jx,jy,2.2+(c2===3?7:c2===2?1:0))}
-  else if(c&&G.fog.isExp(nx,ny)&&!monAt(nx,ny))out.push(nx,ny,c===1?1:c===2?2:9)}}
+  else if(c&&G.fog.isExp(nx,ny)&&!monAt(nx,ny))out.push(nx,ny,c===1?1:c===2?2:c===5?20:9)}}
 function nbIn(x,y,out){for(let d=0;d<4;d++){const nx=x+SC.DX[d],ny=y+SC.DY[d];if(SC.P.interiorFree(nx,ny))out.push(nx,ny,1)}}
 function digTick(m){const D=G.digging;if(m.x!==D.x||m.y!==D.y||G.inside){G.digging=null;UI.log('You stop digging.');return}const el=now()-D.t0;
  if(Math.floor(el/1000)>D.n){D.n=Math.floor(el/1000);m.swingT=now();SC.sfx('dig',{vol:.7,gap:300})}
@@ -505,7 +506,7 @@ game.signText=function(s){const it=game.itemAt(s);if(!it||!SC.hasRead(it)||SC.re
 game.salvage=function(s){const m=G.me,it=game.itemAt(s);if(!it||s.c!=='inv')return;if(!SC.hasAb(m.sk,'salvage'))return UI.log('Salvage unlocks at Crafting 3.','bad');m.inv[s.i]=null;SC.salvage(it).forEach(x=>addItem(x));addXP('crafting',4);UI.log('Salvaged into raw materials.','loot');UI.sel=null;done()};
 game.reforge=function(s){const m=G.me,it=game.itemAt(s);if(!it)return;if(!SC.hasAb(m.sk,'reforge'))return UI.log('Reforge unlocks at Crafting 5.','bad');const j=m.inv.findIndex(x=>x&&x.b==='ing.'+(it.m||1));if(j<0)return UI.log('You need a '+SC.METALS[it.m||1].n+' ingot.','bad');consume(j);const q=Math.floor(Math.random()*100);it.q=Math.max(it.q,q);if(Math.random()<.15&&it.r<6){it.r++;UI.log('The reforging is flawless: rarity rises to '+SC.RARITY[it.r]+'!','loot')}else UI.log('Reforged. Quality now '+it.q+'.','good');addXP('crafting',6);done()};
 game.transmute=function(s){const m=G.me,it=game.itemAt(s);if(!it||s.c!=='inv'||!SC.isStone(it))return;if(!SC.hasAb(m.sk,'transmute'))return UI.log('Transmute Stone unlocks at Study 8.','bad');const r=SC.transmuteStone(it,Math.random);consume(s.i);addItem(r);addXP('study',4);UI.log('Transmuted into '+SC.stats(r).name+'.','loot');done()};
-game.portrait=function(cv,e){const po0=e.npc||G.world.poi(e.x,e.y);if(po0){const K0=po0.kind>=0?SC.NPCKINDS[po0.kind]:null;const sh=po0.special==='sapling'?'sapling':po0.t==='hum'?'hum':K0?K0.s:'stone';cv.width=cv.height=96;SC.drawPortrait(cv.getContext('2d'),96,sh,K0?K0.c[0]:'#4fbf5a',K0?K0.c[1]:'#6b4423');return}const c=cv.getContext('2d');c.imageSmoothingEnabled=false;const po=G.world.poi(e.x,e.y);if(!po)return;
+game.portrait=function(cv,e){const po0=e.npc||G.world.poi(e.x,e.y);if(po0){const K0=po0.kind>=0?SC.NPCKINDS[po0.kind]:null;if((po0.t==='hum'||(K0&&K0.t==='hum'))&&po0.special!=='sapling'&&SC.Art22&&SC.Art22.drawPor(cv,po0))return;const sh=po0.special==='sapling'?'sapling':po0.t==='hum'?'hum':K0?K0.s:'stone';cv.width=cv.height=96;SC.drawPortrait(cv.getContext('2d'),96,sh,K0?K0.c[0]:'#4fbf5a',K0?K0.c[1]:'#6b4423');return}const c=cv.getContext('2d');c.imageSmoothingEnabled=false;const po=G.world.poi(e.x,e.y);if(!po)return;
  const K=po.kind>=0?SC.NPCKINDS[po.kind]:null;if(po.t==='hum'&&K)SC.paintPx(c,SC.humRows(0,0),{k:'#140e0a',s:'#f0c8a0',e:'#140e0a',h:SC.PHAIR[po.kind%8],c:K.c[0],d:K.c[1],b:'#3b2a20'},false);
  else if(po.t==='cre'&&K)SC.paintPx(c,SC.PX[K.s]||SC.PX.quad,{k:'#140e0a',c:K.c[0],d:K.c[1],e:'#ffe040',t:'#e8a030',l:'#fff',w:'#fff'},false);
  else{c.fillStyle='#6a7a6a';c.fillRect(4,2,8,13);c.fillStyle='#7affd8';c.fillRect(7,5,2,6)}};
@@ -539,24 +540,25 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1);const w=Math.round(
  cx=Math.round(cx*zoom)/zoom;cy=Math.round(cy*zoom)/zoom;G.view={cx,cy,zoom,w,h,dpr,inside:false};
  R.begin(cx,cy,zoom);const hw=w/zoom/2,hh=h/zoom/2;const x0=Math.floor((cx-hw)/16)-1,x1=Math.ceil((cx+hw)/16)+1,y0=Math.floor((cy-hh)/16)-1,y1=Math.ceil((cy+hh)/16)+1;
  const seed=W.seed;let em=0;
- const TKs=SC.TK,sway=[],tw=t/1000;
+ const TKs=SC.TK,sway=[],tw=t/1000;const NT=SC.Nature&&SC.Nature.on()?SC.Nature:null;if(NT)NT.begin(R);
  for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=W.tile(x,y),bi=W.biome(x,y);let v=(SC.h2(x,y,seed^5)*4)|0;
   const B=SC.BIOMES[bi];if(k===TKs.GIANT){/* 0.21.9 Ash Giant: which sides are open sets the rounded rim */v=(W.tile(x,y-1)!==k?1:0)|(W.tile(x+1,y)!==k?2:0)|(W.tile(x,y+1)!==k?4:0)|(W.tile(x-1,y)!==k?8:0)|(((SC.h2(x,y,seed^77)*3)|0)<<4)}else if(k===TKs.TREE||(k===TKs.SP&&B.special==='bigfern')){const fh=SC.h2(x,y,seed^0x51f);v+=fh<.2?4:fh<.4?8:0}   /* 0.21.2: one in five smaller, one in five worn */const sw=k===TKs.TREE||k===TKs.DET||(k===TKs.SP&&(B.special==='hay'||B.special==='lumflower'||B.special==='bigfern'));
   const GR=SC.Ground&&SC.Ground.on()?SC.Ground:null;
   if(sw){if(GR)GR.draw(R,bi,TKs.G,x,y);else R.quad(R.tileCell(bi,k,v,'g'),x*16,y*16,16,16,1,1,1,0);
    // own phase and rate per tile, so nothing moves in step; a slow gust rolls across the land
    const wk=SC.windK==null?1:SC.windK;const ph=SC.h2(x,y,seed^41)*6.283,rate=(.85+SC.h2(x,y,seed^43)*.4)*B.sway*(.4+.6*wk);const gust=.65+.35*Math.sin(tw*.35*B.sway+x*.07+y*.05);
-   const amp=(k===TKs.TREE?1.25:k===TKs.DET?.8:1.05)*Math.min(2.2,wk);sway.push([R.tileCell(bi,k,v,'t'),x*16,y*16,amp*gust*Math.sin(tw*1.6*rate+ph)+amp*.35*gust,SC.tileFlag(bi,k)])}
-  else{const gd=GR&&GR.draw(R,bi,k,x,y);if(gd!=='only')R.quad(R.tileCell(bi,k,v),x*16,y*16,16,16,1,1,1,SC.tileFlag(bi,k))}
+   const amp=(k===TKs.TREE?1.25:k===TKs.DET?.8:1.05)*Math.min(2.2,wk);if(NT&&k===TKs.TREE&&NT.tile(k,bi,x,y,v,amp*gust*Math.sin(tw*1.6*rate+ph)+amp*.35*gust))continue;{const tf=k===TKs.TREE&&GR&&GR.treeOn()?GR.tree(bi):null;sway.push([R.tileCell(bi,k,v,'t'),x*16,y*16,amp*gust*Math.sin(tw*1.6*rate+ph)+amp*.35*gust,tf?tf[0]:SC.tileFlag(bi,k),tf&&tf[1],tf&&tf[2],tf&&tf[3]])}}
+  else if(NT&&k===TKs.ROCK&&NT.tile(k,bi,x,y,v,0)){if(GR)GR.draw(R,bi,TKs.G,x,y);else R.quad(R.tileCell(bi,TKs.G,v),x*16,y*16,16,16,1,1,1,0)}
+  else{const gd=GR&&GR.draw(R,bi,k,x,y);if(gd!=='only')R.quad(R.tileCell(bi,k,v),x*16,y*16,16,16,1,1,1,SC.tileFlag(bi,k));if(NT)NT.decor(k,bi,x,y)}
   const lc=SC.tileLight(bi,k);if(lc&&em<90&&G.fog.isExp(x,y)&&((x*7+y*13)&1)===0){em++;const c=SC.rgb(lc);R.addLight(x*16+8,y*16+8,38,[c[0]/255,c[1]/255,c[2]/255],.42)}}
- for(const q of sway)R.quadSway(q[0],q[1],q[2],16,16,q[3],q[4]);
+ if(NT)NT.shadows(R);for(const q of sway)R.quadSway(q[0],q[1],q[2],16,16,q[3],q[4],q[5],q[6],q[7]);
  // fungal glow: dull baked glow always, a bright flare now and then (with real light when lights are on)
  if(UI.S.feat.fungi!==false)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const k=W.tile(x,y);if(k!==TKs.G&&k!==TKs.G2&&k!==TKs.DET)continue;const bi=W.biome(x,y);const f=SC.fungusAt(x,y,bi,k,seed);if(!f)continue;
   const b=SC.fungusBright(f,tw);const tint=.6+.4*b;R.quad(SC._fungusCell(R,f.v,f.sul),x*16,y*16,16,16,tint,tint,tint,1);
   if(b>.05&&em<90&&G.fog.isExp(x,y)){em++;const c=SC.rgb(SC.FUNGUS_COL[f.sul?1:0][0]);R.addLight(x*16+8,y*16+10,30+18*b,[c[0]/255,c[1]/255,c[2]/255],.25+.55*b)}}
  SC.P.renderDecals(R);
  // entities
- const ents=[];const tx=Math.round(m.rx),ty=Math.round(m.ry);const rng=Math.ceil(Math.max(hw,hh)/16)+2;const geo=m.sk[3];
+ const ents=[];if(NT)NT.push(R,ents);const tx=Math.round(m.rx),ty=Math.round(m.ry);const rng=Math.ceil(Math.max(hw,hh)/16)+2;const geo=m.sk[3];
  for(const po of W.nearbyPois(tx,ty,rng)){const px=po.x*16,py=po.y*16;const st=W.deltas.get(po.key);
   if(po.k==='col'){const it={b:po.id,r:0,q:50};const bob=Math.sin(t/400+po.x)*1.2;ents.push({y:po.y,f:()=>{R.quad(R.iconCell(it),px+2,py+1+bob,12,12,1,1,1,po.rare||po.seam?1:0)}});if(po.seam&&G.fog.isExp(po.x,po.y))R.addLight(px+8,py+8,34,[.37,.88,.54],.5);if(po.rare){const c=SC.rgb(SC.ITEMS[po.id].col[0]);R.addLight(px+8,py+8,40,[c[0]/255,c[1]/255,c[2]/255],.7)}}
   else if(po.k==='tent'){if(G._tdf!==G._fid){G._tdf=G._fid;G._td=new Set()}if(G._td.has(po.key))continue;G._td.add(po.key);const N=po.size,hf=(N-1)/2;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const X=(po.x-hf+i)*16,Y=(po.y-hf+j)*16;ents.push({y:po.y-hf+j-.4,f:()=>R.quad(R.tentCell(N,po.hue,i,j),X,Y,16,16,1,1,1,0)})}R.addLight(po.x*16+8,(po.y+hf)*16+8,30,[1,.8,.5],.3*po.light/100+.05)}
@@ -566,8 +568,10 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1);const w=Math.round(
   else if(po.k==='dig'){if(geo>=1&&st!=='d'&&Math.max(Math.abs(po.x-m.x),Math.abs(po.y-m.y))<=1+geo*2&&Math.sin(t/220+po.x*3)>.2)ents.push({y:po.y-.5,f:()=>R.quad(R.miscCell('dig'),px,py,16,16,1,1,1,1)})}
   else if(po.k==='npc'){const K=po.kind>=0?SC.NPCKINDS[po.kind]:null;const resolved=st==='n';
    ents.push({y:po.y,f:()=>{let cell;if(po.special==='sapling')cell=R.structCell('sapling','#000','#000');
-    else if(po.t==='hum'){const dir=Math.abs(m.x-po.x)+Math.abs(m.y-po.y)<=3?(m.x<po.x?1:m.x>po.x?2:m.y<po.y?3:0):0;cell=R.charCell(npcLook(po,K),dir,0)}
-    else if(po.t==='cre')cell=R.shapeCell(K.s,K.c[0],K.c[1],m.x<po.x);else cell=R.structCell(K.s,K.c[0],K.c[1]);
+    else if(po.t==='hum'){const dir=Math.abs(m.x-po.x)+Math.abs(m.y-po.y)<=3?(m.x<po.x?1:m.x>po.x?2:m.y<po.y?3:0):0;
+     if(SC.Army22&&SC.Army22.on()){const L=npcLook(po,K);L.arch=SC.Army22.npcArch(po.kind);const z=K&&K.big?32:25.6;const v=resolved?.6:1;R.quadBig(SC.Army22.cell(R,L,dir,0),px+8-z/2,py+16-z*0.875,z,z,v,v,v,0);return}
+     cell=R.charCell(npcLook(po,K),dir,0)}
+    else if(po.t==='cre'){if(SC.Art22&&SC.Art22.draw(R,{s:K.s,c:K.c},px,py,m.x<po.x,1,1,1,0))return;cell=R.shapeCell(K.s,K.c[0],K.c[1],m.x<po.x)}else cell=R.structCell(K.s,K.c[0],K.c[1]);
     const s=K&&K.big?20:16;R.quad(cell,px+8-s/2,py+16-s,s,s,resolved&&po.t==='str'?.6:1,resolved&&po.t==='str'?.6:1,resolved&&po.t==='str'?.6:1,0)}});
    if(po.special)R.addLight(px+8,py+8,70,[.8,1,.6],.6);if(po.t==='str'&&!resolved)R.addLight(px+8,py+6,30,[.5,1,.85],.35);
    po._ov=!resolved}}
@@ -575,7 +579,7 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1);const w=Math.round(
   const bob=D2.s==='bat'||D2.s==='bird'||D2.s==='wisp'?Math.sin(t/120+e.id)*2-3:D2.s==='blob'?Math.sin(t/200+e.id):0;
   if(D2.dragon&&!e.owner){const fr=Math.floor(t/180+e.id)%2;const fb=Math.sin(t/260+e.id)*2;ents.push({y:e.ry+1.2,f:()=>R.quadBig(R.dragonBig(D2.c[0],D2.c[1],e.dir===1,fr),px,py-10+fb,32,32,tint,tint,tint,0)});continue}
   if(e.owner){const cu=e.cust?custObj(e.cust):null;ents.push({y:e.ry,f:()=>R.quadBig(R.creatureBig(D2.s,D2.c[0],D2.c[1],cu,e.cust,e.dir===1,e.dir|0),px-4.8,py-6.4+bob-(mov?1:0),25.6,25.6,1,1,1,D2.s==='wisp'?1:0)})}
-  else ents.push({y:e.ry,f:()=>{const cell=D2.s==='hum'?R.shapeCell('hum',D2.c[0],D2.c[1],false,e.dir|0):R.shapeCell(D2.s,D2.c[0],D2.c[1],e.dir===1);R.quad(cell,px,py+bob-(mov?1:0),16,16,tint,tint,tint,D2.s==='wisp'?1:0)}});
+  else ents.push({y:e.ry,f:()=>{if(SC.Art22&&SC.Art22.draw(R,D2,px,py+bob-(mov?1:0),e.dir===1,tint,tint,tint,D2.s==='wisp'?1:0))return;const cell=D2.s==='hum'?R.shapeCell('hum',D2.c[0],D2.c[1],false,e.dir|0):R.shapeCell(D2.s,D2.c[0],D2.c[1],e.dir===1);R.quad(cell,px,py+bob-(mov?1:0),16,16,tint,tint,tint,D2.s==='wisp'?1:0)}});
   if(D2.s==='wisp'){const c=SC.rgb(D2.c[0]);R.addLight(px+8,py+8,48,[c[0]/255,c[1]/255,c[2]/255],.6)}}
  // players
  const plist=[];const meP={id:G.myId,me:true,n:G.name,nk:G.nick||'',col:G.col,x:m.x,y:m.y,rx:m.rx,ry:m.ry,d:m.d,hp:m.hp,mhp:m.mhp,walk:m.walk,host:G.isHost};plist.push(meP);

@@ -7,13 +7,23 @@ layout(location=0) in vec2 aP;layout(location=1) in vec2 aT;layout(location=2) i
 uniform vec2 uS;uniform vec2 uCam;out vec2 vT;out vec4 vC;out float vF;out highp vec2 vW;
 void main(){vT=aT;vC=aC;vF=aF;vW=(aP+uCam)/16.0;gl_Position=vec4(aP.x*uS.x,-aP.y*uS.y,0.,1.);}`;
 const FS_SCENE=`#version 300 es
-precision mediump float;precision mediump sampler2DArray;in vec2 vT;in vec4 vC;in float vF;in highp vec2 vW;uniform sampler2D uTex;uniform sampler2DArray uGround;uniform highp float uGS;uniform float uTime;out vec4 o;
+precision mediump float;precision mediump sampler2DArray;in vec2 vT;in vec4 vC;in float vF;in highp vec2 vW;uniform sampler2D uTex;uniform sampler2DArray uGround;uniform highp float uGS;uniform highp float uCS;uniform highp float uWS;uniform float uTT;uniform vec3 uWat;uniform float uTime;out vec4 o;
 void main(){
  /* v0.21.20 painted ground textures (flag 10 + layer): sampled in world space so they tile seamlessly across tiles, tinted per biome */
+ /* v0.21.22 painted tree canopies (flag 30 + layer, leaf colour in vC): leaf pixels of the painted tree take the leaf texture,
+    sampled in world space so it sways with the tree, shaded by the painted pixel and tinted toward the biome's leaf colour */
+ if(vF>29.5){vec4 c=texture(uTex,vT);if(c.a<0.5)discard;if(vC.a<0.99&&mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<1.)discard;vec3 lf=vC.rgb;vec3 ca=c.rgb/max(dot(c.rgb,vec3(1.)),.001),la=lf/max(dot(lf,vec3(1.)),.001);
+  if(distance(ca,la)<.075&&dot(c.rgb,vec3(1.))>.06){float L=floor(vF-30.+.5);vec3 tx=texture(uGround,vec3(vW/uCS,L)).rgb;vec3 mn=textureLod(uGround,vec3(.5,.5,L),9.).rgb;
+   float k=dot(c.rgb,vec3(.3,.59,.11))/max(dot(lf,vec3(.3,.59,.11)),.02);c.rgb=tx*mix(vec3(1.),lf/max(mn,vec3(.03)),uTT)*mix(1.,k,.7);}
+  o=vec4(min(c.rgb,vec3(1.)),1.);return;}
  if(vF>9.5){highp vec2 gw=vW/uGS;vec3 gc=texture(uGround,vec3(gw,floor(vF-10.+.5))).rgb*vC.rgb;o=vec4(min(gc,vec3(1.)),1.);return;}
- vec4 c=texture(uTex,vT);if(c.a<0.5)discard;c.rgb*=vC.rgb;float em=0.;
- if(vF>2.5){float w=sin(vW.x*1.7+uTime*1.3)+sin(vW.y*2.1-uTime*1.1);c.rgb*=0.9+0.12*w;em=1.;}
- else if(vF>1.5){float w=sin(vW.x*1.9+vW.y*.7+uTime*1.6)+sin(vW.y*2.3-uTime*1.2);c.rgb*=0.93+0.06*w;c.rgb+=vec3(.06)*smoothstep(1.6,2.,w);}
+ vec4 c=texture(uTex,vT);if(c.a<0.5)discard;if(vC.a<0.99&&mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<1.)discard;c.rgb*=vC.rgb;float em=0.;
+ bool wat=(vF>1.5&&vF<2.5)||(vF>3.5&&vF<4.5);
+ if(wat&&uWat.z>.5){/* painted water: two drifting samples of the water texture, keeping the painted cell's shading and biome tint */
+  float L=vF>3.5?uWat.y:uWat.x;highp vec2 q=vW/uWS;vec3 t1=texture(uGround,vec3(q+vec2(uTime*.011,uTime*.007),L)).rgb,t2=texture(uGround,vec3(q*1.31+vec2(-uTime*.008,uTime*.01),L)).rgb;
+  vec3 mn=textureLod(uGround,vec3(.5,.5,L),9.).rgb;vec3 wt=mix(t1,t2,.45)*(c.rgb/max(mn*1.05,vec3(.04)));c.rgb=mix(c.rgb,wt,.82);}
+ if(wat){float w=sin(vW.x*1.9+vW.y*.7+uTime*1.6)+sin(vW.y*2.3-uTime*1.2);c.rgb*=0.93+0.06*w;c.rgb+=vec3(.06)*smoothstep(1.6,2.,w);}
+ else if(vF>2.5){float w=sin(vW.x*1.7+uTime*1.3)+sin(vW.y*2.1-uTime*1.1);c.rgb*=0.9+0.12*w;em=1.;}
  else if(vF>.5)em=1.;
  o=vec4(min(c.rgb,vec3(1.)),1.-em*.5);}`;
 const VS_LIGHT=`#version 300 es
@@ -60,7 +70,7 @@ class Atlas{constructor(gl){this.gl=gl;this.size=2048;this.cell=CELL;this.per=Ma
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   this.cv=document.createElement('canvas');this.cv.width=this.cv.height=CELL;this.g=this.cv.getContext('2d',{willReadFrequently:true});
-  this.rows=80;this.bigY=this.rows*CELL;this.bper=Math.floor(this.size/32);this.bmax=this.bper*Math.floor((this.size-this.bigY)/32);this.bmap=new Map();this.bnext=0;
+  this.rows=80;this.bigY=this.rows*CELL;this.bper=Math.floor(this.size/32);this.natY=this.size-80;this.bmax=this.bper*Math.floor((this.natY-this.bigY)/32);   /* 0.21.24: bottom 80 px hold the painted trees and rocks */this.bmap=new Map();this.bnext=0;
   this.bcv=document.createElement('canvas');this.bcv.width=this.bcv.height=32;this.bg=this.bcv.getContext('2d',{willReadFrequently:true});}
  getBig(key,paint){let i=this.bmap.get(key);if(i!==undefined)return i;if(this.bnext>=this.bmax){this.bmap.clear();this.bnext=0}i=this.bnext++;const g=this.bg;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,32,32);g.imageSmoothingEnabled=false;paint(g);g.setTransform(1,0,0,1,0,0);
   const gl=this.gl;gl.bindTexture(gl.TEXTURE_2D,this.tex);gl.texSubImage2D(gl.TEXTURE_2D,0,(i%this.bper)*32,this.bigY+Math.floor(i/this.bper)*32,gl.RGBA,gl.UNSIGNED_BYTE,this.bcv);this.bmap.set(key,i);return i}
@@ -196,7 +206,7 @@ function paintTile(g,bi,kind,v,layer){const B=SC.BIOMES[bi],P=B.pal;const r=i=>S
   break}
  }}
 SC.paintTile=paintTile;
-SC.tileFlag=function(bi,kind){const B=SC.BIOMES[bi];if(kind===TK.WATER||kind===TK.DEEP)return B.lava?3:2;if(kind===TK.SP&&B.spGlow)return 1;return 0};
+SC.tileFlag=function(bi,kind){const B=SC.BIOMES[bi];if(kind===TK.WATER||kind===TK.DEEP)return B.lava?3:kind===TK.DEEP?4:2;if(kind===TK.SP&&B.spGlow)return 1;return 0};
 SC.tileLight=function(bi,kind){const B=SC.BIOMES[bi];if((kind===TK.WATER||kind===TK.DEEP)&&B.lava)return B.pal.water;if(kind===TK.SP&&B.spGlow)return B.pal.sp;return null};
 
 // ---------- layered characters: worn gear is visible ----------
@@ -339,7 +349,7 @@ SC.TentLayout=function(size){const N=size+2,W=N+2,H=N+2;const t=[];for(let y=0;y
 SC.Renderer=class{
  constructor(canvas){const gl=canvas.getContext('webgl2',{antialias:false,alpha:false,premultipliedAlpha:false,preserveDrawingBuffer:false});if(!gl)throw new Error('WebGL2 is not available in this browser.');
   this.gl=gl;this.cv=canvas;this.scene=prog(gl,VS_SCENE,FS_SCENE);this.light=prog(gl,VS_LIGHT,FS_LIGHT);this.comp=prog(gl,VS_FULL,FS_COMP);
-  this.atlas=new Atlas(gl);this.max=24000;this.buf=new Float32Array(this.max*6*9);this.n=0;
+  this.atlas=new Atlas(gl);this.alpha=1;this.max=24000;this.buf=new Float32Array(this.max*6*9);this.n=0;
   this.vbo=gl.createBuffer();this.vao=gl.createVertexArray();gl.bindVertexArray(this.vao);gl.bindBuffer(gl.ARRAY_BUFFER,this.vbo);gl.bufferData(gl.ARRAY_BUFFER,this.buf.byteLength,gl.DYNAMIC_DRAW);
   const st=36;gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,st,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,2,gl.FLOAT,false,st,8);
   gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,4,gl.FLOAT,false,st,16);gl.enableVertexAttribArray(3);gl.vertexAttribPointer(3,1,gl.FLOAT,false,st,32);
@@ -360,15 +370,15 @@ SC.Renderer=class{
  quadBig(i,x,y,w,h,r,g,b,f){this.quadUV(this.atlas.uvBig(i),x,y,w,h,r,g,b,f,false)}
  quadUV(uv,x,y,w,h,r,g,b,f,flip,sk){if(this.n>=this.max)return;let u0=uv[0],u1=uv[2];if(flip){const t=u0;u0=u1;u1=t}sk=sk||0;
   const X=x-this.cx,Y=y-this.cy,o=this.n*54,B=this.buf;
-  const v=(i,px,py,u,vv)=>{const k=o+i*9;B[k]=px;B[k+1]=py;B[k+2]=u;B[k+3]=vv;B[k+4]=r;B[k+5]=g;B[k+6]=b;B[k+7]=1;B[k+8]=f};
+  const v=(i,px,py,u,vv)=>{const k=o+i*9;B[k]=px;B[k+1]=py;B[k+2]=u;B[k+3]=vv;B[k+4]=r;B[k+5]=g;B[k+6]=b;B[k+7]=this.alpha;B[k+8]=f};
   v(0,X+sk,Y,u0,uv[1]);v(1,X+w+sk,Y,u1,uv[1]);v(2,X,Y+h,u0,uv[3]);v(3,X+w+sk,Y,u1,uv[1]);v(4,X+w,Y+h,u1,uv[3]);v(5,X,Y+h,u0,uv[3]);this.n++}
  // a quad whose top edge is shifted sideways by sk (wind sway); the bottom stays rooted
- quadSway(cell,x,y,w,h,sk,f){this.quadUV(this.atlas.uv(cell),x,y,w,h,1,1,1,f,false,sk)}
+ quadSway(cell,x,y,w,h,sk,f,r,g,b){this.quadUV(this.atlas.uv(cell),x,y,w,h,r==null?1:r,g==null?1:g,b==null?1:b,f,false,sk)}
  // ---- cells ----
  tileCell(bi,kind,v,layer){const cl=SC.Ground&&SC.Ground.on()?'c':'';return this.atlas.get('t'+bi+'_'+kind+'_'+v+(layer||'')+cl,g=>{SC._clearGround=!!cl;try{paintTile(g,bi,kind,v,layer)}finally{SC._clearGround=false}})}
  humCell(key,pal,dir,frame){return this.atlas.get('h'+key+'_'+dir+'_'+frame,g=>SC.paintPx(g,SC.humRows(dir,frame),pal,dir===1,2,4))}
  charCell(look,dir,frame){const key='c'+JSON.stringify(look)+dir+frame;return this.atlas.get(key,g=>{if(dir===1){const t=document.createElement('canvas');t.width=t.height=CELL;const tg=t.getContext('2d',{willReadFrequently:true});paintChar(tg,look,2,frame);g.save();g.scale(-1,1);g.drawImage(t,-CELL,0);g.restore()}else paintChar(g,look,dir,frame)})}
- playerBig(look,cust,cstr,dir,frame){const key='P'+JSON.stringify(look)+(cstr||'')+dir+frame;return this.atlas.getBig(key,g=>{
+ playerBig(look,cust,cstr,dir,frame){if(SC.Army22&&SC.Army22.on()&&look&&look.bt!=='s')return SC.Army22.cell(this,look,dir,frame);const key='P'+JSON.stringify(look)+(cstr||'')+dir+frame;return this.atlas.getBig(key,g=>{
   const t=document.createElement('canvas');t.width=t.height=20;const tg=t.getContext('2d');paintChar(tg,look,dir===1?2:dir,frame,true);g.drawImage(t,6,9);
   if(cust)SC.applyCust(g,32,cust,SC.viewOf(dir),{x0:3,y0:6,n:26});SC.outlineSize(g,32);if(dir===1)flipCanvas(g,32)})}
  creatureBig(shape,c0,c1,cust,cstr,flip,dir){const key='C'+shape+c0+c1+(cstr||'')+(flip?'f':'')+(dir|0);return this.atlas.getBig(key,g=>{
@@ -405,7 +415,7 @@ SC.Renderer=class{
   // scene
   gl.bindFramebuffer(gl.FRAMEBUFFER,this.sT.fb);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.BLEND);
   gl.useProgram(this.scene.p);gl.uniform2f(this.scene.u.uS,z*2/w,z*2/h);gl.uniform2f(this.scene.u.uCam,this.cx,this.cy);gl.uniform1f(this.scene.u.uTime,opts.time);
-  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.atlas.tex);gl.uniform1i(this.scene.u.uTex,0);if(this.ground){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D_ARRAY,this.ground);gl.uniform1i(this.scene.u.uGround,1);gl.uniform1f(this.scene.u.uGS,SC.T?SC.T('ground.scale'):8);gl.activeTexture(gl.TEXTURE0)}
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.atlas.tex);gl.uniform1i(this.scene.u.uTex,0);if(this.ground){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D_ARRAY,this.ground);gl.uniform1i(this.scene.u.uGround,1);gl.uniform1f(this.scene.u.uGS,SC.T?SC.T('ground.scale'):8);const GD=SC.Ground;gl.uniform1f(this.scene.u.uCS,SC.T?SC.T('tree.scale'):3);gl.uniform1f(this.scene.u.uWS,SC.T?SC.T('water.scale'):6);gl.uniform1f(this.scene.u.uTT,SC.T?SC.T('tree.tint'):.55);gl.uniform3f(this.scene.u.uWat,GD&&GD.idx.water_shallow!=null?GD.idx.water_shallow:0,GD&&GD.idx.water_deep!=null?GD.idx.water_deep:0,GD&&GD.on()&&GD.waterOn()?1:0);gl.activeTexture(gl.TEXTURE0)}
   gl.bindVertexArray(this.vao);gl.bindBuffer(gl.ARRAY_BUFFER,this.vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,this.buf,0,this.n*54);gl.drawArrays(gl.TRIANGLES,0,this.n*6);
   // lights
   gl.bindFramebuffer(gl.FRAMEBUFFER,this.lT.fb);gl.viewport(0,0,this.lT.w,this.lT.h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);

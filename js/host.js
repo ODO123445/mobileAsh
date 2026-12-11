@@ -259,7 +259,7 @@ class Host{
   if(cmd==='stay'){if(m.home&&(m.x!==m.home[0]||m.y!==m.home[1])&&!tgt)return this.petWalk(m,m.home[0],m.home[1],o);return}
   if(m.cd>0)return;m.cd=m.spd;const goal=tgt?[tgt.x,tgt.y]:dO>(cmd==='guard'?1:2)?[o.x,o.y]:null;if(!goal)return;const ax=goal[0]-m.x,ay=goal[1]-m.y;
   const opts=Math.abs(ax)>Math.abs(ay)?[[Math.sign(ax),0],[0,Math.sign(ay)]]:[[0,Math.sign(ay)],[Math.sign(ax),0]];
-  for(const [a,b] of opts)if((a||b)&&!this.w.solid(m.x+a,m.y+b)&&!this.monAt(m.x+a,m.y+b)&&!(o.x===m.x+a&&o.y===m.y+b)){m.x+=a;m.y+=b;break}}
+  for(const [a,b] of opts)if((a||b)&&!this.petSolid(m.x+a,m.y+b)&&!this.monAt(m.x+a,m.y+b)&&!(o.x===m.x+a&&o.y===m.y+b)){m.x+=a;m.y+=b;this.petSlow(m);break}}
  // chopping yields (Ash, 19 Nov): a log every time, bark about half the time, twigs about a tenth; Heartsap from trees beside a Branch
  chopYield(x,y,R){const tr=SC.tierAt(x,y,R),q=()=>Math.floor(R()*100);const out=[SC.mkItem('mat.wood',{q:q(),tr})];if(R()<.5)out.push(SC.mkItem('mat.bark',{q:q(),tr}));if(R()<.1)out.push(SC.mkItem('mat.twig',{q:q(),tr,k:1+(R()<.5?1:0)}));
   let br=false;for(let j=-2;j<=2&&!br;j++)for(let i=-2;i<=2;i++)if(this.w.tile(x+i,y+j)===SC.TK.PATH){br=true;break}if(br&&R()<.3)out.push(SC.mkItem('mat.heartsap',{q:q(),tr}));return out}
@@ -291,9 +291,13 @@ class Host{
   if(po.k==='col'&&po.id==='mat.seamglow'){W.setDelta(po.key,'t');return [SC.mkItem('mat.seamglow',{q:q(),k:1}),SC.mkItem('mat.heartsap',{q:q(),k:1+(R()<.3?1:0)})]}   /* 0.21.9 seam flora */
   if(po.k==='col'){W.setDelta(po.key,'t');const B=SC.ITEMS[po.id];const it=SC.mkItem(po.id,{r:Math.min(6,Math.max(B.rar|0,SC.rollRarity(R,SC.lootDist(t.x,t.y),0))),q:q(),tr:SC.tierAt(t.x,t.y,R)});const out=[it];if(B.cat==='flora'&&R()<.4)out.push(SC.mkItem('mat.fibre',{q:q(),tr:it.tr}));return out}
   return []}
+ // 0.21.24: companions and Nisse go wherever you can: through trees, water and the Mist, and under big rocks at 5% speed
+ petSolid(x,y){const W=this.w,TK=SC.TK;if(W.tents.size){const tt=W.tentAt(x,y);if(tt)return !(x===tt.x&&y===tt.y+(tt.size-1)/2)}const p=W.poi(x,y);if(p&&p.solid)return true;const t=W.tile(x,y);
+  if(t===TK.TRUNK||t===TK.VOID||t===TK.LOWROCK)return true;if(t===TK.SP){const B=SC.BIOMES[W.biome(x,y)];return !!B.spSolid&&B.special!=='bigfern'}return false}
+ petSlow(m){const t=this.w.tile(m.x,m.y),TK=SC.TK;if(t===TK.ROCK)m.cd+=m.spd*(1/SC.T('rock.pace')-1);else if(t===TK.TREE||t===TK.MIST||t===TK.WATER||t===TK.DEEP)m.cd+=m.spd}
  petWalk(m,gx,gy,o){if(m.cd>0)return;m.cd=m.spd;const ax=gx-m.x,ay=gy-m.y;if(!ax&&!ay)return;
   const sx=Math.sign(ax),sy=Math.sign(ay);const opts=Math.abs(ax)>Math.abs(ay)?[[sx,0],[0,sy],[0,sy||1],[0,-(sy||1)]]:[[0,sy],[sx,0],[sx||1,0],[-(sx||1),0]];
-  for(const [a,b] of opts)if((a||b)&&!(gx===m.x+a&&gy===m.y+b&&this.w.solid(gx,gy))&&!this.w.solid(m.x+a,m.y+b)&&!this.monAt(m.x+a,m.y+b)&&!(o.x===m.x+a&&o.y===m.y+b)){m.x+=a;m.y+=b;return}}
+  for(const [a,b] of opts)if((a||b)&&!(gx===m.x+a&&gy===m.y+b&&this.w.solid(gx,gy))&&!this.petSolid(m.x+a,m.y+b)&&!this.monAt(m.x+a,m.y+b)&&!(o.x===m.x+a&&o.y===m.y+b)){m.x+=a;m.y+=b;this.petSlow(m);return}}
  fx(x,y,text,c){(this.fxl||(this.fxl=[])).push([this.evId++,x,y,text,this.time,c])}
  // ---------- encounters ----------
  traitsOf(po){const t={};if(!po.desc)return t;for(const di of po.desc)for(const tr of SC.DESCRIPTORS[di].t)t[tr]=(t[tr]||0)+1;return t}

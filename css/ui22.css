@@ -228,3 +228,22 @@ body.esc22 #setWin .wtitle h2{font-size:26px;letter-spacing:.1em;color:#f0d08a}
 .e22tabs button{font-family:var(--tfont);font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding:6px 11px;cursor:pointer;border-radius:8px 6px 9px 5px;border:1px solid #3a2716;background:rgba(10,6,4,.5);color:#b3a288}
 .e22tabs button.on{border-color:#e88a3a;background:rgba(200,102,31,.22);color:#f0d08a}
 @media (max-width:900px){#esc22 .e22title,#esc22 .e22ash{display:none}#esc22 .e22rail{top:21px;width:28vw}#esc22 .e22r{font-size:14px;padding:8px 10px}#esc22 .e22resume{font-size:16px}#esc22 .e22leave{width:28vw;bottom:21px}body.esc22 #setWin{left:32vw!important;width:calc(68vw - 13px)!important;top:21px!important;height:calc(100vh - 42px)}}
+
+/* ---------- v0.21.23: the Stone and Iron theme (Settings → Theme), built from the Gui_parts pack:
+   iron-banded stone frames with corner scrolls, dark stone backgrounds, red stone buttons and iron rings ---------- */
+body.th-stone .frame,body.th-stone .hpanel{border:16px solid transparent!important;border-image:url(../img/gui/frame_mid.webp) 64 / 16px stretch!important;border-radius:0!important;
+ background:linear-gradient(rgba(10,8,8,.25),rgba(10,8,8,.25)),url(../img/gui/bg_mid.webp) center/cover!important;box-shadow:0 12px 30px rgba(0,0,0,.65)!important}
+body.th-stone .hpanel{border-width:10px!important;border-image-width:10px!important}
+body.th-stone .card{border:6px solid transparent!important;border-image:url(../img/gui/slot0.webp) 10 / 6px stretch!important;border-radius:0!important;background:rgba(8,6,6,.55)!important;box-shadow:none!important}
+body.th-stone .btn{border:8px solid transparent!important;border-image:url(../img/gui/btn_off.webp) 26 fill / 8px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#ecdccc;text-shadow:0 1px 2px #000}
+body.th-stone .btn:hover,body.th-stone .btn.on,body.th-stone .btn[aria-pressed=true]{border-image-source:url(../img/gui/btn_on.webp)!important;filter:none}
+body.th-stone .btn.accept{border-image-source:url(../img/gui/btn_red.webp)!important;box-shadow:0 0 12px rgba(63,174,106,.35)!important}
+body.th-stone .slot,body.th-stone.ui22 #hudHot .hs,body.th-stone.ui22 .cslot{border:5px solid transparent!important;border-image:url(../img/gui/slot0.webp) 10 / 5px stretch!important;border-radius:0!important;background:url(../img/gui/slot_bg.webp) center/cover!important}
+body.th-stone.ui22 .orb.cres::after{inset:-9px;border:0;border-radius:50%;background:url(../img/gui/ring_big.webp) center/100% 100% no-repeat;-webkit-mask:none;mask:none;box-shadow:0 4px 12px rgba(0,0,0,.6)}
+body.th-stone.ui22 #hudDial{border:0;background:url(../img/gui/ring_big.webp) center/100% 100% no-repeat,radial-gradient(circle,#1a1414 60%,transparent 61%)}
+body.th-stone.ui22 #hudConds{border-radius:0!important}
+body.th-stone .fsme{border:0;border-image:url(../img/gui/name_bar.webp) 20 fill / 10px stretch;background:none}
+body.th-stone.ui22 #hudSta{border:0;background:url(../img/gui/hp_frame.webp) center/100% 100%;height:11px}
+body.th-stone #esc22 .e22r.on{background:linear-gradient(90deg,rgba(138,42,32,.4),rgba(138,42,32,0));border-color:rgba(200,90,70,.5)}
+body.th-stone.ui22 #hudHot{border:0!important;border-image:none!important;background:none!important;box-shadow:none!important}
+body.th-stone.ui22 #invWin.infs .invwrap>*{border:16px solid transparent!important;border-image:url(../img/gui/frame_mid.webp) 64 / 16px stretch!important;border-radius:0!important;background:linear-gradient(rgba(10,8,8,.25),rgba(10,8,8,.25)),url(../img/gui/bg_mid.webp) center/cover!important}

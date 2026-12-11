@@ -6,6 +6,24 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.21.24 — painted creatures, bodies, portraits, trees and rocks
+- **Creatures** come from the 100 Fantasy Characters pack: each Unity prefab is put together from its parts, shrunk to 24 px pixel art, and matched to a mAsh creature by shape and colour (named creatures have their own pick; anything else takes the nearest colour among sprites of its shape). Companions you have customised and dragons keep their own look.
+- **Bodies**: players and people are built from the Miniature Army 2D parts. The body and head are moved down onto the legs (proportions kept, nothing squashed) so most of the figure fits one tile, then roughed down to 32 px with a dark outline. Your gear picks the soldier (armour and helm → knight, helm → soldier, staff → priest, dagger or cloak → thief, otherwise peasant); your colour dyes the tunic, and weapon, shield and bow are swapped in. People take an archetype from their kind.
+- **Portraits**: each person or spirit you meet shows one of the 500 BIG PORTRAITS in the encounter window, picked by seed, so the same person always has the same face.
+- **Trees, rocks, bushes and flowers** from Mythryl's Pixel Terrain stand taller than their tile, with soft shadows. Leaves take the biome's leaf colour and rocks its rock colour; mushroom, charred, dead and glowing trees keep mAsh's own art. Anyone standing behind one turns it half see-through.
+- **Under rocks**: you can now squeeze through a big rock at 5% speed, drawn passing under it. Companions and Nisse go wherever you can: through trees, water and the Mist, and under rocks.
+- Settings has a switch for each, beside Painted ground: Painted creatures, Painted bodies, Encounter portraits, Painted trees and rocks. Tuning: rock pace, tree and rock size, tree see-through.
+
+## New in 0.21.23 — the Stone and Iron theme
+- **Settings → Theme → Stone and Iron**, built from the Gui_parts pack: iron-banded stone window frames with scrolled corners, dark stone backgrounds, red stone buttons (lit when hovered or chosen), iron-framed slots and iron rings around the Health and Mana crescents and the clock. Dark wood stays the default. The pieces were cut down to 38 KB of WebP.
+
+## New in 0.21.22 — painted leaves and water
+- **Tree canopies** take leaf textures from the retrogard set (nine leafy textures, from pale olive and greens to autumn orange, blue-grey and russet). Each biome gets the one nearest its leaf colour, tinted the rest of the way. Only the leaf pixels change: trunks, snow, outlines and fruit stay painted, and the texture sways with the tree.
+- **Water** in lakes, rivers and the sea now drifts: two slowly moving samples of retrogard texture 147 (shallow) or 168 (deep), keeping each biome's water colour and the old shimmer. Lava is unchanged.
+- All the painted textures now stay crisp when magnified (nearest-texel) rather than blurring, to keep the pixel-art grit.
+- Settings → Overview has **Painted leaves** and **Painted water** switches (both need Painted ground); Settings → Tuning → World has leaf texture size and tint, and water texture size.
+- The 11 new textures were cut from 1024 to 512 px and add 236 KB.
+
 ## New in 0.21.21
 - The title screen now reads: Ash and mAsh are © Sacred Roots Studios, a division of Sacred Rings Games.
 - Fixed: realm ranks only reloaded from a save when you had also chosen a bag sort mode, so they could fall back to rank 1.
