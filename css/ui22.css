@@ -247,3 +247,7 @@ body.th-stone.ui22 #hudSta{border:0;background:url(../img/gui/hp_frame.webp) cen
 body.th-stone #esc22 .e22r.on{background:linear-gradient(90deg,rgba(138,42,32,.4),rgba(138,42,32,0));border-color:rgba(200,90,70,.5)}
 body.th-stone.ui22 #hudHot{border:0!important;border-image:none!important;background:none!important;box-shadow:none!important}
 body.th-stone.ui22 #invWin.infs .invwrap>*{border:16px solid transparent!important;border-image:url(../img/gui/frame_mid.webp) 64 / 16px stretch!important;border-radius:0!important;background:linear-gradient(rgba(10,8,8,.25),rgba(10,8,8,.25)),url(../img/gui/bg_mid.webp) center/cover!important}
+
+/* 0.21.25 Graphics pane */
+.gfxsec{margin:14px 0 6px;font-size:15px;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.gfxr{display:flex;gap:8px;align-items:center;margin-top:6px}.gfxr input{flex:1}.gfxr span{min-width:4.2em;text-align:right}

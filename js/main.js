@@ -298,7 +298,7 @@ function addXP(sk,n){const m=G.me;const i=SC.SKI[sk];if(i===undefined||!n)return
 game.pushReq=function(a){G.q.push([++G.seq].concat(a));if(G.q.length>12)G.q.shift();G.dirty=true;if(G.isHost&&G.host)G.host.updatePlayer(G.myId,presence())};
 game.say=function(t){G.say.push([++G.saySeq,t.slice(0,90)]);if(G.say.length>4)G.say.shift();G.dirty=true;UI.chat(SC.showName(G.name,G.nick),t,SC.PCOL[G.col][0])};
 function presence(){const m=G.me,D=G.derived;return {r:G.isHost?'h':'c',g:G.code,n:G.name,nk:G.nick||'',col:G.col,x:m.x,y:m.y,d:m.d,hp:Math.ceil(m.hp),mhp:m.mhp,sk:m.sk,atk:D.atk,arm:D.arm,ga:D.gath|0,cn:SC.condActive(m).map(x=>x[0]),gold:m.gold,
- st:(m.buffs.some(b=>b.stealth)||(SC.Console&&SC.Console.flags.ghost))?1:0,free:freeSlots(),ba:m.buffs.reduce((a,b)=>a+(b.atk|0),0),br:m.buffs.reduce((a,b)=>a+(b.arm|0),0),q:G.q,say:G.say,ms:SC.MapShare?SC.MapShare.piece():0,gm:G.gm||[],ap:SC.lookPack(G.look||SC.lookFromEq(m.eq,G.col)),th:SC.P.thorns(),bl:SC.hasAb(m.sk,'beastlord')?m.sk.reduce((a,b)=>a+b,0)/2|0:0,lv:m.sk.reduce((a,b)=>a+b,0),
+ st:(m.buffs.some(b=>b.stealth)||(SC.Console&&SC.Console.flags.ghost))?1:0,free:freeSlots(),ba:m.buffs.reduce((a,b)=>a+(b.atk|0),0),br:m.buffs.reduce((a,b)=>a+(b.arm|0),0),q:G.q,say:G.say,ms:SC.MapShare?SC.MapShare.piece():0,gm:G.gm||[],ap:SC.lookPack(Object.assign({},G.look||SC.lookFromEq(m.eq,G.col),{ln:G.lean|0})),th:SC.P.thorns(),bl:SC.hasAb(m.sk,'beastlord')?m.sk.reduce((a,b)=>a+b,0)/2|0:0,lv:m.sk.reduce((a,b)=>a+b,0),
  dz:SC.ailHas&&SC.ailHas(m,'disease')?1:0,in:G.inside?G.inside.key:0,ix:G.inside?G.inside.x:0,iy:G.inside?G.inside.y:0,cu:G.custStr||''}}
 function sendPresence(force){if(!G.roomH)return;const t=now();if(!force&&(!G.dirty||t-G.lastSend<70))return;G.lastSend=t;G.dirty=false;if(!G.isHost)G.roomH.setPresence(presence())}
 
@@ -392,6 +392,7 @@ function onStep(force){const m=G.me;if(!force)stepSound();const n=G.fog.reveal(m
 function locked(){return !G.inGame||document.activeElement===$('chatIn')||(UI.isOpen('games')&&SC.Games&&SC.Games.cur&&!SC.Games.cur.done)||(G.bound&&UI.isOpen('enc')&&!$('encWin').querySelector('.res'))}   // only a binding encounter holds you (GDD); others end at 20 m
 function updateMove(dt){const m=G.me;SC.ailTick(G,hurt);if(SC.ailSpread)SC.ailSpread(G);m.mcd-=dt;let d=held.length?held[held.length-1]:tdir;if(locked()||(SC.ailRooted&&SC.ailRooted(m)))d=-1;const onBranch=!G.inside&&G.world&&G.world.tile(m.x,m.y)===TK.PATH;{const tc=G.inside||!G.world?1:terr(m.x,m.y);G.slowed=tc===5?'rock':tc===2?(G.world.tile(m.x,m.y)===TK.MIST?'the Mist':'thicket'):tc===3?'water':''}if(onBranch!==G.onBranch){G.onBranch=onBranch;if(onBranch&&(!G._brMsg||now()-G._brMsg>60000)){G._brMsg=now();UI.caption('On a Branch: you travel twice as fast','biome')}}
  if(!G._bcT||now()-G._bcT>300){G._bcT=now();G.bootCalm=SC.bootCalm(G)}
+ {const c=G._carry||(SC.HUD14&&SC.HUD14.carry(m));const k=c?c.k:1;G.lean=k>=.995?0:Math.min(3,1+Math.floor((1-k)/.6*3))}   // 0.21.25: how far you bend under the load
  const step=Math.max(25,SC.STEP/((SC.HUD14?SC.HUD14.moveK(true):1)*(G.derived.speed||1)*SC.bootMoveK(G)*SC.ailSlowK(m)*((SC.Console&&SC.Console.speedK)||1)*(onBranch?SC.T('move.branch'):1)*((G.path&&!held.length&&tdir<0&&G.pathLen)?SC.pathPace(G.pathLen):1)));
  if(G.digging)digTick(m);
  if(d>=0)G.path=null;else if(G.path&&!locked()&&!(SC.ailRooted&&SC.ailRooted(m))&&m.mcd<=0)d=pathDir();
@@ -400,11 +401,11 @@ function updateMove(dt){const m=G.me;SC.ailTick(G,hurt);if(SC.ailSpread)SC.ailSp
  let vx=0,vy=0;if(d>=0){vx=SC.DX[d];vy=SC.DY[d];if(held.length>1&&!locked()){const hz=[...held].reverse().find(k=>k===1||k===2),vt=[...held].reverse().find(k=>k===0||k===3);if(hz!==undefined&&vt!==undefined){vx=SC.DX[hz];vy=SC.DY[vt]}}}
  if(G.path&&G.path.length&&!G.inside&&d>=0&&!held.length&&tdir<0){const n=G.path[0];vx=Math.sign(n.x-m.x);vy=Math.sign(n.y-m.y)}
  if(vx&&vy&&m.mcd<=0){m.d=d;let moved=false;const nx=m.x+vx,ny=m.y+vy,tc=terr(nx,ny),c1=terr(m.x+vx,m.y),c2=terr(m.x,m.y+vy);
-  if(tc&&tc!==4&&!monAt(nx,ny)&&c1&&c1!==4&&c2&&c2!==4){const k=stepK(tc,m)*1.414;m.x=nx;m.y=ny;m.mcd=Math.max(m.mcd,-60)+step*k;m.curStep=step*k/1.414;moved=true;onStep()}
+  if(tc&&tc!==4&&!monAt(nx,ny)&&c1&&c1!==4&&c2&&c2!==4){const k=stepK(tc,m)*1.414;m.x=nx;m.y=ny;m.diag=[vx,vy,now()];m.mcd=Math.max(m.mcd,-60)+step*k;m.curStep=step*k/1.414;moved=true;onStep()}
   if(!moved){if(G.path){m.mcd=90;pathBump()}else{const alt=terr(m.x,m.y+vy)&&!monAt(m.x,m.y+vy)&&terr(m.x,m.y+vy)!==4?(vy<0?3:0):(vx<0?1:2);d=alt}}else d=-1}
  if(d>=0&&m.mcd<=0){m.d=d;const nx=m.x+SC.DX[d],ny=m.y+SC.DY[d];const tc=terr(nx,ny);let moved=false;
   if(tc===4){const jx=nx+SC.DX[d],jy=ny+SC.DY[d],t2=terr(jx,jy);if(t2&&t2!==4&&!monAt(jx,jy)){m.x=jx;m.y=jy;const js=step*1.7;m.mcd=Math.max(m.mcd,-60)+js;m.curStep=js/2;m.jump={t0:now(),dur:js};SC.sfx('jump',{vol:.35});moved=true;onStep()}}
-  else if(tc&&!monAt(nx,ny)){const k=stepK(tc,m);m.x=nx;m.y=ny;m.mcd=Math.max(m.mcd,-60)+step*k;m.curStep=step*k;moved=true;onStep()}
+  else if(tc&&!monAt(nx,ny)){const k=stepK(tc,m);m.x=nx;m.y=ny;m.diag=null;m.mcd=Math.max(m.mcd,-60)+step*k;m.curStep=step*k;moved=true;onStep()}
   if(!moved){m.mcd=90;G.dirty=true;if(G.path)pathBump()}}
  if(!G.inside){const wc=terr(m.x,m.y)===3;if(wc){G.wetT=(G.wetT||0)+dt;if(G.wetT>=1000){G.wetT-=1000;const lava=isLava(m.x,m.y);const n=Math.max(1,Math.round(m.mhp*(lava?.2:.05)));if(lava)SC.ailAdd(m,'burning',3);if(m.hp>0)hurt(n,{nobleed:true,col:lava?'#ff8a30':'#7ac8ff'});if(!G._wetMsg||now()-G._wetMsg>20000){G._wetMsg=now();UI.log(lava?'The molten stream sears you! Get out!':'The cold water saps your strength. Get to dry land.','bad')}}}else G.wetT=0}
  if(G.path&&!G.path.length&&m.mcd<=0&&Math.abs(m.rx-m.x)+Math.abs(m.ry-m.y)<.05)pathArrive();
@@ -434,6 +435,8 @@ SC.DIG_MS=5000;SC.digMs=()=>SC.DIG_MS*(1-((G.derived&&G.derived.gath)|0)/100);  
 // the attack action turns you to the most dangerous creature you can reach (most damage per hit, then nearest)
 function dangerTarget(){const m=G.me,r=G.derived.reach;let best=null,bs=-1;
  for(let d=0;d<4;d++)for(let k=1;k<=r;k++){const x=m.x+SC.DX[d]*k,y=m.y+SC.DY[d]*k;const mo=monAt(x,y);if(mo){if(!mo.owner){const D=mo.custom||SC.monDef(mo.def)||{atk:1};const s=(D.atk||1)*(1+mo.lvl*.24)*(mo.hp>0?1:0)-k*.01;if(s>bs){bs=s;best=[mo,d]}}break}if(G.world.solid(x,y))break}
+ // 0.21.25: diagonal neighbours too (as far as reach allows; a diagonal step counts as 2 toward it); you turn to its side
+ if(!best)for(const [a,b] of [[1,1],[-1,1],[1,-1],[-1,-1]])for(let k=1;k<=Math.max(1,r>>1);k++){const x=m.x+a*k,y=m.y+b*k;const mo=monAt(x,y);if(mo){if(!mo.owner){const D=mo.custom||SC.monDef(mo.def)||{atk:1};const s=(D.atk||1)*(1+mo.lvl*.24)*(mo.hp>0?1:0)-k*.02;if(s>bs){bs=s;best=[mo,a<0?1:2,[a,b]]}}break}if(G.world.solid(x,y))break}
  return best}
 function dirTo(ax,ay,bx,by){const dx=bx-ax,dy=by-ay;if(Math.abs(dx)>=Math.abs(dy)&&dx)return dx<0?1:2;return dy<0?3:0}
 function planTo(tx,ty,replan){const m=G.me;G.path=null;G.pathGoal=null;
@@ -459,13 +462,13 @@ function pathArrive(){const g=G.pathGoal,m=G.me;G.path=null;G.pathGoal=null;if(!
  if(g.act.mon){const mo=G.mons.get(g.act.mon);if(!mo)return;if(Math.abs(mo.tx-m.x)+Math.abs(mo.ty-m.y)!==1){if((g.replans|0)<6)planTo(mo.tx,mo.ty,(g.replans|0)+1);return}m.d=dirTo(m.x,m.y,mo.tx,mo.ty);G.dirty=true;return attack(mo)}
  if(g.act.face)m.d=dirTo(m.x,m.y,g.x,g.y);G.dirty=true;interact()}
 function facing(){const m=G.me;return [m.x+SC.DX[m.d],m.y+SC.DY[m.d]]}
-function targetMon(){const m=G.me,r=G.derived.reach;for(let k=1;k<=r;k++){const x=m.x+SC.DX[m.d]*k,y=m.y+SC.DY[m.d]*k;const mo=monAt(x,y);if(mo&&mo.owner)return null;if(mo)return mo;if(G.world.solid(x,y))break}return null}
+function targetMon(){const m=G.me,r=G.derived.reach;if(m.diag&&now()-m.diag[2]<1500){const [a,b]=m.diag;for(let k=1;k<=Math.max(1,r>>1);k++){const x=m.x+a*k,y=m.y+b*k;const mo=monAt(x,y);if(mo&&mo.owner)break;if(mo)return mo;if(G.world.solid(x,y))break}}for(let k=1;k<=r;k++){const x=m.x+SC.DX[m.d]*k,y=m.y+SC.DY[m.d]*k;const mo=monAt(x,y);if(mo&&mo.owner)return null;if(mo)return mo;if(G.world.solid(x,y))break}return null}
 function interact(){const m=G.me;if(G.inside)return SC.P.insideAct();G.digging=null;if(SC.Comp15&&SC.Comp15.tryTend())return;
  /* 0.21.13: open your Rootchest when it's beside you */if(SC.Rootchest){const b=SC.Rootchest.near();if(b&&!b.faint){SC.Rootchest.open(b);return}}
  // 0.13.1: someone you can talk to, right in front (or one step beside you), comes before a passing creature
  {const [ax,ay]=facing();if(!monAt(ax,ay)){let tp=G.world.poi(ax,ay);if(!(tp&&tp.k==='npc')){tp=null;for(let d=0;d<4&&!tp;d++){const q=G.world.poi(m.x+SC.DX[d],m.y+SC.DY[d]);if(q&&q.k==='npc'){tp=q;if(m.d!==d){m.d=d;G.dirty=true}}}}
   if(tp){if(G.world.deltas.get(tp.key)==='n'&&!tp.special){UI.log(tp.name+' has nothing more to say.');return}G.encDismissed.clear();game.pushReq(['talk',tp.x,tp.y]);return}}}
- {const dt=dangerTarget();if(dt){if(m.d!==dt[1]){m.d=dt[1];G.dirty=true}return attack(dt[0])}}const [fx,fy]=facing();const mo=targetMon();if(mo)return attack(mo);
+ {const dt=dangerTarget();if(dt){if(m.d!==dt[1]){m.d=dt[1];G.dirty=true}if(dt[2])m.diag=[dt[2][0],dt[2][1],now()];return attack(dt[0])}}const [fx,fy]=facing();const mo=targetMon();if(mo)return attack(mo);
  let po=G.world.poi(fx,fy)||G.world.poi(m.x,m.y);if(!po){const p2=G.world.poi(fx+SC.DX[m.d],fy+SC.DY[m.d]);if(p2&&p2.k==='npc'&&!G.world.solid(fx,fy))po=p2}if(!po){m.swingT=now();if(G.world.tile(fx,fy)===SC.TK.TREE&&!G.world.tentAt(fx,fy)){SC.sfx('chest_close',{vol:.7});game.pushReq(['chop',fx,fy])}return}
  if(po.k==='tent'){if(po.door||(fx===po.x&&fy===po.y+(po.size-1)/2)){SC.P.enter(po);return}UI.log(po.name?po.name+'\'s tent. The way in is the flap at the front.':'A tent.');return}
  if(po.k==='chest'){SC.sfx('chest_open');G.chest={key:po.key,x:po.x,y:po.y,camp:!!po.camp,storage:!!(po.storage||po.camp),kind:po.sk||'misc.chest',items:null,t0:now()};game.pushReq(['open',po.key]);UI.open('inv');UI.open('chest');return}
@@ -527,7 +530,7 @@ function dayAmb(bi){const T=(G.hostTime+(now()-G.hostTimeAt))/1000;const ph=((T/
  /* 0.21.12: under the canopy the ground is dim; direct sun comes only through its gaps (canopy.js). Tuning: Light and sky */
  const f=UI.S.feat.canopy===false?1:SC.lerp(SC.T('amb.night'),SC.T('amb.day'),UI.S.feat.daynight?k:1);
  if(!UI.S.feat.daynight)return B.map(v=>v*f);const n=[.17,.19,.32];return [SC.lerp(n[0]*B[0],B[0],k)*f,SC.lerp(n[1]*B[1],B[1],k)*f,SC.lerp(n[2]*B[2],B[2],k)*f]}
-function render(t){const dpr=Math.min(2,devicePixelRatio||1);const w=Math.round(innerWidth*dpr),h=Math.round(innerHeight*dpr);R.resize(w,h);if(ov.width!==w||ov.height!==h){ov.width=w;ov.height=h}
+function render(t){const dpr=Math.min(2,devicePixelRatio||1)*(SC.Gfx?SC.Gfx.dprK():1);const w=Math.round(innerWidth*dpr),h=Math.round(innerHeight*dpr);R.resize(w,h);if(ov.width!==w||ov.height!==h){ov.width=w;ov.height=h}
  const m=G.me,W=G.world,D=G.derived;
  const across=SC.clamp(innerWidth/94,9,26);const zoom=w/(across*16)*G.zoomMul;
  if(G.inside){const c=SC.P.renderInterior(R,t,w,h,zoom);G.view={cx:c.cx,cy:c.cy,zoom:c.zoom,w,h,dpr,inside:true};oc.setTransform(1,0,0,1,0,0);oc.clearRect(0,0,w,h);const I=G.inside;const fsz=Math.max(12,Math.round(13*dpr));oc.font=`${fsz}px Averia Serif Libre, serif`;oc.textAlign='center';
@@ -548,8 +551,10 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1);const w=Math.round(
    // own phase and rate per tile, so nothing moves in step; a slow gust rolls across the land
    const wk=SC.windK==null?1:SC.windK;const ph=SC.h2(x,y,seed^41)*6.283,rate=(.85+SC.h2(x,y,seed^43)*.4)*B.sway*(.4+.6*wk);const gust=.65+.35*Math.sin(tw*.35*B.sway+x*.07+y*.05);
    const amp=(k===TKs.TREE?1.25:k===TKs.DET?.8:1.05)*Math.min(2.2,wk);if(NT&&k===TKs.TREE&&NT.tile(k,bi,x,y,v,amp*gust*Math.sin(tw*1.6*rate+ph)+amp*.35*gust))continue;{const tf=k===TKs.TREE&&GR&&GR.treeOn()?GR.tree(bi):null;sway.push([R.tileCell(bi,k,v,'t'),x*16,y*16,amp*gust*Math.sin(tw*1.6*rate+ph)+amp*.35*gust,tf?tf[0]:SC.tileFlag(bi,k),tf&&tf[1],tf&&tf[2],tf&&tf[3]])}}
+  else if(k===TKs.PATH&&SC.Gfx&&SC.Gfx.S().bark){const P=TKs.PATH,h=SC.h2;const mk=(W.tile(x-1,y)===P&&h(2*x,2*y+1,seed^0xba)<.42?1:0)|(W.tile(x+1,y)===P&&h(2*x+2,2*y+1,seed^0xba)<.42?2:0)|(W.tile(x,y-1)===P&&h(2*x+1,2*y,seed^0xba)<.42?4:0)|(W.tile(x,y+1)===P&&h(2*x+1,2*y+2,seed^0xba)<.42?8:0);
+   R.quadUV([0,0,.0001,.0001],x*16,y*16,16,16,mk/15,Math.atan2(y+.5,x+.5)/6.28318+.5,1,50)}   /* 0.21.25 bark Branch */
   else if(NT&&k===TKs.ROCK&&NT.tile(k,bi,x,y,v,0)){if(GR)GR.draw(R,bi,TKs.G,x,y);else R.quad(R.tileCell(bi,TKs.G,v),x*16,y*16,16,16,1,1,1,0)}
-  else{const gd=GR&&GR.draw(R,bi,k,x,y);if(gd!=='only')R.quad(R.tileCell(bi,k,v),x*16,y*16,16,16,1,1,1,SC.tileFlag(bi,k));if(NT)NT.decor(k,bi,x,y)}
+  else{const gd=GR&&GR.draw(R,bi,k,x,y);if(gd!=='only')R.quad(R.tileCell(bi,k,v),x*16,y*16,16,16,1,1,1,SC.tileFlag(bi,k));if(NT){NT.decor(k,bi,x,y);NT.cluster(k,bi,x,y)}}
   const lc=SC.tileLight(bi,k);if(lc&&em<90&&G.fog.isExp(x,y)&&((x*7+y*13)&1)===0){em++;const c=SC.rgb(lc);R.addLight(x*16+8,y*16+8,38,[c[0]/255,c[1]/255,c[2]/255],.42)}}
  if(NT)NT.shadows(R);for(const q of sway)R.quadSway(q[0],q[1],q[2],16,16,q[3],q[4],q[5],q[6],q[7]);
  // fungal glow: dull baked glow always, a bright flare now and then (with real light when lights are on)
@@ -567,7 +572,7 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1);const w=Math.round(
   else if(po.k==='fire'){ents.push({y:po.y,f:()=>R.quad(R.miscCell('fire',((t/150)|0)%2),px,py,16,16,1,1,1,1)});R.addLight(px+8,py+8,140+Math.sin(t/90)*6,[1,.62,.3],1)}
   else if(po.k==='dig'){if(geo>=1&&st!=='d'&&Math.max(Math.abs(po.x-m.x),Math.abs(po.y-m.y))<=1+geo*2&&Math.sin(t/220+po.x*3)>.2)ents.push({y:po.y-.5,f:()=>R.quad(R.miscCell('dig'),px,py,16,16,1,1,1,1)})}
   else if(po.k==='npc'){const K=po.kind>=0?SC.NPCKINDS[po.kind]:null;const resolved=st==='n';
-   ents.push({y:po.y,f:()=>{let cell;if(po.special==='sapling')cell=R.structCell('sapling','#000','#000');
+   ents.push({y:po.y,f:()=>{if(po.special!=='sapling')SC.Gfx&&SC.Gfx.shadow(R,px+8,py+15,K&&K.big?1.3:1,1);let cell;if(po.special==='sapling')cell=R.structCell('sapling','#000','#000');
     else if(po.t==='hum'){const dir=Math.abs(m.x-po.x)+Math.abs(m.y-po.y)<=3?(m.x<po.x?1:m.x>po.x?2:m.y<po.y?3:0):0;
      if(SC.Army22&&SC.Army22.on()){const L=npcLook(po,K);L.arch=SC.Army22.npcArch(po.kind);const z=K&&K.big?32:25.6;const v=resolved?.6:1;R.quadBig(SC.Army22.cell(R,L,dir,0),px+8-z/2,py+16-z*0.875,z,z,v,v,v,0);return}
      cell=R.charCell(npcLook(po,K),dir,0)}
@@ -577,9 +582,9 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1);const w=Math.round(
    po._ov=!resolved}}
  for(const e of G.mons.values()){const px=e.rx*16,py=e.ry*16;const D2=e.custom||SC.monDef(e.def)||{s:'blob',c:['#888','#444']};const hit=now()-e.hit<140;const tint=hit?3:1;const mov=now()-(e.walk||0)<120;
   const bob=D2.s==='bat'||D2.s==='bird'||D2.s==='wisp'?Math.sin(t/120+e.id)*2-3:D2.s==='blob'?Math.sin(t/200+e.id):0;
-  if(D2.dragon&&!e.owner){const fr=Math.floor(t/180+e.id)%2;const fb=Math.sin(t/260+e.id)*2;ents.push({y:e.ry+1.2,f:()=>R.quadBig(R.dragonBig(D2.c[0],D2.c[1],e.dir===1,fr),px,py-10+fb,32,32,tint,tint,tint,0)});continue}
-  if(e.owner){const cu=e.cust?custObj(e.cust):null;ents.push({y:e.ry,f:()=>R.quadBig(R.creatureBig(D2.s,D2.c[0],D2.c[1],cu,e.cust,e.dir===1,e.dir|0),px-4.8,py-6.4+bob-(mov?1:0),25.6,25.6,1,1,1,D2.s==='wisp'?1:0)})}
-  else ents.push({y:e.ry,f:()=>{if(SC.Art22&&SC.Art22.draw(R,D2,px,py+bob-(mov?1:0),e.dir===1,tint,tint,tint,D2.s==='wisp'?1:0))return;const cell=D2.s==='hum'?R.shapeCell('hum',D2.c[0],D2.c[1],false,e.dir|0):R.shapeCell(D2.s,D2.c[0],D2.c[1],e.dir===1);R.quad(cell,px,py+bob-(mov?1:0),16,16,tint,tint,tint,D2.s==='wisp'?1:0)}});
+  if(D2.dragon&&!e.owner){const fr=Math.floor(t/180+e.id)%2;const fb=Math.sin(t/260+e.id)*2;ents.push({y:e.ry+1.2,f:()=>{SC.Gfx&&SC.Gfx.shadow(R,px+8,py+16,2.2,1);return R.quadBig(R.dragonBig(D2.c[0],D2.c[1],e.dir===1,fr),px,py-10+fb,32,32,tint,tint,tint,0)}});continue}
+  if(e.owner){const cu=e.cust?custObj(e.cust):null;ents.push({y:e.ry,f:()=>{SC.Gfx&&SC.Gfx.shadow(R,px+8,py+15,.9,bob?.6:1);return R.quadBig(R.creatureBig(D2.s,D2.c[0],D2.c[1],cu,e.cust,e.dir===1,e.dir|0),px-4.8,py-6.4+bob-(mov?1:0),25.6,25.6,1,1,1,D2.s==='wisp'?1:0)}})}
+  else ents.push({y:e.ry,f:()=>{SC.Gfx&&SC.Gfx.shadow(R,px+8,py+15,D2.big?1.3:.9,bob?.6:1);if(SC.Art22&&SC.Art22.draw(R,D2,px,py+bob-(mov?1:0),e.dir===1,tint,tint,tint,D2.s==='wisp'?1:0))return;const cell=D2.s==='hum'?R.shapeCell('hum',D2.c[0],D2.c[1],false,e.dir|0):R.shapeCell(D2.s,D2.c[0],D2.c[1],e.dir===1);R.quad(cell,px,py+bob-(mov?1:0),16,16,tint,tint,tint,D2.s==='wisp'?1:0)}});
   if(D2.s==='wisp'){const c=SC.rgb(D2.c[0]);R.addLight(px+8,py+8,48,[c[0]/255,c[1]/255,c[2]/255],.6)}}
  // players
  const plist=[];const meP={id:G.myId,me:true,n:G.name,nk:G.nick||'',col:G.col,x:m.x,y:m.y,rx:m.rx,ry:m.ry,d:m.d,hp:m.hp,mhp:m.mhp,walk:m.walk,host:G.isHost};plist.push(meP);
@@ -588,8 +593,8 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1);const w=Math.round(
  for(const k of [...G.prender.keys()])if(!G.peers.has(k))G.prender.delete(k);
  G.peerList=plist;
  for(const p of plist){const mov=now()-(p.walk||0)<120;const fr=mov?(((t/130)|0)%2)+1:0;const px=p.rx*16;let py=p.ry*16;if(p.me&&m.jump){const q=(now()-m.jump.t0)/m.jump.dur;if(q>=1)m.jump=null;else py-=Math.sin(q*Math.PI)*7}const wade=terr(p.x,p.y)===3&&Math.abs(p.rx-p.x)+Math.abs(p.ry-p.y)<.6;if(wade)py+=3;p.wade=wade;const hit=p.me&&now()-m.hitT<160;const tint=hit?3:1;
-  if(p.inTent)continue;const look=p.me?(G.look||SC.lookFromEq(m.eq,G.col)):SC.lookUnpack(p.ap,p.col);const cs=p.me?G.custStr:(p.cu||'');const cu=cs?custObj(cs):null;
-  ents.push({y:p.ry+.01,f:()=>R.quadBig(R.playerBig(look,cu,cs,p.d,fr),px-4.8,py-7.2-(mov&&fr===1?1:0),25.6,25.6,tint,tint,tint,0)});
+  if(p.inTent)continue;let look=p.me?(G.look||SC.lookFromEq(m.eq,G.col)):SC.lookUnpack(p.ap,p.col);if(p.me&&G.lean)look=Object.assign({},look,{ln:G.lean});const cs=p.me?G.custStr:(p.cu||'');const cu=cs?custObj(cs):null;
+  ents.push({y:p.ry+.01,f:()=>{SC.Gfx&&SC.Gfx.shadow(R,px+8,py+15,1,1);return R.quadBig(R.playerBig(look,cu,cs,p.d,fr),px-4.8,py-7.2-(mov&&fr===1?1:0),25.6,25.6,tint,tint,tint,0)}});
   const sight=p.me?D.sight:6;R.addLight(px+8,py+8,(sight+.5)*16,[1,.84,.6],p.me?.9:.6)}
  ents.sort((a,b)=>a.y-b.y);for(const e of ents)e.f();SC.P.renderParts(R,G._dt||16);
  // fog grid
@@ -640,7 +645,7 @@ function promptText(){const m=G.me;if(locked())return'';if(G.inside){const I=G.i
 
 // ---------- main loop ----------
 let last=now(),tick=0;
-function frame(t){requestAnimationFrame(frame);{const vg=!!(UI.S.feat.vignette&&G.inGame);if(G._vg!==vg){G._vg=vg;document.body.classList.toggle('novig',!vg)}}const dt=Math.min(100,t-last);last=t;G._dt=dt;G._fid=(G._fid|0)+1;if(!G.inGame||!R)return;const PF=SC.Perf;PF.f0(t);
+function frame(t){requestAnimationFrame(frame);if(SC.Gfx&&G.inGame&&SC.Gfx.capped(t))return;{const vg=!!(UI.S.feat.vignette&&G.inGame);if(G._vg!==vg){G._vg=vg;document.body.classList.toggle('novig',!vg)}}const dt=Math.min(100,t-last);last=t;G._dt=dt;G._fid=(G._fid|0)+1;if(!G.inGame||!R)return;const PF=SC.Perf;PF.f0(t);
  try{updateMove(dt);PF.m('movement');const m=G.me;tick+=dt;if(SC.Console&&SC.Console.flags.nocost)m.mp=m.mmp;
   if(tick>1000){tick=0;const rg=G.inside?4:1;if(now()-m.lastHurt>5000||G.inside){m.hp=Math.min(m.mhp,m.hp+(1+m.mhp*.02)*rg);m.mp=Math.min(m.mmp,m.mp+(1+m.mmp*.03)*rg)}SC.P.tick();const nb=m.buffs.length;recompute();if(nb!==m.buffs.length)UI.log('An effect wore off.')}PF.m('once-a-second (regen, stats)');
   if(SC.Comp15)SC.Comp15.tick();PF.m('companions');if(SC.HUD14)SC.HUD14.tick(dt,held.length>0||!!(G.path&&G.path.length));PF.m('HUD: stamina, tethers, compass, dial');render(t);PF.m('world: overlay (paths, names)');if(SC.Canopy)SC.Canopy.draw(t);PF.m('canopy shadows and Giants');UI.hudTick();UI.tickCraft();UI.updateVitals();UI.updateParty(G.peerList.filter(p=>!p.me));PF.m('HUD: plate, orbs, party');

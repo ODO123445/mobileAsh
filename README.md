@@ -6,6 +6,14 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.21.25 — bark Branches, shadows, a new Graphics menu
+- **Bark Branches**: Branch tiles are bark now, with the grain running out from the Trunk. Raised ridges cross from tile to tile where another Branch tile lies beyond, meeting at a point set by the shared edge, so they join up into long branching ribs (like Carcassonne roads). The darkest cracks open onto green and orange Heartsap light that always flows away from the Trunk, without end.
+- **Shadows** under every player, person, animal and creature, lighter under flyers. See-through objects now use a fine ordered dither, so any amount works.
+- **Graphics menu rebuilt**: presets (Low, Medium, High, Ultra) and Display, Light and colour, World, Characters and Effects sections: render resolution, frame rate limit, crisp pixels, brightness, contrast, colour, hue, tree size and see-through, bush and flower amount, plant clusters, bark and glow (speed, brightness), wind sway, shadow size, darkness and flyers, and every earlier switch.
+- **Plant clusters**: now and then a biome's own plant grows with its grass either side (three tiles) or all round (five).
+- **Audio**: In-game music can follow the biome or keep one chosen track playing everywhere; Listen plays any of the 108 tracks, effects and ambience loops.
+- **Combat and movement**: attacks reach diagonal neighbours (you turn to their side); painted bodies face the way you walk; and the heavier the load slowing you, the further your character bends forward (others see it too).
+
 ## New in 0.21.24 — painted creatures, bodies, portraits, trees and rocks
 - **Creatures** come from the 100 Fantasy Characters pack: each Unity prefab is put together from its parts, shrunk to 24 px pixel art, and matched to a mAsh creature by shape and colour (named creatures have their own pick; anything else takes the nearest colour among sprites of its shape). Companions you have customised and dragons keep their own look.
 - **Bodies**: players and people are built from the Miniature Army 2D parts. The body and head are moved down onto the legs (proportions kept, nothing squashed) so most of the figure fits one tile, then roughed down to 32 px with a dark outline. Your gear picks the soldier (armour and helm → knight, helm → soldier, staff → priest, dagger or cloak → thief, otherwise peasant); your colour dyes the tunic, and weapon, shield and bow are swapped in. People take an archetype from their kind.

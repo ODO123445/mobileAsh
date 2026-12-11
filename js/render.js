@@ -7,17 +7,38 @@ layout(location=0) in vec2 aP;layout(location=1) in vec2 aT;layout(location=2) i
 uniform vec2 uS;uniform vec2 uCam;out vec2 vT;out vec4 vC;out float vF;out highp vec2 vW;
 void main(){vT=aT;vC=aC;vF=aF;vW=(aP+uCam)/16.0;gl_Position=vec4(aP.x*uS.x,-aP.y*uS.y,0.,1.);}`;
 const FS_SCENE=`#version 300 es
-precision mediump float;precision mediump sampler2DArray;in vec2 vT;in vec4 vC;in float vF;in highp vec2 vW;uniform sampler2D uTex;uniform sampler2DArray uGround;uniform highp float uGS;uniform highp float uCS;uniform highp float uWS;uniform float uTT;uniform vec3 uWat;uniform float uTime;out vec4 o;
+precision highp float;precision mediump sampler2DArray;in vec2 vT;in vec4 vC;in float vF;in highp vec2 vW;uniform sampler2D uTex;uniform sampler2DArray uGround;uniform highp float uGS;uniform highp float uCS;uniform highp float uWS;uniform float uTT;uniform vec3 uWat;uniform float uTime;uniform vec4 uBark;out vec4 o;
+highp float h21(highp vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
+float vn(highp vec2 p){highp vec2 i=floor(p);vec2 f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
+float dseg(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h);}
+float bay(){int x=int(mod(gl_FragCoord.x,4.)),y=int(mod(gl_FragCoord.y,4.));int i=x+y*4;float b[16]=float[16](0.,8.,2.,10.,12.,4.,14.,6.,3.,11.,1.,9.,15.,7.,13.,5.);return (b[i]+.5)/16.;}
 void main(){
  /* v0.21.20 painted ground textures (flag 10 + layer): sampled in world space so they tile seamlessly across tiles, tinted per biome */
  /* v0.21.22 painted tree canopies (flag 30 + layer, leaf colour in vC): leaf pixels of the painted tree take the leaf texture,
     sampled in world space so it sways with the tree, shaded by the painted pixel and tinted toward the biome's leaf colour */
- if(vF>29.5){vec4 c=texture(uTex,vT);if(c.a<0.5)discard;if(vC.a<0.99&&mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<1.)discard;vec3 lf=vC.rgb;vec3 ca=c.rgb/max(dot(c.rgb,vec3(1.)),.001),la=lf/max(dot(lf,vec3(1.)),.001);
+ /* v0.21.25 bark Branches (flag 50): grain runs along the branch (vC.g = its angle); ridges cross tile edges where vC.r's bits
+    say a Branch tile lies beyond, meeting at a point seeded by the shared edge, so they line up like Carcassonne roads;
+    the darkest cracks open onto green and orange Heartsap light flowing outward from the Trunk (uBark: glow on, speed, brightness) */
+ if(vF>49.5){highp vec2 w=vW;highp float al=length(w),ac=atan(w.y,w.x)*al;   /* along = distance from the Trunk, across = arc length */
+  vec2 wp=vec2(vn(vec2(ac*.9,al*.12)),vn(vec2(ac*.9+5.2,al*.12+1.3)))*1.6;
+  float g1=vn(vec2(ac*2.6,al*.38)+wp),g2=vn(vec2(ac*8.,al*1.5)+wp*2.),bk=g1*.66+g2*.34;
+  float iso=abs(vn(vec2(ac*1.3,al*.16)+wp)-.5);float brk=smoothstep(.3,.45,vn(vec2(ac*.7+9.,al*.9)));
+  float crack=(1.-smoothstep(.012,.045,iso))*brk;float pit=smoothstep(.2,.12,bk);float ed=smoothstep(.0,.09,iso);
+  highp vec2 t=floor(w);vec2 uv=fract(w);int m=int(vC.r*15.+.5);vec2 cc=vec2(.5)+(vec2(h21(t+.37),h21(t+.71))-.5)*.24;float rd=9.;
+  if((m&1)!=0)rd=min(rd,dseg(uv,vec2(0.,.22+.56*h21(t+vec2(0.,.5))),cc));if((m&2)!=0)rd=min(rd,dseg(uv,vec2(1.,.22+.56*h21(t+vec2(1.,.5))),cc));
+  if((m&4)!=0)rd=min(rd,dseg(uv,vec2(.22+.56*h21(t+vec2(.5,0.)),0.),cc));if((m&8)!=0)rd=min(rd,dseg(uv,vec2(.22+.56*h21(t+vec2(.5,1.)),1.),cc));
+float rib=smoothstep(.11,.06,rd),grv=smoothstep(.16,.115,rd)*(1.-rib);
+  vec3 col=mix(vec3(.2,.13,.08),vec3(.47,.34,.21),bk);col*=.72+.28*ed;col=mix(col,vec3(.56,.42,.27)+g2*.08,rib*.8);col*=1.-.45*grv;
+  float hole=max(crack,pit)*(1.-rib)*uBark.x;float em=0.;
+  if(hole>.01){highp float f=al*1.1-uTime*uBark.y*.9;float gl=vn(vec2(f,ac*1.4))*.6+vn(vec2(f*2.3,ac*3.+3.))*.4;
+   vec3 gc=mix(vec3(.35,1.,.32),vec3(1.,.55,.12),smoothstep(.35,.65,vn(vec2(f*.37,ac*.45+7.))));col=mix(col,gc*(.45+.95*gl)*uBark.z,hole);em=hole;}
+  o=vec4(min(col*vC.b+col*(1.-vC.b),vec3(1.)),1.-em*.5);return;}
+ if(vF>29.5){vec4 c=texture(uTex,vT);if(c.a<0.5)discard;if(vC.a<0.99&&vC.a<=bay())discard;vec3 lf=vC.rgb;vec3 ca=c.rgb/max(dot(c.rgb,vec3(1.)),.001),la=lf/max(dot(lf,vec3(1.)),.001);
   if(distance(ca,la)<.075&&dot(c.rgb,vec3(1.))>.06){float L=floor(vF-30.+.5);vec3 tx=texture(uGround,vec3(vW/uCS,L)).rgb;vec3 mn=textureLod(uGround,vec3(.5,.5,L),9.).rgb;
    float k=dot(c.rgb,vec3(.3,.59,.11))/max(dot(lf,vec3(.3,.59,.11)),.02);c.rgb=tx*mix(vec3(1.),lf/max(mn,vec3(.03)),uTT)*mix(1.,k,.7);}
   o=vec4(min(c.rgb,vec3(1.)),1.);return;}
  if(vF>9.5){highp vec2 gw=vW/uGS;vec3 gc=texture(uGround,vec3(gw,floor(vF-10.+.5))).rgb*vC.rgb;o=vec4(min(gc,vec3(1.)),1.);return;}
- vec4 c=texture(uTex,vT);if(c.a<0.5)discard;if(vC.a<0.99&&mod(floor(gl_FragCoord.x)+floor(gl_FragCoord.y),2.)<1.)discard;c.rgb*=vC.rgb;float em=0.;
+ vec4 c=texture(uTex,vT);if(c.a<0.5)discard;if(vC.a<0.99&&vC.a<=bay())discard;c.rgb*=vC.rgb;float em=0.;
  bool wat=(vF>1.5&&vF<2.5)||(vF>3.5&&vF<4.5);
  if(wat&&uWat.z>.5){/* painted water: two drifting samples of the water texture, keeping the painted cell's shading and biome tint */
   float L=vF>3.5?uWat.y:uWat.x;highp vec2 q=vW/uWS;vec3 t1=texture(uGround,vec3(q+vec2(uTime*.011,uTime*.007),L)).rgb,t2=texture(uGround,vec3(q*1.31+vec2(-uTime*.008,uTime*.01),L)).rgb;
@@ -270,10 +291,10 @@ SC.lookFromEq=function(eq,col){const PC=SC.PCOL[col%8];const L={skin:'#f0c8a0',h
  const w=eq.weapon;if(w){const c=SC.gearCol(w);L.wt=SC.ITEMS[w.b].wt;L.wc=c[0];L.wc2=c[1]}
  for(const k of ['head','body','legs','shield','cloak']){const it=eq[k];if(it)L[k]=SC.gearCol(it)[0]}
  const t=eq.trinket;if(t)L.trinket=t.b==='misc.torch'?'torch':'amulet';return L};
-SC.lookPack=L=>[L.wt||'',L.wc||'',L.wc2||'',L.head||'',L.body||'',L.legs||'',L.shield||'',L.cloak||'',L.trinket||'',L.bt==null?'':String(L.bt)];
+SC.lookPack=L=>[L.wt||'',L.wc||'',L.wc2||'',L.head||'',L.body||'',L.legs||'',L.shield||'',L.cloak||'',L.trinket||'',L.bt==null?'':String(L.bt),L.ln|0];
 SC.lookUnpack=function(a,col){const PC=SC.PCOL[col%8];const L={skin:'#f0c8a0',hair:SC.PHAIR[col%8],tunic:PC[0],tunic2:PC[1],trousers:'#4a3a2a'};if(!Array.isArray(a))return L;
  const ok=s=>typeof s==='string'&&/^#[0-9a-f]{6}$/i.test(s)?s:'';const wt=String(a[0]||'');if(SC.WEAPONS[wt]){L.wt=wt;L.wc=ok(a[1])||'#999999';L.wc2=ok(a[2])||'#cccccc'}
- ['head','body','legs','shield','cloak'].forEach((k,i)=>{const c=ok(a[3+i]);if(c)L[k]=c});if(a[8]==='torch'||a[8]==='amulet')L.trinket=a[8];if(a[9]==='s')L.bt='s';else if(/^[0-4]$/.test(String(a[9]||'')))L.bt=+a[9];return SC.shadowLook(L)};
+ ['head','body','legs','shield','cloak'].forEach((k,i)=>{const c=ok(a[3+i]);if(c)L[k]=c});if(a[8]==='torch'||a[8]==='amulet')L.trinket=a[8];if(a[9]==='s')L.bt='s';else if(/^[0-4]$/.test(String(a[9]||'')))L.bt=+a[9];const ln=a[10]|0;if(ln>0&&ln<4)L.ln=ln;return SC.shadowLook(L)};
 SC.shadowLook=L=>{if(L.bt==='s')Object.assign(L,SHADOWL);return L};
 
 // ---------- structures, objects, tents, interiors, blood ----------
@@ -415,7 +436,7 @@ SC.Renderer=class{
   // scene
   gl.bindFramebuffer(gl.FRAMEBUFFER,this.sT.fb);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.BLEND);
   gl.useProgram(this.scene.p);gl.uniform2f(this.scene.u.uS,z*2/w,z*2/h);gl.uniform2f(this.scene.u.uCam,this.cx,this.cy);gl.uniform1f(this.scene.u.uTime,opts.time);
-  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.atlas.tex);gl.uniform1i(this.scene.u.uTex,0);if(this.ground){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D_ARRAY,this.ground);gl.uniform1i(this.scene.u.uGround,1);gl.uniform1f(this.scene.u.uGS,SC.T?SC.T('ground.scale'):8);const GD=SC.Ground;gl.uniform1f(this.scene.u.uCS,SC.T?SC.T('tree.scale'):3);gl.uniform1f(this.scene.u.uWS,SC.T?SC.T('water.scale'):6);gl.uniform1f(this.scene.u.uTT,SC.T?SC.T('tree.tint'):.55);gl.uniform3f(this.scene.u.uWat,GD&&GD.idx.water_shallow!=null?GD.idx.water_shallow:0,GD&&GD.idx.water_deep!=null?GD.idx.water_deep:0,GD&&GD.on()&&GD.waterOn()?1:0);gl.activeTexture(gl.TEXTURE0)}
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.atlas.tex);gl.uniform1i(this.scene.u.uTex,0);if(this.scene.u.uBark){const gf=SC.Gfx?SC.Gfx.S():null;gl.uniform4f(this.scene.u.uBark,gf&&gf.glow===false?0:1,gf?gf.glowSpeed:1,gf?gf.glowBright:1,0)}if(this.ground){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D_ARRAY,this.ground);gl.uniform1i(this.scene.u.uGround,1);gl.uniform1f(this.scene.u.uGS,SC.T?SC.T('ground.scale'):8);const GD=SC.Ground;gl.uniform1f(this.scene.u.uCS,SC.T?SC.T('tree.scale'):3);gl.uniform1f(this.scene.u.uWS,SC.T?SC.T('water.scale'):6);gl.uniform1f(this.scene.u.uTT,SC.T?SC.T('tree.tint'):.55);gl.uniform3f(this.scene.u.uWat,GD&&GD.idx.water_shallow!=null?GD.idx.water_shallow:0,GD&&GD.idx.water_deep!=null?GD.idx.water_deep:0,GD&&GD.on()&&GD.waterOn()?1:0);gl.activeTexture(gl.TEXTURE0)}
   gl.bindVertexArray(this.vao);gl.bindBuffer(gl.ARRAY_BUFFER,this.vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,this.buf,0,this.n*54);gl.drawArrays(gl.TRIANGLES,0,this.n*6);
   // lights
   gl.bindFramebuffer(gl.FRAMEBUFFER,this.lT.fb);gl.viewport(0,0,this.lT.w,this.lT.h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);

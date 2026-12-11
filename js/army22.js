@@ -25,7 +25,9 @@ function tint(g,w,m,col,dx,dy){if(!w)return;if(!m||!col){lay(g,w,dx,dy);return}c
 function compose(L,fr){cv();const A=D.A[B.arch(L)]||D.A.Peasant;const g=W.getContext('2d');const F=D.F;g.clearRect(0,0,F,F);
  const s1=fr===1?-4:fr===2?4:0;const col=L.tunic,col2=L.tunic2||L.tunic;
  const gear=L.arch==='Merchant'||B.arch(L)==='Merchant'?'hat':B.arch(L)==='Knight'?'helmet':B.arch(L)==='Soldier'?'chain':B.arch(L)==='Thief'?'hood':L.head?'chain':'hair';
- for(const it of A.items){const k=it[0];
+ const ln=Math.max(0,Math.min(3,L.ln|0));   // 0.21.25: bend forward under a heavy load (0–3)
+ for(const it of A.items){const k=it[0];const legItem=k==='img'&&(it[2]==='Front leg'||it[2]==='Back leg');
+  g.setTransform(1,0,0,1,0,0);if(ln&&!legItem){g.translate(64,86);g.rotate(-ln*0.17);g.translate(-64+ln*2,-86+ln*2)}
   if(k==='img'){const f=it[2]==='Front leg',bk=it[2]==='Back leg';lay(g,it[1],f?s1:bk?-s1:0,(f&&fr===1)||(bk&&fr===2)?-6:0)}
   else if(k==='tint')tint(g,it[1],it[2],col);
   else if(k==='slot'){const s=it[1];
@@ -33,7 +35,7 @@ function compose(L,fr){cv();const A=D.A[B.arch(L)]||D.A.Peasant;const g=W.getCon
    else if(s==='gear'){const v=A.v.gear[gear];if(v)tint(g,v[0],v[1],gear==='hair'?L.hair:gear==='helmet'?col:col2)}
    else if(s==='wF'){const w=WMAP[L.wt];if(w)lay(g,A.v.wF[w])}
    else if(s==='wB'){if(L.wt==='bow')lay(g,A.v.wB.bow);else if(L.shield)lay(g,A.v.wB.shield)}}}
- return W}
+ g.setTransform(1,0,0,1,0,0);return W}
 // shrink 4× → 1× (alpha-weighted box), hard alpha, dark outline; paints into a 32×32 context
 function shrink(g){const F=D.F,k=F/32;const src=W.getContext('2d').getImageData(0,0,F,F).data;const o=new ImageData(32,32);const d=o.data;
  for(let y=0;y<32;y++)for(let x=0;x<32;x++){let r=0,gg=0,b=0,a=0;for(let j=0;j<k;j++)for(let i=0;i<k;i++){const p=((y*k+j)*F+x*k+i)*4;const al=src[p+3];r+=src[p]*al;gg+=src[p+1]*al;b+=src[p+2]*al;a+=al}
@@ -44,5 +46,6 @@ function shrink(g){const F=D.F,k=F/32;const src=W.getContext('2d').getImageData(
 // a 32 px canvas of a look (menus, previews)
 B.canvas=function(L,fr){const c=document.createElement('canvas');c.width=c.height=32;compose(L,fr|0);shrink(c.getContext('2d'));return c};
 // big-atlas cell for a look; dir 1 is mirrored (facing left)
-B.cell=function(R,L,dir,fr){const key='M'+JSON.stringify(L)+(dir===1?'f':'')+(fr|0);return R.atlas.getBig(key,g=>{compose(L,fr|0);if(dir===1){g.translate(32,0);g.scale(-1,1)}shrink(g)})};
+// the soldiers are drawn facing left, so it's facing right (dir 2) that's mirrored (0.21.25)
+B.cell=function(R,L,dir,fr){const key='M'+JSON.stringify(L)+(dir===2?'f':'')+(fr|0);return R.atlas.getBig(key,g=>{compose(L,fr|0);if(dir===2){g.translate(32,0);g.scale(-1,1)}shrink(g)})};
 })();

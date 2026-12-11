@@ -173,7 +173,8 @@ if(typeof document!=='undefined'){
  Mu.unlock=function(){if(Mu.on)return;Mu.on=true;for(let i=0;i<2;i++){const a=new Audio();a.loop=true;a.preload='auto';a.volume=0;Mu.els.push({a,target:0,name:null,g:0})}Mu.iv=setInterval(Mu.tick,50);if(Mu.want)Mu.play(Mu.want)};
  Mu.url=async function(name){if(Mu.urls[name])return Mu.urls[name];const src='audio/'+name+'.ogg';try{const r=await fetch(src);if(!r.ok)throw 0;const u=URL.createObjectURL(await r.blob());Mu.urls[name]=u;return u}catch(e){Mu.urls[name]=src;return src}};
  // crossfade: about 20 s between biome tracks (400 ticks of 50 ms); a first track from silence fades in over ~4 s
- Mu.play=async function(name){Mu.want=name;if(!Mu.on||Mu.cur===name)return;Mu.cur=name;Mu.fadeT=Mu.els.some(e=>e.g>.02)?400:80;
+ // 0.21.25: a track chosen under Settings → Audio plays everywhere instead of the biome's
+ Mu.play=async function(name){Mu.biomeWant=name;const L=SC.UI&&SC.UI.S&&SC.UI.S.musicLock;if(L)name=L;Mu.want=name;if(!Mu.on||Mu.cur===name)return;Mu.cur=name;Mu.fadeT=Mu.els.some(e=>e.g>.02)?400:80;
   const same=Mu.els.find(e=>e.name===name);for(const e of Mu.els)e.target=0;
   if(same){same.target=1;if(same.a.paused){try{await same.a.play()}catch(e){}}return}
   const fresh=Mu.els.slice().sort((a,b)=>a.g-b.g)[0];fresh.target=0;
@@ -243,7 +244,7 @@ if(typeof document!=='undefined'){
  C.cmds.fps=()=>C.print('~{'+Math.round(1000/((G()&&G()._dt)||16))+'} fps');
  C.cmds.zoom=a=>{const n=+a[0];if(!(n>=.175&&n<=2.5))return C.print('zoom takes a number from 0.175 to 2.5'+(a[0]?'; got '+a[0]:''),'c-err');if(G())G().zoomMul=n;C.print('Zoom {'+n+'}')};
  C.cmds.volume=a=>{const K={master:'master',music:'vol',effects:'sfx',sfx:'sfx'};let key='vol',val=a[0];if(K[String(a[0]).toLowerCase()]){key=K[a[0].toLowerCase()];val=a[1]}const n=Math.round(+val);if(!(n>=0&&n<=100))return C.print('volume takes [master | music | effects] and a whole number from 0 to 100'+(val?'; got '+val:''),'c-err');if(SC.UI){SC.UI.S[key]=n/100;SC.UI.saveSettings()}if(SC.Audio)SC.Audio.apply();C.print(({master:'Master',vol:'Music',sfx:'Effects'})[key]+' volume {'+n+'%}')};
- C.cmds.version=()=>C.print('mAsh {0.21.24}');
+ C.cmds.version=()=>C.print('mAsh {0.21.25}');
  C.cmds.console=()=>C.second();
  // cheats
  C.cmds.exploremap=a=>{const v=boolArg(a[0],C.flags.exploremap);if(v===null)return C.print('exploremap takes on, off or toggle; got '+a[0],'c-err');C.flags.exploremap=v;if(G())G().miniDirty=true;C.print(v?'The whole map is revealed (view only; nothing is saved).':'The map shows only what you have explored.','c-good')};

@@ -22,6 +22,10 @@ A.play=function(name,o){if(!A.on||!name)return;o=o||{};const now=performance.now
  if(vol<=.01)return;A.load(n).then(b=>{if(!b)return;const c=A.ctx;const s=c.createBufferSource();s.buffer=b;s.playbackRate.value=(o.rate||1)*(0.95+Math.random()*.1);
   const g=c.createGain();g.gain.value=vol;let node=s;node.connect(g);let last=g;if(c.createStereoPanner&&pan){const p=c.createStereoPanner();p.pan.value=pan;g.connect(p);last=p}last.connect(A.sfxG);s.start()})};
 SC.sfx=(n,o)=>A.play(n,o);
+// 0.21.25: Settings → Audio → Listen. One preview at a time; music sits at the music volume, the rest at effects volume.
+A.preview=function(v){A.stopPreview();const k=v.slice(0,1),n=v.slice(2);const src=k==='m'?'audio/'+n+'.ogg':k==='a'?'audio/amb/'+n+'.ogg':'audio/sfx/sfx_'+n+'.ogg';
+ const vo=A.vol();const el=new Audio(src);el.volume=Math.max(0,Math.min(1,(vo.mute?0:vo.master)*(k==='m'?vo.music*.5*4:vo.sfx)));A.prev=el;if(k==='m'&&SC.Music)SC.Music.duckTo=.15;el.onended=()=>A.stopPreview();el.play().catch(()=>{})};
+A.stopPreview=function(){if(A.prev){A.prev.pause();A.prev=null}if(SC.Music&&SC.Music.duckTo===.15)SC.Music.duckTo=(SC.G&&SC.G.inside)?.7:1};
 if(typeof document!=='undefined')addEventListener('click',e=>{const b=e.target&&e.target.closest&&e.target.closest('button');if(b&&!b.closest('.conwin'))A.play('ui_click',{vol:.3,gap:60})},true);
 
 // ---------- ambience: each biome is a few looping layers, day and night, plus occasional spot sounds ----------
