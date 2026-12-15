@@ -1,0 +1,10 @@
+mAsh v0.25.1 Partial, unzip over v0.25.0.
+Changed or added (8):
+  README.md
+  css/ash25.css
+  index.html
+  js/art22.js
+  js/char25.js
+  js/extras.js
+  js/iconimg.js
+  js/ui2.js

@@ -6,6 +6,11 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.25.1
+- Character tab rebuilt from the Ash board: Vitals (Health, Stamina, Mana), name with the big level number, Haming, Body and look; Gear with the figure between two slot columns. Middle: At a glance (summary, strongest skills, best defence, weakest spot), Attributes (Might, Grace, Vigour, Wits, with condition nudges), Companion with Follow / Stay / Guard. Right: the 10 most recent conditions (when, active / ended / lifted) and skill bars.
+- Inventory's Equipped column rebuilt: Set 1–3 buttons (wear a saved set), Armour, Weapon, Bags, Lowest durability, Look; the figure between labelled slot columns (drag and drop still works); body type note.
+- Both only on the full-screen menu with the Ash interface on.
+
 ## New in 0.25.0 — the Ash interface, new creatures, Mimic chests
 - **The Ash in-game UI** (the design canvas's playable page, 13 Dec 2026) is mAsh's interface now. The full-screen menu is the canvas's 1440 × 900 stage, scaled to fit your window, with each tab's carved plates (cut from the canvas boards) behind it: mAsh's live windows sit on the plates' panels at the boards' positions (columns of 375, 606 and 375 on the golden grid). Windows, cards, buttons and slots everywhere take the boards' look: bevelled dark-wood frames, stone wells, wood planks, the Norse and Uncial headings in orange and the lime open tab. Settings → Graphics → Ash interface switches back to the Slate windows.
 - **Encounter window** laid out like the canvas's: a large portrait on the left, the scene and its responses (with their odds) on the right.

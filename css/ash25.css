@@ -71,3 +71,31 @@ body.a25 #encWin .wtitle h2{font-size:26px;color:#f0d08a;text-transform:uppercas
 body.a25 #fsMenu #invWin.infs>.wtitle,body.a25 #fsMenu #ringsWin.infs>.wtitle,body.a25 #fsMenu #mapWin.infs>.wtitle,body.a25 #fsMenu #music22Win.infs>.wtitle{display:none!important}
 body.a25 #fsMenu .rings23,body.a25 #fsMenu .p24slot{height:655px!important}
 body.a25 .fstabs{white-space:nowrap}body.a25 .fstab{font-size:16px!important;letter-spacing:.1em!important;white-space:nowrap}
+/* 0.25.1 — Character and Equipped from the boards */
+.a25 .c25h{display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px 6px;font:16px 'Uncial Antiqua',serif;color:#e8a24a;letter-spacing:.04em;text-transform:uppercase}
+.a25 .c25h small{font:12px 'Alegreya Sans',sans-serif;color:#a89a80;text-transform:none;letter-spacing:0}
+.a25 .well.c25w{background:linear-gradient(#1b1714,#141110);border:1px solid #3b322a;box-shadow:inset 0 2px 6px #000a;border-radius:4px;padding:10px 12px;margin-bottom:12px;font:14px 'Alegreya Sans',sans-serif;color:#e6dccb}
+.a25 .c25v{margin:4px 0 8px}.a25 .c25vl{display:flex;justify-content:space-between;font-size:13px;color:#cfc3ad}.a25 .c25vl i{color:#e0502c;font-style:normal}
+.a25 .c25vb{height:12px;background:#0b0908;border:1px solid #3b322a;border-radius:2px;margin-top:3px}.a25 .c25vb i{display:block;height:100%}
+.a25 .c25name{display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}.a25 .c25name h3{margin:0;font:22px 'Uncial Antiqua',serif;color:#f1e6d0}.a25 .c25name p{margin:2px 0 0}
+.a25 .c25lv{text-align:center;line-height:1}.a25 .c25lv b{font:34px 'Uncial Antiqua',serif;color:#c8e04a}.a25 .c25lv small{display:block;color:#a89a80;font-size:11px}
+.a25 .c25ham{grid-column:1/-1;font-size:13px}.a25 .c25ham b{color:#e8a24a}.a25 .c25name .btn{grid-column:1/-1;justify-self:start}
+.a25 .c25gear{display:grid;grid-template-columns:auto 1fr auto;gap:6px;align-items:center;margin-bottom:8px}
+.a25 .c25col{display:flex;flex-direction:column;gap:6px}.a25 .c25slot{display:flex;align-items:center;gap:6px;font-size:11px;color:#a89a80}.a25 .c25col.r .c25slot{flex-direction:row-reverse}
+.a25 .c25slot .slot{width:44px;height:44px;margin:0}.a25 .c25ro img{width:40px;height:40px;image-rendering:pixelated}
+.a25 .c25mid{display:flex;justify-content:center;align-items:center;min-height:250px;background:radial-gradient(#2a221c,#120f0d 70%);border:1px solid #3b322a;border-radius:4px}
+.a25 .c25fig canvas{image-rendering:pixelated;max-width:100%}
+.a25 .c25say{margin:0 0 8px;font-size:15px;color:#f1e6d0}
+.a25 .c25w .line,.a25 .c25eq .line{display:flex;justify-content:space-between;gap:10px;padding:3px 0;border-bottom:1px solid #2a231d;font-size:13px}.a25 .line span{color:#a89a80}.a25 .line b{color:#e6dccb;font-weight:600;text-align:right}.a25 .line a{color:#c8e04a}
+.a25 .c25at{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid #2a231d}.a25 .c25at b{font:16px 'Uncial Antiqua',serif;color:#f1e6d0}.a25 .c25at small{display:block;color:#a89a80;font-size:12px}
+.a25 .c25at i.up{color:#c8e04a;font-style:normal}.a25 .c25at i.down{color:#e0502c;font-style:normal}.a25 .c25atv{font:22px 'Uncial Antiqua',serif;color:#e8a24a;text-align:right}.a25 .c25atv small{display:block;font:11px 'Alegreya Sans';color:#a89a80}
+.a25 .c25pet{display:flex;gap:10px;align-items:center;margin-bottom:8px}.a25 .c25pet img{width:64px;height:64px;image-rendering:pixelated;background:#0b0908;border:1px solid #3b322a}.a25 .c25pet p{margin:2px 0 0;font-size:12px}
+.a25 .c25row{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.a25 .c25row .btn{flex:1}.a25 .c25empty{opacity:.55}
+.a25 .c25ct .c25tr{display:grid;grid-template-columns:1fr 90px 60px;gap:6px;padding:3px 0;border-bottom:1px solid #2a231d;font-size:13px}.a25 .c25tr.th{color:#e8a24a;font-size:12px;text-transform:uppercase}.a25 .c25tr.on span:last-child{color:#c8e04a}.a25 .c25tr span:nth-child(n+2){color:#a89a80}
+.a25 .c25sk{display:grid;grid-template-columns:110px 1fr 24px;gap:8px;align-items:center;padding:3px 0;font-size:13px}.a25 .c25sk i{display:flex;gap:2px}.a25 .c25sk b,.a25 .c25sk u{flex:1;height:8px;border-radius:1px;background:#c8e04a}.a25 .c25sk u{background:#2a231d}.a25 .c25sk em{font-style:normal;color:#e8a24a;text-align:right}
+.a25 .c25foot{font-size:12px;margin:6px 0 0}
+.a25 .c25eq{margin-bottom:8px}
+.a25 .infs .wbody{overflow-y:auto}
+body.a25 #fsMenu #char22Win.infs>.wtitle,body.a25 #fsMenu #petWin.infs>.wtitle,body.a25 #fsMenu #condWin.infs>.wtitle{display:none!important}
+body.a25 #fsMenu #char22Win.infs>.wbody,body.a25 #fsMenu #petWin.infs>.wbody,body.a25 #fsMenu #condWin.infs>.wbody{padding:14px 20px!important}
+body.a25 .c25slot .slot.eqs::before,body.a25 .c25slot .slot.eqs::after{content:none!important}
