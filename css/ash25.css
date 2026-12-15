@@ -99,3 +99,37 @@ body.a25 .fstabs{white-space:nowrap}body.a25 .fstab{font-size:16px!important;let
 body.a25 #fsMenu #char22Win.infs>.wtitle,body.a25 #fsMenu #petWin.infs>.wtitle,body.a25 #fsMenu #condWin.infs>.wtitle{display:none!important}
 body.a25 #fsMenu #char22Win.infs>.wbody,body.a25 #fsMenu #petWin.infs>.wbody,body.a25 #fsMenu #condWin.infs>.wbody{padding:14px 20px!important}
 body.a25 .c25slot .slot.eqs::before,body.a25 .c25slot .slot.eqs::after{content:none!important}
+/* 0.25.2 — Bag, Inspect, Quick bag grid */
+body.a25 #fsMenu #invWin.infs .invwrap>.c25bag{display:flex;flex-direction:column;gap:0}
+.a25 .c25bagtop{display:flex;gap:8px;margin-bottom:8px}.a25 .c25in{background:#0e0b09;border:1px solid #3b322a;color:#e6dccb;border-radius:4px;padding:6px 8px;font:14px 'Alegreya Sans',sans-serif;min-width:0}
+.a25 .c25bagtop input.c25in{flex:1}
+.a25 .c25chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.a25 .chip{background:#1b1512;border:1px solid #4a3a2c;color:#e6dccb;border-radius:14px;padding:3px 12px;font:13px 'Alegreya Sans',sans-serif;cursor:pointer}
+.a25 .chip.on{border-color:#e8a24a;color:#f0d08a;box-shadow:0 0 0 1px #e8a24a inset}
+.a25 .c25bag .sgrid{margin-bottom:10px}
+.a25 .c25sq{border:1px dashed #6a5640}.a25 .c25sqh b{font:15px 'Uncial Antiqua',serif;color:#e8a24a;text-transform:uppercase;letter-spacing:.06em}.a25 .c25sq p{margin:4px 0 6px;font-size:13px}
+.a25 .c25ml{max-height:150px;overflow:auto}
+.a25 .c25wt.over .slow{color:#e0502c}.a25 .c25wt .c25vl{display:flex;justify-content:space-between}
+.a25 .c25wbar{position:relative;display:flex;height:10px;background:#0b0908;border:1px solid #3b322a;border-radius:2px;margin:6px 0}.a25 .c25wbar i{display:block;height:100%}.a25 .c25wbar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:#c8e04a}
+.a25 .c25key{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:12px;color:#cfc3ad}.a25 .c25key i{display:inline-block;width:9px;height:9px;margin-right:4px}
+.a25 .c25foot2 .btn{flex:0 1 auto}
+.a25 .c25ins{display:flex!important;flex-direction:column;width:auto!important}
+.a25 .c25ins>h3{margin:0;font:24px 'Uncial Antiqua',serif}.a25 .c25ins>.sub{color:#a89a80;font-size:13px;margin:2px 0 8px}
+.a25 .c25pv{display:flex;justify-content:center;align-items:center;height:150px;margin-bottom:10px;background:radial-gradient(#2a221c,#0e0b09 70%);border:1px solid #3b322a;border-radius:6px}.a25 .c25pv img{width:112px!important;height:112px!important;image-rendering:pixelated}
+.a25 .c25ins b.up{color:#c8e04a}.a25 .c25ins b.down{color:#7fa8e0}.a25 .c25sm{font-size:12px;margin-bottom:4px}
+.a25 .c25lore{font-style:italic;color:#cfc3ad;font-size:14px;margin:4px 2px 10px}
+.a25 .c25more{font-size:13px;color:#cfc3ad}
+.a25 .c25acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:10px;position:sticky;bottom:0;background:linear-gradient(transparent,#130c07 30%)}
+.a25 .c25acts .btn{flex:1 1 auto}
+#qbagWin .qb25g{display:grid;grid-template-columns:repeat(7,44px);gap:5px;max-height:150px;overflow-y:auto;padding:4px;border:1px solid var(--line,#3b322a);border-radius:6px;background:rgba(0,0,0,.25)}
+#qbagWin .qb25c{position:relative;width:44px;height:44px;border:1px solid #4a3a2c;border-radius:6px;background:#141110;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#qbagWin .qb25c img{width:36px;height:36px;image-rendering:pixelated}#qbagWin .qb25c b{position:absolute;right:2px;bottom:0;font-size:11px;color:#f0d08a;text-shadow:0 1px 2px #000}
+#qbagWin .qb25c.on{border-color:#e8a24a;box-shadow:0 0 0 2px #e8a24a}
+#qbagWin .qb25a{display:flex;align-items:center;gap:4px;margin:6px 0}#qbagWin .qb25a .nm{flex:1;font-size:13px}
+.a25 .c25bag>*{flex-shrink:0}.a25 .c25bagn{text-align:right;font-size:12px;margin:-4px 0 6px}
+.a25 .c25ins>*{flex-shrink:0}
+body.a25 #fsMenu #invWin.infs .invwrap>.c25bag{overflow:hidden!important}
+.a25 .c25bag>.c25ml{flex:1 1 auto!important;min-height:52px;max-height:none;margin-bottom:8px}
+.a25 .c25bag>.c25wt{margin-bottom:6px;padding:6px 12px}
+.a25 .c25bag .c25bagtop,.a25 .c25bag .c25chips{margin-bottom:6px}.a25 .c25bag .sgrid{margin-bottom:4px}.a25 .c25bag .c25h{margin:2px 2px 4px}
+.a25 .c25bag .c25foot2{margin:0}.a25 .c25bag .c25foot2 .btn{padding:3px 10px;font-size:13px}
+.a25 .c25more .row,.a25 .c25more>div{font-size:13px}.a25 .c25more *{font-size:13px!important}

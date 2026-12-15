@@ -6,6 +6,11 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.25.2
+- Inventory Bag column rebuilt from the Ash board: search with Sort and "then by" pickers on one line, filter chips (All, Gear, Food and potions, Materials, Collectables, Other), the grid, a Squeeze panel when the bag is full or things wait in overflow, a Materials ledger (units and weight per material, scrolls), a weight bar split into worn / items / materials / silver with the limit marked, and Quick-stack, Sort, Rows/Columns, Arrange, +10 materials and Compendium along the foot.
+- Inspect column rebuilt: name and kind, a preview well, a comparison with what you wear in that slot (▲ better, ▼ worse), Weight, Provenance (metal, biome of origin), Made, when it came to you, Fingerprint, lore, then the old details; the actions sit along the bottom.
+- Quick bag (I): a scrolling grid of everything in your bag, newest first. Click to pick (Use, To hotbar, Inspect), double-click to use. Recent items now shows the last 4.
+
 ## New in 0.25.1
 - Character tab rebuilt from the Ash board: Vitals (Health, Stamina, Mana), name with the big level number, Haming, Body and look; Gear with the figure between two slot columns. Middle: At a glance (summary, strongest skills, best defence, weakest spot), Attributes (Might, Grace, Vigour, Wits, with condition nudges), Companion with Follow / Stay / Guard. Right: the 10 most recent conditions (when, active / ended / lifted) and skill bars.
 - Inventory's Equipped column rebuilt: Set 1–3 buttons (wear a saved set), Armour, Weapon, Bags, Lowest durability, Look; the figure between labelled slot columns (drag and drop still works); body type note.
