@@ -76,7 +76,11 @@ const HY=[
  ['Sunwell',1,0,'Liquid Light','#f2d16b',3,{g:'#f0e6b8',leaf:'#f2d16b',trunk:'#ffffff',water:'#fff2b0',rock:'#e8e0c8',d1:'#ffffff',d2:'#6fe3e1'},{amb:[1.12,1.1,1]}],
  ['Fulgurite Field',8,5,'Fulgurite','#d8ccff',4,{g:'#8a8aa0',leaf:'#5a6a7a',trunk:'#3a3530',water:'#4c5f86',rock:'#a8a0c8',d1:'#d8ccff',d2:'#ffffff'},{}],
  ['Verdigris Seep',7,5,'Verdigris','#4f9a8a',4,{g:'#6a3424',leaf:'#8a3b22',trunk:'#3a2a26',water:'#4f9a8a',rock:'#5a4a40',d1:'#4f9a8a',d2:'#c8642a'},{}],
- ['Glowcap Grotto',4,6,'Glowcap Spore','#5fe0d0',3,{g:'#3a2e24',leaf:'#5fe0d0',trunk:'#4a3a2c',water:'#2a3a4a',rock:'#3a3430',d1:'#5fe0d0',d2:'#d99a3a'},{amb:[.72,.75,.8]}]];
+ ['Glowcap Grotto',4,6,'Glowcap Spore','#5fe0d0',3,{g:'#3a2e24',leaf:'#5fe0d0',trunk:'#4a3a2c',water:'#2a3a4a',rock:'#3a3430',d1:'#5fe0d0',d2:'#d99a3a'},{amb:[.72,.75,.8]}],
+ // 0.23.1: three biomes added to Ash on 11 Dec 2026 after a cross-reference with Canada and Scandinavia (working names); realms assigned 14 Dec 2026; rings and climate still provisional
+ ['Spruce Taiga',4,3,'Spruce Gum','#d08a3a',2,{g:'#4a5a3e',leaf:'#24402e',trunk:'#4a3226',water:'#3a5a6a',rock:'#6a6a62',d1:'#d08a3a',d2:'#c8d0c0'},{trees:.72,amb:[.86,.9,.92]}],
+ ['Tundra',4,0,'Cloudberry','#f2a03a',3,{g:'#9a9a7a',leaf:'#7a7a5a',trunk:'#5a5040',water:'#6a8aa0',rock:'#8a8a84',d1:'#c84a3a',d2:'#e8e0c8'},{trees:.03,rocks:.08,water:.22}],
+ ['Badlands',5,3,'Hoodoo Ochre','#c0603a',3,{g:'#b0704a',leaf:'#7a6a3a',trunk:'#5a3a26',water:'#6a5a4a',rock:'#a85a3a',d1:'#e8c890',d2:'#6a3a2a'},{trees:.04,rocks:.16,water:.05}]];
 SC.HYBRIDS=HY.map((h,i)=>{const A=SC.REALMS[h[1]],B=SC.REALMS[h[2]],p=h[6],o=h[7]||{};const sh=SC.shade;
  const b={key:'hy'+i,name:h[0],sub:`Between ${A.name} and ${B.name}`,hybrid:true,a:h[1],b:h[2],rare:h[3],rareCol:h[4],el:A.el,el2:B.el,tier:h[5],
   tree:A.tree,special:'rare',spSolid:1,spGlow:1,
@@ -85,7 +89,19 @@ SC.HYBRIDS=HY.map((h,i)=>{const A=SC.REALMS[h[1]],B=SC.REALMS[h[2]],p=h[6],o=h[7
   amb:o.amb||A.amb.map((v,j)=>(v+B.amb[j])/2),water:o.water!=null?o.water:(A.water+B.water)/2,trees:o.trees!=null?o.trees:(A.trees+B.trees)/2,rocks:o.rocks!=null?o.rocks:(A.rocks+B.rocks)/2,sp:.035,
   pre:A.pre.slice(0,4).concat(B.pre.slice(4,8))};
  if(o.lava)b.lava=1;if(o.mist)b.mistDef=o.mist;return b});
-SC.BIOMES=SC.REALMS.concat(SC.HYBRIDS); // 33 biomes
+SC.BIOMES=SC.REALMS.concat(SC.HYBRIDS); // 36 biomes
+// 0.23.1: the realms as Ash's Biome Sheet assigns them (decided 11 Dec 2026, World v2). Two-realm biomes: the first-named
+// leads toward the middle of each biome cell, the second toward its edges (SC.realmAt). Biomes Ash doesn't have keep their
+// parents' main realms; Birchwood has none (-1). Spruce Taiga, Tundra and Badlands were assigned on 14 Dec 2026 (GDD).
+{const E={Spirit:0,Light:1,Storm:2,Fire:3,Earth:4,Frost:5,Water:6,Iron:7,Chthonic:8};
+ const RA={'Barrow Meadow':['Spirit'],'Birchwood':[],'Fjord Shallows':['Chthonic'],'Sveppwood':['Chthonic'],'Pinewood':['Earth'],'Moss Bog':['Water'],'Myrkviðr':['Spirit'],
+  'Ochre Downs':['Earth'],'Greyfell':['Light','Water'],'Jotun Highlands':['Earth','Frost'],'Lindworm Fens':['Spirit'],'Frostmark Glacier':['Frost'],'Alfheim Glade':['Light','Spirit'],
+  'Ironwood':['Iron','Earth'],'Spore Barrens':['Chthonic'],'Valkyr Heights':['Storm','Frost'],'Dvergr Holds':['Iron','Chthonic'],'Glimmerwood':['Light','Chthonic'],'Salt Flats':['Fire'],
+  'Nifl Rime Wastes':['Frost','Water'],'Surtsfell':['Fire','Light'],'Muspel Ember Fields':['Fire','Light'],"Mímir's Mere":['Water','Spirit'],'Canopy Crown':['Spirit','Storm'],
+  'Rootdark':['Earth','Spirit'],'Svartalf Deeps':['Earth','Fire'],'Spruce Taiga':['Frost','Earth'],'Tundra':['Frost'],'Badlands':['Earth','Fire']};
+ SC.REALM_PROVISIONAL=[];
+ for(const b of SC.BIOMES){const r=RA[b.name];if(!r)continue;b.el=r.length?E[r[0]]:-1;b.el2=r.length>1?E[r[1]]:undefined}
+ for(const b of SC.HYBRIDS){if(RA[b.name])continue;b.el=SC.REALMS[b.a].el;b.el2=SC.REALMS[b.b].el;if(b.el2===b.el)b.el2=undefined}}
 // wind: every biome has something that sways (trees, flowers, grasses); windy places sway a little faster, sheltered ones slower
 const SWAY={'Valkyr Heights':1.35,'Fulgurite Field':1.3,'Jotun Highlands':1.25,'Frostmark Glacier':1.2,'Fjord Shallows':1.15,'Salt Flats':1.15,'Spore Barrens':1.1,'Nifl Rime Wastes':1.1,'Canopy Crown':1.1,'Ochre Downs':1.05,
  'Sveppwood':.75,'Glimmerwood':.7,'Myrkviðr':.8,'Rootdark':.65,'Svartalf Deeps':.65,'Glowcap Grotto':.65,'Greyfell':.75,'Dvergr Holds':.7,"Mímir's Mere":.75,'Wisp Hollow':.8,'Moss Bog':.85,'Lindworm Fens':.9};

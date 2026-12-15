@@ -77,9 +77,15 @@ function buildRealms(){const W=makeWin('realms22Win','Realms of Creation',{key:'
   '<p class="muted r22foot">Ranks: 1 sense · 2 move · 3 transmute · 4 create · 5 still open. Casting a realm\'s spells raises its rank; each rank adds 15% to its spell power and makes its ailment likelier.</p>'}}
 
 // ---------- Music ----------
-function buildMusic(){const W=makeWin('music22Win','Music',{key:'music22',pos:{left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(520px,94vw)'}});WINS.music22=W;
- W.render=function(){W.body.innerHTML=`<div class="card hl-g"><h4>Handpan</h4><p>Ash's primary instrument is a dwarf-forged steel drum, played from whichever hotbar slot holds it. mAsh doesn't have it yet, so this tab is a placeholder for the canvas's Music tab: the pan, its phrase studs, the timeline, phrases and the tuning sheet.</p></div>
-  <div class="card"><h4>Pastimes</h4><p>Table games live here meanwhile: Raakomage and Tablut, played against anyone in your world.</p><button class="btn" data-a="g">Open Pastimes <i>O</i></button></div>`;W.body.querySelector('[data-a=g]').onclick=()=>{UI.FS&&UI.FS.close();UI.open('games')}}}
+function buildMusic(){const W=makeWin('music22Win','Music',{key:'music22',pos:{left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(1280px,96vw)'}});WINS.music22=W;
+ /* 0.24.0: the handpan. Its frame lives on the page and is laid over this window while it is open, so loops keep playing when you close it */
+ W.render=function(){if(!W.body.querySelector('.p24slot')){W.body.innerHTML=`<div class="p24slot"></div><div class="p24foot"><span class="muted">Your pan's scale sets its blessing once 8 notes have sounded. Shift+B takes the pan out into the HUD; loops keep playing when you close this tab.</span><span class="p24bless"></span><button class="btn sm" data-a="out">Take out (Shift+B)</button><button class="btn sm" data-a="g">Pastimes <i>O</i></button></div>`;
+   W.body.querySelector('[data-a=g]').onclick=()=>{UI.FS&&UI.FS.close();UI.open('games')};W.body.querySelector('[data-a=out]').onclick=()=>SC.Handpan.toggleOut(true)}
+  const slot=W.body.querySelector('.p24slot');requestAnimationFrame(()=>SC.Handpan.dock('full',slot));
+  const H=SC.Handpan,bk=H.blessKey(),bl=W.body.querySelector('.p24bless');bl.innerHTML=bk?`<b>${H.BLESS[bk].n}</b> (${esc2(H.scale)}, die ${H.die}): ${H.BLESS[bk].e}${H.active()?' · <b class="good">pulsing</b>':''}`:`${esc2(H.scale)} carries no blessing`};
+ const esc2=s=>String(s).replace(/[<>&]/g,'');
+ setInterval(()=>{if(UI.isOpen('music22'))W.render();else if(SC.Handpan&&SC.Handpan.mode==='full')SC.Handpan.undock()},700);
+ addEventListener('resize',()=>{if(UI.isOpen('music22'))W.render()})}
 
 {const ob=UI.build;UI.build=function(){const r=ob.apply(this,arguments);try{h=UI._h;makeWin=UI._makeWin;WINS=UI._WINS;buildChar();buildGifts();buildRealms();buildMusic()}catch(e){console.error(e)}return r}}
 })();

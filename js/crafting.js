@@ -211,7 +211,50 @@ function imbue(it,name,lore){name=String(name||'').replace(/[^\w \-'.]/g,'').tri
  UI.log(`Imbued: ${name}. Its fingerprint is sealed.`,'loot');game().addXP('crafting',8);SC.sfx('cast');game().recompute();game().done();UI.refresh()}
 
 // ---------- hook into the UI ----------
-const oldBuild=UI.build;UI.build=function(){oldBuild();buildCraft()};
+// ---------- 0.23.2: the crafting rings as the Crafting tab (K) ----------
+// The dial (crafting/rings.html, from the mAsh Crafting Rings test) runs in a frame and asks this for your pools,
+// your bag's materials and the forms the crafting core knows; sealing comes back here and becomes a crafting job or a spell.
+const DOMS=['metal','wood','hide','fibre','stone'];
+const domOf=it=>{const c=partCat(it);return c==='bone'||c==='gem'?'stone':DOMS.includes(c)?c:null};
+const FORMDOM=d=>Object.keys(Craft.FORMS).filter(f=>Craft.FORMS[f].parts[0][1].some(c=>(d==='stone'?['stone','bone','gem']:[d]).includes(c)));
+const rgb=hx=>{const n=parseInt(String(hx||'#888').slice(1),16);return [n>>16&255,n>>8&255,n&255]};
+const RC=SC.RingCraft={
+ forms(){const o={magic:SC.ASPECTS.map(a=>a.n)};for(const d of DOMS)o[d]=FORMDOM(d).map(f=>Craft.FORMS[f].n);return o},
+ state(){const m=G().me;const by=new Map();m.inv.forEach((it,i)=>{if(!it)return;const d=domOf(it);if(!d)return;let e=by.get(it.b);
+   if(!e){const col=SC.itemColors(it);const nm=SC.dispName(it,m.sk).replace(/\s*\([^)]*\)$/,'');e={id:it.b,n:nm,dom:d,adj:nm.toLowerCase(),stock:0,c:rgb(col[0]),rar:SC.TIERS[SC.itemTier(it)]||'Common'};by.set(it.b,e)}e.stock+=it.k|0||1});
+  return {hp:Math.floor(m.hp),mhp:m.mhp,mp:Math.floor(m.mp),mmp:m.mmp,mats:[...by.values()]}},
+ seal(o){const m=G().me,P=o.picks||{};
+  const RI=n=>SC.ELEMENTS.indexOf(n);
+  if(o.dom==='magic'){if(m.spells.length>=8)return {ok:false,msg:'Your spell book is full (8 spells). Forget one in the Spellbook (Y).'};
+   const A=SC.ASPECTS.find(a=>a.n===P.form);if(!A)return {ok:false,msg:'Turn the outer ring to a spell form.'};
+   const a=[A.k],el=[RI(P.element)];const A2=P.third&&SC.ASPECTS.find(x=>x.n===P.third);if(A2&&A2.k!==A.k){a.push(A2.k);el.push(P.second&&P.second!=='None'?RI(P.second):RI(P.element))}
+   const sp={n:`${P.element||''} ${A.n}`.trim().slice(0,20),a,el:el.concat([-1,-1]).slice(0,3)};if(o.k==='blood')sp.blood=1;
+   const cost=Math.round(o.amt||0);if(o.k==='blood')m.hp=Math.max(1,m.hp-cost);else m.mp=Math.max(0,m.mp-cost);
+   m.spells.push(sp);m.xp[5]+=5;game().done();SC.sfx&&SC.sfx('cast');UI.log(`${sp.n} is written into your book${sp.blood?', paid in blood':''}.`,'xp');
+   return {ok:true,msg:`Sealed: ${sp.n} is written into your spell book (Y)${sp.blood?'. It is cast with Health instead of Mana':''}.`}}
+  if(m.job)return {ok:false,msg:'You are already making something. Wait until it is done.'};
+  const form=Object.keys(Craft.FORMS).find(f=>Craft.FORMS[f].n===P.form);if(!form)return {ok:false,msg:'Turn the outer ring to a form.'};
+  const F=Craft.FORMS[form];const main=F.parts[0][0];const save=cs;cs=fresh(form);
+  try{const mi=m.inv.findIndex(it=>it&&it.b===o.k&&F.parts[0][1].includes(partCat(it)));if(mi<0)return {ok:false,msg:`${P.form} can't be made from what is in the bowl.`};
+   cs.parts[main]={i:mi,u:Math.max(1,Math.round(o.amt||1))};
+   for(const [pn] of F.parts.slice(1)){const fit=fitting(pn).filter(i=>i!==mi);const pick=fit.length?fit[0]:(fitting(pn).includes(mi)?mi:-1);
+    if(pick<0)return {ok:false,msg:`The ${pn} needs ${Craft.FORMS[form].parts.find(q=>q[0]===pn)[1].join(' or ')} from your bag.`};cs.parts[pn]={i:pick,u:defaultUnits(pn)}}
+   const pr=P.third||'';if(/Fold/.test(pr))cs.folds=2;if(/Infuse/.test(pr))cs.infuse=true;if(/Quench/.test(pr))cs.quench='water';
+   const ms=P.measure||'';for(const [dn,lo,hi] of F.dims){if(/Reach|Weight|Endurance/.test(ms))cs.dims[dn]=lo+(hi-lo)*.85;else if(/Haste|Edge|Focus/.test(ms))cs.dims[dn]=lo+(hi-lo)*.2}
+   const p=plan();if(p.err)return {ok:false,msg:p.err};const it=toItem(p);
+   const ri=RI(P.element),r2=P.second&&P.second!=='None'?RI(P.second):-1;const x=it.x;x.el=x.el||[];
+   if(ri>=0)x.el.push([ri,1]);if(r2>=0&&r2!==ri)x.el.push([r2,1]);x.rg={fp:o.fp,p:Object.values(P).slice(0,7)};
+   for(const u of p.used)game().consume(u.i,u.n);
+   m.job={it,at:Date.now()+p.wait,dur:p.wait,xp:6+Math.round(it.x.L/25)};SC.sfx('craft');UI.log(`Working on ${SC.stats(it).name}…`);game().done();
+   return {ok:true,msg:`Sealed: ${SC.stats(it).name}. It will be ready in ${Math.round(p.wait/1000)} s.`}}
+  finally{cs=save}},
+ close(){if(UI.FS&&UI.FS.cur)UI.FS.close();else UI.close('rings')},
+ classic(){if(UI.FS&&UI.FS.cur)UI.FS.close();setTimeout(()=>UI.open('craft'),20)}};
+function buildRings(){const W=UI._makeWin('ringsWin','Crafting',{key:'rings',pos:{left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(1400px,96vw)',height:'min(860px,90vh)'}});UI._WINS.rings=W;
+ W.render=function(){const b=W.body;let f=b.querySelector('iframe');if(!f){b.innerHTML='';f=document.createElement('iframe');f.className='rings23';f.title='Crafting rings';f.src='crafting/rings.html?v=0.24.1';b.appendChild(f)}
+  else{try{f.contentWindow.ringsSync&&f.contentWindow.ringsSync()}catch(e){}}
+  clearInterval(W._iv);W._iv=setInterval(()=>{if(!UI.isOpen('rings')){clearInterval(W._iv);return}try{f.contentWindow.ringsSync&&f.contentWindow.ringsSync()}catch(e){}},2500);setTimeout(()=>{try{f.contentWindow.focus()}catch(e){}},60)}}
+const oldBuild=UI.build;UI.build=function(){oldBuild();buildCraft();buildRings()};
 const oldRef=UI.refresh;UI.refresh=function(){oldRef();if(UI.isOpen('craft')&&WINS&&WINS.craft&&!document.activeElement.closest('#craftWin'))WINS.craft.render()};
 })();
 // ---------- 0.10 world and map hover tooltip ----------

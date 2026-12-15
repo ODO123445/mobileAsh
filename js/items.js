@@ -33,7 +33,7 @@ SC.GEMS.forEach((g,i)=>add({id:'gem.'+g[0],name:g[1],cat:'gem',icon:'gem',col:[g
 SC.HYBRIDS.forEach((h,i)=>{const R=SC.rng(SC.hseed('rare',i));const fx={};
  const keys=['atk','arm','mp','hp','magic','find','light'];for(let j=0;j<3;j++){const k=SC.pick(R,keys);fx[k]=(fx[k]||0)+2+Math.floor(R()*4)}
  add({id:'rare.'+i,name:h.rare,cat:'rare',icon:'crystal',col:[h.rareCol,SC.shade(h.rareCol,-60)],stack:true,small:true,bi:33-24+i,idSk:'study',idLvl:2+(i%4),
-  rar:4,val:80+i*4,el:[h.el,h.el2],fx,adj:h.rare.split(' ')[0]+'-bound',desc:`Found only in ${h.name}. Socket it into gear, or brew with it.`})});
+  rar:4,val:80+i*4,el:[h.el,h.el2].filter(e=>e!=null&&e>=0),fx,adj:h.rare.split(' ')[0]+'-bound',desc:`Found only in ${h.name}. Socket it into gear, or brew with it.`})});
 
 // ores, ingots
 for(let t=1;t<=7;t++){const M=SC.METALS[t];
@@ -133,7 +133,8 @@ SC.BIOMES.forEach((b,bi)=>{const R=SC.rng(SC.hseed('species',bi));const list=[];
   const rar=Math.min(5,Math.floor(Math.pow(R(),2.2)*4)+(b.tier>=2?1:0)+(b.hybrid?1:0));
   const genus=SC.cap(SC.pick(R,SC.syl)+SC.pick(R,SC.syl).slice(0,2))+SC.pick(R,GEN.slice(0,5));
   const id=prefixRoot+'.'+bi+'.'+i;
-  const el=[b.el,b.hybrid?b.el2:Math.floor(R()*9)];
+  const r9=b.hybrid?null:Math.floor(R()*9);   // same draws as before 0.23.1, so specimen names stay put
+  const e0=b.el>=0?b.el:(b.hybrid?SC.REALMS[b.a].el:r9);const el=[e0,b.el2!=null?b.el2:(r9!=null?r9:e0)];
   const glow=b.pal.det[Math.floor(R()*3)];
   add({id,name:nm,cat,icon:bs1[1],col:[cat==='flora'?glow:cat==='fauna'?SC.mix(b.pal.leaf,glow,.4):SC.mix(b.pal.rock,b.pal.sp,.5),SC.shade(b.pal.g[0],-30)],
    stack:true,small:true,bi,idSk,idLvl:Math.min(9,b.tier+Math.floor(R()*3)+(rar>2?1:0)),rar,el,pot:1+Math.floor(R()*9),
@@ -149,7 +150,7 @@ SC.SMALLCATS=['flora','fauna','mineral','gem','rare'];
 SC.mkItem=function(b,o){const it=Object.assign({b,k:1,r:0,q:50},o||{});const base=ITEMS[b];if(base&&base.rar!==undefined&&o&&o.r===undefined)it.r=base.rar;if(base&&base.read&&typeof it.t!=='string')it.t='';return it};
 SC.clone=it=>JSON.parse(JSON.stringify(it));
 SC.canStack=(a,b)=>a&&b&&a.b===b.b&&ITEMS[a.b]&&ITEMS[a.b].stack&&a.r===b.r&&a.t===b.t&&(a.tr|0)===(b.tr|0)&&a.h===b.h&&!a.x&&!b.x&&(a.b!=='pot'||(a.e&&b.e&&a.e[0]===b.e[0]&&a.e[1]===b.e[1]&&Math.abs(a.q-b.q)<8));
-SC.MAXSTACK=50;if(SC.Tune)SC.Tune.onChange(()=>{SC.MAXSTACK=Math.round(SC.T('inv.stack'))});
+SC.MAXSTACK=100;if(SC.Tune)SC.Tune.onChange(()=>{SC.MAXSTACK=Math.round(SC.T('inv.stack'))});
 const UNI1=['Skull','Frost','Dawn','Storm','Grave','Wolf','Raven','Doom','Star','Ash','Shade','Rune','Oath','Thunder','Ember','Night','Gold','Bone','Wyrm','Sun'];
 const UNI2=['splitter','bite','bringer','song','breaker','fang','wing','reaver','fall','brand','caller','keeper','biter','ward','howl','shard','maw','seeker','cleaver','light'];
 SC.uniqueName=R=>SC.pick(R,UNI1)+SC.pick(R,UNI2);

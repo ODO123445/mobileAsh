@@ -161,13 +161,15 @@ SC.writeWispper=function(R,ctx){const P=a=>SC.pick(R,a);return [`[c=cyan]~ hush,
 const MR=[['#efe6c8',.10,1,.02],['#fff2c0',.14,.7,.015],['#a8d0c0',.20,.8,.02],['#b8bcc8',.22,1.4,.05],['#eef6ff',.34,1.2,.03],['#7a3020',.26,.9,.06],['#e8c8a0',.22,.8,.015],['#8a4a30',.20,1,.03],['#c0c8d8',.20,1.6,.06]];
 SC.MIST=SC.BIOMES.map((b,i)=>{if(!b.hybrid)return {c:MR[i][0],a:MR[i][1],s:MR[i][2],v:MR[i][3]};if(b.mistDef){const M=b.mistDef;return {c:M[0],a:M[1],s:M[2],v:M[3]}}const A=MR[b.a],B=MR[b.b];return {c:SC.mix(SC.mix(A[0],B[0],.5),b.rareCol,.2),a:(A[1]+B[1])/2,s:(A[2]+B[2])/2,v:(A[3]+B[3])/2}});
 
-// ---------- biome music (Ars Sonor) ----------
-const T=n=>'Ars_Sonor_-_'+n;
-const REALM_T=['07_-_Awakening','03_-_Her_Presence_is_Strong_Here','01_-_Nyboda','04_-_Doomflaffsonoria_Whale_Mix_by_Eisenlager','08_-_Waitng','05_-_Milking_the_Spider_Queen','02_-_Entering_the_Hollow_Body','08_-_Haunting_Memories','02_-_Dfrmodea'];
-const HY_T=['01_-_First_Encounter','01_-_Rgrdlzz','02_-_Doomflaffsonoria_Finding_My_Way_Mix','03_-_Alwfkrk','04_-_Ftrjrny','04_-_The_Unborn','05_-_Lostfrevr','06_-_Larvae','06_-_Someohn','09_-_Prcsse','03_-_The_Unborn_Dancing'];
-SC.MUSIC=SC.BIOMES.map((b,i)=>T(b.hybrid?HY_T[(i-9)%HY_T.length]:REALM_T[i]));
-SC.MUSIC_TITLE=T('09_-_Leaving_This_Godforsaken_Place');SC.MUSIC_TENT=T('07_-_Rlxnt');
-SC.trackTitle=f=>String(f).replace(/^Ars_Sonor_-_\d+_-_/,'').replace(/_/g,' ');
+// ---------- biome music (0.23.0: Bonfires dungeon music and Darkness and Demon Fields, testing a darker mood) ----------
+// base biomes in SC.REALMS order: Barrow Meadow, Alfheim Glade, Lindworm Fens, Jotun Highlands, Frostmark Glacier,
+// Muspel Ember Fields, Sveppwood, Ironwood, Valkyr Heights; hybrids cycle through HY_T
+const REALM_T=['Demon_Fields_01_Limbo','Bonfires_Temple_Of_Illas','Bonfires_Mistridden_Woods','Bonfires_Ruins_In_The_Deep','Demon_Fields_06_Silence',
+ 'Bonfires_Bonfires','Bonfires_Voices_From_The_Grove','Bonfires_Necrons_Tower','Bonfires_Tyrants_Lament'];
+const HY_T=['Demon_Fields_02_Darkness','Demon_Fields_03_Limbo2','Demon_Fields_04_DarkFields','Bonfires_Cursemark','Demon_Fields_07_WhenDarknessWins','Demon_Fields_05_Limbo3'];
+SC.MUSIC=SC.BIOMES.map((b,i)=>b.hybrid?HY_T[(i-9)%HY_T.length]:REALM_T[i]);
+SC.MUSIC_TITLE='Bonfires_Nightfall';SC.MUSIC_TENT='Demon_Fields_05_Limbo3';
+SC.trackTitle=f=>String(f).replace(/^(Bonfires|Demon_Fields)_(\d+_)?/,'').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/(\D)(\d)$/,'$1 $2').replace(/_/g,' ');
 if(typeof document!=='undefined'){
  const Mu=SC.Music={vol:.15,fadeT:400,muted:false,duckTo:1,cur:null,els:[],urls:{},on:false};
  Mu.unlock=function(){if(Mu.on)return;Mu.on=true;for(let i=0;i<2;i++){const a=new Audio();a.loop=true;a.preload='auto';a.volume=0;Mu.els.push({a,target:0,name:null,g:0})}Mu.iv=setInterval(Mu.tick,50);if(Mu.want)Mu.play(Mu.want)};
@@ -244,7 +246,7 @@ if(typeof document!=='undefined'){
  C.cmds.fps=()=>C.print('~{'+Math.round(1000/((G()&&G()._dt)||16))+'} fps');
  C.cmds.zoom=a=>{const n=+a[0];if(!(n>=.175&&n<=2.5))return C.print('zoom takes a number from 0.175 to 2.5'+(a[0]?'; got '+a[0]:''),'c-err');if(G())G().zoomMul=n;C.print('Zoom {'+n+'}')};
  C.cmds.volume=a=>{const K={master:'master',music:'vol',effects:'sfx',sfx:'sfx'};let key='vol',val=a[0];if(K[String(a[0]).toLowerCase()]){key=K[a[0].toLowerCase()];val=a[1]}const n=Math.round(+val);if(!(n>=0&&n<=100))return C.print('volume takes [master | music | effects] and a whole number from 0 to 100'+(val?'; got '+val:''),'c-err');if(SC.UI){SC.UI.S[key]=n/100;SC.UI.saveSettings()}if(SC.Audio)SC.Audio.apply();C.print(({master:'Master',vol:'Music',sfx:'Effects'})[key]+' volume {'+n+'%}')};
- C.cmds.version=()=>C.print('mAsh {0.21.27}');
+ C.cmds.version=()=>C.print('mAsh {0.24.1}');
  C.cmds.console=()=>C.second();
  // cheats
  C.cmds.exploremap=a=>{const v=boolArg(a[0],C.flags.exploremap);if(v===null)return C.print('exploremap takes on, off or toggle; got '+a[0],'c-err');C.flags.exploremap=v;if(G())G().miniDirty=true;C.print(v?'The whole map is revealed (view only; nothing is saved).':'The map shows only what you have explored.','c-good')};

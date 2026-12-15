@@ -68,14 +68,14 @@ P.canSpellcraft=()=>G().me.sk.every(v=>v>=2);
 P.spellCost=function(sp){const W=lv('wizardry');let c=0;for(const a of sp.a){const A=SC.ASI[a];c+=A?A.cost:0}return Math.max(1,Math.round(c*(1+W*.03)))};
 P.castSpell=function(i){const m=G().me;const sp=m.spells[i];if(!sp)return;const W=lv('wizardry');const key='sp'+i;
  if(P.cdLeft(key)>0){UI().log(`${sp.n} is ready in ${Math.ceil(P.cdLeft(key)/1000)}s.`,'bad');return}
- const cost=P.spellCost(sp);if(m.mp<cost){UI().log('Not enough magic.','bad');return}
+ const cost=P.spellCost(sp);/* 0.23.2: a spell sealed from a Blood bowl is paid in Health (a Blood rite) */if(sp.blood){if(m.hp<=cost+1){UI().log('Too weak to pay this rite in blood.','bad');return}}else if(m.mp<cost){UI().log('Not enough magic.','bad');return}
  if(sp.a.includes('mana')&&m.hp<=4+W/2+1){UI().log('Too weak to draw aether from your own blood.','bad');return}
- m.mp-=cost;P.cd[key]=now()+2500*(1-SC.bootCdr(m));if(SC.realmUse&&Array.isArray(sp.el))[...new Set(sp.el.filter(v=>v!=null&&v>=0))].forEach(el=>SC.realmUse(m,el));const sel=UI().sel?g().itemAt(UI().sel):null;
+ if(sp.blood)m.hp-=cost;else m.mp-=cost;P.cd[key]=now()+2500*(1-SC.bootCdr(m));if(SC.realmUse&&Array.isArray(sp.el))[...new Set(sp.el.filter(v=>v!=null&&v>=0))].forEach(el=>SC.realmUse(m,el));const sel=UI().sel?g().itemAt(UI().sel):null;
  sp.a.forEach((a,j)=>{const el=sp.el?sp.el[j]:-1;const col=el>=0?SC.ELCOL[el]:'#c0a8ff';switch(a){
-  case'heal':m.hp=Math.min(m.mhp,m.hp+6+W*2);g().float(m.x,m.y,'+'+(6+W*2),'#70f090');P.healFriends(6+W*2);break;
+  case'heal':SC.FX23&&SC.FX23.shine(m.x,m.y);m.hp=Math.min(m.mhp,m.hp+6+W*2);g().float(m.x,m.y,'+'+(6+W*2),'#70f090');P.healFriends(6+W*2);break;
   case'mana':m.mp=Math.min(m.mmp,m.mp+4+W);m.hp-=Math.round(4+W/2);g().float(m.x,m.y,'-'+Math.round(4+W/2),'#ff6060');P.bleed(m.x,m.y,4,'red');break;
-  case'bolt':{const mo=lineMon(7);if(mo){rhit(mo,5+W*2,8,el);spark(mo.tx,mo.ty,col)}break}
-  case'nova':for(const mo of monsIn(m.x,m.y,2))rhit(mo,4+W*1.5,3,el);spark(m.x,m.y,col);break;
+  case'bolt':{const mo=lineMon(7);if(mo){SC.FX23&&SC.FX23.bolt(m.x,m.y,mo.tx,mo.ty,el);rhit(mo,5+W*2,8,el);spark(mo.tx,mo.ty,col)}break}
+  case'nova':SC.FX23&&SC.FX23.nova(m.x,m.y,el);for(const mo of monsIn(m.x,m.y,2))rhit(mo,4+W*1.5,3,el);spark(m.x,m.y,col);break;
   case'bleed':m.bleedHits=2;m.bleedDps=+(1+W*.5).toFixed(1);break;
   case'haste':buff({speed:.2+W/100},15);if(W>=20&&(m.permSpeed||0)<.3){m.permSpeed=Math.min(.3,(m.permSpeed||0)+.01);UI().log(`Your speed is permanently +${Math.round(m.permSpeed*100)}%.`,'xp')}break;
   case'armour':buff({arm:2+W},45);break;

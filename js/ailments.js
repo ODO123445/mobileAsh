@@ -36,7 +36,7 @@ SC.ailAdd=function(m,k,sec,src){if(k==='slow'&&SC.ailHas(m,'slow'))k='petrify'; 
 // called when a creature hits you: roll an ailment from the biome's realm; armed folk (humanoids) cut, so theirs is Iron's Bleeding
 SC.ailOnHit=function(G,def,mo){const m=G.me;const ch=SC.AIL_CHANCE*SC.clamp(1-m.hp/m.mhp,0,1);if(!G.world||G.inside||Math.random()>=ch)return;const b=SC.BIOMES[G.world.biome(m.x,m.y)];if(!b)return;
  const D=def!=null&&SC.monDef?SC.monDef(def):null;if(D&&D.s==='hum'&&!D.dragon){SC.ailAdd(m,'bleed');return}
- const el=(b.hybrid&&Math.random()<.5)?b.el2:b.el;let k=SC.AIL_BY_EL[el];
+ const el=SC.realmAt?SC.realmAt(G,m.x,m.y):b.el;if(el<0)return;let k=SC.AIL_BY_EL[el];
  if(el===0&&SC.isCharmer(D))k='charm';else if(el===7)k='rust';else if(el===8&&SC.isRotter(D))k='disease';
  if(k)SC.ailAdd(m,k,null,k==='charm'&&mo?mo.id:null)};
 SC.ailHas=(m,k)=>!!(m&&m.ails&&m.ails.some(a=>a.k===k&&a.until>now()));
@@ -58,6 +58,11 @@ SC.migrateRealms=function(m){for(const it of m.inv||[])SC.migrateItem(it);for(co
 // ---------- realms in spells (GDD Magic and damage) ----------
 // a creature of a realm shrugs that realm off; Light is full under open sky by day, weaker under canopy and at night, and bites Chthonic creatures harder
 SC.realmOf=(G,x,y)=>{const b=G.world&&SC.BIOMES[G.world.biome(x,y)];return b?b.el:-1};
+// 0.23.1: a spot's realm in a two-realm biome. The main realm leads toward the cell's middle, the minor toward its edges, and the main
+// one wins more often overall (about 85% at the middle, 40% at the edge). Seeded by tile, so everyone gets the same answer.
+SC.realmAt=(G,x,y)=>{const W=G.world;const b=W&&SC.BIOMES[W.biome(x,y)];if(!b)return -1;if(b.el2==null)return b.el;
+ let c=.5;try{const ci=W.gen&&W.gen.cellAt?W.gen.cellAt(x,y):null;if(ci)c=SC.clamp(ci.dist/.6,0,1)}catch(e){}
+ return SC.h2(x,y,977)<.85-.45*c?b.el:b.el2};
 SC.realmDmg=function(G,dmg,el,mo){if(el==null||el<0||!mo)return {dmg};const cr=SC.realmOf(G,mo.tx,mo.ty);if(cr===el)return {dmg:0,immune:true};
  if(el===1){const day=SC.game&&SC.game.dayK?SC.game.dayK():1;const cover=SC.Canopy?SC.Canopy.layersAt(G.me.x,G.me.y):0;let k=(.5+.5*day)*(1-cover*.06);if(cr===8)k*=1.5;return {dmg:dmg*k}}
  return {dmg}};

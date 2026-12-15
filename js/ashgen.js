@@ -39,8 +39,12 @@ const SHEET=[['Barrow Meadow',6,13,55,45,'',''],['Birchwood',6,15,40,60,'',''],[
  ['Jotun Highlands',10,23,20,30,'high',''],['Lindworm Fens',10,21,75,90,'',''],['Frostmark Glacier',10,25,5,50,'','Frost Geyser'],
  ['Alfheim Glade',12,21,55,55,'ley','Sunwell'],['Ironwood',12,23,50,20,'lowley','Verdigris Seep'],['Spore Barrens',12,23,65,15,'',''],
  ['Valkyr Heights',14,25,20,45,'high','Fulgurite Field'],['Dvergr Holds',14,23,25,25,'mountain',''],['Glimmerwood',16,25,45,85,'ley',''],['Salt Flats',16,25,85,5,'',''],
- ['Nifl Rime Wastes',18,25,5,85,'',''],['Surtsfell',18,25,90,10,'mountain',''],['Muspel Ember Fields',20,25,98,5,'',''],['Mímir\'s Mere',22,25,40,95,'ley2',''],['Canopy Crown',24,25,55,60,'ley3','']];
+ ['Nifl Rime Wastes',18,25,5,85,'',''],['Surtsfell',18,25,90,10,'mountain',''],['Muspel Ember Fields',20,25,98,5,'',''],['Mímir\'s Mere',22,25,40,95,'ley2',''],['Canopy Crown',24,25,55,60,'ley3',''],
+ // 0.23.1: provisional rows for the three 11 Dec biomes (rings, temperature and moisture to be confirmed in the Biome Sheet)
+ ['Spruce Taiga',8,21,15,55,'',''],['Badlands',10,23,82,12,'',''],['Tundra',12,25,3,30,'','']];
 const idx=n=>SC.BIOMES.findIndex(b=>b.name===n);
+// 0.24.1: where villages may stand, and how often a 360-tile region holds one
+SC.VILLAGE_BIOMES=['Barrow Meadow','Birchwood','Pinewood','Ochre Downs','Fjord Shallows','Spruce Taiga','Greyfell','Alfheim Glade'];SC.VILLAGE_CHANCE=.3;
 SC.SHEET=SHEET.map(([n,un,fa,T,M,fl,mi])=>({bi:idx(n),name:n,un,fa,T,M,fl,micro:mi?idx(mi):-1})).filter(s=>s.bi>=0);
 const K0=3;   // biomes across the first ring (WorldParams.BiomesAcrossFirstRing)
 const kOf=b=>K0*Math.pow(PHI,b),MOf=b=>Math.max(3,Math.round(kOf(b)*TAU/LNPHI));
@@ -148,13 +152,14 @@ class AshGen{
  giantsOf(sg){const b=sg.b;if(b.kind==='twig')return [];const key=(b.id!=null?b.id:'s'+Math.round(b.pts[0][0])+','+Math.round(b.pts[0][1]))+':'+sg.i;this.gC=this.gC||new Map();let L=this.gC.get(key);if(L)return L;L=[];
   const P=b.pts[sg.i-1],Q=b.pts[sg.i];const dx=Q[0]-P[0],dy=Q[1]-P[1],l=Math.hypot(dx,dy);if(l>1){const nx=dy/l,ny=-dx/l;const SP=SC.T('giant.space'),GC=SC.T('giant.chance'),R0=SC.T('giant.rmin'),R1=Math.max(R0,SC.T('giant.rmax'));const slots=Math.floor(l/SP);
    for(let k=0;k<slots;k++){const R=SC.rng(SC.hseed(this.s,'giant',key,k));if(R()>GC)continue;const t=(k+.3+R()*.4)*SP/l;if(t<=0||t>=1)continue;const sl=b.cum[sg.i-1]+t*l;
-    const env=Math.min(1,sl/(b.lam/2),(b.L-sl)/(b.lam/2));const off=b.A*Math.max(0,env)*Math.sin(TAU*sl/b.lam+b.ph);const r=R0+R()*(R1-R0);const side=R()<.5?-1:1;const o=off+side*(b.w/2+r+.8);
+    const env=Math.min(1,sl/(b.lam/2),(b.L-sl)/(b.lam/2));const off=b.A*Math.max(0,env)*Math.sin(TAU*sl/b.lam+b.ph);/* 0.23.1 (GDD 14 Dec 2026): Giants read as branches of Yggdrasil rising up: larger away from the Trunk (×1 at ring 6 to ×1.6 at ring 26), each joined to its Branch by a bark lead-up of 2–4 tiles */const bx=P[0]+dx*t+nx*off,by=P[1]+dy*t+ny*off;const gsz=1+.6*SC.clamp((SC.ringAtDist(SC.dist(bx,by))-6)/20,0,1);const r=(R0+R()*(R1-R0))*gsz;const side=R()<.5?-1:1;const lead=2+R()*2;const o=off+side*(b.w/2+lead+r);
     const x=P[0]+dx*t+nx*o,y=P[1]+dy*t+ny*o;if(SC.dist(x,y)<=RR[5]+r+6)continue;const S=this.spawn;if(S&&Math.hypot(x-S[0],y-S[1])<14)continue;
     /* a curving or crossing Branch must not run through it */const near=this.branchSegs(x-r-2,y-r-2,x+r+2,y+r+2);let hit=false;for(let q=0;q<=16&&!hit;q++){const aa=q/16*TAU,rr=q===16?0:r+.7;if(this.onBranch(x+Math.cos(aa)*rr,y+Math.sin(aa)*rr,near))hit=true}if(hit)continue;
-    L.push({x,y,r,id:key+'#'+k})}}
+    L.push({x,y,r,id:key+'#'+k,ax:bx,ay:by,lw:Math.max(2,Math.min(3.2,r*.9))})}}
   if(this.gC.size>8000)this.gC.clear();this.gC.set(key,L);return L}
+ leadAt(x,y,segs){for(const sg of segs)for(const gt of this.giantsOf(sg)){if(gt.ax==null)continue;const vx=gt.x-gt.ax,vy=gt.y-gt.ay,L2=vx*vx+vy*vy;if(!L2)continue;const t=((x-gt.ax)*vx+(y-gt.ay)*vy)/L2;if(t<0||t>1)continue;const px=gt.ax+vx*t-x,py=gt.ay+vy*t-y;const w=gt.lw*(1-.35*t);if(px*px+py*py<=w*w/4)return gt}return null}
  giantAt(x,y,segs){for(const sg of segs)for(const gt of this.giantsOf(sg)){const dx=x-gt.x,dy=y-gt.y;if(dx*dx+dy*dy<=gt.r*gt.r)return gt}return null}
- giantsNear(x0,y0,x1,y1){const segs=this.branchSegs(x0-6,y0-6,x1+6,y1+6);const out=[],seen=new Set();for(const sg of segs)for(const gt of this.giantsOf(sg)){if(seen.has(gt.id))continue;seen.add(gt.id);if(gt.x+gt.r>=x0&&gt.x-gt.r<=x1&&gt.y+gt.r>=y0&&gt.y-gt.r<=y1)out.push(gt)}return out}
+ giantsNear(x0,y0,x1,y1){const segs=this.branchSegs(x0-16,y0-16,x1+16,y1+16);const out=[],seen=new Set();for(const sg of segs)for(const gt of this.giantsOf(sg)){if(seen.has(gt.id))continue;seen.add(gt.id);if(gt.x+gt.r>=x0&&gt.x-gt.r<=x1&&gt.y+gt.r>=y0&&gt.y-gt.r<=y1)out.push(gt)}return out}
  // ---------- biomes: log-polar cells per band ----------
  cellAt(x,y){const d=SC.dist(x,y);if(d<=RR[5])return null;
   const wob=(SC.fbm(this.nW,x/Math.max(30,d*.12),y/Math.max(30,d*.12),2)-.5)*.3;   // ±0.15 W wobble on the ring coordinate
@@ -188,13 +193,40 @@ class AshGen{
    if(dd<d1){d2=d1;d1=dd;t1=r.t}else if(dd<d2)d2=dd;if(r.t===2&&dd<vd)vd=dd}
   if(t1===0&&vd<1e9&&vd-d1<.28)return 1;   // the Mist fringe: land within 0.14 region units of a Void
   return t1}
+ // ---------- 0.24.1: simple seeded villages (placeholders, MedievalVillage pack) ----------
+ // one candidate per 360-tile region, in settled biomes away from the Trunk and the Branches: a well in a cobbled plaza,
+ // 3–6 buildings round it with dirt paths to their doors, and props between them
+ villageAt(x,y){const VS=360,i=Math.floor(x/VS),j=Math.floor(y/VS);return this.village(i,j)}
+ village(i,j){const key=i*100003+j;this.vC=this.vC||new Map();if(this.vC.has(key))return this.vC.get(key);let v=null;
+  const R=SC.rng(SC.hseed(this.s,'vil',i,j));const VS=360;
+  if(R()<SC.VILLAGE_CHANCE){const cx=Math.round(i*VS+VS*(.25+R()*.5)),cy=Math.round(j*VS+VS*(.25+R()*.5));const d=SC.dist(cx,cy);
+   if(d>RR[5]+80){const ci=this.cellAt(cx,cy);const B=SC.BIOMES[ci.c.bi];
+    if(B&&SC.VILLAGE_BIOMES.includes(B.name)&&this.regionAt(cx,cy,ci)===0){const near=this.branchSegs(cx-18,cy-18,cx+18,cy+18);let hit=false;
+     for(let q=0;q<24&&!hit;q++){const a=q/24*TAU;for(const rr of [0,6,12,17])if(this.onBranch(cx+Math.cos(a)*rr,cy+Math.sin(a)*rr,near)){hit=true;break}}
+     if(!hit){const KINDS=['cottage_clay','cottage_slate','cottage_thatch','cottage_thatch','barn','coop','stall'];const FP={cottage_clay:[3,2],cottage_slate:[3,2],cottage_thatch:[3,2],barn:[2,2],coop:[1,1],stall:[1,1]};
+      const n=3+Math.floor(R()*4);const bl=[];const a0=R()*TAU;
+      for(let k=0;k<n;k++){const kind=KINDS[Math.floor(R()*KINDS.length)];const a=a0+k*TAU/n+(R()-.5)*.4,r=7+R()*3;const bx=Math.round(cx+Math.cos(a)*r),by=Math.round(cy+Math.sin(a)*r*.8);
+       const [w,dd]=FP[kind];const x0=bx-Math.floor(w/2),y0=by-dd+1;if(bl.some(b=>x0<b.x0+b.w+1&&x0+w+1>b.x0&&y0<b.y0+b.d+1&&y0+dd+1>b.y0))continue;bl.push({kind,x0,y0,w,d:dd,ax:bx,ay:by})}
+      const PROPS=['barrel','basket_apples','basket_cabbages','bench','bucket','chopping_block','crate','firewood_stack','hand_cart_loaded','hay_bale','hay_bales_stack','lamp_post','leaning_tools','notice_board','sack_pile','scarecrow','signpost','water_trough','tree_apple','tree_oak'];
+      const pr=[];const np=5+Math.floor(R()*6);for(let k=0;k<np;k++){const a=R()*TAU,r=3+R()*10;const px=Math.round(cx+Math.cos(a)*r),py=Math.round(cy+Math.sin(a)*r*.8);
+       if(bl.some(b=>px>=b.x0-1&&px<b.x0+b.w+1&&py>=b.y0-1&&py<=b.y0+b.d))continue;if(Math.abs(px-cx)<=1&&Math.abs(py-cy)<=1)continue;pr.push({kind:PROPS[Math.floor(R()*PROPS.length)],x:px,y:py})}
+      v={id:i+','+j,cx,cy,bi:ci.c.bi,bl,pr,r:15}}}}}
+  if(this.vC.size>400)this.vC.clear();this.vC.set(key,v);return v}
+ villagesIn(x0,y0,x1,y1){const VS=360,out=[];for(let j=Math.floor((y0-20)/VS);j<=Math.floor((y1+20)/VS);j++)for(let i=Math.floor((x0-20)/VS);i<=Math.floor((x1+20)/VS);i++){const v=this.village(i,j);if(v)out.push(v)}return out}
+ // what a village makes of a tile: 'b' a building's footprint (solid), 'p' plaza or path, or null
+ villageTile(x,y){const v=this.villageAt(x,y);if(!v)return null;const dx=x-v.cx,dy=y-v.cy;if(dx*dx+dy*dy>v.r*v.r*1.4)return null;
+  for(const b of v.bl)if(x>=b.x0&&x<b.x0+b.w&&y>=b.y0&&y<b.y0+b.d)return 'b';if(Math.abs(dx)<=2&&Math.abs(dy)<=2)return 'p';
+  for(const b of v.bl){const tx=b.ax,ty=b.y0+b.d;const vx=tx-v.cx,vy=ty-v.cy,L2=vx*vx+vy*vy;if(!L2)continue;const t=SC.clamp((dx*vx+dy*vy)/L2,0,1);const ex=v.cx+vx*t-x,ey=v.cy+vy*t-y;if(ex*ex+ey*ey<=.6)return 'p'}
+  return null}
  // ---------- one tile ----------
  tile(W,x,y,segs){const d=SC.dist(x,y);
   if(d<=RR[5]){if(d>=RR[3]-.5&&this.onBranch(x,y,segs))return [TK.PATH,this.trunkBiome];return [this.trunkTile(x,y,d),this.trunkBiome]}
   const ci=this.cellAt(x,y);let bi=ci.c.bi;if(ci.c.micro&&ci.c.mbi>=0&&ci.dist<.32)bi=ci.c.mbi;
   const br=this.onBranch(x,y,segs);if(br)return [TK.PATH,bi];
+  {const vt=this.villageTile(x,y);if(vt)return [vt==='p'?TK.G2:TK.G,bi]}   /* village ground: cleared of trees, rocks and water */
   const reg=this.regionAt(x,y,ci);if(reg===2)return [TK.VOID,bi];if(reg===1)return [TK.MIST,bi];
   if(this.giantAt(x,y,segs))return [TK.GIANT,bi];
+  if(this.leadAt(x,y,segs))return [TK.PATH,bi];
   for(const gv of this.groves){const dd=(x-gv.x)*(x-gv.x)+(y-gv.y)*(y-gv.y);if(dd<=gv.r*gv.r){if(dd<=gv.r*gv.r*.06)return [TK.WATER,bi];if(dd>=(gv.r-1.2)*(gv.r-1.2)&&SC.h2(x,y,this.s^91)<.35)return [TK.TREE,bi];return [SC.h2(x,y,this.s^92)<.2?TK.DET:TK.G,bi]}}
   // the waking camp: a clearing round the fire
   {const S=this.spawn;const dx=x-S[0],dy=y-(S[1]-2);if(dx*dx+dy*dy<=42)return [SC.h2(x,y,this.s)<.1?TK.DET:TK.G,bi]}
@@ -212,12 +244,12 @@ Object.defineProperty(W,'spawn',{get(){return this.gen.spawn}});
 W.onRoad=function(x,y){return this.tile(x,y)===TK.PATH};
 W.biomeAt=function(x,y){return this.biome(x,y)};
 const oSolid=W.solidKind;W.solidKind=function(t,bi){return t===TK.TRUNK||t===TK.VOID||t===TK.GIANT||oSolid.call(this,t,bi)};
-W.fillChunk=function(c){const x0=c.cx*CH,y0=c.cy*CH;const G=this.gen;const segs=G.branchSegs(x0-12,y0-12,x0+CH+12,y0+CH+12);
+W.fillChunk=function(c){const x0=c.cx*CH,y0=c.cy*CH;const G=this.gen;const segs=G.branchSegs(x0-16,y0-16,x0+CH+16,y0+CH+16);
  for(let j=0;j<CH;j++)for(let i=0;i<CH;i++){const [t,b]=G.tile(this,x0+i,y0+j,segs);c.t[j*CH+i]=t;c.b[j*CH+i]=b}};
 const oCol=W.colorTB;W.colorTB=function(t,b,x,y){if(t===TK.TRUNK){const n=SC.ringAt(x,y);return ['#4a3220','#5a3c26','#4e3522','#5e4028','#523824'][n%5]}if(t===TK.VOID)return '#08060e';if(t===TK.GIANT)return ['#4a3422','#523a26','#46301f'][(((x*3+y)%3)+3)%3];if(t===TK.MIST)return '#b8bcc8';return oCol.call(this,t,b,x,y)};
 // 0.13.2: colours for a chunk sampled every st tiles, straight from the generator (no chunk is built or cached), for far-out map views
 W.sampleChunk=function(cx,cy,st){const x0=cx*CH,y0=cy*CH,n=CH/st,out=new Array(n*n);const c=this.chunks.get(cx+':'+cy);
- const segs=c?null:this.gen.branchSegs(x0-12,y0-12,x0+CH+12,y0+CH+12);
+ const segs=c?null:this.gen.branchSegs(x0-16,y0-16,x0+CH+16,y0+CH+16);
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=x0+i*st,y=y0+j*st;let t,b;if(c){t=c.t[(j*st)*CH+i*st];b=c.b[(j*st)*CH+i*st]}else{const r=this.gen.tile(this,x,y,segs);t=r[0];b=r[1]}out[j*n+i]=this.colorTB(t,b,x,y)}
  return out};
 })();

@@ -8,7 +8,7 @@ const SC=globalThis.SC,UI=SC.UI;const $=id=>document.getElementById(id);
 const TABS=[
  {k:'inv',n:'Inventory',key:'I',wins:[['inv','invWin']]},
  {k:'char',n:'Character',key:'C',wins:[['char22','char22Win'],['pets','petWin'],['conds','condWin']],hint:'P jumps to Companions'},
- {k:'craft',n:'Crafting',key:'K',wins:[['craft','craftWin']]},
+ {k:'craft',n:'Crafting',key:'K',wins:[['rings','ringsWin']]},   /* 0.23.2: the crafting rings are the Crafting tab; the classic window opens from them */
  {k:'skills',n:'Skills',key:'U',wins:[['gifts','giftWin']]},
  {k:'book',n:'Spellbook',key:'Y',wins:[['realms22','realms22Win'],['book','bookWin']]},
  {k:'music',n:'Music',key:'B',wins:[['music22','music22Win']]},

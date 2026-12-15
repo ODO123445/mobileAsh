@@ -91,7 +91,7 @@ class Atlas{constructor(gl){this.gl=gl;this.size=2048;this.cell=CELL;this.per=Ma
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   this.cv=document.createElement('canvas');this.cv.width=this.cv.height=CELL;this.g=this.cv.getContext('2d',{willReadFrequently:true});
-  this.rows=80;this.bigY=this.rows*CELL;this.bper=Math.floor(this.size/32);this.natY=this.size-80;this.bmax=this.bper*Math.floor((this.natY-this.bigY)/32);   /* 0.21.24: bottom 80 px hold the painted trees and rocks */this.bmap=new Map();this.bnext=0;
+  this.rows=80;this.bigY=this.rows*CELL;this.bper=Math.floor(this.size/32);this.natY=this.size-80;this.vilY=this.natY-70;/* 0.24.1: 70 px above it hold the village sheet */this.bmax=this.bper*Math.floor((this.vilY-this.bigY)/32);   /* 0.21.24: bottom 80 px hold the painted trees and rocks */this.bmap=new Map();this.bnext=0;
   this.bcv=document.createElement('canvas');this.bcv.width=this.bcv.height=32;this.bg=this.bcv.getContext('2d',{willReadFrequently:true});}
  getBig(key,paint){let i=this.bmap.get(key);if(i!==undefined)return i;if(this.bnext>=this.bmax){this.bmap.clear();this.bnext=0}i=this.bnext++;const g=this.bg;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,32,32);g.imageSmoothingEnabled=false;paint(g);g.setTransform(1,0,0,1,0,0);
   const gl=this.gl;gl.bindTexture(gl.TEXTURE_2D,this.tex);gl.texSubImage2D(gl.TEXTURE_2D,0,(i%this.bper)*32,this.bigY+Math.floor(i/this.bper)*32,gl.RGBA,gl.UNSIGNED_BYTE,this.bcv);this.bmap.set(key,i);return i}

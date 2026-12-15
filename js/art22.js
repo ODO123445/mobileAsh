@@ -18,8 +18,11 @@ A.draw=function(R,D,px,py,flip,r,g,b,f){if(!on()||!D||D.dragon)return false;cons
  R.quadBig(A.cell(R,i,flip),px-8,py-16,32,32,r,g,b,f||0);return true};
 // ---------- portraits ----------
 const NP=500;
+// 0.23.0: the same face for anything with a stable key (an encounter's place, a humanoid creature's name or id)
+A.porSrc=function(key){const S=SC.UI&&SC.UI.S;if(S&&S.feat&&S.feat.cpor===false)return null;const k=SC.hseed?SC.hseed(0,'por',String(key)):0;return 'img/por/'+((Math.abs(k|0))%NP)+'.webp?v=0.24.1'};
 A.porFor=function(po){if(!po||!po.key)return null;const S=SC.UI&&SC.UI.S;if(S&&S.feat&&S.feat.cpor===false)return null;
- const k=SC.hseed?SC.hseed(0,'por',po.key):0;const n=(Math.abs(k|0))%NP;let I=A.por.get(n);if(!I){I=new Image();I.src='img/por/'+n+'.webp';A.por.set(n,I)}return I};
-A.drawPor=function(cv,po){const I=A.porFor(po);if(!I)return false;const g=cv.getContext('2d');cv.width=cv.height=96;
- const paint=()=>{g.clearRect(0,0,96,96);g.imageSmoothingEnabled=true;g.drawImage(I,0,0,96,96)};if(I.complete&&I.naturalWidth)paint();else I.addEventListener('load',paint,{once:true});cv.classList.add('por22');return true};
+ const k=SC.hseed?SC.hseed(0,'por',po.key):0;const n=(Math.abs(k|0))%NP;let I=A.por.get(n);if(!I){I=new Image();I.src='img/por/'+n+'.webp?v=0.24.1';A.por.set(n,I)}return I};
+// 0.23.0: portraits re-cut from the pack at 192 px (shown at 96 px, so crisp on high-density screens)
+A.drawPor=function(cv,po){const I=A.porFor(po);if(!I)return false;const g=cv.getContext('2d');cv.width=cv.height=192;
+ const paint=()=>{g.clearRect(0,0,192,192);g.imageSmoothingEnabled=true;g.drawImage(I,0,0,192,192)};if(I.complete&&I.naturalWidth)paint();else I.addEventListener('load',paint,{once:true});cv.classList.add('por22');return true};
 })();

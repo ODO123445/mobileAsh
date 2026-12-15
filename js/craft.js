@@ -28,7 +28,7 @@ C.canon=canon;
 
 // ---------- rings → tier ----------
 // Surface base tier is Common up to ring 7, then rises one per biome band (2 rings); a rare roll can go one higher.
-C.tierForRing=function(ring,rare){const base=ring<=7?C.COMMON:Math.min(18,C.COMMON+Math.ceil((ring-7)/2));return Math.min(21,base+(rare?1:0))};
+C.tierForRing=function(ring,rare){/* 0.23.1: ring 26, the final tier, is Divine (one above Supreme) */const base=ring>=26?19:ring<=7?C.COMMON:Math.min(18,C.COMMON+Math.ceil((ring-7)/2));return Math.min(21,base+(rare?1:0))};
 C.tierName=t=>C.TIERS[clamp(t|0,0,21)];
 
 // ---------- material kinds: base vectors (0..1) and what each kind is good for ----------

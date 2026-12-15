@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Handpan · mAsh</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Noto+Sans+Runic&family=Alegreya+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: an old instrument resting in the crafting dial's forge; quiet wood-framed UI, the pan does the talking.
+   IDEA: the handpan set in a stone and iron ring like the crafting rings, phrases as bronze studs in rune sockets.
+   PICTURE: pan + ring, playable; timeline, last strike and phrases on wood panels beside it.
+   COLOUR and TYPE: forge dark, warm stone, iron, bronze; blue marks pressed or queued, green the one key action. Uncial + Alegreya Sans.
+   LAYOUT: pan and its panels left, wood tuning panel right; stacked under 900px. */
+:root{color-scheme:dark;--bg:#100d0a;--ink:#e9dfcf;--mute:#a7997f;--wood:#2b1e15;--wood2:#3a281b;--edge:#5b4029;--green:#7fbf5a;--blue:#5aa8ff;--cu:#e3ad62;--q:#5aa8ff;--line:rgba(255,230,200,.1)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at 35% 40%,#2a2118 0%,#15110d 55%,#0b0907 100%) fixed,var(--bg);color:var(--ink);font:16px/1.5 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.wrap{max-width:1280px;margin:0 auto;padding:clamp(16px,3vw,36px) max(3vw,16px)}
+h1{font:400 clamp(32px,4vw,42px)/1.05 "Uncial Antiqua",serif;margin:0 0 6px;color:#f1e4cc}
+.sub{color:var(--mute);margin:0 0 18px;max-width:78ch}.sub kbd{font:700 13px "Alegreya Sans";border:1px solid #1d130c;border-radius:3px;padding:0 5px;background:linear-gradient(180deg,#6a4a30,#4d3420);color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(18px,3vw,36px);align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+svg#pan{width:100%;height:auto;display:block;touch-action:none;user-select:none;-webkit-user-select:none;max-width:720px;margin:0 auto}
+.field,.ding,.shell{cursor:pointer}
+.ring{fill:none;stroke:var(--cu);stroke-width:5;stroke-linecap:round;pointer-events:none}
+.lbl{font:700 16px "Alegreya Sans",sans-serif;fill:#e9dfcf;pointer-events:none;text-anchor:middle;dominant-baseline:central;opacity:.85}
+.key{font:500 12px "Alegreya Sans",sans-serif;fill:#b8a993;pointer-events:none;text-anchor:middle;opacity:.7}
+.tag rect{fill:#5aa8ff}.tag text{font:700 12px "Alegreya Sans",sans-serif;fill:#0d1a28;text-anchor:middle;dominant-baseline:central}
+.rune{font:22px "Noto Sans Runic","Segoe UI Historic",serif;fill:rgba(15,12,9,.45);text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pb{cursor:pointer}.pb .lip{fill:url(#bronze);stroke:#1d1108;stroke-width:1.5}.pb .well{fill:url(#bowlIn)}.pb .liq{fill:#5aa8ff;opacity:0;filter:url(#blueglow)}
+.pb text{font:700 21px "Alegreya Sans",sans-serif;fill:#22140a;text-anchor:middle;dominant-baseline:central;pointer-events:none}
+.pb:hover .lip{fill:url(#bronzeHi)}.pb.on .liq{opacity:1}.pb.on text{fill:#f3f8ff}
+.rip{fill:none;stroke:#f3c48a;stroke-width:3;pointer-events:none;transform-box:fill-box;transform-origin:center;animation:rip 1.1s ease-out forwards}
+.qrip{fill:none;stroke:#5aa8ff;stroke-width:2;stroke-dasharray:4 5;pointer-events:none;transform-box:fill-box;transform-origin:center;animation:rip .7s ease-out forwards}
+.spark{fill:#ffe3b8;pointer-events:none;transform-box:fill-box;transform-origin:center;animation:sp .5s ease-out forwards}
+.tlabel{font:700 21px "Alegreya Sans",sans-serif;fill:#dcecff;paint-order:stroke;stroke:#0b0907;stroke-width:4;pointer-events:none}
+.trail{stroke:#5aa8ff;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;fill:none;pointer-events:none;filter:url(#blueglow)}
+@keyframes rip{from{transform:scale(.2);opacity:.9}to{transform:scale(3.2);opacity:0}}
+@keyframes sp{from{opacity:.95}to{opacity:0;transform:scale(2)}}
+.hit .tone{filter:url(#glow)}
+@media(prefers-reduced-motion:reduce){.rip,.qrip,.spark{animation-duration:.01s}}
+.card,.sheet{position:relative;border:3px solid var(--edge);border-radius:6px;
+ background:repeating-linear-gradient(92deg,rgba(255,255,255,.018) 0 2px,rgba(0,0,0,.035) 2px 5px,rgba(255,255,255,.01) 5px 9px),linear-gradient(180deg,var(--wood2),var(--wood));
+ box-shadow:0 0 0 1px #1a120c,inset 0 0 30px rgba(0,0,0,.45),0 14px 34px rgba(0,0,0,.5)}
+.card::before,.card::after,.sheet::before,.sheet::after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#7a5638,#3a2617 70%);border:2px solid #24170e;top:-9px;left:-9px}
+.card::after,.sheet::after{left:auto;right:-9px}
+.card{margin-top:18px;padding:14px 18px 16px}
+.card h3{font:400 18px/1.2 "Uncial Antiqua",serif;color:#e2cfae;margin:0 0 10px;display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.card h3 small{font:500 14px "Alegreya Sans";color:var(--mute)}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px 18px}
+.readout b{display:block;font:700 20px/1.2 "Alegreya Sans",sans-serif;white-space:nowrap;color:#f1e4cc}
+.readout span{color:var(--mute);font-size:14px}
+.bars{grid-column:1/-1;display:grid;gap:5px}
+.bar{display:grid;grid-template-columns:8em minmax(0,1fr) 3.5em;gap:8px;align-items:center;font-size:14px;color:var(--mute)}
+.bar i{display:block;height:8px;border-radius:2px;background:linear-gradient(90deg,#9b5e27,#e3ad62);width:0;transition:width .15s;box-shadow:0 0 8px rgba(227,173,98,.35)}.bar em{font-style:normal;text-align:right}
+.lane{position:relative;height:78px;border-radius:3px;background:rgba(0,0,0,.3);box-shadow:inset 0 2px 8px rgba(0,0,0,.5);overflow:hidden}
+.lane .now{position:absolute;top:0;bottom:0;left:30%;width:2px;background:var(--cu);box-shadow:0 0 8px var(--cu)}
+.lane .lab{position:absolute;top:4px;font-size:13px;color:var(--mute)}
+.dot{position:absolute;top:46px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 35% 35%,#f2c07a,#9b5e27)}
+.dot.q{background:radial-gradient(circle at 35% 35%,#bfe0ff,#2f6fb8);box-shadow:0 0 8px rgba(90,168,255,.6)}.dot span{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);font-size:12px;white-space:nowrap;color:var(--ink);margin-bottom:3px}
+.slots{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.slot{display:flex;align-items:center;gap:8px;border:1px solid #1d130c;background:rgba(0,0,0,.22);border-radius:3px;padding:4px 4px 4px 10px;font-size:15px}
+.slot>span{color:var(--blue);font-weight:700}.slot button{min-height:34px;padding:4px 10px;font-size:14px}
+.ph{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.ph:first-child{border-top:0}.ph>div:first-child{display:flex;align-items:flex-start}
+.ph input{font:inherit;font-size:16px;color:var(--ink);background:transparent;border:0;border-bottom:1px dashed rgba(255,230,200,.2);width:100%;padding:2px 0}
+.ph small{display:block;color:var(--mute);font-size:14px}.ph .act{display:flex;gap:6px;flex-wrap:wrap}
+.ph .act button{min-height:38px;font-size:14px;padding:6px 10px}
+.num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f2c07a,#9b5e27 60%,#3e230d);color:#22140a;font-size:14px;font-weight:700;margin-right:10px;flex:none;border:1px solid #1d1108}
+.num.on{background:radial-gradient(circle at 35% 35%,#d8ecff,#2f6fb8);color:#f3f8ff;box-shadow:0 0 10px rgba(90,168,255,.7)}
+.empty{color:var(--mute);font-size:15px;margin:0}
+.sheet{padding:8px 20px 18px}
+.sheet h2{font:400 18px/1.2 "Uncial Antiqua",serif;color:#e2cfae;margin:18px 0 8px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.sheet h2 label{font:500 14px "Alegreya Sans",sans-serif;color:var(--mute);display:flex;gap:6px;align-items:center}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 4.8em;gap:10px;align-items:center;min-height:36px;font-size:15px}
+.row output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
+.sel{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:6px}
+.sel label{font-size:14px;color:var(--mute);display:grid;gap:3px}
+select{font:inherit;font-size:16px;color:var(--ink);background:#1d140d;border:1px solid var(--edge);border-radius:3px;min-height:44px;padding:0 10px;box-shadow:inset 0 2px 6px rgba(0,0,0,.4)}
+button{font:500 15px/1.1 "Alegreya Sans",sans-serif;color:var(--ink);min-height:44px;padding:8px 14px;cursor:pointer;border-radius:3px;
+ border:1px solid #1d130c;background:linear-gradient(180deg,#6a4a30,#4d3420);box-shadow:inset 0 1px 0 rgba(255,230,200,.18),inset 0 -2px 0 rgba(0,0,0,.3)}
+button:hover{filter:brightness(1.12)}
+button[aria-pressed=true]{background:linear-gradient(180deg,#8a6a45,#5e4128);box-shadow:inset 0 0 0 2px var(--blue)}
+#panic{box-shadow:inset 0 0 0 2px var(--green),inset 0 1px 0 rgba(255,230,200,.18)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+input[type=range]{width:100%;height:28px;accent-color:#c98a4a;background:transparent}
+input[type=range]:disabled{opacity:.4}
+input[type=checkbox]{width:18px;height:18px;accent-color:#c98a4a}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 4px}.btns button{flex:1 1 auto}
+.note{font-size:14px;color:#8d7f68;margin:12px 0 0}
+@media(max-width:600px){.row{grid-template-columns:7.6em minmax(0,1fr) 4.4em;font-size:14px}}
+/* mAsh 0.24.0: inside the game. Full layout in the Music tab; compact (the pan alone) in the HUD's top-left third */
+body.ingame{background:transparent}body.ingame .wrap{padding:8px 14px}body.ingame h1{display:none}body.ingame .sub{font-size:13px;line-height:1.35;margin-bottom:8px;max-width:none}
+body.compact .wrap{padding:0;max-width:none}body.compact h1,body.compact .sub,body.compact .card,body.compact .sheet{display:none}
+body.compact .grid{display:block}body.compact svg#pan{max-width:none;width:100vmin;height:100vmin}body.compact{overflow:hidden;min-height:0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Handpan</h1>
+<p class="sub">Hold a tone field and let go: the note sounds after the note delay, louder the longer you held, so you can lay down a run of notes ahead of time. Hold <kbd>Ctrl</kbd> or <kbd>Alt</kbd> while you click a note to bind it to that key, then tap the key to play it again. Drag from one note into another to play the pair and repeat it once; each extra pass back and forth doubles the repeats. Drag right from the rim to save the queued and recent notes as a phrase, which appears as a numbered button around the pan that loops it until you press it again (keys 1–9 and 0 too). The scroll wheel over the pan sets the note delay.</p>
+<div class="grid">
+<div>
+<svg id="pan" viewBox="-110 -110 820 820" aria-label="Playable handpan">
+<defs>
+<radialGradient id="steel" cx="42%" cy="36%" r="70%"><stop offset="0" stop-color="#5a5550"/><stop offset=".45" stop-color="#3a3735"/><stop offset=".8" stop-color="#262629"/><stop offset="1" stop-color="#1a1b1f"/></radialGradient>
+<linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9a7448" stop-opacity=".35"/><stop offset=".5" stop-color="#4d5f73" stop-opacity=".12"/><stop offset="1" stop-color="#9a7448" stop-opacity=".25"/></linearGradient>
+<radialGradient id="dimple" cx="55%" cy="60%" r="65%"><stop offset="0" stop-color="#4b443d"/><stop offset=".7" stop-color="#2c2a2a"/><stop offset="1" stop-color="#1c1c20"/></radialGradient>
+<radialGradient id="field" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#57504a"/><stop offset="1" stop-color="#2c2b2d"/></radialGradient>
+<radialGradient id="bump" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="#8a7a66"/><stop offset=".5" stop-color="#4a4440"/><stop offset="1" stop-color="#262528"/></radialGradient>
+<filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="b"/><feFlood flood-color="#f2b46a" flood-opacity=".75"/><feComposite in2="b" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+<radialGradient id="bronze" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#e3ad62"/><stop offset=".5" stop-color="#9b5e27"/><stop offset="1" stop-color="#3e230d"/></radialGradient>
+<radialGradient id="bronzeHi" cx="35%" cy="30%" r="80%"><stop offset="0" stop-color="#f2c07a"/><stop offset=".5" stop-color="#b06d2e"/><stop offset="1" stop-color="#4a2a10"/></radialGradient>
+<radialGradient id="bowlIn" cx="60%" cy="62%" r="70%"><stop offset="0" stop-color="#8a5426"/><stop offset=".7" stop-color="#4b2a10"/><stop offset="1" stop-color="#20120a"/></radialGradient>
+<radialGradient id="stone" cx="50%" cy="50%" r="50%"><stop offset=".72" stop-color="#5e564b"/><stop offset=".86" stop-color="#7a7062"/><stop offset="1" stop-color="#4d463d"/></radialGradient>
+<filter id="grain" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="3" seed="4"/><feColorMatrix values="0 0 0 0 .05  0 0 0 0 .04  0 0 0 0 .03  0 0 0 -1.6 1.05"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+<filter id="blueglow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<circle cx="300" cy="300" r="398" fill="#0d0a08" opacity=".7"/>
+<circle cx="300" cy="300" r="350" fill="none" stroke="url(#stone)" stroke-width="90"/>
+<circle cx="300" cy="300" r="350" fill="none" stroke="#000" stroke-width="90" filter="url(#grain)" opacity=".55"/>
+<circle cx="300" cy="300" r="394" fill="none" stroke="#000" stroke-opacity=".85" stroke-width="2"/>
+<circle cx="300" cy="300" r="306" fill="none" stroke="#45474b" stroke-width="14"/><circle cx="300" cy="300" r="306" fill="none" stroke="#000" stroke-width="14" filter="url(#grain)" opacity=".4"/>
+<circle cx="300" cy="300" r="313" fill="none" stroke="#000" stroke-opacity=".8" stroke-width="1.5"/><circle cx="300" cy="300" r="299" fill="#0d0b09"/>
+<g id="sockets" pointer-events="none"></g>
+<g id="shell" class="shell"><circle cx="300" cy="300" r="290" fill="#121315"/><circle cx="300" cy="300" r="282" fill="url(#steel)"/><circle cx="300" cy="300" r="282" fill="url(#sheen)"/></g>
+<g id="marks" pointer-events="none"></g>
+<circle cx="300" cy="300" r="259" fill="none" stroke="#e3ad62" stroke-opacity=".22" stroke-dasharray="3 7" pointer-events="none"/>
+<g id="fields"></g>
+<g id="tags" pointer-events="none"></g>
+<g id="fx" pointer-events="none"></g>
+<g id="pbtns"></g>
+</svg>
+<div class="card">
+<h3>Timeline <small id="laneInfo"></small></h3>
+<div class="lane" id="lane"><div class="lab" style="left:8px">played</div><div class="lab" style="left:calc(30% + 8px)">queued</div><div class="now"></div><div id="dots"></div></div>
+<div class="slots" id="slots"></div>
+</div>
+<div class="card"><h3>Last strike</h3>
+<div class="readout" aria-live="polite">
+<div><span>Note</span><b id="rNote">—</b></div><div><span>Held</span><b id="rHeld">—</b></div>
+<div><span>Gain</span><b id="rGain">—</b></div><div><span>Strike point</span><b id="rPos">—</b></div>
+<div class="bars" id="rBars"></div></div></div>
+<div class="card"><h3>Phrases <small id="phInfo"></small></h3><div id="phrases"></div></div>
+</div>
+<div class="sheet" id="sheet">
+<div class="btns"><button data-preset="default">Default</button><button data-preset="studio">Dry studio</button><button data-preset="hall">Stone hall</button><button data-preset="cave">Cave echo</button><button data-preset="dub">Ping-pong</button><button id="panic">Stop all</button></div>
+<h2>Instrument</h2>
+<div class="sel">
+<label>Scale<select id="scale"></select></label>
+<label>Ding note<select id="root"></select></label>
+<label>Octave<select id="oct"><option>2</option><option selected>3</option><option>4</option></select></label>
+</div>
+<div id="g-inst"></div>
+<h2>Timing</h2><div id="g-time"></div>
+<h2>Touch</h2><div id="g-touch"></div>
+<h2>Tone</h2><div id="g-tone"></div>
+<h2>Echo <label><input type="checkbox" id="delayOn" checked> On</label></h2>
+<div class="sel"><label>Echo timing<select id="sync"><option value="free">Free (ms)</option><option value="2">1/2</option><option value="1">1/4</option><option value=".75">1/8 dotted</option><option value=".5">1/8</option><option value=".3333">1/8 triplet</option><option value=".25">1/16</option></select></label></div>
+<div id="g-delay"></div>
+<h2>Reverb <label><input type="checkbox" id="revOn" checked> On</label></h2><div id="g-rev"></div>
+<h2>Output</h2><div id="g-out"></div>
+<p class="note">Keys: Space plays the ding, A S D F G H J K L the notes from low to high; hold a key to charge it. On a Mac, Option is Alt. Ctrl, Alt and the number keys reach the page only while it has focus: click it once first. The dashed circle marks where the rim begins. When a phrase is saved, pauses longer than 2 s are shortened to 1 s. Settings, bindings and phrases are remembered in this browser.</p>
+</div>
+</div>
+</div>
+<script>
+{
+const SCALES={"D Kurd 9":[7,8,10,12,14,15,17,19],"Celtic minor":[7,10,12,14,15,17,19,22],"Integral":[7,8,10,12,14,15,19],"Hijaz":[7,8,11,12,14,15,17,19],"Pygmy":[3,7,8,10,12,15,19],"Aegean":[4,7,11,12,16,18,19,23],"Ionian":[7,9,11,12,14,16,17,19],"Equinox":[3,7,8,10,12,14,15,19]};
+const NAMES=["C","C♯","D","E♭","E","F","F♯","G","A♭","A","B♭","B"],KEYS="asdfghjkl",HIST_MAX=25;
+const pct=v=>Math.round(v*100)+"%";
+const P=[ // id, group, label, min, max, step, default, format
+["a4","inst","Tuning, A4",415,466,1,440,v=>v+" Hz"],
+["fine","inst","Detune",-50,50,1,0,v=>(v>0?"+":"")+v+" ¢"],
+["nDelay","time","Note delay",0,8000,10,1000,v=>v<1000?v+" ms":(v/1000).toFixed(2)+" s"],
+["bindDelay","time","Ctrl/Alt use delay",0,1,1,1,v=>v?"yes":"no"],
+["keep","time","Recent notes saved",0,25,1,8,v=>v],
+["drag","time","Rim drag to save",40,260,5,110,v=>v+" px"],
+["step","time","Drag note spacing",60,1200,10,240,v=>v+" ms"],
+["reps","time","Max drag repeats",1,64,1,16,v=>v],
+["full","touch","Hold to full",80,3000,10,700,v=>v+" ms"],
+["gmin","touch","Quietest tap",0,60,1,6,v=>v+"%"],
+["curve","touch","Hold response",.25,4,.05,1,v=>v==1?"linear":v.toFixed(2)],
+["velb","touch","Hold → brightness",0,1,.01,.55,pct],
+["pos","touch","Position effect",0,1,.01,.8,pct],
+["auto","touch","Auto-strike at full",0,1,1,0,v=>v?"on":"off"],
+["decay","tone","Sustain",.2,3,.01,1,v=>"×"+v.toFixed(2)],
+["bright","tone","Brightness",0,1,.01,.6,pct],
+["shimmer","tone","Shimmer",0,12,.1,2.5,v=>v.toFixed(1)+" ¢"],
+["tick","tone","Hand noise",0,1,.01,.35,pct],
+["width","tone","Stereo spread",0,1,.01,.5,pct],
+["dTime","delay","Time",20,2000,1,375,v=>v+" ms"],
+["bpm","delay","Tempo",40,220,1,96,v=>v+" bpm"],
+["dFb","delay","Feedback",0,.95,.01,.38,pct],
+["dDamp","delay","Echo tone",500,16000,50,4200,v=>(v/1000).toFixed(1)+" kHz"],
+["dPing","delay","Ping-pong width",0,1,.01,.6,pct],
+["dMix","delay","Level",0,1,.01,.22,pct],
+["dRev","delay","Echoes into reverb",0,1,.01,.5,pct],
+["rSize","rev","Decay",.3,12,.1,3.2,v=>v.toFixed(1)+" s"],
+["rDamp","rev","Damping",0,1,.01,.45,pct],
+["rPre","rev","Pre-delay",0,200,1,18,v=>v+" ms"],
+["rEarly","rev","Early reflections",0,1,.01,.4,pct],
+["rMix","rev","Level",0,1.5,.01,.42,pct],
+["dry","out","Dry level",0,1.5,.01,1,pct],
+["vol","out","Volume",0,1,.01,.75,pct],
+["voices","out","Max voices",4,64,1,32,v=>v],
+];
+const DEF={scale:"D Kurd 9",root:2,oct:3,sync:"free",delayOn:true,revOn:true};P.forEach(p=>DEF[p[0]]=p[6]);
+const PRESETS={default:{},studio:{delayOn:false,rSize:.9,rMix:.18,rPre:6,dry:1},hall:{rSize:6.5,rMix:.7,rDamp:.35,rPre:40,dMix:.12,dFb:.25},
+ cave:{rSize:4.5,rDamp:.7,rMix:.55,dTime:620,dFb:.55,dMix:.4,dDamp:2400,dPing:.2,sync:"free"},dub:{sync:".75",bpm:92,dFb:.6,dMix:.45,dPing:1,dDamp:3000,rSize:2.4,rMix:.35}};
+const KEEP_ON_PRESET=["scale","root","oct","a4","fine","full","gmin","curve","auto","nDelay","bindDelay","keep","drag","step","reps"];
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let S={...DEF,...load("handpan",{})};
+let phrases=load("handpanPhrases",[]);
+const save=()=>store("handpan",S);
+/* ---------- mAsh 0.24.0: the game behind the pan ---------- */
+const HOST=(()=>{try{return parent!==window&&parent.SC&&parent.SC.Handpan||null}catch(e){return null}})();
+if(HOST)document.body.classList.add('ingame');
+window.panMode=m=>{document.body.classList.toggle('compact',m==='compact')};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+// ---------- controls ----------
+for(const g of ["inst","time","touch","tone","delay","rev","out"])
+ $("g-"+g).innerHTML=P.filter(p=>p[1]==g).map(p=>`<div class="row"><label for="c-${p[0]}">${p[2]}</label><input type="range" id="c-${p[0]}" min="${p[3]}" max="${p[4]}" step="${p[5]}"><output id="o-${p[0]}"></output></div>`).join("");
+$("scale").innerHTML=Object.keys(SCALES).map(k=>`<option>${k}</option>`).join("");
+$("root").innerHTML=NAMES.map((n,i)=>`<option value="${i}">${n}</option>`).join("");
+function syncUI(){P.forEach(p=>{$("c-"+p[0]).value=S[p[0]];$("o-"+p[0]).textContent=p[7](+S[p[0]])});
+ $("scale").value=S.scale;$("root").value=S.root;$("oct").value=S.oct;$("sync").value=S.sync;$("delayOn").checked=S.delayOn;$("revOn").checked=S.revOn;
+ $("c-dTime").disabled=S.sync!="free";$("c-bpm").disabled=S.sync=="free"}
+P.forEach(p=>$("c-"+p[0]).addEventListener("input",e=>{S[p[0]]=+e.target.value;$("o-"+p[0]).textContent=p[7](S[p[0]]);apply(p[0]);save();if(p[0]=="keep")renderPhrases()}));
+for(const id of ["scale","root","oct","sync"])$(id).addEventListener("change",e=>{S[id]=id=="scale"||id=="sync"?e.target.value:+e.target.value;syncUI();if(id!="sync")build();apply(id);save()});
+for(const id of ["delayOn","revOn"])$(id).addEventListener("change",e=>{S[id]=e.target.checked;apply(id);save()});
+document.querySelectorAll("[data-preset]").forEach(b=>b.addEventListener("click",()=>{const keep={};KEEP_ON_PRESET.forEach(k=>keep[k]=S[k]);
+ S={...DEF,...keep,...PRESETS[b.dataset.preset]};syncUI();build();if(A){applyAll();makeIR()}save()}));
+
+// ---------- audio graph ----------
+let A=null,noiseBuf=null,revTimer=0;const voices=[];
+function initAudio(){
+ if(A){if(A.ctx.state!="running")A.ctx.resume();return}
+ const ctx=new (window.AudioContext||window.webkitAudioContext)({latencyHint:"interactive"});
+ const g=()=>ctx.createGain();
+ A={ctx,bus:g(),dry:g(),master:g(),comp:ctx.createDynamicsCompressor(),dSend:g(),dL:ctx.createDelay(5),dR:ctx.createDelay(5),
+  lpL:ctx.createBiquadFilter(),lpR:ctx.createBiquadFilter(),fbL:g(),fbR:g(),pL:ctx.createStereoPanner(),pR:ctx.createStereoPanner(),
+  dOut:g(),dToRev:g(),rSend:g(),pre:ctx.createDelay(1),conv:ctx.createConvolver(),rOut:g()};
+ const a=A;
+ a.comp.threshold.value=-8;a.comp.ratio.value=6;a.comp.attack.value=.002;a.comp.release.value=.2;
+ a.bus.connect(a.dry).connect(a.master);a.master.connect(a.comp).connect(ctx.destination);
+ a.bus.connect(a.dSend);a.dSend.connect(a.dL);
+ a.dL.connect(a.lpL).connect(a.fbL).connect(a.dR);a.dR.connect(a.lpR).connect(a.fbR).connect(a.dL);
+ a.lpL.type=a.lpR.type="lowpass";
+ a.dL.connect(a.pL).connect(a.dOut);a.dR.connect(a.pR).connect(a.dOut);
+ a.dOut.connect(a.master);a.dOut.connect(a.dToRev).connect(a.rSend);
+ a.bus.connect(a.rSend);a.rSend.connect(a.pre).connect(a.conv).connect(a.rOut).connect(a.master);
+ noiseBuf=ctx.createBuffer(1,ctx.sampleRate*.25,ctx.sampleRate);const nd=noiseBuf.getChannelData(0);for(let i=0;i<nd.length;i++)nd[i]=Math.random()*2-1;
+ applyAll();makeIR();setInterval(schedule,20);
+}
+const now=()=>A?A.ctx.currentTime:0;
+const set=(p,v)=>p.setTargetAtTime(v,A.ctx.currentTime,.03);
+function echoSec(){return S.sync=="free"?S.dTime/1000:Math.min(4,60/S.bpm*+S.sync)}
+function apply(id){
+ if(!A)return;const a=A;
+ if(["dTime","bpm","sync"].includes(id)){const t=echoSec();set(a.dL.delayTime,t);set(a.dR.delayTime,t)}
+ if(id=="dFb"){set(a.fbL.gain,S.dFb);set(a.fbR.gain,S.dFb)}
+ if(id=="dDamp"){set(a.lpL.frequency,S.dDamp);set(a.lpR.frequency,S.dDamp)}
+ if(id=="dPing"){set(a.pL.pan,-S.dPing);set(a.pR.pan,S.dPing)}
+ if(id=="dMix"||id=="delayOn"){set(a.dSend.gain,S.delayOn?1:0);set(a.dOut.gain,S.dMix)}
+ if(id=="dRev")set(a.dToRev.gain,S.dRev);
+ if(id=="rMix"||id=="revOn")set(a.rOut.gain,S.revOn?S.rMix:0);
+ if(id=="rPre")set(a.pre.delayTime,S.rPre/1000);
+ if(["rSize","rDamp","rEarly"].includes(id)){clearTimeout(revTimer);revTimer=setTimeout(makeIR,160)}
+ if(id=="dry")set(a.dry.gain,S.dry);
+ if(id=="vol")set(a.master.gain,S.vol);
+}
+function applyAll(){["dTime","dFb","dDamp","dPing","dMix","dRev","rMix","rPre","dry","vol"].forEach(apply)}
+function makeIR(){
+ if(!A)return;const sr=A.ctx.sampleRate,len=Math.max(1,Math.floor(sr*S.rSize)),ir=A.ctx.createBuffer(2,len,sr);
+ for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);let y=0;
+  for(let i=0;i<len;i++){const t=i/len,env=Math.exp(-6.9*t)*(i<sr*.004?i/(sr*.004):1);
+   const k=.95-(.95-(.03+.6*(1-S.rDamp)))*Math.sqrt(t);y+=k*((Math.random()*2-1)-y);d[i]=y*env}
+  for(let j=0;j<8;j++){const at=Math.floor(sr*(.006+Math.random()*.07*Math.min(1,S.rSize/3)));if(at<len)d[at]+=(Math.random()<.5?-1:1)*S.rEarly*(1-j/8)*.9}}
+ A.conv.buffer=ir;
+}
+
+// ---------- voices ----------
+const freqOf=m=>S.a4*Math.pow(2,(m-69+S.fine/100)/12);
+function steal(){while(voices.length>=S.voices){const v=voices.shift(),t=now();v.out.gain.cancelScheduledValues(t);v.out.gain.setTargetAtTime(0,t,.015);v.oscs.forEach(o=>{try{o.stop(t+.1)}catch(e){}})}}
+function strike(midi,gain,w,pan,t0){
+ const ctx=A.ctx,f=freqOf(midi);steal();
+ const out=ctx.createGain(),lp=ctx.createBiquadFilter(),pn=ctx.createStereoPanner();
+ lp.type="lowpass";lp.Q.value=.4;
+ const vb=S.velb;lp.frequency.value=Math.min(19000,f*(1.6+24*S.bright*(1-vb+vb*gain)));
+ pn.pan.value=Math.max(-1,Math.min(1,pan*S.width));
+ out.gain.value=gain*.32;out.connect(lp).connect(pn).connect(A.bus);
+ const D=6*S.decay*Math.pow(220/f,.35),sh=Math.pow(2,S.shimmer/1200);
+ const parts=[[1,w.f,D,.004],[sh,w.f*.45,D*.92,.004],[2,w.o,D*.62,.003],[2*Math.pow(2,S.shimmer*.6/1200),w.o*.3,D*.55,.003],[3,w.t,D*.45,.002],
+  [4.04,.09*S.bright*(.5+gain),D*.22,.0015],[5.21,.06*S.bright*(.5+gain),D*.16,.0015],[6.37,.035*S.bright*gain,D*.1,.001]];
+ const sum=w.f*1.45+w.o*1.3+w.t+.2,oscs=[];
+ for(const [r,amp,dec,atk] of parts){const fr=f*r;if(amp<=.001||fr>ctx.sampleRate/2.2)continue;
+  const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=fr;
+  g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(amp/sum,t0+atk);g.gain.setTargetAtTime(0,t0+atk,dec/6.9);
+  o.connect(g).connect(out);o.start(t0);o.stop(t0+dec+.2);oscs.push(o)}
+ if(S.tick>0){const n=ctx.createBufferSource(),bp=ctx.createBiquadFilter(),g=ctx.createGain();n.buffer=noiseBuf;
+  bp.type="bandpass";bp.frequency.value=Math.min(9000,f*(2.4+2.4*w.edge));bp.Q.value=.75;
+  const e=w.edge,lvl=gain*.32*S.tick*(.25+2.6*Math.pow(e,1.5));
+  g.gain.setValueAtTime(lvl,t0);g.gain.setTargetAtTime(0,t0,.008+.02*e+.015*(1-gain));
+  n.connect(bp).connect(g).connect(pn);n.start(t0);n.stop(t0+.25);oscs.push(n);
+  if(e>.35){const c=ctx.createBufferSource(),hp=ctx.createBiquadFilter(),cg=ctx.createGain();c.buffer=noiseBuf;c.loop=true;c.loopStart=.05;
+   hp.type="highpass";hp.frequency.value=2800+2000*gain;cg.gain.setValueAtTime(gain*.32*S.tick*2.2*(e-.35)/.65,t0);cg.gain.setTargetAtTime(0,t0,.0035);
+   c.connect(hp).connect(cg).connect(pn);c.start(t0,.1);c.stop(t0+.08);oscs.push(c)}}
+ track(out,oscs);
+}
+function slap(gain,pan,t0){
+ const ctx=A.ctx,out=ctx.createGain(),pn=ctx.createStereoPanner();steal();
+ pn.pan.value=pan*S.width;out.gain.value=gain*.5;out.connect(pn).connect(A.bus);
+ const n=ctx.createBufferSource(),lp=ctx.createBiquadFilter(),g=ctx.createGain();n.buffer=noiseBuf;lp.type="lowpass";lp.frequency.value=900+2500*gain;
+ g.gain.setValueAtTime(.8,t0);g.gain.setTargetAtTime(0,t0,.03);n.connect(lp).connect(g).connect(out);n.start(t0);n.stop(t0+.25);
+ const o=ctx.createOscillator(),og=ctx.createGain();o.frequency.setValueAtTime(140,t0);o.frequency.exponentialRampToValueAtTime(62,t0+.12);
+ og.gain.setValueAtTime(.9,t0);og.gain.setTargetAtTime(0,t0,.05);o.connect(og).connect(out);o.start(t0);o.stop(t0+.4);
+ track(out,[n,o]);
+}
+function track(out,oscs){const v={out,oscs};voices.push(v);oscs[0].onended=()=>{const i=voices.indexOf(v);if(i>=0)voices.splice(i,1)}}
+
+// ---------- queue: notes wait out the note delay, then a look-ahead scheduler hands them to the audio clock ----------
+// event: {midi|null (slap), g, w, pan, label, at (audio time)}
+const queue=[],hist=[];
+function enqueue(ev,delayMs){initAudio();ev.at=now()+.01+delayMs/1000;queue.push(ev);queue.sort((a,b)=>a.at-b.at);
+ if(delayMs>30)qfx(ev);kick()}
+function schedule(){if(!A)return;feedLoops();const t=now();
+ while(queue.length&&queue[0].at<t+.12){const ev=queue.shift(),at=Math.max(ev.at,t+.003);
+  if(ev.midi==null)slap(ev.g,ev.pan,at);else strike(ev.midi,ev.g,ev.w,ev.pan,at);
+  hist.push({...ev,at});if(hist.length>HIST_MAX)hist.shift();if(HOST)try{HOST.note({scale:S.scale,loop:!!ev.loop,midi:ev.midi,at:(at-t)*1000})}catch(e){}
+  setTimeout(()=>fx(ev),Math.max(0,(at-now())*1000))}}
+
+// ---------- drawing ----------
+const NS="http://www.w3.org/2000/svg",svg=$("pan");let notes=[];
+(function marks(){let s=7,h="";const r=()=>(s=(s*16807)%2147483647)/2147483647;
+ for(let i=0;i<340;i++){const a=r()*6.283,d=Math.sqrt(r())*270,x=300+Math.cos(a)*d,y=300+Math.sin(a)*d,rr=3+r()*7;
+  h+=`<ellipse cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${rr.toFixed(1)}" ry="${(rr*.7).toFixed(1)}" transform="rotate(${(a*57.3).toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})" fill="${r()<.5?"#d9c2a0":"#000"}" opacity="${(.04+r()*.06).toFixed(3)}"/>`}
+ $("marks").innerHTML=h})();
+const nm=m=>NAMES[m%12]+(Math.floor(m/12)-1);
+(function sockets(){const RU="ᚠᚢᚦᚨᚱᚲᚷᚹᚺᚾᛁᛃᛇᛈᛉᛋᛏᛒᛖᛗ";let h="";
+ for(let i=0;i<20;i++){const an=-90+i*18,a=an*Math.PI/180,x=300+Math.cos(a)*348,y=300+Math.sin(a)*348;
+  h+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${an+90})"><rect x="-19" y="-19" width="38" height="38" fill="rgba(0,0,0,.38)"/><path d="M-19 19V-19H19" stroke="rgba(0,0,0,.7)" stroke-width="1.6" fill="none"/><path d="M19 -19V19H-19" stroke="rgba(255,235,210,.18)" stroke-width="1.4" fill="none"/><text class="rune" transform="rotate(${-(an+90)})">${RU[i]}</text></g>`;
+  const ra=(an+9)*Math.PI/180;h+=`<circle cx="${(300+Math.cos(ra)*306).toFixed(1)}" cy="${(300+Math.sin(ra)*306).toFixed(1)}" r="3.2" fill="#7c7d80" stroke="#1d1e20"/>`}
+ $("sockets").innerHTML=h})();
+function build(){
+ const ding=12*(S.oct+1)+S.root,iv=SCALES[S.scale],n=iv.length,step=360/n,R=188;
+ notes=[{midi:ding,ding:true,cx:300,cy:300,ang:-90,a:70,b:64,key:"Space"}];
+ iv.forEach((s,k)=>{const side=k%2?-1:1,m=Math.ceil(k/2),ang=k==0?90:90+side*m*step,rad=ang*Math.PI/180,a=62-k*2.6,b=a*.8;
+  notes.push({midi:ding+s,cx:300+Math.cos(rad)*R,cy:300+Math.sin(rad)*R,ang,a,b,key:KEYS[k]?KEYS[k].toUpperCase():""})});
+ $("fields").innerHTML=notes.map((t,i)=>`<g class="${t.ding?"ding":"field"}" data-i="${i}" transform="translate(${t.cx.toFixed(1)} ${t.cy.toFixed(1)}) rotate(${t.ang.toFixed(1)})">
+  <g class="tone"><ellipse rx="${t.a+6}" ry="${t.b+6}" fill="#000" opacity=".28"/><ellipse rx="${t.a}" ry="${t.b}" fill="url(#field)" stroke="#6b5c4b" stroke-opacity=".5"/>
+  <ellipse rx="${t.a*.46}" ry="${t.b*.46}" fill="url(${t.ding?"#bump":"#dimple"})" stroke="#7d6a55" stroke-opacity=".45"/></g>
+  <ellipse class="ring" rx="${t.a+11}" ry="${t.b+11}" stroke-dasharray="0 9999" id="ring${i}"/>
+  <text class="lbl" transform="rotate(${(-t.ang).toFixed(1)}) translate(0 ${t.ding?-34:-t.b*.7})">${nm(t.midi)}</text>
+  ${t.key?`<text class="key" transform="rotate(${(-t.ang).toFixed(1)}) translate(0 ${t.ding?40:t.b*.72})">${t.key}</text>`:""}</g>`).join("");
+ notes.forEach((t,i)=>{const el=$("ring"+i);t.el=el.parentNode;t.ring=el;t.perim=Math.PI*(3*(t.a+t.b+22)-Math.sqrt((3*(t.a+11)+t.b+11)*((t.a+11)+3*(t.b+11))))});
+ renderSlots();
+}
+const posOf=ev=>{if(ev.midi==null)return{x:ev.px??300,y:ev.py??40};const t=notes.find(n=>n.midi==ev.midi);return t?{x:t.cx+(ev.dx||0),y:t.cy+(ev.dy||0)}:null};
+function fx(ev){const p=posOf(ev);if(!p)return;const c=mk("circle",{cx:p.x,cy:p.y,r:14+20*ev.g,class:"rip"}),s=mk("circle",{cx:p.x,cy:p.y,r:3+5*ev.g,class:"spark"});
+ c.style.strokeOpacity=.35+.65*ev.g;$("fx").append(c,s);setTimeout(()=>{c.remove();s.remove()},1200)}
+function qfx(ev){const p=posOf(ev);if(!p)return;const c=mk("circle",{cx:p.x,cy:p.y,r:16,class:"qrip"});$("fx").append(c);setTimeout(()=>c.remove(),800)}
+function mk(tag,at){const e=document.createElementNS(NS,tag);for(const k in at)e.setAttribute(k,at[k]);return e}
+
+// ---------- touch ----------
+// A press on a note charges it; release queues it. Dragging from that note into another locks the gain and
+// plays the pair, repeated once; each further pass between the two doubles the repeats (capped).
+// A press on the rim band (r 258–292) is a slap; dragging right from the rim saves a phrase.
+const holds=new Map();let hover=-1;
+const fieldAt=(x,y)=>{const el=document.elementFromPoint(x,y),f=el&&el.closest?el.closest(".field,.ding"):null;return f&&svg.contains(f)?+f.dataset.i:-1};
+function weights(u,v){const r=Math.min(1,Math.hypot(u,v)),k=S.pos;
+ const pf=1-.75*r*r,po=.12+.95*Math.abs(u)*Math.min(1,r*1.3),pt=.08+.85*Math.abs(v)*Math.min(1,r*1.3);
+ return{f:(1-k)+k*pf,o:.5*(1-k)+k*po,t:.3*(1-k)+k*pt,edge:r}}
+function gainFor(ms){const x=Math.min(1,ms/S.full),gm=S.gmin/100;return gm+(1-gm)*Math.pow(x,S.curve)}
+function begin(id,h){h.t=performance.now();h.last=h.i;holds.set(id,h);if(h.i>=0)notes[h.i].el.classList.add("hit");if(holds.size==1)requestAnimationFrame(tick)}
+function clearHold(h){if(h.i>=0){notes[h.i].el.classList.remove("hit");notes[h.i].ring.setAttribute("stroke-dasharray","0 9999")}}
+function dropTrail(h){if(h.lab)h.lab.remove();if(h.trail){const t=h.trail;t.style.transition="opacity .4s";t.style.opacity=0;setTimeout(()=>t.remove(),450)}}
+const reps=h=>Math.min(S.reps,2**(h.passes-1));
+function finish(id){const h=holds.get(id);if(!h)return;holds.delete(id);clearHold(h);dropTrail(h);
+ if(h.rim){if(h.drag){if((h.dx||0)>=S.drag)savePhrase();return}if(h.cancel)return;
+  const ms=performance.now()-h.t,ev={midi:null,g:gainFor(ms),pan:(h.px-300)/300,label:"Rim",px:h.px,py:h.py};enqueue(ev,S.nDelay);show(ev,ms);return}
+ if(h.pat){playPattern(h);return}
+ const ms=performance.now()-h.t,g=gainFor(ms),t=notes[h.i],w=weights(h.u,h.v);
+ const ev={midi:t.midi,g,w,pan:(h.px-300)/300,label:nm(t.midi),dx:h.px-t.cx,dy:h.py-t.cy};
+ enqueue(ev,S.nDelay);show(ev,ms);
+ for(const m of ["Control","Alt"])if(h.mods[m]){binds[m]={...ev};mod[m].used=true;renderSlots()}}
+function playPattern(h){const cycles=1+reps(h),evs=h.pat.map((i,k)=>{const t=notes[i];return{midi:t.midi,g:h.gl,w:k?h.wB:h.wA,pan:(t.cx-300)/300,label:nm(t.midi)}});
+ for(let c=0;c<cycles;c++)evs.forEach((ev,k)=>enqueue({...ev},S.nDelay+(c*2+k)*S.step));
+ show(evs[0],h.heldMs);flash(`${evs[0].label}–${evs[1].label}, ${cycles-1} repeat${cycles>2?"s":""}`)}
+function tick(){for(const [id,h] of holds){if(h.rim||h.pat)continue;const x=Math.min(1,(performance.now()-h.t)/S.full);
+  notes[h.i].ring.setAttribute("stroke-dasharray",`${(x*notes[h.i].perim).toFixed(1)} 9999`);
+  if(x>=1&&S.auto)finish(id)}
+ if(holds.size)requestAnimationFrame(tick)}
+function show(ev,ms){const w=ev.w;$("rNote").textContent=ev.midi==null?"Rim slap":ev.label+" · "+freqOf(ev.midi).toFixed(1)+" Hz";$("rHeld").textContent=Math.round(ms)+" ms";
+ $("rGain").textContent=(20*Math.log10(ev.g)).toFixed(1)+" dB";$("rPos").textContent=w?(w.edge<.3?"centre":w.edge<.7?"middle":"edge")+" · "+pct(w.edge):"rim";
+ const rows=w?[["Fundamental",w.f],["Octave",w.o],["Compound fifth",w.t],["Strike energy",ev.g]]:[["Strike energy",ev.g]],mx=w?Math.max(w.f,w.o,w.t,1):1;
+ $("rBars").innerHTML=rows.map(([l,v])=>`<div class="bar"><span>${l}</span><i style="width:${Math.round(v/mx*100)}%"></i><em>${pct(v)}</em></div>`).join("")}
+const local=(el,e)=>{const p=svg.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(el.getScreenCTM().inverse())};
+svg.addEventListener("pointerdown",e=>{e.preventDefault();initAudio();
+ const pb=e.target.closest(".pb");if(pb){toggleLoop(+pb.dataset.p);return}
+ const g=e.target.closest(".field,.ding"),sp=local(svg,e),mods={Control:e.ctrlKey||mod.Control.down,Alt:e.altKey||mod.Alt.down},d=Math.hypot(sp.x-300,sp.y-300);
+ if(g){const i=+g.dataset.i,t=notes[i],q=local(g,e);svg.setPointerCapture(e.pointerId);begin(e.pointerId,{i,u:q.x/t.a,v:q.y/t.b,px:sp.x,py:sp.y,sx:sp.x,sy:sp.y,mods})}
+ else if(d>=258&&d<=292){svg.setPointerCapture(e.pointerId);begin(e.pointerId,{i:-1,rim:true,px:sp.x,py:sp.y,sx:sp.x,sy:sp.y,mods})}});
+svg.addEventListener("pointermove",e=>{hover=fieldAt(e.clientX,e.clientY);
+ const h=holds.get(e.pointerId);if(!h)return;const p=local(svg,e),dx=p.x-h.sx,dy=p.y-h.sy;
+ if(h.rim){if(!h.drag&&!h.cancel){if(dx>26&&Math.abs(dy)<dx*.7){h.drag=true;h.trail=mk("path",{class:"trail"});$("fx").append(h.trail)}else if(Math.hypot(dx,dy)>26)h.cancel=true}
+  if(h.drag){h.dx=dx;h.trail.setAttribute("d",`M${h.sx} ${h.sy}L${p.x} ${p.y}`);h.trail.style.opacity=dx>=S.drag?1:.45}return}
+ const j=hover;
+ if(j>=0&&j!==h.last){
+  if(!h.pat){if(j!==h.i){const t=notes[j],q=local(t.el,e);h.pat=[h.i,j];h.passes=1;h.heldMs=performance.now()-h.t;h.gl=gainFor(h.heldMs);
+    h.wA=weights(h.u,h.v);h.wB=weights(q.x/t.a,q.y/t.b);clearHold(h);h.pts=[`${h.sx.toFixed(0)},${h.sy.toFixed(0)}`];
+    h.trail=mk("polyline",{class:"trail"});h.lab=mk("text",{class:"tlabel"});$("fx").append(h.trail,h.lab)}}
+  else if(h.pat.includes(j))h.passes++;
+  h.last=j}
+ if(h.pat){h.pts.push(`${p.x.toFixed(0)},${p.y.toFixed(0)}`);if(h.pts.length>500)h.pts.splice(1,1);h.trail.setAttribute("points",h.pts.join(" "));
+  h.lab.setAttribute("x",(p.x+18).toFixed(0));h.lab.setAttribute("y",(p.y-18).toFixed(0));h.lab.textContent=reps(h)+(reps(h)>1?" repeats":" repeat")}});
+svg.addEventListener("pointerleave",()=>hover=-1);
+svg.addEventListener("pointerup",e=>finish(e.pointerId));
+svg.addEventListener("pointercancel",e=>{const h=holds.get(e.pointerId);if(h){clearHold(h);dropTrail(h)}holds.delete(e.pointerId)});
+svg.addEventListener("contextmenu",e=>e.preventDefault());
+// wheel over the pan sets the note delay: 50 ms a notch, 10 ms with Shift
+svg.addEventListener("wheel",e=>{e.preventDefault();const st=e.shiftKey?10:50,dir=(e.deltaY||e.deltaX)>0?-1:1;
+ S.nDelay=Math.max(0,Math.min(8000,Math.round((S.nDelay+dir*st)/10)*10));$("c-nDelay").value=S.nDelay;$("o-nDelay").textContent=P[2][7](S.nDelay);save();
+ flash("Note delay "+P[2][7](S.nDelay))},{passive:false});
+
+// ---------- Ctrl / Alt bindings ----------
+// Tap the key to replay its note. Hold it while clicking a note to bind that note (the click still plays).
+// While hovering a note, the replay waits for the key to come up, so a bind never replays the old note.
+const binds=load("handpanBinds",{Control:null,Alt:null}),mod={Control:{down:false,used:false,fired:false},Alt:{down:false,used:false,fired:false}};
+function fire(m){const ev=binds[m];if(!ev)return;initAudio();enqueue({...ev},S.bindDelay?S.nDelay:0);show(ev,0);$("rHeld").textContent=(m=="Control"?"Ctrl":"Alt")+" key"}
+function renderSlots(){store("handpanBinds",binds);
+ $("slots").innerHTML=["Control","Alt"].map(m=>{const b=binds[m],k=m=="Control"?"Ctrl":"Alt";
+  return `<div class="slot"><span>${k}</span><b>${b?esc(b.label)+" · "+(20*Math.log10(b.g)).toFixed(0)+" dB":"empty"}</b>${b?`<button data-unbind="${m}">Clear</button>`:""}</div>`}).join("");
+ const tags=[];for(const m of ["Control","Alt"]){const b=binds[m];if(!b)continue;const t=notes.find(n=>n.midi==b.midi);if(!t)continue;
+  const k=m=="Control"?"Ctrl":"Alt",x=t.cx+(m=="Control"?-22:22),y=t.cy-t.b-(t.ding?28:20);
+  tags.push(`<g class="tag"><rect x="${x-17}" y="${y-9}" width="34" height="18" rx="9"/><text x="${x}" y="${y}">${k}</text></g>`)}
+ $("tags").innerHTML=tags.join("")}
+$("slots").addEventListener("click",e=>{const m=e.target.dataset.unbind;if(m){binds[m]=null;renderSlots()}});
+
+// ---------- keyboard ----------
+const keyIdx=k=>k==" "?0:KEYS.indexOf(k.toLowerCase())>=0?KEYS.indexOf(k.toLowerCase())+1:-1;
+addEventListener("keydown",e=>{
+ if(e.key=="Control"||e.key=="Alt"){if(e.key=="Alt")e.preventDefault();const s=mod[e.key];if(e.repeat||s.down)return;
+  s.down=true;s.used=false;s.fired=false;if(hover<0){fire(e.key);s.fired=true}return}
+ if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.closest("select,input,button"))return;
+ if(/^[0-9]$/.test(e.key)){const i=e.key=="0"?9:+e.key-1;if(i<phrases.length){e.preventDefault();toggleLoop(i)}return}
+ const i=keyIdx(e.key);if(i<0||i>=notes.length)return;e.preventDefault();initAudio();
+ const t=notes[i];begin("k"+e.key.toLowerCase(),{i,u:0,v:0,px:t.cx,py:t.cy,sx:t.cx,sy:t.cy,mods:{}})});
+addEventListener("keyup",e=>{
+ if(e.key=="Control"||e.key=="Alt"){if(e.key=="Alt")e.preventDefault();const s=mod[e.key];if(s.down&&!s.fired&&!s.used)fire(e.key);s.down=false;return}
+ finish("k"+e.key.toLowerCase())});
+addEventListener("blur",()=>{for(const m in mod)mod[m].down=false});
+
+// ---------- phrases: saved runs, each a toggle that loops it around the pan ----------
+const MAX_PH=20,loops=new Map();
+phrases.forEach((p,i)=>{if(!p.id)p.id=Date.now()+i});
+function savePhrase(){
+ const recent=S.keep>0?hist.slice(-S.keep):[],evs=[...recent,...queue.filter(e=>!e.loop)].sort((a,b)=>a.at-b.at);
+ if(!evs.length){flash("Nothing to save yet");return}
+ let off=0;evs.forEach((e,i)=>{const gap=i?e.at-evs[i-1].at:0;if(gap>2)off+=gap-1;e._r=e.at-evs[0].at-off});
+ const n=phrases.length?Math.max(...phrases.map(p=>+(p.name.match(/^Phrase (\d+)$/)||[0,0])[1]))+1:1;
+ phrases.push({id:Date.now(),name:"Phrase "+n,ev:evs.map(e=>({m:e.midi,g:+e.g.toFixed(3),w:e.w?{f:+e.w.f.toFixed(3),o:+e.w.o.toFixed(3),t:+e.w.t.toFixed(3),edge:+e.w.edge.toFixed(3)}:null,pan:+e.pan.toFixed(3),label:e.label,dx:e.dx,dy:e.dy,px:e.px,py:e.py,r:+e._r.toFixed(4)}))});
+ while(phrases.length>MAX_PH)stopLoop(phrases.shift().id);
+ store("handpanPhrases",phrases);renderPhrases();flash(`Saved ${evs.length} notes as button ${phrases.length}`)}
+const evOf=(e,at,loop)=>({midi:e.m,g:e.g,w:e.w,pan:e.pan,label:e.label,dx:e.dx,dy:e.dy,px:e.px,py:e.py,at,loop});
+function period(p){const n=p.ev.length,last=n?p.ev[n-1].r:0;return Math.max(.12,last+(n>1?last/(n-1):S.step/1000))}
+function playOnce(p){initAudio();const base=now()+.06;p.ev.forEach(e=>queue.push(evOf(e,base+e.r)));queue.sort((a,b)=>a.at-b.at);kick()}
+function toggleLoop(i){const p=phrases[i];if(!p)return;initAudio();
+ if(loops.has(p.id))stopLoop(p.id);else{loops.set(p.id,{next:now()+.06,period:period(p)});feedLoops();kick()}
+ renderPhrases()}
+function stopLoop(id){loops.delete(id);for(let k=queue.length-1;k>=0;k--)if(queue[k].loop===id)queue.splice(k,1)}
+function feedLoops(){if(!loops.size)return;const t=now();let added=false;
+ for(const [id,L] of loops){const p=phrases.find(q=>q.id===id);if(!p||!p.ev.length){loops.delete(id);continue}
+  while(L.next<t+.35){p.ev.forEach(e=>queue.push(evOf(e,L.next+e.r,id)));L.next+=L.period;added=true}}
+ if(added){queue.sort((a,b)=>a.at-b.at);kick()}}
+function renderButtons(){
+ $("pbtns").innerHTML=phrases.map((p,i)=>{const a=(-90+i*360/MAX_PH)*Math.PI/180,x=300+Math.cos(a)*348,y=300+Math.sin(a)*348;
+  return `<g class="pb${loops.has(p.id)?" on":""}" data-p="${i}" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})" role="button" aria-label="Loop ${esc(p.name)}"><title>${esc(p.name)} · ${p.ev.length} notes</title><circle class="lip" r="25"/><circle class="well" r="20"/><circle class="liq" r="16"/><text>${i+1}</text></g>`}).join("")}
+function renderPhrases(){$("phInfo").textContent=`${phrases.length}/${MAX_PH} · rim drag ≥ ${S.drag} px saves queued + last ${S.keep}`;renderButtons();
+ $("phrases").innerHTML=phrases.length?phrases.map((p,i)=>{const dur=p.ev.length?p.ev[p.ev.length-1].r:0,on=loops.has(p.id);
+  return `<div class="ph"><div><span class="num${on?" on":""}">${i+1}</span><div style="flex:1"><input value="${esc(p.name)}" data-name="${i}" aria-label="Phrase name"><small>${p.ev.length} notes · ${dur.toFixed(1)} s · ${esc(p.ev.slice(0,8).map(e=>e.label).join(" "))}${p.ev.length>8?" …":""}</small></div></div>
+  <div class="act"><button data-once="${i}">Once</button><button data-loop="${i}" aria-pressed="${on}">${on?"Stop":"Loop"}</button><button data-del="${i}" aria-label="Delete phrase">Delete</button></div></div>`}).join(""):
+  `<p class="empty">No phrases yet. Queue some notes, then drag right from the rim.</p>`}
+$("phrases").addEventListener("click",e=>{const d=e.target.dataset;if(d.once)playOnce(phrases[+d.once]);if(d.loop)toggleLoop(+d.loop);
+ if(d.del){stopLoop(phrases[+d.del].id);phrases.splice(+d.del,1);store("handpanPhrases",phrases);renderPhrases()}});
+$("phrases").addEventListener("change",e=>{const i=e.target.dataset.name;if(i!=null){phrases[+i].name=e.target.value.slice(0,60)||"Phrase";store("handpanPhrases",phrases);renderButtons()}});
+let flashT=0,flashing=false;function flash(msg){$("laneInfo").textContent=msg;flashing=true;clearTimeout(flashT);flashT=setTimeout(()=>{flashing=false;$("laneInfo").textContent=queue.length?queue.length+" queued":""},2600)}
+
+// ---------- timeline lane ----------
+let laneOn=false;
+function kick(){if(!laneOn){laneOn=true;requestAnimationFrame(lane)}}
+function lane(){const t=now(),past=3,fut=Math.max(2,S.nDelay/1000+.5),items=[];
+ for(const e of hist){const age=t-e.at;if(age<0||age>past)continue;items.push([30*(1-age/past),e,false])}
+ for(const e of queue){const dt=e.at-t;if(dt>fut)continue;items.push([30+70*Math.max(0,dt)/fut,e,true])}
+ items.sort((p,q)=>p[0]-q[0]);let lastL=-99;
+ $("dots").innerHTML=items.map(([x,e,q])=>{const s=8+12*e.g,lab=x-lastL>=5;if(lab)lastL=x;return `<div class="dot${q?" q":""}" style="left:${x.toFixed(2)}%;width:${s}px;height:${s}px;opacity:${q?1:.4+.6*x/30}">${lab?`<span>${esc(e.label)}</span>`:""}</div>`}).join("");
+ if(!flashing)$("laneInfo").textContent=queue.length?queue.length+" queued":"";
+ if(items.length||queue.length)requestAnimationFrame(lane);else{laneOn=false;$("dots").innerHTML=""}}
+
+$("panic").addEventListener("click",()=>{loops.clear();renderPhrases();queue.length=0;if(!A)return;const t=now();voices.splice(0).forEach(v=>{v.out.gain.cancelScheduledValues(t);v.out.gain.setTargetAtTime(0,t,.01);v.oscs.forEach(o=>{try{o.stop(t+.08)}catch(e){}})});
+ A.fbL.gain.setValueAtTime(0,t);A.fbR.gain.setValueAtTime(0,t);A.dSend.gain.setValueAtTime(0,t);
+ setTimeout(()=>{apply("dFb");apply("dMix")},Math.min(4200,echoSec()*1000+80));flash("Stopped and cleared the queue")});
+
+syncUI();build();renderPhrases();
+window.panStop=()=>$("panic").click();window.panState=()=>({scale:S.scale,loops:loops.size,queued:queue.length});
+if(HOST)HOST.ready();
+// keys the pan doesn't play go on to the game: tab keys, Q and E, Escape, B (Music)
+addEventListener("keydown",e=>{if(!HOST)return;if(e.key==="Escape"){e.preventDefault();HOST.close();return}
+ if(!e.ctrlKey&&!e.altKey&&!e.metaKey&&/^[qebicuymo]$/i.test(e.key)){e.preventDefault();try{parent.document.body.dispatchEvent(new KeyboardEvent("keydown",{key:e.key,code:e.code,shiftKey:e.shiftKey,bubbles:true}));parent.focus()}catch(_){}}},true);
+}
+</script>
+</body>
+</html>

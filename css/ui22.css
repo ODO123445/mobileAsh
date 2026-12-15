@@ -224,7 +224,7 @@ body.esc22 #setWin .setwrap>.nav{display:none}body.esc22 #setWin .setwrap{displa
 body.esc22 #setWin .wtitle{justify-content:flex-start;align-items:baseline;flex-wrap:wrap;gap:8px 21px;padding:21px 26px 13px;border-bottom:1px solid rgba(185,134,47,.3);margin:0 8px}
 body.esc22 #setWin .wtitle .rule,body.esc22 #setWin .wtitle .dia{display:none}
 body.esc22 #setWin .wtitle h2{font-size:26px;letter-spacing:.1em;color:#f0d08a}
-.e22tabs{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto;pointer-events:auto}
+.e22tabs{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-start;margin-left:21px;margin-right:auto;pointer-events:auto}
 .e22tabs button{font-family:var(--tfont);font-size:13px;letter-spacing:.08em;text-transform:uppercase;padding:6px 11px;cursor:pointer;border-radius:8px 6px 9px 5px;border:1px solid #3a2716;background:rgba(10,6,4,.5);color:#b3a288}
 .e22tabs button.on{border-color:#e88a3a;background:rgba(200,102,31,.22);color:#f0d08a}
 @media (max-width:900px){#esc22 .e22title,#esc22 .e22ash{display:none}#esc22 .e22rail{top:21px;width:28vw}#esc22 .e22r{font-size:14px;padding:8px 10px}#esc22 .e22resume{font-size:16px}#esc22 .e22leave{width:28vw;bottom:21px}body.esc22 #setWin{left:32vw!important;width:calc(68vw - 13px)!important;top:21px!important;height:calc(100vh - 42px)}}
@@ -263,3 +263,52 @@ body.th-stone.ui22 #invWin.infs .invwrap>*{border:16px solid transparent!importa
 #invWin:not(.infs) .invwrap{gap:14px}#invWin:not(.infs) .invwrap>div:nth-child(2){margin-right:-14px}
 body.ui22 #invWin.infs .invwrap{grid-template-columns:375px min-content minmax(375px,1fr)}
 body.ui22 #invWin.infs .invwrap>.details{margin-left:-27px}
+/* ---------- 0.23.2: the Slate theme (Settings → Theme), built from the GUI Fantasy Kit: iron-framed slate windows,
+   slate slots and buttons on a night-blue ground; iron rings kept from Stone and Iron ---------- */
+body.th-slate .frame,body.th-slate .hpanel{border:16px solid transparent!important;border-image:url(../img/gui2/frame.webp) 52 / 16px stretch!important;border-radius:0!important;
+ background:linear-gradient(rgba(10,8,8,.25),rgba(10,8,8,.25)),url(../img/gui2/bg.webp) center/cover!important;box-shadow:0 12px 30px rgba(0,0,0,.65)!important}
+body.th-slate .hpanel{border-width:10px!important;border-image-width:10px!important}
+body.th-slate .card{border:6px solid transparent!important;border-image:url(../img/gui2/slot.webp) 22 / 6px stretch!important;border-radius:0!important;background:rgba(8,6,6,.55)!important;box-shadow:none!important}
+body.th-slate .btn{border:8px solid transparent!important;border-image:url(../img/gui2/btn.webp) 20 fill / 8px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#ecdccc;text-shadow:0 1px 2px #000}
+body.th-slate .btn:hover,body.th-slate .btn.on,body.th-slate .btn[aria-pressed=true]{border-image-source:url(../img/gui2/btn_on.webp)!important;filter:none}
+body.th-slate .btn.accept{border-image-source:url(../img/gui2/btn_wide.webp)!important;box-shadow:0 0 12px rgba(63,174,106,.35)!important}
+body.th-slate .slot,body.th-slate.ui22 #hudHot .hs,body.th-slate.ui22 .cslot{border:5px solid transparent!important;border-image:url(../img/gui2/slot.webp) 22 / 5px stretch!important;border-radius:0!important;background:url(../img/gui2/slot_bg.webp) center/cover!important}
+body.th-slate.ui22 .orb.cres::after{inset:-9px;border:0;border-radius:50%;background:url(../img/gui/ring_big.webp) center/100% 100% no-repeat;-webkit-mask:none;mask:none;box-shadow:0 4px 12px rgba(0,0,0,.6)}
+body.th-slate.ui22 #hudDial{border:0;background:url(../img/gui/ring_big.webp) center/100% 100% no-repeat,radial-gradient(circle,#1a1414 60%,transparent 61%)}
+body.th-slate.ui22 #hudConds{border-radius:0!important}
+body.th-slate .fsme{border:0;border-image:url(../img/gui2/name_bar.webp) 22 fill / 10px stretch;background:none}
+body.th-slate.ui22 #hudSta{border:0;background:url(../img/gui2/bar.webp) center/100% 100%;height:11px}
+body.th-slate #esc22 .e22r.on{background:linear-gradient(90deg,rgba(60,110,190,.35),rgba(60,110,190,0));border-color:rgba(110,160,230,.5)}
+body.th-slate.ui22 #hudHot{border:0!important;border-image:none!important;background:none!important;box-shadow:none!important}
+body.th-slate.ui22 #invWin.infs .invwrap>*{border:16px solid transparent!important;border-image:url(../img/gui2/frame.webp) 52 / 16px stretch!important;border-radius:0!important;background:linear-gradient(rgba(10,8,8,.25),rgba(10,8,8,.25)),url(../img/gui2/bg.webp) center/cover!important}
+
+/* 0.21.25 Graphics pane */
+.gfxsec{margin:14px 0 6px;font-size:15px;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
+.gfxr{display:flex;gap:8px;align-items:center;margin-top:6px}.gfxr input{flex:1}.gfxr span{min-width:4.2em;text-align:right}
+
+/* 0.21.27 item info column: larger text, left-justified, and right up against the bag grid */
+#invWin .details{text-align:left;font-size:16px;line-height:1.4}
+#invWin .details h3{font-size:23px}
+#invWin .details .sub{font-size:15px}
+#invWin .details .desc{font-size:15px}
+#invWin .details .st{display:grid;grid-template-columns:minmax(7em,auto) 1fr;justify-content:start;gap:10px;font-size:16px;text-align:left}
+#invWin .details .st>*{text-align:left}
+#invWin .details .bar2{justify-content:flex-start}
+#invWin:not(.infs) .invwrap{gap:14px}#invWin:not(.infs) .invwrap>div:nth-child(2){margin-right:-14px}
+body.ui22 #invWin.infs .invwrap{grid-template-columns:375px min-content minmax(375px,1fr)}
+body.ui22 #invWin.infs .invwrap>.details{margin-left:-27px}
+body.th-slate .btn:hover{filter:brightness(1.15)}body.th-slate .wtitle h2{text-shadow:0 2px 3px #000}
+body.th-slate .rule{height:12px;background:url(../img/gui2/divider.webp) center/auto 100% no-repeat;opacity:.8}
+/* 0.23.2: the crafting rings fill the Crafting tab */
+.rings23{display:block;width:100%;height:min(820px,calc(100vh - 300px));min-height:420px;border:0;background:transparent;border-radius:8px}
+#ringsWin{width:min(1400px,96vw)}#ringsWin.infs{width:100%;max-width:none;flex:1 1 100%}
+#ringsWin .wbody,#ringsWin .body{padding:0;overflow:hidden}
+
+/* 0.24.0: the handpan frame, laid over the Music tab or out in the HUD's top-left third */
+.p24slot{height:min(780px,calc(100vh - 320px));min-height:360px}.p24foot{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:13px}.p24bless{flex:1}
+#pan24{position:fixed;z-index:30}#pan24.full{z-index:65}#pan24.hidden{display:none}#pan24 iframe{display:block;width:100%;height:100%;border:0;background:transparent}
+#pan24.full .p24bar{display:none}
+#pan24.compact{left:12px;top:33vh;width:min(300px,33vw);height:calc(min(300px,33vw) + 26px);border-radius:12px;background:rgba(10,8,6,.55);box-shadow:0 6px 18px rgba(0,0,0,.5)}
+#pan24.compact iframe{height:calc(100% - 26px)}
+#pan24 .p24bar{display:flex;align-items:center;gap:6px;height:26px;padding:0 6px;font-size:12px;color:#d8c8a0}#pan24 .p24bar span{flex:1}#pan24 .p24bar .btn{padding:0 6px;min-height:20px}
+body.fsopen #pan24.compact{display:none}

@@ -157,7 +157,7 @@ SC.tileInfo=function(x,y,always){const g=SC.G;if(!g||!g.world||!g.fog||!g.fog.is
  if(!title&&!always)return null;
  if(!title){title=k===TK.TRUNK?'The Trunk':k===TK.VOID?'The Void':k===TK.MIST?'Mist':k===TK.PATH?'Branch':k===TK.WATER||k===TK.DEEP?'Water':k===TK.ROCK||k===TK.LOWROCK?'Rock':k===TK.FLOOR?'The Trunk\'s floor':null;if(k===TK.PATH)lines.push('Travel twice as fast along it')}
  const bi=W.biome(x,y),B=SC.BIOMES[bi],ring=SC.ringAt(x,y);
- const biome={name:B.name,sub:B.sub,ring,tier:SC.TIERS[SC.Craft.tierForRing(ring)],el:B.el!=null?SC.ELEMENTS[B.el]:null,danger:SC.levelAt(x,y)};
+ const biome={name:B.name,sub:B.sub,ring,tier:SC.TIERS[SC.Craft.tierForRing(ring)],el:B.el!=null&&B.el>=0?SC.ELEMENTS[B.el]+(B.el2!=null?' and '+SC.ELEMENTS[B.el2]:''):null,danger:SC.levelAt(x,y)};
  return {title,lines,biome,x,y}};
 })();
 

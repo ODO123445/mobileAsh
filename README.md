@@ -6,6 +6,38 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.24.1 — seeded villages (placeholders)
+- **Villages** from the MedievalVillage 2.5D Starter pack, shrunk to the world's pixel size: about one in three 360-tile stretches of a settled biome (Barrow Meadow, Birchwood, Pinewood, Ochre Downs, Fjord Shallows, Spruce Taiga, Greyfell, Alfheim Glade) holds one, away from the Trunk, the Branches, the Void and the Mist. Each has a well in a small square, 3–6 buildings round it (clay, slate and thatched cottages, a hayloft barn, a chicken coop, a market stall) and barrels, crates, hay, carts, benches, lamp posts, a scarecrow, apple and oak trees between them. The same seed always grows the same villages. Buildings and the well are solid; nobody lives there yet. Settings → Graphics → Villages hides them.
+- **Realms**: Spruce Taiga (Frost and Earth), Tundra (Frost) and Badlands (Earth and Fire) are now Ash's own assignment (GDD, 14 Dec 2026); their rings and climate are still provisional.
+
+## New in 0.24.0 — the handpan
+- **The Music tab (B) is the handpan**, brought over from the Handpan prototype whole: hold a tone field and let go (louder the longer you hold), the note delay and its timeline, dragging between two notes to repeat the pair, rim slaps, Ctrl and Alt bindings, phrases saved by dragging right from the rim (numbered studs around the pan that loop until pressed again, keys 1–9 and 0), and the full tuning sheet (scales, tuning, echo, reverb, presets). Phrases and settings are kept in this browser.
+- **Blessings** (Ash's handpan rules, accepted 9 Dec 2026): your pan's scale sets its blessing. Ionian is Hearth (standing still restores Health), Hijaz is Wolf-howl (hostile blows land softer), D Kurd, Integral and Equinox are Shieldwall (temporary Health that renews while you play); Celtic minor (Saga) and Aegean (Bifrost) are named but wait on mAsh systems; Pygmy carries none. A blessing starts once 8 notes have sounded and pulses while any note, struck or looped, has sounded in the last 2 seconds. The starter pan has die 4.
+- **Playing**: while your loops run you count as playing and move at 80%; attacking or casting stops your loops. While the pan has focus it takes the keyboard (A–L notes, Space the ding, 1–9 and 0 phrases); B, Q, E, the tab keys and Esc still reach the game.
+- **Take the pan out** with **Shift+B**: the pan alone sits in the HUD's top-left third, playable while you walk, and loops keep playing when you close the Music tab.
+
+## New in 0.23.2 — the crafting rings, new icons, the Slate theme, spell effects
+- **The Crafting tab (K) is the crafting rings**, brought over from the mAsh Crafting Rings test. Materials come from your bag (grouped by kind: metal, wood, hide, fibre, stone and bone), and the Health and Mana orbs are your own pools. Drag a material into the bowl and the outer ring offers every form the crafting core can make from it; the inner rings pick its realm, its process (Fold, Quench, Infuse…), and with more rings showing its measure (Reach and Weight make it longer or bigger, Haste and Edge shorter) and a second realm. **Seal the craft** starts a crafting job, with any other parts (a grip, a haft, a lining) taken from your bag. The realm rings add a small leaning of that realm to what you make.
+- **Spells from the rings**: fill the bowl from Health or Mana and the outer ring holds the spell aspects (Bolt, Nova, Mend Flesh…); the element ring sets its realm and the second ring can add a second aspect. Sealing spends what was in the bowl and writes the spell into your book. A spell sealed from **Health** is a Blood rite: it is cast with Health instead of Mana.
+- **Classic crafting, fossils and enchanting** open from a button under the rings. With separate windows (Settings → HUD), K opens the classic window as before. Keys the rings don't use (tab keys, Q, E, Esc) still reach the game.
+- **New item icons** from game-icons.net, coloured from each item's own colours with a dark outline (Settings → Graphics → Game-icons item icons switches back to the painted and drawn ones). **Gems** are painted from the Gem Pack: each gem kind takes the loose gem nearest its colour.
+- **Slate theme** (Settings → Theme), from the GUI Fantasy Kit: iron-framed slate windows, slots and buttons on a night-blue ground.
+- **Spell effects** (2D Mega Pack, Gem Pack): a Bolt flies from you to its target (fire as painted, other realms tinted to their colour), a Nova bursts round you, and Mend Flesh sparkles. Settings → Graphics → Spell effects.
+
+## New in 0.23.1 — catching up with Ash's design
+- **Realms as Ash assigns them** (Biome Sheet, 11 Dec 2026): Barrow Meadow is Spirit, Sveppwood and Fjord Shallows Chthonic, Lindworm Fens Spirit, Birchwood has no realm, and so on. Many biomes now carry **two realms**: the first leads toward the middle of each biome, the second toward its edges, and the first wins more often overall (about 85% in the middle, 40% at the edge). A creature's ailment follows the realm of the spot where you stand. Biomes Ash doesn't have take their two parents' realms.
+- **Three new biomes** (working names, from Ash's cross-reference with Canada and Scandinavia): **Spruce Taiga** (from ring 8, dark spruce forest, rare Spruce Gum), **Badlands** (from ring 10, eroded red rock, rare Hoodoo Ochre) and **Tundra** (from ring 12, open lichen ground, rare Cloudberry). Their realms, rings and climate are provisional until Ash's Biome Sheet sets them.
+- **Feed is Interact**: press **E** facing a calm creature while you carry something it eats, and you feed it; anything else E attacks or uses as before. R still feeds too.
+- **Ring 26 is Divine**, the final tier, one above Supreme.
+- **Ash Giants rise from their Branch**: each is joined to its Branch by a bark lead-up 2–4 tiles long, so it reads as a branch of Yggdrasil standing up, and Giants grow larger away from the Trunk (up to 1.6× by ring 26). Worlds generate Giants afresh.
+
+## New in 0.23.0 — a darker soundtrack, sharper faces, new defaults
+mAsh's version now follows Ash's minor version again (0.23).
+- **Music, to test a different mood**: the Ars Sonor tracks are replaced by the Bonfires dungeon music pack and Darkness and Demon Fields (16 tracks, 26 MB instead of 86 MB). Barrow Meadow plays Limbo, Alfheim Glade Temple Of Illas, Lindworm Fens Mistridden Woods, Jotun Highlands Ruins In The Deep, Frostmark Glacier Silence, Muspel Ember Fields Bonfires, Sveppwood Voices From The Grove, Ironwood Necrons Tower and Valkyr Heights Tyrants Lament; the hybrid biomes share Darkness, Limbo 2, Dark Fields, Cursemark, When Darkness Wins and Limbo 3. The title screen plays Nightfall and the tent Limbo 3.
+- **Portraits for interactions**: the 500 BIG PORTRAITS are re-cut from the pack at 192 px (they were 96 px), so faces stay sharp. They now show for every humanoid you meet in an encounter (yeti, merfolk and kappa folk too, not only people) and in the target frame when you target a humanoid creature.
+- **Pause menu**: Settings' tabs line up from the left, next to the page title.
+- **New defaults** (from the 15 Dec tuning report): carry limit 40 kg (was 30), full stack 100 Units (was 50), longest inventory task 2 s (was 3), Giant creaks off (chance 0, range 4 tiles); daylight ambient 0.35, ground texture 3.5 tiles, ground tint 0.35, leaf texture 1 tile, trees and rocks 0.75×, water texture 2.5 tiles, vignette darkness 0.66 starting at 0.59, closest zoom 1.
+
 ## New in 0.21.27 — rocks block again, container buttons, a clearer item column
 - **Big rocks block** you, your companions and Nisse again; squeezing under them at 5% speed (0.21.24) is gone.
 - **Take all** and **Place stacks** in the bag while a chest, Rootchest or spare bag is open: Place stacks tops up every stack the container already holds from your bag (locked slots stay put).
@@ -544,7 +576,7 @@ Players find each other through the free public [PeerJS](https://peerjs.com) bro
 
 ## Credits
 
-- Music: **Ars Sonor** (the `.ogg` tracks in `audio/`). Check the licence the tracks were released under before publishing, and keep this credit.
+- Music (0.23.0): the **Bonfires** dungeon music pack and **Darkness and Demon Fields** (the `.ogg` tracks in `audio/`, replacing Ars Sonor for a mood test). Check the licences the packs were released under before publishing, and keep this credit.
 - Sound effects and ambience: the Free Sound Pack (TM 355) and the ambience loops supplied for this build (`audio/sfx/`, `audio/amb/`, converted to OGG). Check their licences before publishing.
 - Fonts: Averia Serif Libre, MedievalSharp and Courier Prime (Google Fonts).
 - Multiplayer: [PeerJS](https://peerjs.com) over WebRTC.
