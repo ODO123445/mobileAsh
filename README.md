@@ -6,6 +6,9 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.24.4 — music by its original file names
+- The music now uses the tracks' original file names, as they come in the two packs: `01_Limbo.ogg` to `07_WhenDarknessWins.ogg` (Darkness and Demon Fields) and `WAV_Bonfires.ogg` to `WAV_Voices_From_The_Grove.ogg` (Bonfires). Copies renamed by 0.23.0 (`Bonfires_…`, `Demon_Fields_…`) still work. The track list in Settings → Audio now comes from the game script itself, so it can't fall behind, and a missing track says so in the log once.
+
 ## New in 0.24.3 — Slate in Ash's colours, music fixes
 - **Slate is the default theme and carries Ash's colours**: the stone warmed toward dark walnut, orange headings and accents, green for the most important window and blue for the second. Players on the old default (Ash Wood) move to it once; every other theme is still a hue variant.
 - **Pinewood plays Limbo.**

@@ -164,19 +164,26 @@ SC.MIST=SC.BIOMES.map((b,i)=>{if(!b.hybrid)return {c:MR[i][0],a:MR[i][1],s:MR[i]
 // ---------- biome music (0.23.0: Bonfires dungeon music and Darkness and Demon Fields, testing a darker mood) ----------
 // base biomes in SC.REALMS order: Barrow Meadow, Alfheim Glade, Lindworm Fens, Jotun Highlands, Frostmark Glacier,
 // Muspel Ember Fields, Sveppwood, Ironwood, Valkyr Heights; hybrids cycle through HY_T
-const REALM_T=['Demon_Fields_01_Limbo','Bonfires_Temple_Of_Illas','Bonfires_Mistridden_Woods','Bonfires_Ruins_In_The_Deep','Demon_Fields_06_Silence',
- 'Bonfires_Bonfires','Bonfires_Voices_From_The_Grove','Bonfires_Necrons_Tower','Bonfires_Tyrants_Lament'];
-const HY_T=['Demon_Fields_02_Darkness','Demon_Fields_03_Limbo2','Demon_Fields_04_DarkFields','Bonfires_Cursemark','Demon_Fields_07_WhenDarknessWins','Demon_Fields_05_Limbo3'];
+const REALM_T=['01_Limbo','WAV_Temple_Of_Illas','WAV_Mistridden_Woods','WAV_Ruins_In_The_Deep','06_Silence',
+ 'WAV_Bonfires','WAV_Voices_From_The_Grove','WAV_Necrons_Tower','WAV_Tyrants_Lament'];
+const HY_T=['02_Darkness','03_Limbo2','04_DarkFields','WAV_Cursemark','07_WhenDarknessWins','05_Limbo3'];
 // 0.24.3: tracks chosen by name win over the cycle above
-const BY_NAME={'Pinewood':'Demon_Fields_01_Limbo'};
+const BY_NAME={'Pinewood':'01_Limbo'};
 SC.MUSIC=SC.BIOMES.map((b,i)=>BY_NAME[b.name]||(b.hybrid?HY_T[(i-9)%HY_T.length]:REALM_T[i]));
-SC.musicPack=f=>/^Bonfires_/.test(f)?'Bonfires':/^Demon_Fields_/.test(f)?'Darkness and Demon Fields':'';
-SC.MUSIC_TITLE='Bonfires_Nightfall';SC.MUSIC_TENT='Demon_Fields_05_Limbo3';
-SC.trackTitle=f=>String(f).replace(/^(Bonfires|Demon_Fields)_(\d+_)?/,'').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/(\D)(\d)$/,'$1 $2').replace(/_/g,' ');
+SC.musicPack=f=>/^WAV_/.test(f)?'Bonfires':/^\d\d_/.test(f)?'Darkness and Demon Fields':'';
+// 0.24.4: the music files by their original names, listed here so Settings → Audio never shows a stale list
+SC.MUSIC_FILES=["01_Limbo", "02_Darkness", "03_Limbo2", "04_DarkFields", "05_Limbo3", "06_Silence", "07_WhenDarknessWins", "WAV_Bonfires", "WAV_Cursemark", "WAV_Mistridden_Woods", "WAV_Necrons_Tower", "WAV_Nightfall", "WAV_Ruins_In_The_Deep", "WAV_Temple_Of_Illas", "WAV_Tyrants_Lament", "WAV_Voices_From_The_Grove"];
+SC.MUSIC_TITLE='WAV_Nightfall';SC.MUSIC_TENT='05_Limbo3';
+SC.trackTitle=f=>String(f).replace(/^(WAV_|\d\d_)/,'').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/(\D)(\d)$/,'$1 $2').replace(/_/g,' ');
 if(typeof document!=='undefined'){
  const Mu=SC.Music={vol:.15,fadeT:400,muted:false,duckTo:1,cur:null,els:[],urls:{},on:false};
  Mu.unlock=function(){if(Mu.on)return;Mu.on=true;for(let i=0;i<2;i++){const a=new Audio();a.loop=true;a.preload='auto';a.volume=0;Mu.els.push({a,target:0,name:null,g:0})}Mu.iv=setInterval(Mu.tick,50);if(Mu.want)Mu.play(Mu.want)};
- Mu.url=async function(name){if(Mu.urls[name])return Mu.urls[name];const src='audio/'+name+'.ogg';try{const r=await fetch(src);if(!r.ok)throw 0;const u=URL.createObjectURL(await r.blob());Mu.urls[name]=u;return u}catch(e){Mu.urls[name]=src;return src}};
+ Mu.url=async function(name){if(Mu.urls[name])return Mu.urls[name];
+  // 0.24.4: also finds a track under its 0.23 renamed form (Bonfires_…, Demon_Fields_…), whichever is in the audio folder
+  const alt=/^WAV_/.test(name)?'Bonfires_'+name.slice(4):/^\d\d_/.test(name)?'Demon_Fields_'+name:null;
+  for(const n of alt?[name,alt]:[name]){const src='audio/'+n+'.ogg';try{const r=await fetch(src);if(!r.ok)continue;const u=URL.createObjectURL(await r.blob());Mu.urls[name]=u;return u}catch(e){}}
+  if(!Mu._miss){Mu._miss=1;try{SC.UI.log('Music file missing: audio/'+name+'.ogg. Check that the audio folder holds the new tracks.','bad')}catch(e){}}
+  Mu.urls[name]='audio/'+name+'.ogg';return Mu.urls[name]};
  // crossfade: about 20 s between biome tracks (400 ticks of 50 ms); a first track from silence fades in over ~4 s
  // 0.21.27: a track chosen under Settings → Audio plays everywhere instead of the biome's
  Mu.play=async function(name){Mu.biomeWant=name;let L=SC.UI&&SC.UI.S&&SC.UI.S.musicLock;if(L&&SC.AUDIO_FILES&&!SC.AUDIO_FILES.music.includes(L)){SC.UI.S.musicLock='';L='';try{SC.UI.saveSettings()}catch(e){}}if(L)name=L;Mu.want=name;if(!Mu.on||Mu.cur===name)return;Mu.cur=name;Mu.fadeT=Mu.els.some(e=>e.g>.02)?400:80;
@@ -249,7 +256,7 @@ if(typeof document!=='undefined'){
  C.cmds.fps=()=>C.print('~{'+Math.round(1000/((G()&&G()._dt)||16))+'} fps');
  C.cmds.zoom=a=>{const n=+a[0];if(!(n>=.175&&n<=2.5))return C.print('zoom takes a number from 0.175 to 2.5'+(a[0]?'; got '+a[0]:''),'c-err');if(G())G().zoomMul=n;C.print('Zoom {'+n+'}')};
  C.cmds.volume=a=>{const K={master:'master',music:'vol',effects:'sfx',sfx:'sfx'};let key='vol',val=a[0];if(K[String(a[0]).toLowerCase()]){key=K[a[0].toLowerCase()];val=a[1]}const n=Math.round(+val);if(!(n>=0&&n<=100))return C.print('volume takes [master | music | effects] and a whole number from 0 to 100'+(val?'; got '+val:''),'c-err');if(SC.UI){SC.UI.S[key]=n/100;SC.UI.saveSettings()}if(SC.Audio)SC.Audio.apply();C.print(({master:'Master',vol:'Music',sfx:'Effects'})[key]+' volume {'+n+'%}')};
- C.cmds.version=()=>C.print('mAsh {0.24.3}');
+ C.cmds.version=()=>C.print('mAsh {0.24.4}');
  C.cmds.console=()=>C.second();
  // cheats
  C.cmds.exploremap=a=>{const v=boolArg(a[0],C.flags.exploremap);if(v===null)return C.print('exploremap takes on, off or toggle; got '+a[0],'c-err');C.flags.exploremap=v;if(G())G().miniDirty=true;C.print(v?'The whole map is revealed (view only; nothing is saved).':'The map shows only what you have explored.','c-good')};

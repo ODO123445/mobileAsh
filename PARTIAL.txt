@@ -1,12 +1,13 @@
-mAsh v0.24.3 Partial, unzip over v0.24.2.
+mAsh v0.24.4 Partial, unzip over v0.24.3.
 Changed or added (10):
   README.md
   index.html
   js/art22.js
+  js/audiolist.js
   js/crafting.js
   js/extras.js
   js/iconimg.js
   js/pan24.js
-  js/ui.js
   js/ui2.js
   js/ui24.js
+The music files are not in this zip: use the 16 tracks you already put in the audio folder, with their original names.
