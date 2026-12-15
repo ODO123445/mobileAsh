@@ -12,7 +12,7 @@ const TABS=[
  {k:'skills',n:'Skills',key:'U',wins:[['gifts','giftWin']]},
  {k:'book',n:'Spellbook',key:'Y',wins:[['realms22','realms22Win'],['book','bookWin']]},
  {k:'music',n:'Music',key:'B',wins:[['music22','music22Win']]},
- {k:'journal',n:'Journal',key:'J',wins:[['diary','diaryWin'],['comp','compWin']]},
+ {k:'journal',n:'Journal',key:'J',wins:[['names','namesWin'],['diary','diaryWin'],['comp','compWin']]},   /* 0.24.2: three sections (12 Dec 2026) */
  {k:'map',n:'World map',key:'M',wins:[['map','mapWin']]}];
 /* v0.21.18 (Ash In-game UI, 10 Dec 2026): eight tabs, Skills on U and Spellbook on Y; the old Skills window still opens on its own */
 const TABOF={};for(const t of TABS)for(const [w] of t.wins)TABOF[w]=t;

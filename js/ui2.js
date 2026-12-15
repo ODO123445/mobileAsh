@@ -110,7 +110,8 @@ function panes(){const P=UI._PANES;
   const r2=h('div','card srow');r2.innerHTML='<div><h4>Mute all</h4></div>';r2.appendChild(UI._toggle(!!UI.S.muteAll,on=>{UI.S.muteAll=on;if(SC.Audio)SC.Audio.apply();UI.saveSettings()}));p.appendChild(r2);
   const r4=h('div','card srow');r4.innerHTML='<div><h4>Mute music only</h4></div>';r4.appendChild(UI._toggle(!!UI.S.mute,on=>{UI.S.mute=on;if(SC.Music)SC.Music.muted=on;UI.saveSettings()}));p.appendChild(r4);
   // 0.21.27: pick the in-game music yourself, and listen to any sound in the build
-  const AF=SC.AUDIO_FILES||{music:[],sfx:[],amb:[]};const sel=(opts,val)=>{const e=h('select','sel');for(const [v,t] of opts){const o=h('option','',t);o.value=v;if(v===val)o.selected=true;e.appendChild(o)}return e};
+  const AF=SC.AUDIO_FILES||{music:[],sfx:[],amb:[]};
+  /* 0.24.3: a track kept from before the music swap no longer exists: follow the biome again */if(UI.S.musicLock&&!AF.music.includes(UI.S.musicLock)){UI.S.musicLock='';UI.saveSettings()}const sel=(opts,val)=>{const e=h('select','sel');for(const [v,t] of opts){const o=h('option','',t);o.value=v;if(v===val)o.selected=true;e.appendChild(o)}return e};
   const rm=h('div','card srow');rm.innerHTML='<div><h4>In-game music</h4><p>Follow the biome (default), or keep one track playing everywhere, including the tent and title.</p></div>';
   const ms=sel([['','Follow the biome']].concat(AF.music.map(n=>[n,SC.trackTitle(n)])),UI.S.musicLock||'');
   ms.onchange=()=>{UI.S.musicLock=ms.value;UI.saveSettings();if(SC.Music){const w=SC.Music.biomeWant||SC.Music.want;SC.Music.cur=null;SC.Music.play(w||SC.MUSIC_TITLE)}};rm.appendChild(ms);p.appendChild(rm);
@@ -118,8 +119,8 @@ function panes(){const P=UI._PANES;
   const ps=sel([].concat(AF.music.map(n=>['m:'+n,'♪ '+SC.trackTitle(n)]),AF.sfx.map(n=>['s:'+n,'• '+n.replace(/_/g,' ')]),AF.amb.map(n=>['a:'+n,'≈ '+n.replace(/^amb_/,'').replace(/_/g,' ')])),UI._lastPrev||'');
   const pb=h('button','btn','▶ Play'),sb=h('button','btn','■ Stop');pb.onclick=()=>{UI._lastPrev=ps.value;SC.Audio&&SC.Audio.preview(ps.value)};sb.onclick=()=>SC.Audio&&SC.Audio.stopPreview();
   const pw=h('div');pw.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap';pw.append(ps,pb,sb);rp.appendChild(pw);p.appendChild(rp);
-  const r3=h('div','card srow');r3.innerHTML=`<div><h4>Now playing</h4><p>${SC.Music&&SC.Music.cur?esc(SC.trackTitle(SC.Music.cur)):'(nothing yet: sound starts after your first click)'} · Ars Sonor</p></div>`;p.appendChild(r3)};
- P.about=function(p){p.appendChild(h('div','info','mAsh · version 0.24.1 · a small browser cousin of Ash · rated 16+ for fantasy violence and blood.'));
+  const r3=h('div','card srow');r3.innerHTML=`<div><h4>Now playing</h4><p>${SC.Music&&SC.Music.cur?esc(SC.trackTitle(SC.Music.cur))+(SC.musicPack&&SC.musicPack(SC.Music.cur)?' · '+SC.musicPack(SC.Music.cur):''):'(nothing yet: sound starts after your first click)'}</p></div>`;p.appendChild(r3)};
+ P.about=function(p){p.appendChild(h('div','info','mAsh · version 0.24.3 · a small browser cousin of Ash · rated 16+ for fantasy violence and blood.'));
   const c=h('div','card');c.innerHTML='<h4 style="margin:0 0 6px">Credits</h4><p class="note">Music: <b>Bonfires</b> (dungeon music pack) and <b>Darkness and Demon Fields</b>. Tracks are used as biome ambience; titles appear under Audio → Now playing.</p><p class="note">Sound effects and ambience: the Free Sound Pack and ambience loops supplied for this build.</p><p class="note">Item, realm and interface icons: game-icons.net (CC BY 3.0) by Lorc, Delapouite, Cathelineau, Faithtoken, Lucas, Sbed, Skoll and Willdabeast. Gems: Gem Pack Complete. Slate theme: GUI Fantasy Kit. Spell effects: 2D Mega Pack.</p><p class="note">Fonts: Averia Serif Libre and MedievalSharp (Google Fonts). Multiplayer: PeerJS / WebRTC.</p>';p.appendChild(c)}}
 
 UI.build2=function(){h=UI._h;makeWin=UI._makeWin;WINS=UI._WINS;buildLook();buildPets();buildRead();panes();

@@ -6,6 +6,19 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.24.3 — Slate in Ash's colours, music fixes
+- **Slate is the default theme and carries Ash's colours**: the stone warmed toward dark walnut, orange headings and accents, green for the most important window and blue for the second. Players on the old default (Ash Wood) move to it once; every other theme is still a hue variant.
+- **Pinewood plays Limbo.**
+- **Music fixes**: Settings → Audio no longer labels every track "Ars Sonor"; Now playing names the track's pack (Bonfires, or Darkness and Demon Fields). A track picked under "In-game music" before the swap no longer exists, so the game now drops that choice and follows the biome again.
+
+## New in 0.24.2 — the 12–13 Dec interface, Slate everywhere
+- **Slate is mAsh's window art now** (GUI Fantasy Kit): iron-framed slate windows, slots, buttons and bars in every theme. **Each colour theme is a hue variant of Slate**: the slate keeps its grain and takes the theme's hue (Fire glows ember-brown, Stone and Iron goes red-grey, the default leans to walnut); Slate itself is the plain blue-grey.
+- **Your own body in the Equipped panel and on the Character tab**: the painted figure the world draws for you (body, gear and colour), cropped and enlarged crisp, in place of the old silhouette. It changes as you change gear.
+- **Inventory**: the gear slots stand in two columns at the Equipped panel's edges with your figure between them, and the three panels (Equipped, Bag, Inspect) sit centred.
+- **Journal in three sections** (12 Dec 2026): **Names and clues** on the left (every being and place your diary has met, with the entries it turned up in; filters All, Beings, Places, Kennings), the **Diary and Story threads** in the middle and the **Compendium** on the right. Choosing a name lights its diary entries; choosing a diary entry lights its names.
+- **Conditions log**: the Conditions window (Character tab) lists conditions and ailments as they come and go.
+- **Events window** is see-through with a slowly pulsing mould rim, and the full-screen menu darkens the world only to 40% so it stays visible behind.
+
 ## New in 0.24.1 — seeded villages (placeholders)
 - **Villages** from the MedievalVillage 2.5D Starter pack, shrunk to the world's pixel size: about one in three 360-tile stretches of a settled biome (Barrow Meadow, Birchwood, Pinewood, Ochre Downs, Fjord Shallows, Spruce Taiga, Greyfell, Alfheim Glade) holds one, away from the Trunk, the Branches, the Void and the Mist. Each has a well in a small square, 3–6 buildings round it (clay, slate and thatched cottages, a hayloft barn, a chicken coop, a market stall) and barrels, crates, hay, carts, benches, lamp posts, a scarecrow, apple and oak trees between them. The same seed always grows the same villages. Buildings and the well are solid; nobody lives there yet. Settings → Graphics → Villages hides them.
 - **Realms**: Spruce Taiga (Frost and Earth), Tundra (Frost) and Badlands (Earth and Fire) are now Ash's own assignment (GDD, 14 Dec 2026); their rings and climate are still provisional.

@@ -265,22 +265,22 @@ body.ui22 #invWin.infs .invwrap{grid-template-columns:375px min-content minmax(3
 body.ui22 #invWin.infs .invwrap>.details{margin-left:-27px}
 /* ---------- 0.23.2: the Slate theme (Settings → Theme), built from the GUI Fantasy Kit: iron-framed slate windows,
    slate slots and buttons on a night-blue ground; iron rings kept from Stone and Iron ---------- */
-body.th-slate .frame,body.th-slate .hpanel{border:16px solid transparent!important;border-image:url(../img/gui2/frame.webp) 52 / 16px stretch!important;border-radius:0!important;
- background:linear-gradient(rgba(10,8,8,.25),rgba(10,8,8,.25)),url(../img/gui2/bg.webp) center/cover!important;box-shadow:0 12px 30px rgba(0,0,0,.65)!important}
+body.th-slate .frame,body.th-slate .hpanel{border:16px solid transparent!important;border-image:var(--sl-frame,url(../img/gui2/frame.webp)) 52 / 16px stretch!important;border-radius:0!important;
+ background:linear-gradient(rgba(10,8,8,.25),rgba(10,8,8,.25)),var(--sl-bg,url(../img/gui2/bg.webp)) center/cover!important;box-shadow:0 12px 30px rgba(0,0,0,.65)!important}
 body.th-slate .hpanel{border-width:10px!important;border-image-width:10px!important}
-body.th-slate .card{border:6px solid transparent!important;border-image:url(../img/gui2/slot.webp) 22 / 6px stretch!important;border-radius:0!important;background:rgba(8,6,6,.55)!important;box-shadow:none!important}
-body.th-slate .btn{border:8px solid transparent!important;border-image:url(../img/gui2/btn.webp) 20 fill / 8px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#ecdccc;text-shadow:0 1px 2px #000}
-body.th-slate .btn:hover,body.th-slate .btn.on,body.th-slate .btn[aria-pressed=true]{border-image-source:url(../img/gui2/btn_on.webp)!important;filter:none}
-body.th-slate .btn.accept{border-image-source:url(../img/gui2/btn_wide.webp)!important;box-shadow:0 0 12px rgba(63,174,106,.35)!important}
-body.th-slate .slot,body.th-slate.ui22 #hudHot .hs,body.th-slate.ui22 .cslot{border:5px solid transparent!important;border-image:url(../img/gui2/slot.webp) 22 / 5px stretch!important;border-radius:0!important;background:url(../img/gui2/slot_bg.webp) center/cover!important}
+body.th-slate .card{border:6px solid transparent!important;border-image:var(--sl-slot,url(../img/gui2/slot.webp)) 22 / 6px stretch!important;border-radius:0!important;background:rgba(8,6,6,.55)!important;box-shadow:none!important}
+body.th-slate .btn{border:8px solid transparent!important;border-image:var(--sl-btn,url(../img/gui2/btn.webp)) 20 fill / 8px stretch!important;border-radius:0!important;background:none!important;box-shadow:none!important;color:#ecdccc;text-shadow:0 1px 2px #000}
+body.th-slate .btn:hover,body.th-slate .btn.on,body.th-slate .btn[aria-pressed=true]{border-image-source:var(--sl-btn_on,url(../img/gui2/btn_on.webp))!important;filter:none}
+body.th-slate .btn.accept{border-image-source:var(--sl-btn_wide,url(../img/gui2/btn_wide.webp))!important;box-shadow:0 0 12px rgba(63,174,106,.35)!important}
+body.th-slate .slot,body.th-slate.ui22 #hudHot .hs,body.th-slate.ui22 .cslot{border:5px solid transparent!important;border-image:var(--sl-slot,url(../img/gui2/slot.webp)) 22 / 5px stretch!important;border-radius:0!important;background:var(--sl-slot_bg,url(../img/gui2/slot_bg.webp)) center/cover!important}
 body.th-slate.ui22 .orb.cres::after{inset:-9px;border:0;border-radius:50%;background:url(../img/gui/ring_big.webp) center/100% 100% no-repeat;-webkit-mask:none;mask:none;box-shadow:0 4px 12px rgba(0,0,0,.6)}
 body.th-slate.ui22 #hudDial{border:0;background:url(../img/gui/ring_big.webp) center/100% 100% no-repeat,radial-gradient(circle,#1a1414 60%,transparent 61%)}
 body.th-slate.ui22 #hudConds{border-radius:0!important}
-body.th-slate .fsme{border:0;border-image:url(../img/gui2/name_bar.webp) 22 fill / 10px stretch;background:none}
-body.th-slate.ui22 #hudSta{border:0;background:url(../img/gui2/bar.webp) center/100% 100%;height:11px}
+body.th-slate .fsme{border:0;border-image:var(--sl-name_bar,url(../img/gui2/name_bar.webp)) 22 fill / 10px stretch;background:none}
+body.th-slate.ui22 #hudSta{border:0;background:var(--sl-bar,url(../img/gui2/bar.webp)) center/100% 100%;height:11px}
 body.th-slate #esc22 .e22r.on{background:linear-gradient(90deg,rgba(60,110,190,.35),rgba(60,110,190,0));border-color:rgba(110,160,230,.5)}
 body.th-slate.ui22 #hudHot{border:0!important;border-image:none!important;background:none!important;box-shadow:none!important}
-body.th-slate.ui22 #invWin.infs .invwrap>*{border:16px solid transparent!important;border-image:url(../img/gui2/frame.webp) 52 / 16px stretch!important;border-radius:0!important;background:linear-gradient(rgba(10,8,8,.25),rgba(10,8,8,.25)),url(../img/gui2/bg.webp) center/cover!important}
+body.th-slate.ui22 #invWin.infs .invwrap>*{border:16px solid transparent!important;border-image:var(--sl-frame,url(../img/gui2/frame.webp)) 52 / 16px stretch!important;border-radius:0!important;background:linear-gradient(rgba(10,8,8,.25),rgba(10,8,8,.25)),var(--sl-bg,url(../img/gui2/bg.webp)) center/cover!important}
 
 /* 0.21.25 Graphics pane */
 .gfxsec{margin:14px 0 6px;font-size:15px;letter-spacing:.06em;text-transform:uppercase;opacity:.85}
@@ -298,7 +298,7 @@ body.th-slate.ui22 #invWin.infs .invwrap>*{border:16px solid transparent!importa
 body.ui22 #invWin.infs .invwrap{grid-template-columns:375px min-content minmax(375px,1fr)}
 body.ui22 #invWin.infs .invwrap>.details{margin-left:-27px}
 body.th-slate .btn:hover{filter:brightness(1.15)}body.th-slate .wtitle h2{text-shadow:0 2px 3px #000}
-body.th-slate .rule{height:12px;background:url(../img/gui2/divider.webp) center/auto 100% no-repeat;opacity:.8}
+body.th-slate .rule{height:12px;background:var(--sl-divider,url(../img/gui2/divider.webp)) center/auto 100% no-repeat;opacity:.8}
 /* 0.23.2: the crafting rings fill the Crafting tab */
 .rings23{display:block;width:100%;height:min(820px,calc(100vh - 300px));min-height:420px;border:0;background:transparent;border-radius:8px}
 #ringsWin{width:min(1400px,96vw)}#ringsWin.infs{width:100%;max-width:none;flex:1 1 100%}
@@ -312,3 +312,28 @@ body.th-slate .rule{height:12px;background:url(../img/gui2/divider.webp) center/
 #pan24.compact iframe{height:calc(100% - 26px)}
 #pan24 .p24bar{display:flex;align-items:center;gap:6px;height:26px;padding:0 6px;font-size:12px;color:#d8c8a0}#pan24 .p24bar span{flex:1}#pan24 .p24bar .btn{padding:0 6px;min-height:20px}
 body.fsopen #pan24.compact{display:none}
+
+/* ---------- 0.24.2: the 12–13 Dec interface ---------- */
+/* Equipped: slot columns at the panel's edges, your painted body between them */
+.eqgrid.hasfig{grid-template-columns:52px minmax(0,1fr) 52px;grid-auto-flow:row dense;column-gap:8px}
+.eqgrid.hasfig::before{display:none}
+.eqgrid.hasfig>.slot:nth-child(odd){grid-column:1}.eqgrid.hasfig>.slot:nth-child(even){grid-column:3}
+.eqgrid.hasfig>.eqfig{grid-column:2;grid-row:1/span 5;display:flex;align-items:center;justify-content:center;pointer-events:none}
+.pfig{image-rendering:pixelated;max-width:100%;max-height:300px;width:auto;height:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.6))}
+#invWin .eqgrid.hasfig{display:grid}
+/* the three Inventory panels sit centred */
+body.ui22 #invWin.infs .invwrap{grid-template-columns:375px auto 375px;justify-content:center}
+body.ui22 #invWin.infs{justify-self:center;width:100%}
+/* Character: the figure beside your name */
+.c22name{display:grid;grid-template-columns:auto 1fr;column-gap:12px;align-items:center}.c22name>*:not(.c22fig){grid-column:2}.c22fig{grid-column:1;grid-row:1/span 3}.c22fig .pfig{max-height:120px}
+/* Conditions log */
+.c24log .c24l{display:flex;gap:6px;align-items:baseline;padding:2px 0;border-top:1px solid rgba(255,255,255,.05)}.c24log .g{width:1.4em;text-align:center}.c24log .lift b{opacity:.65;text-decoration:line-through}
+/* Journal: Names and clues, linked by highlight */
+.n24{padding:5px 6px;border-radius:6px;cursor:pointer;display:flex;flex-wrap:wrap;gap:4px;align-items:baseline}.n24:hover{background:rgba(255,255,255,.04)}.n24 .n24ids{margin-left:auto;font-size:12px;color:#c8d84a}
+.n24.lit{background:rgba(200,216,74,.12);box-shadow:inset 0 0 0 1px rgba(200,216,74,.45)}
+#diaryWin .dy-e.lit24{box-shadow:inset 0 0 0 2px rgba(200,216,74,.6),0 0 14px rgba(200,216,74,.25)}
+/* events: see-through, with a pulsing mould rim */
+body.ui22 #hudEvents{background:rgba(12,10,8,.38)!important;backdrop-filter:blur(1.5px);animation:ev24 3.2s ease-in-out infinite}
+@keyframes ev24{0%,100%{box-shadow:0 0 0 1px rgba(200,216,74,.35),0 0 8px rgba(200,216,74,.15)}50%{box-shadow:0 0 0 2px rgba(200,216,74,.7),0 0 18px rgba(200,216,74,.35)}}
+/* the menu backdrop: the world stays visible (40%) */
+body.ui22 #fsMenu .fsdim{background:rgba(0,0,0,.4)}

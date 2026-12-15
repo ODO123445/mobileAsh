@@ -167,7 +167,10 @@ SC.MIST=SC.BIOMES.map((b,i)=>{if(!b.hybrid)return {c:MR[i][0],a:MR[i][1],s:MR[i]
 const REALM_T=['Demon_Fields_01_Limbo','Bonfires_Temple_Of_Illas','Bonfires_Mistridden_Woods','Bonfires_Ruins_In_The_Deep','Demon_Fields_06_Silence',
  'Bonfires_Bonfires','Bonfires_Voices_From_The_Grove','Bonfires_Necrons_Tower','Bonfires_Tyrants_Lament'];
 const HY_T=['Demon_Fields_02_Darkness','Demon_Fields_03_Limbo2','Demon_Fields_04_DarkFields','Bonfires_Cursemark','Demon_Fields_07_WhenDarknessWins','Demon_Fields_05_Limbo3'];
-SC.MUSIC=SC.BIOMES.map((b,i)=>b.hybrid?HY_T[(i-9)%HY_T.length]:REALM_T[i]);
+// 0.24.3: tracks chosen by name win over the cycle above
+const BY_NAME={'Pinewood':'Demon_Fields_01_Limbo'};
+SC.MUSIC=SC.BIOMES.map((b,i)=>BY_NAME[b.name]||(b.hybrid?HY_T[(i-9)%HY_T.length]:REALM_T[i]));
+SC.musicPack=f=>/^Bonfires_/.test(f)?'Bonfires':/^Demon_Fields_/.test(f)?'Darkness and Demon Fields':'';
 SC.MUSIC_TITLE='Bonfires_Nightfall';SC.MUSIC_TENT='Demon_Fields_05_Limbo3';
 SC.trackTitle=f=>String(f).replace(/^(Bonfires|Demon_Fields)_(\d+_)?/,'').replace(/([a-z])([A-Z])/g,'$1 $2').replace(/(\D)(\d)$/,'$1 $2').replace(/_/g,' ');
 if(typeof document!=='undefined'){
@@ -176,7 +179,7 @@ if(typeof document!=='undefined'){
  Mu.url=async function(name){if(Mu.urls[name])return Mu.urls[name];const src='audio/'+name+'.ogg';try{const r=await fetch(src);if(!r.ok)throw 0;const u=URL.createObjectURL(await r.blob());Mu.urls[name]=u;return u}catch(e){Mu.urls[name]=src;return src}};
  // crossfade: about 20 s between biome tracks (400 ticks of 50 ms); a first track from silence fades in over ~4 s
  // 0.21.27: a track chosen under Settings → Audio plays everywhere instead of the biome's
- Mu.play=async function(name){Mu.biomeWant=name;const L=SC.UI&&SC.UI.S&&SC.UI.S.musicLock;if(L)name=L;Mu.want=name;if(!Mu.on||Mu.cur===name)return;Mu.cur=name;Mu.fadeT=Mu.els.some(e=>e.g>.02)?400:80;
+ Mu.play=async function(name){Mu.biomeWant=name;let L=SC.UI&&SC.UI.S&&SC.UI.S.musicLock;if(L&&SC.AUDIO_FILES&&!SC.AUDIO_FILES.music.includes(L)){SC.UI.S.musicLock='';L='';try{SC.UI.saveSettings()}catch(e){}}if(L)name=L;Mu.want=name;if(!Mu.on||Mu.cur===name)return;Mu.cur=name;Mu.fadeT=Mu.els.some(e=>e.g>.02)?400:80;
   const same=Mu.els.find(e=>e.name===name);for(const e of Mu.els)e.target=0;
   if(same){same.target=1;if(same.a.paused){try{await same.a.play()}catch(e){}}return}
   const fresh=Mu.els.slice().sort((a,b)=>a.g-b.g)[0];fresh.target=0;
@@ -246,7 +249,7 @@ if(typeof document!=='undefined'){
  C.cmds.fps=()=>C.print('~{'+Math.round(1000/((G()&&G()._dt)||16))+'} fps');
  C.cmds.zoom=a=>{const n=+a[0];if(!(n>=.175&&n<=2.5))return C.print('zoom takes a number from 0.175 to 2.5'+(a[0]?'; got '+a[0]:''),'c-err');if(G())G().zoomMul=n;C.print('Zoom {'+n+'}')};
  C.cmds.volume=a=>{const K={master:'master',music:'vol',effects:'sfx',sfx:'sfx'};let key='vol',val=a[0];if(K[String(a[0]).toLowerCase()]){key=K[a[0].toLowerCase()];val=a[1]}const n=Math.round(+val);if(!(n>=0&&n<=100))return C.print('volume takes [master | music | effects] and a whole number from 0 to 100'+(val?'; got '+val:''),'c-err');if(SC.UI){SC.UI.S[key]=n/100;SC.UI.saveSettings()}if(SC.Audio)SC.Audio.apply();C.print(({master:'Master',vol:'Music',sfx:'Effects'})[key]+' volume {'+n+'%}')};
- C.cmds.version=()=>C.print('mAsh {0.24.1}');
+ C.cmds.version=()=>C.print('mAsh {0.24.3}');
  C.cmds.console=()=>C.second();
  // cheats
  C.cmds.exploremap=a=>{const v=boolArg(a[0],C.flags.exploremap);if(v===null)return C.print('exploremap takes on, off or toggle; got '+a[0],'c-err');C.flags.exploremap=v;if(G())G().miniDirty=true;C.print(v?'The whole map is revealed (view only; nothing is saved).':'The map shows only what you have explored.','c-good')};

@@ -1,17 +1,12 @@
-mAsh v0.24.1 Partial, unzip over v0.24.0.
-Changed or added (15):
+mAsh v0.24.3 Partial, unzip over v0.24.2.
+Changed or added (10):
   README.md
-  img/village/village.png
   index.html
   js/art22.js
-  js/ashgen.js
   js/crafting.js
-  js/data.js
   js/extras.js
-  js/gfx22.js
   js/iconimg.js
-  js/main.js
   js/pan24.js
-  js/render.js
+  js/ui.js
   js/ui2.js
-  js/vil24.js
+  js/ui24.js
