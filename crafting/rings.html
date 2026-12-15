@@ -65,6 +65,8 @@ dt.outer,dd.outer{color:#f6e2b8}dt.inf,dd.inf{color:#cfe3ff}
 @media(max-width:1100px){main{grid-template-columns:minmax(0,1fr)}main>.wood{max-height:none}.stage{position:static;order:-1}.mats .list{flex-direction:row;overflow-x:auto;padding-bottom:4px}.mat{flex:none;width:190px}.wood{max-width:640px;width:100%;justify-self:center}}
 /* mAsh 0.23.2: inside the Crafting tab the page is a frame; the right panel scrolls, the orbs sit in the lower corners */
 html,body{min-height:0;height:100%}main{min-height:0;height:100vh;box-sizing:border-box;padding-bottom:96px}aside.wood,section.mats{max-height:calc(100vh - 110px);overflow:auto}
+body.ingame .orb{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important}body.ingame .orbrow{display:flex;justify-content:space-around;margin-top:12px}body.ingame .orb canvas{width:120px;height:63px}
+body.ingame aside .seal{margin:8px 0 10px;width:100%}body.ingame main{padding-bottom:12px!important}
 </style>
 </head>
 <body>
@@ -140,6 +142,10 @@ function hostSync(){if(!HOST||scoop||drains.length)return;const d=HOST.state();P
  if(bowl){reserve(bowl.k,bowl.amt);Object.values(bowl.inf).forEach(v=>reserve(v.k,v.amt))}
  try{renderSide();update()}catch(e){}}
 window.ringsSync=hostSync;
+/* mAsh 0.25.0: in the game the orbs sit under the materials, and Make (Enter) sits at the top of the right panel */
+if(HOST){document.body.classList.add('ingame');const mk=()=>{const sec=document.querySelector('section.mats');const ob=document.createElement('div');ob.className='orbrow';sec.appendChild(ob);ob.append($('hpOrb'),$('mpOrb'));
+ const sb=$('seal');sb.textContent='Make · Enter';const top=document.querySelector('aside .top');top.after(sb)};if(document.readyState==='loading')addEventListener('DOMContentLoaded',mk);else mk();
+ addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.target.closest('input,select,textarea')&&!$('seal').disabled){e.preventDefault();$('seal').click()}})}
 const isPool=k=>!!POOLS[k], parts=(k,a)=>isPool(k)?a/5:a, avail=k=>{const I=ING(k);return(isPool(k)?Math.floor(I.cur):I.stock)-I.res};
 const CAP=10, SCOOP_MAX=5, INF_MAX=3;
 const ORDER=['target','second','release','measure','element','third','form'];

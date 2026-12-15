@@ -10,19 +10,19 @@ const SC=globalThis.SC;const LS='mash.tune';
 const CATS=[['light','Light and sky'],['sun','Canopy and sun'],['fx','Screen effects'],['cam','Camera and touch'],['move','Movement and carrying'],['combat','Combat and realms'],['inv','Inventory'],['world','World'],['audio','Sound']];
 // [key, cat, group, label, default, min, max, step, unit, description]
 const D=[
- ['amb.day','light','engine','Daylight ambient',.5,.1,1,.05,'×','Ambient light by day, as a share of the biome\'s full light. Sunlit patches show against it.'],
+ ['amb.day','light','engine','Daylight ambient',.35,.1,1,.05,'×','Ambient light by day, as a share of the biome\'s full light. Sunlit patches show against it.'],
  ['amb.night','light','engine','Night ambient',.9,.3,1.2,.05,'×','Ambient light at night, as a share of the old night level.'],
  ['light.gain','light','engine','Point-light strength',1.8,.5,4,.1,'×','How strongly lamps, glows and sun patches add light.'],
  ['light.max','light','engine','Most lights drawn',400,50,800,10,'','Cap on point lights per frame (lamps, glows and sun patches together).'],
- ['ground.scale','world','engine','Ground texture size',8,1,24,.5,'tiles','How many tiles one painted ground texture spans before it repeats.'],
- ['ground.tint','world','engine','Ground tint',.45,0,1,.05,'','How far each biome tints its painted ground toward its own colours (0: the textures as painted).'],
- ['tree.scale','world','engine','Leaf texture size',3,1,12,.5,'tiles','How many tiles one leaf texture spans on the tree canopies.'],
+ ['ground.scale','world','engine','Ground texture size',3.5,1,24,.5,'tiles','How many tiles one painted ground texture spans before it repeats.'],
+ ['ground.tint','world','engine','Ground tint',.35,0,1,.05,'','How far each biome tints its painted ground toward its own colours (0: the textures as painted).'],
+ ['tree.scale','world','engine','Leaf texture size',1,1,12,.5,'tiles','How many tiles one leaf texture spans on the tree canopies.'],
  ['tree.tint','world','engine','Leaf tint',.55,0,1,.05,'','How far each biome tints the leaf texture toward its own leaf colour.'],
  ['sneak.mult','combat','stealth','Sneak attack damage',2,1,5,.1,'×','Damage of a crouched hit on a creature that hasn\'t noticed anyone yet.'],
  ['prone.mult','combat','stealth','Damage from prone',.5,.1,1,.05,'×','Damage of a hit made while lying prone.'],
- ['nat.scale','world','engine','Tree and rock size',.375,.25,1,.05,'×','How big the painted trees, rocks, bushes and flowers are against a tile (1 = the pack\'s 32 px tile on our 16 px tile, doubled).'],
+ ['nat.scale','world','engine','Tree and rock size',.75,.25,1,.05,'×','How big the painted trees, rocks, bushes and flowers are against a tile (1 = the pack\'s 32 px tile on our 16 px tile, doubled).'],
  ['nat.fade','world','engine','Tree see-through',.5,0,1,.5,'','How see-through a tree or rock gets while someone stands behind it (0 = never, .5 = half).'],
- ['water.scale','world','engine','Water texture size',6,1,24,.5,'tiles','How many tiles one water texture spans before it repeats.'],
+ ['water.scale','world','engine','Water texture size',2.5,1,24,.5,'tiles','How many tiles one water texture spans before it repeats.'],
  ['day.len','light','ash','Day length',720,120,3600,30,'s','Seconds for a full day and night. The host\'s value sets the clock for everyone.'],
  ['sun.cell','sun','ash','Canopy cell size',8,3,24,1,'tiles','The canopy is laid out in square cells; each may hold a gap that lets sun through.'],
  ['sun.density','sun','ash','Gaps per cell',.32,0,1,.02,'','Chance that a cell has a gap in the canopy.'],
@@ -35,17 +35,17 @@ const D=[
  ['sun.warm','sun','ash','Sun warmth',.25,0,1,.05,'','0 is white light, 1 is deep gold.'],
  ['sun.sharp','sun','ash','Patch edge sharpness',.25,0,.9,.05,'','Share of a patch\'s radius that stays fully lit before it fades. 0 is the old soft glow; 0.25 makes the fade a quarter shorter.'],
  ['sun.max','sun','engine','Most sun patches drawn',240,0,400,10,'','Cap on sunlit patches per frame.'],
- ['vig.str','fx','engine','Vignette darkness',.42,0,1,.02,'','How dark the screen\'s edges get.'],
- ['vig.inner','fx','engine','Vignette starts at',.5,.2,1,.01,'','Where the darkening begins, from the centre (1 is the screen edge).'],
+ ['vig.str','fx','engine','Vignette darkness',.66,0,1,.02,'','How dark the screen\'s edges get.'],
+ ['vig.inner','fx','engine','Vignette starts at',.59,.2,1,.01,'','Where the darkening begins, from the centre (1 is the screen edge).'],
  ['blur.px','fx','engine','Edge blur',2.4,0,8,.1,'px','How soft the world gets at the screen\'s edges.'],
  ['blur.inner','fx','engine','Edge blur starts at',.57,.2,1,.01,'','Where the blur begins, from the centre.'],
  ['zoom.min','cam','engine','Furthest zoom out',.175,.1,1,.025,'','Smallest zoom allowed.'],
- ['zoom.max','cam','engine','Closest zoom in',2.5,1,5,.1,'','Largest zoom allowed.'],
+ ['zoom.max','cam','engine','Closest zoom in',1,1,5,.1,'','Largest zoom allowed.'],
  ['zoom.step','cam','engine','Zoom step',1.15,1.02,1.5,.01,'×','How much each wheel notch or key press zooms.'],
  ['touch.lp','cam','engine','Long-press for tooltip',500,200,1500,50,'ms','How long to hold a finger still to see a tooltip.'],
  ['move.branch','move','ash','Branch speed',2,1,5,.1,'×','Walking speed on a Branch.'],
  ['move.sprint','move','ash','Sprint speed',1.5,1,3,.05,'×','Speed while sprinting (Shift).'],
- ['carry.base','move','ash','Carry limit base',30,0,200,5,'kg','Carry limit before Might and bags.'],
+ ['carry.base','move','ash','Carry limit base',40,0,200,5,'kg','Carry limit before Might and bags.'],
  ['carry.might','move','ash','Carry per Might',3,0,10,.5,'kg','Added to the carry limit for each point of Might.'],
  ['carry.mul','move','ash','Carry limit multiplier',2,.5,5,.1,'×','The whole carry limit is multiplied by this.'],
  ['sqz.cost','move','ash','Squeeze cost',.05,0,.5,.01,'','Share of everything stacked that one squeeze costs (at least 1).'],
@@ -69,20 +69,22 @@ const D=[
  ['dis.spread','combat','ash','Disease spread chance',.1,0,1,.01,'/s','Chance a second to catch it from a sick party member nearby.'],
  ['dis.range','combat','ash','Disease spread range',3,1,15,.5,'m',''],
  ['box.slow','inv','ash','Rootchest slowdown when full',1.2,0,4,.1,'×','A Rootchest walks this much slower when completely full (half as much when half full).'],
- ['inv.stack','inv','ash','Full stack',50,5,500,5,'Units','Units in a full stack; a stack\'s border fills to this.'],
+ ['inv.stack','inv','ash','Full stack',100,5,500,5,'Units','Units in a full stack; a stack\'s border fills to this.'],
  ['inv.tmin','inv','ash','Inventory task bar (shortest)',1000,0,5000,100,'ms','Sorting, Arranging Bag and Taking Stock show for at least this long.'],
- ['inv.tmax','inv','ash','Inventory task bar (longest)',3000,0,10000,100,'ms',''],
+ ['inv.tmax','inv','ash','Inventory task bar (longest)',2000,0,10000,100,'ms',''],
  ['giant.space','world','ash','Ash Giant slot spacing',46,10,200,1,'tiles','Distance between possible Giants along a Branch. Everyone in a session must match; new areas only.'],
  ['giant.chance','world','ash','Ash Giant chance per slot',.34,0,1,.01,'','Everyone in a session must match; new areas only.'],
  ['giant.rmin','world','ash','Ash Giant radius (smallest)',2,1,8,.5,'tiles','Everyone in a session must match; new areas only.'],
  ['giant.rmax','world','ash','Ash Giant radius (largest)',4,1,10,.5,'tiles','Everyone in a session must match; new areas only.'],
  ['seam.dens','world','ash','Seamglow density',.03,0,.3,.005,'','Share of Trunk tunnel floor beside the wood that grows Seamglow. New areas only.'],
- ['creak.chance','audio','ash','Giant creak chance',.4,0,1,.05,'','Chance a Giant creaks in each 9 s slot.'],
- ['creak.range','audio','ash','Giant creak range',22,4,60,1,'tiles','How far away a creak can be heard.'],
+ ['creak.chance','audio','ash','Giant creak chance',0,0,1,.05,'','Chance a Giant creaks in each 9 s slot.'],
+ ['creak.range','audio','ash','Giant creak range',4,4,60,1,'tiles','How far away a creak can be heard.'],
 ];
 const T=SC.Tune={CATS,DEFS:D,byKey:{},vals:{}};
 for(const d of D)T.byKey[d[0]]={key:d[0],cat:d[1],group:d[2],label:d[3],def:d[4],min:d[5],max:d[6],step:d[7],unit:d[8],desc:d[9]};
 try{const s=JSON.parse(localStorage.getItem(LS)||'{}');for(const k in s)if(T.byKey[k]&&typeof s[k]==='number'&&isFinite(s[k]))T.vals[k]=s[k]}catch(e){}
+// 0.25.0: tree and rock size starts at 0.75 for everyone once (an older saved value is dropped)
+try{if(!localStorage.getItem('mash.nat075')){if(T.vals['nat.scale']!=null&&T.vals['nat.scale']<.75)delete T.vals['nat.scale'];localStorage.setItem('mash.nat075','1');localStorage.setItem(LS,JSON.stringify(T.vals))}}catch(e){}
 SC.T=k=>{const v=T.vals[k];return v!=null?v:(T.byKey[k]?T.byKey[k].def:undefined)};
 const hooks=[];T.onChange=f=>{hooks.push(f);try{f()}catch(e){}};
 const save=()=>{try{localStorage.setItem(LS,JSON.stringify(T.vals))}catch(e){}};

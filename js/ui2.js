@@ -11,7 +11,7 @@ UI.setTarget=function(e){const el=$('hudTarget');if(!el)return;if(!e){if(tKey){t
  const D=e.custom||SC.monDef(e.def)||{s:'blob',c:['#888','#444'],n:'?'};const key=e.id+':'+e.hp+':'+e.mhp;if(key===tKey)return;tKey=key;el.style.visibility='visible';
  const tamable=!e.owner&&!SC.untameable(D,e.def)&&(G().rules.tameAll||!(SC.isHumanoidShape(D.s)||e.custom));const diet=SC.dietOf(D);const tw=SC.hasAb(G().me.sk,'trueworth');
  const owner=e.owner?(e.owner===G().myId?'Your companion':'Companion of '+UI.esc((G().peers.get(e.owner)||{presence:{}}).presence.n||'someone')):`Level ${e.lvl} · ${SC.TIERS[SC.tierOf(e.lvl)]}`;
- const pp=!e.custom&&SC.isHumanoidShape(D.s)&&SC.Art22&&SC.Art22.porSrc?SC.Art22.porSrc(e.pname||e.id):null;
+ const pp=!e.custom&&SC.isHumanoidShape(D.s)&&SC.Art22&&SC.Art22.porSrc?SC.Art22.porSrc(e.pname||e.id):(!e.custom&&SC.Art22&&SC.Art22.spriteURL?SC.Art22.spriteURL(D,112):null);
  el.innerHTML=`<img${pp?' class="por22"':''} src="${pp||SC.portraitURL(D.s,D.c[0],D.c[1],112)}"><div><div class="tn">${esc(e.pname||SC.monName(D,e.lvl))}</div><div class="tl">${owner}${tamable?` · <b style="color:#8af0a0">[E] Feed</b>${tw?` <span class="muted">(${diet==='plant'?'plants':diet==='meat'?'meat':'anything'}, ${SC.tameNeed(e,D,G().me.sk[2])} feeds)</span>`:''}`:''}</div><div class="vbar hp"><i style="width:${Math.max(0,e.hp/e.mhp*100)}%"></i><span>${e.hp} / ${e.mhp}</span></div></div>`;UI.poke('target')};
 
 // ---------- shared pixel editor ----------
@@ -120,7 +120,7 @@ function panes(){const P=UI._PANES;
   const pb=h('button','btn','▶ Play'),sb=h('button','btn','■ Stop');pb.onclick=()=>{UI._lastPrev=ps.value;SC.Audio&&SC.Audio.preview(ps.value)};sb.onclick=()=>SC.Audio&&SC.Audio.stopPreview();
   const pw=h('div');pw.style.cssText='display:flex;gap:6px;align-items:center;flex-wrap:wrap';pw.append(ps,pb,sb);rp.appendChild(pw);p.appendChild(rp);
   const r3=h('div','card srow');r3.innerHTML=`<div><h4>Now playing</h4><p>${SC.Music&&SC.Music.cur?esc(SC.trackTitle(SC.Music.cur))+(SC.musicPack&&SC.musicPack(SC.Music.cur)?' · '+SC.musicPack(SC.Music.cur):''):'(nothing yet: sound starts after your first click)'}</p></div>`;p.appendChild(r3)};
- P.about=function(p){p.appendChild(h('div','info','mAsh · version 0.24.4 · a small browser cousin of Ash · rated 16+ for fantasy violence and blood.'));
+ P.about=function(p){p.appendChild(h('div','info','mAsh · version 0.25.0 · a small browser cousin of Ash · rated 16+ for fantasy violence and blood.'));
   const c=h('div','card');c.innerHTML='<h4 style="margin:0 0 6px">Credits</h4><p class="note">Music: <b>Bonfires</b> (dungeon music pack) and <b>Darkness and Demon Fields</b>. Tracks are used as biome ambience; titles appear under Audio → Now playing.</p><p class="note">Sound effects and ambience: the Free Sound Pack and ambience loops supplied for this build.</p><p class="note">Item, realm and interface icons: game-icons.net (CC BY 3.0) by Lorc, Delapouite, Cathelineau, Faithtoken, Lucas, Sbed, Skoll and Willdabeast. Gems: Gem Pack Complete. Slate theme: GUI Fantasy Kit. Spell effects: 2D Mega Pack.</p><p class="note">Fonts: Averia Serif Libre and MedievalSharp (Google Fonts). Multiplayer: PeerJS / WebRTC.</p>';p.appendChild(c)}}
 
 UI.build2=function(){h=UI._h;makeWin=UI._makeWin;WINS=UI._WINS;buildLook();buildPets();buildRead();panes();

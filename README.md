@@ -6,6 +6,16 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.25.0 — the Ash interface, new creatures, Mimic chests
+- **The Ash in-game UI** (the design canvas's playable page, 13 Dec 2026) is mAsh's interface now. The full-screen menu is the canvas's 1440 × 900 stage, scaled to fit your window, with each tab's carved plates (cut from the canvas boards) behind it: mAsh's live windows sit on the plates' panels at the boards' positions (columns of 375, 606 and 375 on the golden grid). Windows, cards, buttons and slots everywhere take the boards' look: bevelled dark-wood frames, stone wells, wood planks, the Norse and Uncial headings in orange and the lime open tab. Settings → Graphics → Ash interface switches back to the Slate windows.
+- **Encounter window** laid out like the canvas's: a large portrait on the left, the scene and its responses (with their odds) on the right.
+- **Fixed: portraits** were missing for people met on the road; every person now shows a painted face, and every creature its own sprite, enlarged.
+- **Fixed: Crafting** has its Make button at the top of the right panel (Enter makes too), and the Health and Mana orbs sit under the materials instead of off the bottom of the screen.
+- **Fixed: the World map** fills the whole tab instead of a 1000-pixel box.
+- **New creatures** from Monsters Creatures Fantasy 1 and 2, DungeonMonsters2D (whose monsters also roam the surface) and the Pet Cats and Pet Dogs packs, drawn at up to 20 px: wolves are huskies, bears Saint Bernards, the Draugr a zombie, the Hill Troll a meat golem, the wyrms red dragons, the Mare a succubus, the Huldufólk a vampire, and so on. The target frame shows the creature's own sprite.
+- **Every chest is the Mimic's closed chest**, and **the Rootchest is the Mimic**, walking on its root-legs when it moves and breathing while it waits.
+- **Trees and rocks** start at 0.75 for everyone once (an older saved size is dropped).
+
 ## New in 0.24.4 — music by its original file names
 - The music now uses the tracks' original file names, as they come in the two packs: `01_Limbo.ogg` to `07_WhenDarknessWins.ogg` (Darkness and Demon Fields) and `WAV_Bonfires.ogg` to `WAV_Voices_From_The_Grove.ogg` (Bonfires). Copies renamed by 0.23.0 (`Bonfires_…`, `Demon_Fields_…`) still work. The track list in Settings → Audio now comes from the game script itself, so it can't fall behind, and a missing track says so in the log once.
 

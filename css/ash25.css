@@ -1,0 +1,73 @@
+/* mAsh 0.25.0 — the Ash in-game UI (the design canvas's playable page, 13 Dec 2026) as mAsh's interface:
+   the full-screen menu is the canvas's 1440×900 stage scaled to the window, each tab's carved plates behind it,
+   mAsh's live windows laid on the plates; wood frames, stone wells and planks from the boards everywhere else. */
+body.a25{--a25s:1;font-family:'Alegreya Sans',system-ui,sans-serif}
+body.a25 h1,body.a25 h2,body.a25 h3,body.a25 h4,body.a25 .wtitle h2{font-family:'Norse','Uncial Antiqua',serif;font-weight:400;letter-spacing:.12em}
+
+/* ---------- the stage ---------- */
+body.a25 #fsMenu .fsdim{background:rgba(0,0,0,.4)!important}
+body.a25 #fsMenu .fsframe{position:absolute!important;inset:auto!important;left:50%!important;top:50%!important;width:1440px!important;height:900px!important;transform:translate(-50%,-50%) scale(var(--a25s));transform-origin:50% 50%;padding:0!important;display:block!important}
+body.a25 #fsMenu .a25plate{position:absolute;left:0;top:0;width:1440px;height:900px;pointer-events:none;z-index:0}
+body.a25 #fsMenu .fsbody{position:absolute!important;inset:0!important;display:block!important;padding:0!important;z-index:1;pointer-events:none}
+body.a25 #fsMenu .fsbody>.win{pointer-events:auto}
+body.a25 #fsMenu .fshead{z-index:3}
+body.a25 #fsMenu .fsfoot{position:absolute;left:0;right:0;bottom:0;z-index:2}
+
+/* windows on the stage: placed by ui25.js at the boards' panel boxes */
+body.a25 #fsMenu .win.infs{position:absolute!important;transform:none!important;margin:0!important;max-width:none!important;max-height:none!important;min-width:0!important;box-sizing:border-box;display:flex;flex-direction:column;
+ border:8px solid transparent!important;border-image:none!important;border-radius:19px 14px 21px 13px/14px 20px 13px 18px!important;
+ background:repeating-linear-gradient(91deg,rgba(255,220,170,.025) 0 1px,transparent 1px 6px) padding-box,repeating-linear-gradient(89.4deg,rgba(0,0,0,.22) 0 2px,transparent 2px 17px) padding-box,linear-gradient(180deg,#20150d,#130c07) padding-box,repeating-linear-gradient(93deg,rgba(0,0,0,.38) 0 2px,transparent 2px 7px) border-box,linear-gradient(135deg,#5a3d26 0%,#33210f 30%,#24160b 60%,#3d2816 82%,#160d06 100%) border-box!important;
+ box-shadow:inset 0 1px 0 rgba(255,220,170,.10),inset 0 -2px 4px rgba(0,0,0,.65),0 0 0 1px #070402,0 12px 30px rgba(0,0,0,.65)!important}
+body.a25 #fsMenu .win.infs.a25pl{background:none!important;border-color:transparent!important;box-shadow:none!important}
+body.a25 #fsMenu .win.infs.hlg{box-shadow:0 0 0 2px #3fae6a,0 0 20px rgba(63,174,106,.5),0 12px 30px rgba(0,0,0,.65)!important}
+body.a25 #fsMenu .win.infs.hlb{box-shadow:0 0 0 2px #5b8fc4,0 0 16px rgba(91,143,196,.42),0 12px 30px rgba(0,0,0,.65)!important}
+body.a25 #fsMenu .win.infs>.wtitle{display:flex!important;justify-content:flex-start;gap:8px;padding:12px 18px 4px;margin:0;border:0;background:none}
+body.a25 #fsMenu .win.infs>.wtitle .rule{display:none}
+body.a25 #fsMenu .win.infs>.wtitle h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:#c8661f;margin:0}
+body.a25 #fsMenu .win.infs>.x{display:none}
+body.a25 #fsMenu .win.infs>.wbody{flex:1;min-height:0;overflow:auto;padding:6px 18px 14px!important;max-height:none!important}
+body.a25 #fsMenu #invWin.infs>.wbody,body.a25 #fsMenu #ringsWin.infs>.wbody,body.a25 #fsMenu #music22Win.infs>.wbody,body.a25 #fsMenu #mapWin.infs>.wbody{padding:0!important}
+
+/* inventory: three columns on the plate's three panels */
+body.a25 #fsMenu #invWin.infs .invwrap{display:grid!important;grid-template-columns:375px 606px 375px!important;gap:21px!important;height:671px!important;padding:0!important;justify-content:start!important}
+body.a25 #fsMenu #invWin.infs .invwrap>*{border:0!important;background:none!important;box-shadow:none!important;padding:16px 20px!important;border-radius:0!important;overflow:auto}
+
+/* the crafting rings, the handpan and the map fill the stage */
+body.a25 #fsMenu .rings23,body.a25 #fsMenu .p24slot{height:671px!important;max-height:none!important}
+body.a25 #fsMenu #mapWin.infs canvas{width:100%!important;height:100%!important}
+
+/* ---------- the tab bar (Bar-Top) ---------- */
+body.a25 .fstab{font-family:'Norse','Uncial Antiqua',serif!important;font-size:19px!important;letter-spacing:.14em;text-transform:uppercase;color:#a8977f!important;background:none!important;border:0!important;border-bottom:2px solid transparent!important;padding:4px 6px 6px!important;opacity:1!important;display:flex;flex-direction:column;align-items:center;gap:2px}
+body.a25 .fstab i{display:block!important;font-family:'Alegreya Sans',sans-serif;font-style:normal;font-size:11px;letter-spacing:0;color:#8c7a62;border:0!important;margin:0!important;padding:0!important}
+body.a25 .fstab:hover{color:#e0b252!important}
+body.a25 .fstab.on{color:#c8e04a!important;border-bottom-color:#e88a3a!important;text-shadow:0 0 10px rgba(200,224,74,.35)}
+
+/* ---------- shared pieces from the boards ---------- */
+body.a25 .win:not(.infs),body.a25 .hpanel{border:8px solid transparent!important;border-image:none!important;border-radius:19px 14px 21px 13px/14px 20px 13px 18px!important;
+ background:repeating-linear-gradient(91deg,rgba(255,220,170,.025) 0 1px,transparent 1px 6px) padding-box,repeating-linear-gradient(89.4deg,rgba(0,0,0,.22) 0 2px,transparent 2px 17px) padding-box,linear-gradient(180deg,#20150d,#130c07) padding-box,repeating-linear-gradient(93deg,rgba(0,0,0,.38) 0 2px,transparent 2px 7px) border-box,linear-gradient(135deg,#5a3d26 0%,#33210f 30%,#24160b 60%,#3d2816 82%,#160d06 100%) border-box!important;
+ box-shadow:inset 0 1px 0 rgba(255,220,170,.10),inset 0 -2px 4px rgba(0,0,0,.65),0 0 0 1px #070402,0 12px 30px rgba(0,0,0,.65)!important}
+body.a25 .card{border:6px solid transparent!important;border-image:none!important;border-radius:17px 12px 18px 11px/12px 17px 11px 16px!important;
+ background:radial-gradient(ellipse at 30% 0%,rgba(255,255,255,.035),transparent 60%) padding-box,linear-gradient(180deg,rgba(15,11,9,.95),rgba(9,7,6,.97)) padding-box,repeating-linear-gradient(33deg,rgba(0,0,0,.18) 0 1px,transparent 1px 5px) border-box,linear-gradient(135deg,#6a665e 0%,#45423c 35%,#2c2a27 68%,#55514a 100%) border-box!important;
+ box-shadow:inset 0 3px 8px rgba(0,0,0,.75),inset 0 0 0 1px rgba(0,0,0,.85),0 0 0 1px #060504,0 10px 24px rgba(0,0,0,.6)!important}
+body.a25 .card.hl-g,body.a25 .card.hlG{box-shadow:0 0 0 2px #3fae6a,0 0 20px rgba(63,174,106,.5),inset 0 3px 8px rgba(0,0,0,.75)!important}
+body.a25 .btn{font-family:'Norse','Uncial Antiqua',serif;letter-spacing:.06em;color:#f0d08a!important;border:2px solid #0b0704!important;border-image:none!important;border-radius:10px 7px 11px 6px/7px 10px 6px 9px!important;
+ background:repeating-linear-gradient(91deg,rgba(0,0,0,.28) 0 2px,transparent 2px 10px),repeating-linear-gradient(89deg,rgba(255,214,160,.06) 0 1px,transparent 1px 15px),linear-gradient(180deg,#4a3320 0%,#2e1f13 55%,#1d130b 100%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,220,170,.2),inset 0 -2px 3px rgba(0,0,0,.55),0 2px 5px rgba(0,0,0,.65)!important;text-shadow:0 1px 2px #000}
+body.a25 .btn:hover{filter:brightness(1.2)}
+body.a25 .btn.accept,body.a25 .btn.hlG{box-shadow:0 0 0 2px #3fae6a,0 0 12px rgba(63,174,106,.45),inset 0 1px 0 rgba(255,220,170,.2)!important}
+body.a25 .slot,body.a25 .cslot{border:1px solid #5d4320!important;border-image:none!important;border-radius:10px 8px 11px 7px/8px 11px 7px 10px!important;background:radial-gradient(circle at 50% 40%,#2e1f14,#120b07)!important}
+body.a25 input,body.a25 select,body.a25 textarea{background:#120b07;border:1px solid #5d4320;border-radius:5px;color:#ece2d0;font-family:inherit}
+body.a25 .muted,body.a25 .note{color:#b3a288}
+body.a25 .sech,body.a25 .card h4{font-family:'Norse','Uncial Antiqua',serif;font-weight:400;letter-spacing:.12em;text-transform:uppercase;color:#c8661f;font-size:13px}
+
+/* ---------- encounter window (Encounter board) ---------- */
+body.a25 #encWin{width:min(1020px,94vw)!important}
+body.a25 #encWin .enctop{display:grid;grid-template-columns:240px 1fr;gap:21px;align-items:start}
+body.a25 #encWin .encpor{width:240px!important;height:240px!important;border-radius:12px;border:6px solid #3a3530;box-shadow:inset 0 3px 8px rgba(0,0,0,.75),0 0 0 1px #060504;image-rendering:auto}
+body.a25 #encWin .wtitle h2{font-size:26px;color:#f0d08a;text-transform:uppercase}
+/* world map fills its panel (it drew in a 1000 px box before) */
+#mapWin.infs .mapwrap,body.a25 #fsMenu #mapWin.infs .mapwrap{width:100%!important;height:calc(100% - 44px)!important}
+#mapWin.infs>.wbody{display:flex;flex-direction:column}
+body.a25 #fsMenu #invWin.infs>.wtitle,body.a25 #fsMenu #ringsWin.infs>.wtitle,body.a25 #fsMenu #mapWin.infs>.wtitle,body.a25 #fsMenu #music22Win.infs>.wtitle{display:none!important}
+body.a25 #fsMenu .rings23,body.a25 #fsMenu .p24slot{height:655px!important}
+body.a25 .fstabs{white-space:nowrap}body.a25 .fstab{font-size:16px!important;letter-spacing:.1em!important;white-space:nowrap}

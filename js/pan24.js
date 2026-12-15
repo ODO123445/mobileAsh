@@ -30,7 +30,7 @@ P.stop=function(){try{P.frame&&P.frame.contentWindow.panStop&&P.frame.contentWin
 // ---------- one frame, moved between the Music tab and the HUD ----------
 function ensure(){if(P.box)return P.box;const b=document.createElement('div');b.id='pan24';b.className='hidden';
  b.innerHTML='<div class="p24bar"><span>Handpan</span><button class="btn sm" data-a="full" title="Open the Music tab (B)">⤢</button><button class="btn sm" data-a="away" title="Put the pan away (Shift+B)">✕</button></div>';
- const f=document.createElement('iframe');f.title='Handpan';f.src='music/handpan.html?v=0.24.4';f.setAttribute('allow','autoplay');b.appendChild(f);document.body.appendChild(b);P.box=b;P.frame=f;
+ const f=document.createElement('iframe');f.title='Handpan';f.src='music/handpan.html?v=0.25.0';f.setAttribute('allow','autoplay');b.appendChild(f);document.body.appendChild(b);P.box=b;P.frame=f;
  b.querySelector('[data-a=full]').onclick=()=>UI().open('music22');b.querySelector('[data-a=away]').onclick=()=>P.toggleOut(false);
  f.addEventListener('load',()=>apply());return b}
 function apply(){const b=P.box;if(!b)return;b.classList.toggle('hidden',P.mode==='hidden');b.classList.toggle('full',P.mode==='full');b.classList.toggle('compact',P.mode==='compact');

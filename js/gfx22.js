@@ -75,6 +75,7 @@ X.pane=function(p){const UI=SC.UI,h=UI._h,U=UI.S,g=S(),esc=UI.esc||(s=>s);
  feat(G1,'army','Painted bodies','Players and people from the Miniature Army pack.');
  feat(G1,'cart','Painted creatures','Creatures from the 100 Fantasy Characters pack.');
  feat(G1,'cpor','Encounter portraits','A painted face for each person or spirit you meet.');
+ feat(G1,'a25','Ash interface','The Ash in-game UI: the menu on its carved plates, wood frames, stone wells and planks. Off: the Slate windows.');
  feat(G1,'village','Villages','Simple seeded villages drawn from the MedievalVillage pack (placeholders).');
  feat(G1,'fx23','Spell effects','A Bolt flies to its target, a Nova bursts round you, healing sparkles (2D Mega Pack, Gem Pack).');
  feat(G1,'gicons','Game-icons item icons','Silhouette icons from game-icons.net, coloured from each item. Off: the painted and drawn icons.');
