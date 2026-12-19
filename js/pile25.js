@@ -87,7 +87,7 @@ SC.pileCell=function(R,id,fill){const n=Math.max(1,fill|0);if(id==='mat.wood')re
   const spots=[[8,14],[2,16],[14,16],[5,10],[11,10]].slice(0,Math.min(5,n+1));for(const [x,y] of spots){if(im)g.drawImage(im,x,y,16,16);else{g.fillStyle='#8a7a5a';g.fillRect(x+3,y+5,10,8)}}})};
 // ---------- client: Nisse orders, Drop as a pile ----------
 const NCMD={work:'Gather',follow:'Follow',stay:'Stay'};
-SC.Nisse25={list(){const m=G().me;return (m.pets||[]).map((pt,i)=>[pt,i]).filter(([pt,i])=>SC.isNisse(pt.def)&&(m.nisse||[]).includes(i))},
+SC.Nisse25={all(){const m=G().me;return (m.pets||[]).map((pt,i)=>[pt,i,(m.nisse||[]).includes(i)]).filter(x=>SC.isNisse(x[0].def))},list(){const m=G().me;return (m.pets||[]).map((pt,i)=>[pt,i]).filter(([pt,i])=>SC.isNisse(pt.def)&&(m.nisse||[]).includes(i))},
  set(i,c){const m=G().me;const pt=m.pets[i];if(!pt)return;pt.ncmd=c;G().dirty=true;SC.game.pushReq(['nisscmd',pt.pn||pt.n,c]);UI.log(`${pt.pn||pt.n}: ${NCMD[c]}.`);try{UI.refresh()}catch(e){}},
  resend(){for(const [pt] of SC.Nisse25.list())if(pt.ncmd&&pt.ncmd!=='work')SC.game.pushReq(['nisscmd',pt.pn||pt.n,pt.ncmd])}};
 function wrapGame(){const g=SC.game;if(!g||!g.pushReq||g._p25)return false;g._p25=1;const o=g.pushReq;g.pushReq=function(a){const r=o.apply(this,arguments);if(a&&a[0]==='summon'){o.call(this,['cid25',G().me.cid]);setTimeout(()=>SC.Nisse25.resend(),400)}return r};

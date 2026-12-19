@@ -6,6 +6,10 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.25.8
+- Character tab › Nisse lists every Nisse you have. Resting ones show "Call to work"; working ones show Gather / Follow / Stay and Rest. Before, a Nisse that wasn't called out didn't show at all.
+- Companions… P now opens the full companion list in the middle column, with "← Back to the character sheet", instead of closing and reopening the menu.
+
 ## New in 0.25.7
 - **Nisse stack what they gather in piles** (decided 19 Dec 2026 for Ash too; GDD updated), instead of handing it to you. For each item a Nisse takes it to:
   1. your fullest pile of that item that still has room;

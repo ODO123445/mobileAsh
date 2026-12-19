@@ -160,3 +160,4 @@ body.a25 #fsMenu #invWin.a25cols .invwrap>*{position:absolute}
 body.a25 #fsMenu .win.infs.a25pl{border-width:0!important}
 .a25 .c25bag .c25foot2{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden}.a25 .c25bag .c25foot2 .btn{white-space:nowrap}
 .a25 .c25nr{padding:4px 0 6px;border-bottom:1px solid #2a231d}.a25 .c25nr b{color:#f1e6d0;margin-right:8px}.a25 .c25nr .dim{font-size:calc(12px*var(--fb,1)*var(--fg,1))}
+.a25 .c25back{margin-bottom:8px}
