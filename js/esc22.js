@@ -8,7 +8,7 @@
 const SC=globalThis.SC,UI=SC.UI;const $=id=>document.getElementById(id);
 const G=()=>SC.G,game=()=>SC.game;const esc=s=>UI.esc(s);
 const E22=SC.ESC22={};
-const SET=[['overview','Overview'],['theme','Theme'],['hud','HUD'],['keys','Controls'],['gameplay','Gameplay'],['graphics','Graphics'],['audio','Audio']];
+const SET=[['overview','Overview'],['hud','HUD'],['keys','Controls'],['gameplay','Gameplay'],['graphics','Graphics'],['audio','Audio']];
 const RAIL=[['settings','Settings',''],['saves','Save journal',''],['mp','Co-op session',''],['tune','Tuning','test values'],['about','About','']];
 const TITLE={saves:'Save journal',mp:'Co-op session',tune:'Tuning',about:'About'};
 const on=()=>document.body.classList.contains('ui22')&&G()&&G().inGame;

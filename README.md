@@ -6,6 +6,22 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.25.4
+- **Silver is carried, as in Ash** (decided 19 Dec 2026): Hacksilver stacks in grams sit in the bag (up to 1 kg a stack), weigh 1 g a gram, and can be stored, dropped or traded like any item. Your old silver count turns into Hacksilver once. Shown as "315 g silver".
+- **The Ash interface is the only interface** (decided 19 Dec 2026): the 19 extra colour themes, Slate and the Settings → Theme tab are gone, and so is the Graphics switch for the Ash interface.
+- HUD to the board: the biome banner reads "Ring 6 · band 0 · Surface · Common · Danger 1"; the moon (Ny waxing, Ne waning) and the weather show under the clock. Weather is a placeholder: seeded per biome and 10 minutes, nothing falls yet.
+- Quick bag (I) to the board:
+  - header with weight and silver, and ⤢ for the full inventory
+  - the bag grid replaces Recent items; picked items get Use, To hotbar, Drop and Inspect, and Quick-stack sits under the grid. mAsh has no items on the ground yet, so Drop destroys the item; valuable ones ask first.
+  - Food: up to three food buffs with timers, and Eat…. Placeholder: they time out but do nothing yet.
+  - Hotbar items with how many are left; Equipment sets marked "worn", and **V** cycles your saved sets.
+
+## New in 0.25.3
+- Settings → Tuning → **Interface** (21 rows, mAsh engine only):
+  - Menu stage scale; carved plate offset across/down and width/height; panel offset across/down and width/height (scaled from the stage centre so gaps stay in proportion); menu panel and HUD window border widths; panel padding across/down.
+  - Text multipliers: All text, Menu text, Menu headings, Menu tabs, Window titles, HUD windows, Chat and log, Tooltips. Every CSS font size now multiplies by these; text drawn on the game canvas (name plates, numbers) doesn't.
+- Changes apply at once and appear in the tuning report.
+
 ## New in 0.25.2
 - Inventory Bag column rebuilt from the Ash board: search with Sort and "then by" pickers on one line, filter chips (All, Gear, Food and potions, Materials, Collectables, Other), the grid, a Squeeze panel when the bag is full or things wait in overflow, a Materials ledger (units and weight per material, scrolls), a weight bar split into worn / items / materials / silver with the limit marked, and Quick-stack, Sort, Rows/Columns, Arrange, +10 materials and Compendium along the foot.
 - Inspect column rebuilt: name and kind, a preview well, a comparison with what you wear in that slot (▲ better, ▼ worse), Weight, Provenance (metal, biome of origin), Made, when it came to you, Fingerprint, lore, then the old details; the actions sit along the bottom.

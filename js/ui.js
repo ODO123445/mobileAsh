@@ -460,7 +460,7 @@ UI._setPane=function(k){if(k&&PANES[k]){setPane=k;if(WINS.settings)WINS.settings
 function buildSettings(){const W=makeWin('setWin','mAsh Settings',{key:'settings',foot:true,pos:{left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(1040px,96vw)'}});WINS.settings=W;
  W.foot.innerHTML='';const rs=h('button','btn','Reset');rs.onclick=()=>{const theme=UI.S.theme;UI.S=JSON.parse(JSON.stringify(UI.DEF));UI.S.theme=theme;UI.saveSettings();UI.applyHud();W.render()};const cl=h('button','btn','Close · Esc');cl.onclick=()=>UI.close('settings');W.foot.append(rs,cl);
  W.render=function(){const b=W.body;b.innerHTML='';const wrap=h('div','setwrap');const nav=h('div','nav');const pane=h('div');
-  const NAV=[['Interface',[['overview','Overview'],['theme','Theme'],['hud','HUD']]],['Controls',[['keys','Keys']]],['Game',[['gameplay','Gameplay'],['graphics','Graphics'],['audio','Audio'],['saves','Saves'],['mp','Multiplayer'],['about','About']]],['Tuning',[['tune','Tuning']]]];
+  const NAV=[['Interface',[['overview','Overview'],['hud','HUD']]],['Controls',[['keys','Keys']]],['Game',[['gameplay','Gameplay'],['graphics','Graphics'],['audio','Audio'],['saves','Saves'],['mp','Multiplayer'],['about','About']]],['Tuning',[['tune','Tuning']]]];
   for(const [sec,items] of NAV){nav.appendChild(h('div','sec',sec.toUpperCase()));for(const [k,l] of items){const bt=h('button',k===setPane?'on':'',l);bt.onclick=()=>{setPane=k;W.render()};nav.appendChild(bt)}}
   wrap.append(nav,pane);b.appendChild(wrap);PANES[setPane](pane)}}
 const toggleEl=(on,fn)=>{const t=h('div','toggle'+(on?' on':''));t.setAttribute('role','switch');t.tabIndex=0;t.onclick=()=>{const v=!t.classList.contains('on');t.classList.toggle('on',v);fn(v)};return t};

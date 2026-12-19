@@ -81,16 +81,17 @@ function inspect(W){const d=W.det;if(!d)return;const g=G(),m=g&&g.me;if(!m)retur
  d.innerHTML='';d.appendChild(nd);if(acts)d.appendChild(acts)}
 
 // ---------- Quick bag: the whole bag in a scrolling grid ----------
-let qsel=-1;
+let qsel=-1;const confirm25=it=>{const B=SC.ITEMS[it.b]||{};return ((B.val||0)*(it.k||1)<50&&(it.r|0)<2)||confirm('Drop '+SC.dispName(it,G().me.sk)+'? mAsh has no items on the ground yet, so it will be gone.')};
 function qbag(W){const g=G(),m=g&&g.me;if(!m)return;const b=W.body;const anchor=b.querySelector('.qbl');if(!anchor)return;
- [...anchor.querySelectorAll('.qbr')].slice(4).forEach(r=>r.remove());const idx=[];m.inv.forEach((it,i)=>{if(it)idx.push(i)});idx.sort((a,c)=>(m.inv[c].at||0)-(m.inv[a].at||0));
- const box=el('div','qb25');box.appendChild(el('div','qbh',`Bag · ${idx.length} thing${idx.length===1?'':'s'}, newest first${idx.length>14?' · scroll for more':''}`));
+ const idx=[];m.inv.forEach((it,i)=>{if(it)idx.push(i)});idx.sort((a,c)=>(m.inv[c].at||0)-(m.inv[a].at||0));
+ const box=el('div','qb25');box.appendChild(el('div','qbh',`Bag · ${idx.length} thing${idx.length===1?'':'s'}, newest first${idx.length>21?' · scroll for more':''}`));
  const gr=el('div','qb25g');for(const i of idx){const it=m.inv[i];const c=el('div','qb25c'+(i===qsel?' on':''),`<img src="${SC.iconURL(it,40)}">${it.k>1?`<b>${it.k}</b>`:''}`);c.title=SC.dispName(it,m.sk);c.onclick=()=>{qsel=i;W.render()};c.ondblclick=()=>{SC.game.use({c:'inv',i});W.render()};gr.appendChild(c)}
  gr.addEventListener('wheel',e=>e.stopPropagation(),{passive:true});box.appendChild(gr);
  const it=qsel>=0?m.inv[qsel]:null;if(it){const r=el('div','qb25a');r.appendChild(el('span','nm',esc(SC.dispName(it,m.sk))+(it.k>1?' ×'+it.k:'')));
   const add=(l,f,t)=>{const bt=el('button','btn sm',l);bt.title=t||'';bt.onclick=e=>{e.stopPropagation();f();W.render()};r.appendChild(bt)};
   add('Use',()=>SC.game.use({c:'inv',i:qsel}),'Use, equip, eat or drink');if(SC.HB)add('To hotbar',()=>SC.HB.put('it:'+SC.HB.sigOf(it)),'Put it on the first free hotbar slot');
-  add('Inspect',()=>{UI.sel={c:'inv',i:qsel};UI.toggle&&UI.close('qbag');UI.FS&&UI.FS.show?UI.FS.show('inv'):UI.open('inv')},'Open it in the full inventory');box.appendChild(r)}else qsel=-1;
+  add('Drop',()=>{const it2=m.inv[qsel];if(it2&&confirm25(it2))SC.game.discard({c:'inv',i:qsel});qsel=-1},'Drop it (mAsh has no items on the ground yet, so it is gone)');add('Inspect',()=>{UI.sel={c:'inv',i:qsel};UI.toggle&&UI.close('qbag');UI.FS&&UI.FS.show?UI.FS.show('inv'):UI.open('inv')},'Open it in the full inventory');box.appendChild(r)}else qsel=-1;
+ const qr=el('div','qb25a');const chest=!!(g.chest&&UI.isOpen('chest'));const qs=el('button','btn sm','Quick-stack');qs.disabled=!chest;qs.title=chest?'Put everything that stacks with the open container onto its stacks':'Open a chest, Rootchest or spare bag first';qs.onclick=()=>{SC.game.placeStacks();W.render()};qr.appendChild(qs);box.appendChild(qr);
  anchor.after(box)}
 
 // ---------- hooks ----------

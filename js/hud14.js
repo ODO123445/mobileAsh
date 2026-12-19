@@ -11,7 +11,7 @@ const H=SC.HUD14={};
 
 // ---------- Units and weight ----------
 // Every material is counted in Units (GDD): 1 log for wood, 1 kg, 1 litre or 1 m. Weight is in kg.
-const UNIT={'mat.wood':['log',8],'mat.bark':['kg',1],'mat.twig':['kg',1],'mat.hide':['m',2],'mat.leather':['m',1.5],'mat.linen':['m',.5],'mat.fibre':['kg',1],'mat.ashbud':['',.1],'mat.seamglow':['',.1]};
+const UNIT={'money.silver':['g',.001],'mat.wood':['log',8],'mat.bark':['kg',1],'mat.twig':['kg',1],'mat.hide':['m',2],'mat.leather':['m',1.5],'mat.linen':['m',.5],'mat.fibre':['kg',1],'mat.ashbud':['',.1],'mat.seamglow':['',.1]};
 const CATW={gem:.02,rare:.1,ore:1,ingot:1,pattern:.2,potion:.5,relic:.5,flora:.05,fauna:.1,mineral:.2,fossil:2,bag:1,misc:.5};
 const MISCW={'misc.chest':8,'misc.crate':6,'misc.barrel':8,'misc.wardrobe':12,'misc.scroll':.1,'misc.journal':.5,'misc.torch':.5,'misc.bread':.3,'misc.mead':.5};
 const WEAPW={dagger:1,sword:3,axe:3,spear:3,mace:4,hammer:6,bow:1.5,staff:2,atgeir:4};
@@ -27,7 +27,7 @@ H.carry=function(m){m=m||G().me;if(!m)return {w:0,lim:1,k:1};const p={worn:0,ite
  for(const s in m.eq||{}){const it=m.eq[s];if(it)p.worn+=H.weightOf(it)}
  for(const it of m.inv||[]){if(!it)continue;if(isMat(it))p.mats+=H.weightOf(it);else p.items+=H.weightOf(it)}
  for(const it of m.over||[])if(it)p.items+=H.weightOf(it);
- p.money=(m.gold|0)*.005;
+ p.money=0;for(const it of (m.inv||[]).concat(m.over||[]))if(it&&it.b==='money.silver'){const w=H.weightOf(it);p.money+=w;p.items-=w}
  const might=10+((SC.condAttrs?SC.condAttrs(m).Might:0)|0);const [c,r]=SC.invDims(m,m.sk);const fromBag=Math.round(c*r*.6);
  const lim=SC.T('carry.mul')*(SC.T('carry.base')+SC.T('carry.might')*might+fromBag);   /* v0.21.7: doubled (5 Dec 2026) */const w=p.worn+p.items+p.mats+p.money;const k=w<=lim?1:Math.max(.4,lim/w);
  return {w,lim,k,parts:p,might,fromBag}};

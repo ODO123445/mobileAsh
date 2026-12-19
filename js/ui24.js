@@ -37,7 +37,7 @@ async function applySlate(t){const root=document.documentElement.style;const tn=
 if(typeof Image!=='undefined')for(const k of SLATE){const im=new Image();pending++;im.onload=im.onerror=()=>{if(--pending===0&&U._t)applySlate(U._t)};im.src='img/gui2/'+k+'.webp?v=0.25.0';imgs[k]=im}
 {const ls=UI.loadSettings;UI.loadSettings=function(){const r=ls.apply(this,arguments);try{if(!localStorage.getItem('mash.slate0243')){if(!UI.S.theme||UI.S.theme==='Ash Wood')UI.S.theme='Slate';localStorage.setItem('mash.slate0243','1');UI.saveSettings&&UI.saveSettings()}}catch(e){}return r}}
 {const o=UI.applyTheme;UI.applyTheme=function(name){const r=o.apply(this,arguments);const t=UI.THEMES.find(x=>x.n===name)||UI.THEMES[0];
-  document.body.classList.remove('th-stone');/* 0.25.0: Slate only when the Ash interface is off */document.body.classList.toggle('th-slate',!!(UI.S&&UI.S.feat&&UI.S.feat.a25===false));U._t=t;U._want=t.n;if(!pending)applySlate(t);return r}}
+  document.body.classList.remove('th-stone');/* 0.25.0: Slate only when the Ash interface is off */document.body.classList.toggle('th-slate',false&&!!(UI.S&&UI.S.feat&&UI.S.feat.a25===false));U._t=t;U._want=t.n;if(!pending)applySlate(t);return r}}
 
 // ---------- the Character tab and Equipped panel figures ----------
 function putFig(host,px){if(!host)return;const c=U.figure(px);host.innerHTML='';if(c)host.appendChild(c)}
