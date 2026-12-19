@@ -6,14 +6,14 @@
 const SC=globalThis.SC,T=SC.Tune;if(!T)return;
 const R=[
  ['ui.scale','Menu stage scale',1,.6,1.4,.01,'×','Size of the whole full-screen menu, on top of fitting the window.'],
- ['ui.plate.x','Plate offset across',0,-300,300,1,'px','Moves the carved background plates left or right on the menu stage.'],
+ ['ui.plate.x','Plate offset across',0,-300,300,1,'px','Moves the carved plates (one per panel) left or right.'],
  ['ui.plate.y','Plate offset down',0,-300,300,1,'px',''],
- ['ui.plate.w','Plate width',1,.5,1.5,.01,'×','Stretches the carved plates across.'],
+ ['ui.plate.w','Plate width',1,.5,1.5,.01,'×','Scales each plate and spreads them from the stage centre, keeping the gaps in proportion.'],
  ['ui.plate.h','Plate height',1,.5,1.5,.01,'×',''],
- ['ui.pan.x','Panels offset across',0,-300,300,1,'px','Moves every menu panel (the wood frames and what is in them) together.'],
+ ['ui.pan.x','Panels offset across',0,-300,300,1,'px','Nudges each window inside its plate.'],
  ['ui.pan.y','Panels offset down',0,-300,300,1,'px',''],
- ['ui.pan.w','Panel width',1,.6,1.4,.01,'×','Widens or narrows the panels from the stage centre, keeping the gaps in proportion.'],
- ['ui.pan.h','Panel height',1,.6,1.4,.01,'×',''],
+ ['ui.pan.w','Panel width',1,.6,1.4,.01,'×','Width of each window inside its plate (1 = fills the plate\'s stone well), kept centred.'],
+ ['ui.pan.h','Panel height',1,.6,1.4,.01,'×','Height of each window inside its plate, kept centred.'],
  ['ui.border','Menu panel border',8,0,30,1,'px','Width of the wood border around menu panels.'],
  ['ui.hborder','HUD window border',8,0,30,1,'px','Width of the wood border around windows outside the menu.'],
  ['ui.padx','Panel padding across',16,0,48,1,'px','Space inside a menu panel, left and right.'],
@@ -37,6 +37,10 @@ let tm=0;
 function apply(k){const st=document.documentElement.style;for(const v in V){const [key,u]=V[v];st.setProperty(v,SC.T(key)+u)}
  st.setProperty('--a25pad',`${SC.T('ui.pady')}px ${SC.T('ui.padx')}px`);
  // stage scale and panel layout need the menu to place itself again
- if(!k||/^ui\.(scale|pan)/.test(k)){clearTimeout(tm);tm=setTimeout(()=>{try{dispatchEvent(new Event('resize'));const FS=SC.UI&&SC.UI.FS;if(SC.UI25&&FS&&FS.cur)SC.UI25.place(FS.cur)}catch(e){}},60)}}
+ if(!k||/^ui\.(scale|pan|plate)/.test(k)){clearTimeout(tm);tm=setTimeout(()=>{try{dispatchEvent(new Event('resize'));const FS=SC.UI&&SC.UI.FS;if(SC.UI25&&FS&&FS.cur)SC.UI25.place(FS.cur)}catch(e){}},60)}}
+// 0.25.6: plates are now one per panel and spread from the stage centre; windows centre themselves in their plates.
+// Old plate values (one big picture scaled from its top-left corner) convert once, and panel values reset.
+try{if(!localStorage.getItem('mash.plate25')){const pw=SC.T('ui.plate.w'),ph=SC.T('ui.plate.h');T.set('ui.plate.x',Math.round(SC.T('ui.plate.x')+720*(pw-1)));T.set('ui.plate.y',Math.round(SC.T('ui.plate.y')+424.5*(ph-1)));
+ for(const k of ['ui.pan.x','ui.pan.y','ui.pan.w','ui.pan.h'])T.set(k,T.byKey[k].def);localStorage.setItem('mash.plate25','1')}}catch(e){}
 T.onChange(apply);
 })();

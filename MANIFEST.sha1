@@ -1,6 +1,6 @@
-# version 0.25.4
+# version 0.25.7
 da39a3ee5e6b4b0d3255bfef95601890afd80709  .nojekyll
-e910864deb55e33d76fe17f975e754d4d6096619  README.md
+d49e7cd188394f7975f7a223078eebe38ddb97d0  README.md
 a1de45db3a170147f491954726d0e19c6e9cf82e  audio/01_Limbo.ogg
 4ad933a5e73ace4ebc246e59749cae843065b87a  audio/02_Darkness.ogg
 9937d8aa6224368f1c6e5295702eeeff940f3f42  audio/03_Limbo2.ogg
@@ -104,7 +104,7 @@ c4097b3b3e471cc2559a4d488b76b1735f647ebb  audio/sfx/sfx_ui_invite.ogg
 c4a44797b9e27e39e706ed49db75e77b1061b7c9  audio/sfx/sfx_win.ogg
 9a638ce1be7ee86624d3cfe117dd61f5ee259b8b  audio/sfx/sfx_wolf_howl.ogg
 bab6f80e9ca38cbd1c92dfebbb2cf440d567e550  crafting/rings.html
-1c09f9a8872dbc24eada59ac8332e039c1a681d7  css/ash25.css
+b7b077da92b75fa81989437fe35350ede9320de1  css/ash25.css
 f56c9f6954254a390cae89aab1e71c0271a3a4a7  css/style.css
 18bcb45fd5cfaf5245dc39b1a28c87e3aec78e84  css/ui22.css
 a824858d670fb7959c509e2c734d824efe3d7dde  data/_index.csv
@@ -131,9 +131,6 @@ a454a565167c3c273050df539882c4af3707e111  data/spell_aspects.csv
 e7a132639b9093f3e6be6be37a04aaa752cc11d4  data/storage.csv
 c225064edfd5657de6db2d088b24aea5eca17413  data/weapon_types.csv
 ece9867d18f9d42726bcb7481f0c27ec895b8e9e  img/army/army.png
-a769629c919be90a8e5b831b53d91c72c7a9c88a  img/ash/plates-character.svg
-5becb983139998a229adda6faf6794463a531127  img/ash/plates-inventory.svg
-5becb983139998a229adda6faf6794463a531127  img/ash/plates-journal.svg
 6ea74712d8174b40ce81c895cd83c1176166f056  img/cre/creatures25.png
 5c8f20ebff2120486e98bb5fde116c7b790254f9  img/cre/mimic25.png
 bc7275c01c41bb12a2129d5f9e036ed6ccde441d  img/fx/explosion.png
@@ -862,17 +859,17 @@ ee5540cdbd108e0a1a6b065e9a320e481048aacd  img/por/95.webp
 7707a6be573c8e9ddd95e5e05608b350ea532fad  img/por/98.webp
 97ab44069440ece9ca959114e32dbfaf0e3d0c69  img/por/99.webp
 26f9968c675979b7eff39ffa5ff835540a6bd1fd  img/village/village.png
-493fc7f325e5e854ba9f682f98252102bad74a5b  index.html
+3a8a8373acd0290df1d3aa83e64893589a6d0991  index.html
 1c7e00df97fe038a5635d732a12dbb0e047f47ff  js/ailments.js
 12e8043c8beae0960c084745cd6d28153e1d8680  js/army22.js
-0db89e4d3cd40a819eb55c02329c20513f34d88c  js/art22.js
+521fa269f014ec54434536a32f116bd0939b86d9  js/art22.js
 b505957cc19d175bb961e5b4e4c71564bd3bd19a  js/ash.js
 5f977e9b2692d5bfeae7a487223bc21e5c94dbf7  js/ashgen.js
 95e882fd65c0ff634afd67f4a79a6dcf3dae9b0c  js/audio.js
 f5d9fafca98c4835b1aa181ace57ca8f59809a1b  js/audiolist.js
 9445683deded0e3be1ccc89bb5295bf48e01f36c  js/boots.js
 6579040b6bdbbe98e397dc6a2580b64520bab277  js/canopy.js
-12d1a4d22b6b33478c1298eb5053833c9588ff3f  js/char25.js
+02e168c68644cca45c89ea6027a1030c6edd1942  js/char25.js
 368ff02a12a6e1c69162bb0e747f0557660a20f0  js/cmds.js
 0629e1476bca04dfb7ab0ceb5e7194737a7fa6ea  js/comp15.js
 e53beae2dc1825b0efeecd8e3a810d70b96dcb05  js/conditions.js
@@ -884,7 +881,7 @@ ad5f40dfd8b0d6c657a80a7237c288c404256c4f  js/craft.js
 6c1cdb6599b4c90a18708dfc4204de0e301cc959  js/diary.js
 0fc337e1ad730211d731a6910c7f957cf0e79158  js/dragons.js
 9ac06bdaba825ceb7f1af32d4540c55e5cdca988  js/esc22.js
-1683a4c57370e099bb745cc9eb315fedd5306225  js/extras.js
+c7c0c4bf28ce2d834962d331f4465ff06919d324  js/extras.js
 a9391f8a6f246df5ac30b8a6cbf42c00d0643712  js/fossils.js
 0b34841007ece5db9481284e8809b75049419f71  js/fs22.js
 7c92b3fde3ff121a40c1defad46cbdb7a7e03289  js/fsmenu.js
@@ -900,18 +897,19 @@ a3862a15fec2b7763292272e28564eee7b4d5ea1  js/host.js
 3cd2b73e5775c0218721fc7bfeddcd731722ee69  js/hud14.js
 25cc9af7ddd13c02d50b0c01bebe8d918d27431b  js/hud22.js
 42ea261d94d05262578636a84538092c1cc37bb6  js/hud25.js
-7b4513ae94f985976256b5e2fc3d83481e909635  js/iconimg.js
+68ef9994e719be0c464eb05fcc66ac1a69146aa3  js/iconimg.js
 559475153f3da3e260e90c0fad79c1cc52a87aba  js/icons.js
-b312e954460ae5d7c8da45f02fa530deb32e14ba  js/inv25.js
+a4b3129ad00ba3b906eb06d9676d83a4c86484dd  js/inv25.js
 9d4aabc8c1f7173c7520a6a2b7c8d30c3646cac9  js/items.js
 ce0165326b0547fd823fe52ad2523a457c8ed180  js/joy.js
 73b1f8b55a1bd0e482c8557d9a7acf927fef9f78  js/look.js
-dd2d62b4fe7dbc23752aeaa25964f5faae2c6025  js/main.js
+deca4467f2cedb2c6eff113975e699d2185dff33  js/main.js
 ba3682655f1555dc49f4b50c6e97288e492596ac  js/mapshare.js
 9cd5ff1bcda92fa0f07444fa8bb22b7587d994c0  js/mim25.js
 4c5583ff796f62573250a5f9c1f0ab7daa8771a9  js/nature22.js
 ba21f6f13fb44b06baa8fb0c9660580d34d49899  js/pan24.js
 bf3e1c4d400e91b9d592a52fc52f86c6d531f2dc  js/perf.js
+0942ef958e7030dc76c55ffb4f6d147c58a035bc  js/pile25.js
 6790fec46978c4349c70d726ca924a561353bba4  js/powers.js
 18c3f508011886c8e7d90b7e640547bf7bedc4c8  js/render.js
 1c5844bd5ba1062fc34016b167345c824cf33029  js/rootchest.js
@@ -920,11 +918,11 @@ bf3e1c4d400e91b9d592a52fc52f86c6d531f2dc  js/perf.js
 ce35d148a2cf086021a8753ccd13b9c15f83a6ed  js/touch21.js
 5e329f6b19dd7f4964d73a0d934d0448e65308a1  js/tune.js
 49b5b06f7c322b8ff4442ca93f65839e31db1220  js/ui.js
-14b72ece5d5ef4482a50131b7b9133c410c8d94f  js/ui2.js
+308ef8140a459c11d73fecb960ea5600266165d4  js/ui2.js
 d97e0c628c978c65184eee41b3b3a53bc3c78f7c  js/ui24.js
-0faf0824a5d84c9c6c25171de673e79ad14160f8  js/ui25.js
+7565d1eb11fd3abce1adbad5c352b90c6785c92d  js/ui25.js
 0daa97729b6c4dc7a7bf3ee1099795649e8cf11d  js/uiedit.js
-95225f169426c1f218607cdc130abda74fabf83c  js/uitune25.js
+c4fc928087d9a3203e4e16a0e703adf16b91518a  js/uitune25.js
 b6bd837c63939abc129a8aaf6f8cdfc162561b75  js/vil24.js
 6baf17f50883cecfed3127e3eda6d4b2fce0dcec  js/world.js
 c669cc9a60705c168032931e544952778bfee0a7  music/handpan.html

@@ -6,6 +6,28 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.25.7
+- **Nisse stack what they gather in piles** (decided 19 Dec 2026 for Ash too; GDD updated), instead of handing it to you. For each item a Nisse takes it to:
+  1. your fullest pile of that item that still has room;
+  2. else a new pile beside your tent;
+  3. else your Rootchest;
+  4. else a new pile beside you.
+- **Piles:** one stack of one thing on one tile, up to the stack cap (Tuning › stack size). A full pile starts a new one beside it. Wood shows as a log pile that grows; other things show as a heap of their icon. Space opens a pile like a one-slot chest; an emptied pile disappears. Piles are saved with the world.
+- **Start a pile yourself:** Drop on a stackable item (Quick bag) lays it on a pile in front of you, topping up a pile of the same thing next to it. Non-stackable items are still destroyed when dropped.
+- **Nisse orders** on the Character tab (right column): Gather (default), Follow (no gathering) or Stay (holds its spot). Orders are kept and resent when your Nisse are called.
+
+## New in 0.25.6
+- **A plate per panel:** every menu panel now has its own carved plate (wood frame, stone well, green or blue rim), drawn live from the boards' filters, on every tab (Crafting, Skills, Spellbook, Music and World map too). Each window sits centred in its plate's well; the Inventory's three columns each sit in their own plate.
+- Tuning › Interface now works per plate:
+  - Plate offset and Plate width/height move and size the plates, spreading them from the stage centre so the gaps stay in proportion.
+  - Panel width/height size each window inside its own plate (1 = fills the well), kept centred; Panel offset nudges it.
+  - Your old plate values convert once to keep the same look, and the panel values reset, since windows now centre themselves.
+- The three full-board plate pictures (img/ash/plates-*.svg) are no longer used: delete them.
+
+## New in 0.25.5
+- Fix: the Inventory's three columns now scale with the panel tuning (width and height) instead of keeping their fixed 375 / 606 / 375 px. Before, a narrower panel made the window overflow, and it scrolled itself up and to the left a moment after opening.
+- The weight key shows silver in grams under 1 kg.
+
 ## New in 0.25.4
 - **Silver is carried, as in Ash** (decided 19 Dec 2026): Hacksilver stacks in grams sit in the bag (up to 1 kg a stack), weigh 1 g a gram, and can be stored, dropped or traded like any item. Your old silver count turns into Hacksilver once. Shown as "315 g silver".
 - **The Ash interface is the only interface** (decided 19 Dec 2026): the 19 extra colour themes, Slate and the Settings → Theme tab are gone, and so is the Graphics switch for the Ash interface.

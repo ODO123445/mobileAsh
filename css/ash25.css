@@ -145,3 +145,18 @@ body.a25 #fsMenu .win.infs>.wbody{padding:var(--a25pad,10px 16px)!important}
 #qbagWin .qb25f .qbr,#qbagWin .qb25hb .qbr{justify-content:space-between;gap:8px}#qbagWin .qb25hb .k{font-weight:700;color:#e8a24a;width:18px}#qbagWin .qb25hb .nm{flex:1}#qbagWin .qb25hb .ok{color:#c8e04a}
 #qbagWin .qb25ft{font-size:calc(11px*var(--fg,1));text-align:center;margin-top:6px}
 #qbagWin .wbody{max-height:calc(100vh - 200px);overflow-y:auto}
+/* 0.25.5 — the Inventory follows panel tuning: its three columns scale with the window instead of overflowing it
+   (an overflowing window scrolled itself up and left a moment after opening) */
+body.a25 #fsMenu #invWin.infs,body.a25 #fsMenu #invWin.infs>.wbody{overflow:hidden!important}
+body.a25 #fsMenu #invWin.infs>.wbody{height:100%!important;box-sizing:border-box}
+body.a25 #fsMenu #invWin.infs .invwrap{grid-template-columns:375fr 606fr 375fr!important;column-gap:1.5%!important;height:100%!important;width:100%!important;box-sizing:border-box}
+body.a25 #fsMenu #invWin.infs .invwrap>*{min-width:0;min-height:0;box-sizing:border-box}
+body.a25 #fsMenu #invWin.infs .invwrap{grid-template-rows:minmax(0,1fr)!important}
+/* 0.25.6 — a plate per panel; windows centred in their plates' wells */
+body.a25 #fsMenu .a25plates{position:absolute;left:0;top:0;width:1440px;height:900px;pointer-events:none;z-index:0}
+body.a25 #fsMenu .a25plates .a25p{position:absolute;pointer-events:none;overflow:visible}
+body.a25 #fsMenu #invWin.a25cols .invwrap{display:block!important;position:relative!important}
+body.a25 #fsMenu #invWin.a25cols .invwrap>*{position:absolute}
+body.a25 #fsMenu .win.infs.a25pl{border-width:0!important}
+.a25 .c25bag .c25foot2{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden}.a25 .c25bag .c25foot2 .btn{white-space:nowrap}
+.a25 .c25nr{padding:4px 0 6px;border-bottom:1px solid #2a231d}.a25 .c25nr b{color:#f1e6d0;margin-right:8px}.a25 .c25nr .dim{font-size:calc(12px*var(--fb,1)*var(--fg,1))}
