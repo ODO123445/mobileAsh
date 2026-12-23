@@ -9,7 +9,7 @@ const esc=s=>String(s==null?'':s).replace(/[<>&"]/g,c=>({'<':'&lt;','>':'&gt;','
 
 // ---------- biome banner: ring · band · layer ----------
 {const o=UI.setBiome;UI.setBiome=function(b,lvl){const r=o.apply(this,arguments);try{const m=G().me;if(!m)return r;const ring=SC.ringAt(m.x,m.y);const band=SC.bandOfRing?SC.bandOfRing(ring):null;
- const tw=SC.TIERS[SC.Craft.tierForRing(ring)];const e=$('hbSub');if(e)e.textContent=`Ring ${ring}${band!=null?' · band '+band:''} · Surface · ${tw}${lvl?' · Danger '+lvl:''}`}catch(e){}return r}}
+ const tw=SC.TIERS[SC.Craft.tierForRing(ring)];const e=$('hbSub');if(e)e.textContent=`Ring ${ring}${band!=null?' · band '+band:''} · ${SC.D26&&SC.D26.depth(m.x)>0?'Stratum '+SC.D26.depth(m.x):'Surface'} · ${tw}${lvl?' · Danger '+lvl:''}`}catch(e){}return r}}
 
 // ---------- moon and weather (placeholder) ----------
 const COLD=/frost|glacier|tundra|rime|snow|ice|taiga/i,DRY=/badland|ember|ash ?waste|dune|cinder|scorch/i;
@@ -18,7 +18,7 @@ function weather(name){const slot=Math.floor(Date.now()/600000);let h=0;for(cons
  return h<.4?'clear':h<.65?'overcast':h<.85?'light rain':h<.95?'fog':'rain'}
 function moon(){const d=new Date().getDate();return d<15?['◐','Ny']:['◑','Ne']}
 function wx(){let e=$('hud25wx');const dial=$('hudDial');if(!dial)return;if(!e){e=document.createElement('div');e.id='hud25wx';e.title='Moon and weather. Weather is a placeholder: no rain or snow falls yet.';dial.after(e)}
- const n=($('hbName')||{}).textContent||'';const [g,s]=moon();e.textContent=`${g} ${s} · ${weather(n)}`;
+ const n=($('hbName')||{}).textContent||'';const [g,s]=moon();e.textContent=SC.D26&&SC.D26.under()?`${g} ${s} · underground`:`${g} ${s} · ${weather(n)}`;
  const r=dial.getBoundingClientRect();e.style.left=(r.left+r.width/2)+'px';e.style.top=(r.bottom+4)+'px'}
 setInterval(()=>{try{wx()}catch(e){}},2000);
 

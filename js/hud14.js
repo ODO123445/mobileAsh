@@ -45,7 +45,7 @@ H.moveK=function(moving){const g=G(),m=g.me;if(!m)return 1;const c=g._carry||(g.
 H.tickSta=function(dt,moving){const g=G(),m=g.me;if(!m)return;const mx=H.maxSta(m);if(m.st==null)m.st=mx;m.mst=mx;
  const want=H.shift&&moving&&!g.inside&&!(SC.Console&&SC.Console.open);if(m.st<=0)tired=true;if(tired&&m.st>mx*.2)tired=false;
  H.sprinting=want&&!tired&&m.st>0;
- if(H.sprinting){m.st=Math.max(0,m.st-16*dt/1000);lastUse=now()}else if(now()-lastUse>700)m.st=Math.min(mx,m.st+28*dt/1000)};
+ if(H.sprinting){m.st=Math.max(0,m.st-16*dt/1000);lastUse=now()}else if(now()-lastUse>700)m.st=Math.min(mx,m.st+28*dt/1000*(SC.staRegenK?SC.staRegenK(m):1))};
 
 // ---------- moon phase and the dial ----------
 // real moon phase (GDD: Haming follows the real moon); 0 new, 0.5 full

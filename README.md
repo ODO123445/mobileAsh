@@ -6,6 +6,66 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.26.2 — the GDD's 23 Dec 2026 decisions
+- **Reputation, Titles and Positions** (Alpha):
+  - **Reputation:** −100 to +100 per tradition, worked out from your deeds, starting at −5 per weight of the tradition's xenophobia. Trades, gifts (a new tab on every member), jobs, truces and titles are deeds, and each tradition weighs them by its ideology. Deeds fade by 1 point a game day.
+  - **Bands:** Feud, Hostile, Wary, Stranger.
+  - **Rungs:** Gest at +15 (the gate opens without a token, −5% prices), Vin at +35 (−10%, the Trade pact), and Hirdman at +55 after swearing to the tradition's head (−15%, Master trainers, the Guest pact: rest and bind at the seat).
+  - **Truces:** gatekeepers and envoys offer truces at Wary or worse (wergild in silver, or an oath), lasting 7 game days. Feud stops trade.
+- **Titles:** Ring-walker, Nisse-freer, Oathkeeper, Wolf-friend, Deep-delver, and Níding for a broken truce. Choose one as your epithet in Traditions (H) under Honours; it shows on the Character tab.
+- **Members' roles:** each tradition now has a head, a lawspeaker and two envoys at its seat.
+- **Vendor prices** (after Might and Magic VI–VIII):
+  - five price classes by ring (a markup of ×1.2 to ×2.0 on value);
+  - your Haming fortune and standing shrink only the markup, and nothing sells below its value;
+  - selling pays half the value, raised by the same factor; each tradition's valued goods sell for 10% more;
+  - training costs follow the same factor.
+- **Transit:** the stops are wayposts and start points. The fare is 1 g + √distance ÷ 20, the ride takes 1.5 s, and travel between start points is free.
+- **Respawning:** with nothing bound you Renew at the nearest start point. After a Renew your body is marked in the HUD.
+- **Cold and Freezing:** Cold after 2 minutes in a Frost-realm biome without warmth, Freezing after 5 more; being wet halves both. Cold halves Stamina regeneration. Freezing costs 5 Health every 5 seconds and faints you. Warming up by a fire for 5 s gives Thawed or Steam-born.
+- **The first Nisse:** it is trapped in a Trunk tunnel near the camp, and you free it with a blade or a torch. It then gives first-hours hints (switch them off in Traditions, H).
+- **Nisse hunger:** Nisse forage for 30 s after 6 loads. A new order, Forage, feeds the others. Up to 12 Nisse can be active.
+
+## New in 0.26.1 — Shadows, dungeons, followers, landmarks
+- **Shadows** (GDD Survival and Shadows): fainting (thirst) or dying leaves your body where it fell and you rise as a Shadow. You move at half speed, with no inventory, skills, encounters or interaction; a panel at the top shows your state.
+  - **Water:** walking through water gathers up to 3 units. Reach a fainted body with 2 and it wakes. The dead can't be woken with water.
+  - **Tether:** full control within 100 tiles of the body; beyond that, control drops out 2 s in every 5; at 200 it snaps, forcing a respawn that restores nothing and costs skill XP.
+  - **Rescuers:** an active Nisse fetches water (about 1 minute). In damp places a travelling mushroom comes (about 3 minutes). Dry, hot and frozen places get none.
+  - **Mares:** after 20 s on the surface one hunts you within 40 tiles; 10 s of contact absorbs you and forces a respawn. Breaking away drains its progress.
+  - **Renew:** respawn at your bound point after 8 s plus 1 s per 1,000 tiles (60 s at most). Materials gathered in the biome where your body lay are reclaimed, and your gear loses 15% durability. Bind at any waypost's bench; with none bound, you Renew at the world centre.
+  - This replaces waking at the centre for 20% of your silver.
+- **Dungeon strata:** entrances (at most one per 256-tile cell, from ring 6, more of them farther out) lead down 1–9 strata. Each stratum is a cavern in its cell with:
+  - stairs up and down;
+  - a repair station by the arrival point;
+  - 1–3 springs, which reappear in every deeper stratum;
+  - its own creatures and ore, and no daylight.
+  - **Dungeon biomes:** strata 1–2 echo the biome above; 3 is Rootdark; then the Svartalf Deeps. The last quarter goes down into ice or fire, and the south-east turns cold from stratum 3.
+  - **Void Hollows:** Space facing the Void steps in and lands you in a Hollow beneath it.
+  - Strata sit far east in the same world, so co-op, fog and saves work as on the surface. The renderer now keeps its shader coordinates local, which also fixes texture shimmer far from the Trunk.
+- **Greet and followers** (parked for Ash, tested here): R near a humanoid greets it, and it turns indifferent for 45 s. R again asks it to follow. A follower takes the companion slot and keeps a share of what you collect (5–75%, by its level against yours). Set the share on the Character tab; below what it asks, it grows unsatisfied and leaves. Mares, Lost Shadows, Vættir and bosses never follow.
+- **Landmarks:**
+  - **Statues** (inscriptions from the local tradition's history).
+  - **Natural forges** (2 ore and 1 wood make an ingot).
+  - **Outposts** of one or two buildings, whose keeper trades and sells the local token of passage.
+
+## New in 0.26.0 — traditions, traders, travel
+- **41 traditions** (GDD 15–18 Dec 2026). 25 lie north of the line through the Trunk and 16 south. 33 hold land in rings 6–17; the 8 most esoteric hold rings 18–26. Territories are seeded per world. Each tradition has:
+  - an ideology: three vices (no two traditions share the same three), two virtues, two communal virtues and three stances, each weighted 1–3;
+  - a 150–1,000-year chronology;
+  - a seat hall with a gatekeeper;
+  - 46 seeded members: 10 trainers in rings 6–10, 10 masters in rings 10–20, a gatekeeper and 25 others (traders, job-givers, folk).
+  - Walking into a tradition's land, meeting one of its members or reading its notice board makes it known.
+- **Traditions (H):** every tradition you know, with its ideology, chronology and members met. With none selected it shows your professions, jobs and travel progress.
+- **Traders:** members marked trader, trainer or master trade for Hacksilver. Stock is seeded and changes every 10 minutes; prices follow the ring and the tradition's ways. Each also sells its token of passage.
+- **Seats:** the gatekeeper admits whoever carries the tradition's token: a Foyer pause, then the hall. The hall is a placeholder record (ideology, chronology, and the roster with where each member lives) rather than an interior.
+- **Professions:** the ten professions are titles. Train to Expert at a trainer (skill 15 and silver), then to Master at a master (skill 30). Alchemist and Botanist trainers also initiate. Placeholder: each profession reads one of mAsh's seven skills. Titles show on the Character tab.
+- **Jobs** (parked for Ash, tested here): job-givers ask for 5–15 of a material, paid in silver plus a token of passage. Up to three at once; they show in the HUD under Jobs.
+- **Fast travel** (GDD 19–23 Dec 2026):
+  - **Start points:** four, at the cardinal points round the Trunk. Each stone carries you to the others once you have touched them.
+  - **Wayposts:** seat, fire, repair bench and water, about every 600 tiles. They are the transit network for now: ride between wayposts you have reached, paying silver by distance (the vehicle isn't designed yet).
+  - **Attunement** gates every jump: an anchor works once you've reached it. One in ring N also needs an unbroken crossing of ring N−1 on foot, from its inner edge to its outer edge with no jumps. Rings 1–6 need only to have been reached.
+- **Core Progression Locations:** Calgacus at the north start point; Felix in ring 12, then again in ring 14 (placeholder lines). New quests show in the HUD.
+- **The first Nisse is rescued, not given** (GDD 19 Dec 2026): new characters find Chip snared by the centre camp. Existing characters keep theirs.
+
 ## New in 0.25.8
 - Character tab › Nisse lists every Nisse you have. Resting ones show "Call to work"; working ones show Gather / Follow / Stay and Rest. Before, a Nisse that wasn't called out didn't show at all.
 - Companions… P now opens the full companion list in the middle column, with "← Back to the character sheet", instead of closing and reopening the menu.

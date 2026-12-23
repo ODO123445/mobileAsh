@@ -51,7 +51,7 @@ H22.plate=function(){const g=G(),m=g&&g.me;if(!m)return;const lv=m.sk.reduce((a,
 H22.panel=function(){const g=G(),m=g&&g.me;if(!m)return;const ring=SC.ringAt(m.x,m.y);
  const qs=[];if(!g.metElder&&!(m.flags&&m.flags.elder))qs.push('Talk to the Elder Ashling at the Trunk');qs.push(`Walk outward: reach ring ${Math.min(26,ring+1)}`);
  const qh=qs.map(s=>`<div>${esc(s)}</div>`).join('');if($('q22q')._h!==qh){$('q22q').innerHTML=qh;$('q22q')._h=qh}
- const js=[];for(const p of (m.pets||[]))if(p&&p.def===SC.NISSE)js.push(`${esc(p.pn||p.n)} · ${esc(p.job||'gathering')}`);const pt=m.pet>=0&&m.pets[m.pet]&&m.pets[m.pet].def!==SC.NISSE?m.pets[m.pet]:null;
+ const js=[];for(const [pi,p] of (m.pets||[]).entries())if(p&&p.def===SC.NISSE&&(m.nisse||[]).includes(pi))js.push(`${esc(p.pn||p.n)} · ${esc(p.job||'gathering')}`);const pt=m.pet>=0&&m.pets[m.pet]&&m.pets[m.pet].def!==SC.NISSE?m.pets[m.pet]:null;
  const jh=(js.length?js.map(s=>`<div>${s}</div>`).join(''):'<div class="muted">No Nisse at work</div>')+(pt?`<div>${esc(pt.pn||pt.n)} · following</div>`:'');if($('q22j')._h!==jh){$('q22j').innerHTML=jh;$('q22j')._h=jh}
  const alone=!$('hudParty').children.length;$('q22p').classList.toggle('alone',alone)};
 

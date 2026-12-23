@@ -10,6 +10,7 @@ const V=SC.Village={ok:false,img:null,q:[],who:[]};
 if(typeof Image!=='undefined'){const im=new Image();im.onload=()=>{V.img=im;V.ok=true};im.src='img/village/village.png?v=0.24.1'}
 V.on=()=>{const S=SC.UI&&SC.UI.S;return V.ok&&!(S&&S.feat&&S.feat.village===false)};
 function uv(A,o){const s=A.size,e=.02;return [(o.x+e)/s,(A.vilY+o.y+e)/s,(o.x+o.w-e)/s,(A.vilY+o.y+o.h-e)/s]}
+V.M=M;V.uv=uv;
 V.begin=function(R,x0,y0,x1,y1){V.q.length=0;const A=R.atlas;if(V.up!==A){const gl=A.gl;gl.bindTexture(gl.TEXTURE_2D,A.tex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,A.vilY,gl.RGBA,gl.UNSIGNED_BYTE,V.img);V.up=A}
  const W=SC.G.world;const gen=W&&W.gen;if(!gen||!gen.villagesIn)return;const L=gen.villagesIn(x0,y0,x1,y1);
  const w=V.who;w.length=0;const G=SC.G;if(G.me)w.push(G.me.rx,G.me.ry);if(G.prender)for(const e of G.prender.values())w.push(e.rx,e.ry);

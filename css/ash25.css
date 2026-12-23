@@ -161,3 +161,28 @@ body.a25 #fsMenu .win.infs.a25pl{border-width:0!important}
 .a25 .c25bag .c25foot2{flex-wrap:nowrap!important;overflow-x:auto;overflow-y:hidden}.a25 .c25bag .c25foot2 .btn{white-space:nowrap}
 .a25 .c25nr{padding:4px 0 6px;border-bottom:1px solid #2a231d}.a25 .c25nr b{color:#f1e6d0;margin-right:8px}.a25 .c25nr .dim{font-size:calc(12px*var(--fb,1)*var(--fg,1))}
 .a25 .c25back{margin-bottom:8px}
+/* 0.26.0 — traditions, members, wayposts, transit */
+#t26Win .wbody,#tradWin .wbody,#hallWin .wbody{font:calc(14px*var(--fg,1)) 'Alegreya Sans',sans-serif;color:#e6dccb;overflow-y:auto;max-height:calc(90vh - 70px)}
+.t26head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:8px}.t26head h3{margin:0;font:calc(22px*var(--fh,1)*var(--fg,1)) 'Uncial Antiqua',serif;color:#f1e6d0}.t26head p{margin:2px 0 0}.t26sil{color:#cfc3ad;white-space:nowrap}
+.t26tabs{display:flex;gap:6px;margin:6px 0 10px;flex-wrap:wrap}
+.t26row{display:flex;align-items:center;gap:8px;padding:4px 0;border-bottom:1px solid #2a231d}.t26row>span:first-of-type{flex:1}.t26row img{width:28px;height:28px;image-rendering:pixelated}.t26row b{white-space:nowrap;color:#e8a24a}
+.t26cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}.t26cols>div{max-height:46vh;overflow-y:auto}
+#t26Win h4,#tradWin h4,#hallWin h4{margin:12px 0 6px;font:calc(15px*var(--fh,1)*var(--fg,1)) 'Uncial Antiqua',serif;color:#e8a24a;text-transform:uppercase;letter-spacing:.05em}
+.t26ideo{line-height:2}.t26ideo b{color:#a89a80;font-weight:400;display:inline-block;width:84px}.t26ideo .chip{display:inline-block;margin:1px 2px;cursor:default}.t26ideo .chip i{font-style:normal;font-size:.8em;opacity:.8}
+.t26v{border-color:#8a3a2a!important;color:#f0b8a8!important}.t26g{border-color:#4a7a2a!important;color:#c8e0a0!important}.t26c{border-color:#2a5a8a!important;color:#a8c8f0!important}
+.t26chron div{padding:2px 0;font-size:.95em}.t26chron b{color:#e8a24a;font-weight:400;display:inline-block;width:110px}
+.t26mem{columns:2;column-gap:18px}.t26mem>div{break-inside:avoid;padding:2px 0;opacity:.6}.t26mem>div.on{opacity:1}.t26mem b{color:#f1e6d0;font-weight:600}
+.t26trads{display:grid;grid-template-columns:300px 1fr;gap:16px;height:100%}.t26list{overflow-y:auto;max-height:calc(90vh - 90px)}.t26page{overflow-y:auto;max-height:calc(90vh - 90px)}
+.t26it{display:block;width:100%;text-align:left;background:#1b1512;border:1px solid #3b322a;color:#e6dccb;border-radius:4px;padding:5px 8px;margin:0 0 4px;font:inherit;cursor:pointer}.t26it small{display:block;color:#a89a80;font-size:.8em}.t26it.on{border-color:#e8a24a}.t26it.unk{opacity:.5}
+.t26ride{position:fixed;inset:0;z-index:9000;background:rgba(5,4,3,.82);display:flex;align-items:center;justify-content:center}.t26ride>div{display:flex;flex-direction:column;gap:8px;align-items:center;color:#e6dccb;font:16px 'Alegreya Sans',sans-serif}
+.t26ride b{font:28px 'Uncial Antiqua',serif;color:#e8a24a}.t26ride i{display:block;width:320px;height:8px;border:1px solid #6a5640;border-radius:4px;overflow:hidden}.t26ride u{display:block;height:100%;width:0;background:#c8e04a;animation:t26bar linear forwards}
+@keyframes t26bar{to{width:100%}}
+.t26q{font-size:calc(12px*var(--fg,1))}
+/* 0.26.1 — the Shadow panel */
+#s26{position:fixed;left:50%;top:70px;transform:translateX(-50%);z-index:50;min-width:280px;padding:10px 16px;text-align:center;font:calc(13px*var(--fg,1)) 'Alegreya Sans',sans-serif;color:#cfe0f0;background:rgba(14,18,28,.85);border:1px solid #5b8fc4;border-radius:8px;box-shadow:0 0 18px rgba(91,143,196,.45)}
+#s26 h5{margin:0 0 6px;font:calc(16px*var(--fh,1)*var(--fg,1)) 'Uncial Antiqua',serif;color:#9cc4f0;letter-spacing:.06em}#s26 .bad{color:#f08060}#s26 .btn{margin-top:6px}
+.a25 .c25fol{display:flex;flex-direction:column;gap:4px;margin:4px 0 8px;font-size:calc(13px*var(--fb,1)*var(--fg,1))}.a25 .c25fol input{width:100%}
+/* 0.26.2 — standing bars, epithet */
+.t26rep{margin:4px 0 2px;font-size:calc(13px*var(--fg,1))}.t26bar{position:relative;display:inline-block;width:160px;height:8px;background:#0b0908;border:1px solid #3b322a;border-radius:2px;vertical-align:middle}.t26bar i{position:absolute;top:0;bottom:0}
+.t26bar::after{content:'';position:absolute;left:50%;top:-2px;bottom:-2px;width:1px;background:#6a5640}
+.a25 .c25ep{font:calc(14px*var(--fb,1)*var(--fg,1)) 'Alegreya Sans',sans-serif;color:#e8a24a}

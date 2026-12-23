@@ -430,12 +430,12 @@ SC.Renderer=class{
   else if(k==='dig'){px('#fff8c0',7,7,2,2);px('#ffe070',8,5,1,6);px('#ffe070',5,8,6,1)}
   else if(k==='mark'){px('#140e0a',6,0,4,11);px('#140e0a',6,12,4,4);px(a||'#ffd040',7,1,2,9);px(a||'#ffd040',7,13,2,2)}})}
  // ---- frame ----
- begin(camX,camY,zoom){this.cx=camX;this.cy=camY;this.zoom=zoom;this.n=0;this.lights=[]}
+ begin(camX,camY,zoom){this.cx=camX;this.cy=camY;/* 0.26.1: shaders get the camera relative to a 4,096-tile origin, so float precision holds far out and in strata */this.ox=Math.floor(camX/65536)*65536;this.oy=Math.floor(camY/65536)*65536;this.zoom=zoom;this.n=0;this.lights=[]}
  addLight(x,y,rad,col,intensity,hard){this.lights.push([x-this.cx,y-this.cy,rad,col[0],col[1],col[2],intensity,hard||0])}
  end(opts){const gl=this.gl,w=this.w,h=this.h,z=this.zoom;
   // scene
   gl.bindFramebuffer(gl.FRAMEBUFFER,this.sT.fb);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.BLEND);
-  gl.useProgram(this.scene.p);gl.uniform2f(this.scene.u.uS,z*2/w,z*2/h);gl.uniform2f(this.scene.u.uCam,this.cx,this.cy);gl.uniform1f(this.scene.u.uTime,opts.time);
+  gl.useProgram(this.scene.p);gl.uniform2f(this.scene.u.uS,z*2/w,z*2/h);gl.uniform2f(this.scene.u.uCam,this.cx-this.ox,this.cy-this.oy);gl.uniform1f(this.scene.u.uTime,opts.time);
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.atlas.tex);gl.uniform1i(this.scene.u.uTex,0);if(this.scene.u.uBark){const gf=SC.Gfx?SC.Gfx.S():null;gl.uniform4f(this.scene.u.uBark,gf&&gf.glow===false?0:1,gf?gf.glowSpeed:1,gf?gf.glowBright:1,0)}if(this.ground){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D_ARRAY,this.ground);gl.uniform1i(this.scene.u.uGround,1);gl.uniform1f(this.scene.u.uGS,SC.T?SC.T('ground.scale'):8);const GD=SC.Ground;gl.uniform1f(this.scene.u.uCS,SC.T?SC.T('tree.scale'):3);gl.uniform1f(this.scene.u.uWS,SC.T?SC.T('water.scale'):6);gl.uniform1f(this.scene.u.uTT,SC.T?SC.T('tree.tint'):.55);gl.uniform3f(this.scene.u.uWat,GD&&GD.idx.water_shallow!=null?GD.idx.water_shallow:0,GD&&GD.idx.water_deep!=null?GD.idx.water_deep:0,GD&&GD.on()&&GD.waterOn()?1:0);gl.activeTexture(gl.TEXTURE0)}
   gl.bindVertexArray(this.vao);gl.bindBuffer(gl.ARRAY_BUFFER,this.vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,this.buf,0,this.n*54);gl.drawArrays(gl.TRIANGLES,0,this.n*6);
   // lights
@@ -452,8 +452,8 @@ SC.Renderer=class{
   gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.sT.t);gl.uniform1i(u.uScene,0);
   gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D,this.lT.t);gl.uniform1i(u.uLight,1);
   gl.activeTexture(gl.TEXTURE2);gl.bindTexture(gl.TEXTURE_2D,this.fogTex);gl.uniform1i(u.uFog,2);
-  gl.uniform3f(u.uAmb,opts.amb[0],opts.amb[1],opts.amb[2]);gl.uniform2f(u.uCam,this.cx,this.cy);gl.uniform2f(u.uView,w/z,h/z);
-  gl.uniform2f(u.uFogO,opts.fog.x0,opts.fog.y0);gl.uniform2f(u.uFogS,opts.fog.w,opts.fog.h);gl.uniform1f(u.uFogOn,opts.fogOn?1:0);gl.uniform1f(u.uLightOn,opts.lights?1:0);gl.uniform1f(u.uLG,opts.lightGain||1.8);{const bp=opts.blurPx||0,dp=opts.dpr||1;gl.uniform3f(u.uBlur,bp*dp/w,bp*dp/h,opts.blurIn||.57);gl.uniform2f(u.uVig,opts.vigStr||0,opts.vigIn||.5)}gl.uniform1f(u.uTime,opts.time);const mi=opts.mist||{c:[0,0,0],a:0,s:1,v:0};gl.uniform4f(u.uMist,mi.c[0],mi.c[1],mi.c[2],mi.a);gl.uniform2f(u.uMistP,mi.s,mi.v);
+  gl.uniform3f(u.uAmb,opts.amb[0],opts.amb[1],opts.amb[2]);gl.uniform2f(u.uCam,this.cx-this.ox,this.cy-this.oy);gl.uniform2f(u.uView,w/z,h/z);
+  gl.uniform2f(u.uFogO,opts.fog.x0-this.ox/16,opts.fog.y0-this.oy/16);gl.uniform2f(u.uFogS,opts.fog.w,opts.fog.h);gl.uniform1f(u.uFogOn,opts.fogOn?1:0);gl.uniform1f(u.uLightOn,opts.lights?1:0);gl.uniform1f(u.uLG,opts.lightGain||1.8);{const bp=opts.blurPx||0,dp=opts.dpr||1;gl.uniform3f(u.uBlur,bp*dp/w,bp*dp/h,opts.blurIn||.57);gl.uniform2f(u.uVig,opts.vigStr||0,opts.vigIn||.5)}gl.uniform1f(u.uTime,opts.time);const mi=opts.mist||{c:[0,0,0],a:0,s:1,v:0};gl.uniform4f(u.uMist,mi.c[0],mi.c[1],mi.c[2],mi.a);gl.uniform2f(u.uMistP,mi.s,mi.v);
   gl.bindVertexArray(this.emptyVao);gl.drawArrays(gl.TRIANGLES,0,3);gl.activeTexture(gl.TEXTURE0)}
 };
 })();
