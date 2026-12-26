@@ -85,14 +85,29 @@ function paintLogs(g,n){g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(16
 SC.pileCell=function(R,id,fill){const n=Math.max(1,fill|0);if(id==='mat.wood')return R.atlas.getBig('PILEw2'+n,g=>{paintLogs(g,[3,4,5,6][n-1]||3)});
  const im=icon(id);return R.atlas.getBig('PILE'+id+n+(im?'':'_'),g=>{g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(16,27,12,4,0,0,7);g.fill();
   const spots=[[8,14],[2,16],[14,16],[5,10],[11,10]].slice(0,Math.min(5,n+1));for(const [x,y] of spots){if(im)g.drawImage(im,x,y,16,16);else{g.fillStyle='#8a7a5a';g.fillRect(x+3,y+5,10,8)}}})};
+// ---------- host: a work spot ----------
+{const H=SC.Host.prototype;const oq=H.req;H.req=function(p,a){if(a[1]!=='nspot')return oq.call(this,p,a);const nm=String(a[2]||'');const clear=a[3]===''||a[3]==null;const x=a[3]|0,y=a[4]|0;
+  for(const m of this.mons.values())if(m.owner===p.id&&SC.isNisse(m.def)&&(!nm||m.pname===nm)){m.spot=clear?null:[x,y];if(m.ns){m.ns.st='idle';m.ns.tgt=null}}};
+ const os=H.nisseStep;H.nisseStep=function(m,o){if(m.spot&&(m.ncmd||'work')==='work'&&!o.inTent){const px=Object.create(o);px.x=m.spot[0];px.y=m.spot[1];px.inTent=false;return os.call(this,m,px)}return os.call(this,m,o)}}
 // ---------- client: Nisse orders, Drop as a pile ----------
 const NCMD={work:'Gather',follow:'Follow',stay:'Stay',forage:'Forage'};
 SC.Nisse25={all(){const m=G().me;return (m.pets||[]).map((pt,i)=>[pt,i,(m.nisse||[]).includes(i)]).filter(x=>SC.isNisse(x[0].def))},list(){const m=G().me;return (m.pets||[]).map((pt,i)=>[pt,i]).filter(([pt,i])=>SC.isNisse(pt.def)&&(m.nisse||[]).includes(i))},
  set(i,c){const m=G().me;const pt=m.pets[i];if(!pt)return;pt.ncmd=c;G().dirty=true;SC.game.pushReq(['nisscmd',pt.pn||pt.n,c]);UI.log(`${pt.pn||pt.n}: ${NCMD[c]}.`);try{UI.refresh()}catch(e){}},
- resend(){for(const [pt] of SC.Nisse25.list())if(pt.ncmd&&pt.ncmd!=='work')SC.game.pushReq(['nisscmd',pt.pn||pt.n,pt.ncmd])}};
+ resend(){for(const [pt] of SC.Nisse25.list()){if(pt.ncmd&&pt.ncmd!=='work')SC.game.pushReq(['nisscmd',pt.pn||pt.n,pt.ncmd]);if(pt.spot)SC.game.pushReq(['nspot',pt.pn||pt.n,pt.spot[0],pt.spot[1]])}},
+ // 0.30.6: a work spot: the Nisse gathers around a place you choose instead of around you (null clears it)
+ spot(i,xy){const m=G().me;const pt=m.pets[i];if(!pt)return;pt.spot=xy?[xy[0]|0,xy[1]|0]:null;G().dirty=true;SC.game.pushReq(['nspot',pt.pn||pt.n,xy?xy[0]|0:'',xy?xy[1]|0:'']);
+  UI.log(xy?`${pt.pn||pt.n} will gather around ${pt.spot[0]}, ${pt.spot[1]}.`:`${pt.pn||pt.n} will gather around you again.`);try{UI.refresh()}catch(e){}},
+ spotAll(xy){for(const [pt,i] of SC.Nisse25.list())SC.Nisse25.spot(i,xy)}};
 function wrapGame(){const g=SC.game;if(!g||!g.pushReq||g._p25)return false;g._p25=1;const o=g.pushReq;g.pushReq=function(a){const r=o.apply(this,arguments);if(a&&a[0]==='summon'){o.call(this,['cid25',G().me.cid]);setTimeout(()=>SC.Nisse25.resend(),400)}return r};
  g.dropPile=function(s){const m=G().me;const it=g.itemAt(s);if(!it)return false;const B=SC.ITEMS[it.b];if(!B||!B.stack)return false;const x=m.x+SC.DX[m.d],y=m.y+SC.DY[m.d];
   if(s.c==='inv')m.inv[s.i]=null;else if(s.c==='over')m.over.splice(s.i,1);else return false;g.pushReq(['pile',x,y,SC.pack(it)]);UI.refresh&&UI.refresh();return true};return true}
 if(!wrapGame()){const iv=setInterval(()=>{if(wrapGame())clearInterval(iv)},200)}
+// 0.30.6: a pile opens as "Pile": "A collection of items that have been left on the ground."
+function hookChest(){const W=UI._WINS&&UI._WINS.chest;if(!W||W._p25)return false;W._p25=1;const or=W.render;const win=()=>W.body.closest('.win')||W.el;
+ W.render=function(){const r=or.apply(this,arguments);try{const g=G();const k=g.chest&&g.chest.key;let pile=false;
+   if(k&&/^-?\d+,-?\d+$/.test(k)){const [x,y]=k.split(',').map(Number);const po=g.world.poi(x,y);pile=!!(po&&po.pile)}
+   const t=win()&&win().querySelector('.wtitle h2, h2');if(t){if(!t.dataset.orig)t.dataset.orig=t.textContent;t.textContent=pile?'Pile':t.dataset.orig}
+   if(pile){const inf=W.body.querySelector('.info');if(inf)inf.textContent='A collection of items that have been left on the ground.'}}catch(e){}return r};return true}
+if(!hookChest()){const iv2=setInterval(()=>{if(hookChest())clearInterval(iv2)},300)}
 setTimeout(()=>{try{SC.game.pushReq(['cid25',G().me.cid]);SC.Nisse25.resend()}catch(e){}},3000);
 })();

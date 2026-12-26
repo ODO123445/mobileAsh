@@ -120,6 +120,8 @@ VM.draw=function(cv,mapState){ms=mapState;lastCv=cv;const g=G();if(!g||!g.world)
   const e=SC.T26&&SC.T26.ext();if(e&&e.bind){const [a,bb]=P(e.bind[0]-ox,e.bind[1]);glyph(c,'⛺',a,bb,'#ffd890',fs)}
   if(SC.S26&&SC.S26.poles)for(const p of SC.S26.poles()){if(Math.floor(p.x/U()+.5)!==layer)continue;const [a,bb]=P(p.x-ox,p.y);glyph(c,'☩',a,bb,'#d8d0c0',fs)}
   for(const mo of g.mons.values())if(mo.owner===g.myId){const [a,bb]=P(mo.tx-ox,mo.ty);c.fillStyle='#9fe07a';c.beginPath();c.arc(a,bb,3*dpr,0,7);c.fill()}}
+ // Nisse work spots
+ if(SC.Nisse25){const seen=new Set();for(const [pt] of SC.Nisse25.list()){if(!pt.spot)continue;const k=pt.spot.join(',');if(seen.has(k))continue;seen.add(k);if(Math.floor(pt.spot[0]/U()+.5)!==layer)continue;const [a,bb]=P(pt.spot[0]-ox+.5,pt.spot[1]+.5);c.strokeStyle='rgba(143,196,106,.7)';c.lineWidth=1.5;c.setLineDash([4,3]);c.beginPath();c.arc(a,bb,SC.NISSE_RANGE*S,0,7);c.stroke();c.setLineDash([]);glyph(c,'⚒',a,bb,'#9fe07a',fs)}}
  // pins
  if(st.show.pins)for(const p of pins()){if((p.l|0)!==layer)continue;const [a,bb]=P(p.x+.5,p.y+.5);pinGlyph(c,p,a,bb,dpr,p===hoverPin)}
  // players
@@ -156,13 +158,13 @@ function toTile(cv,e){const r=cv.getBoundingClientRect();return [Math.floor(ms.c
 function pinAt(cv,e){const r=cv.getBoundingClientRect();for(const p of pins()){if((p.l|0)!==(st.layer|0))continue;const x=r.left+r.width/2+(p.x+.5-ms.cx)*ms.scale,y=r.top+r.height/2+(p.y+.5-ms.cy)*ms.scale-14;if(Math.hypot(e.clientX-x,e.clientY-y)<12)return p}return null}
 function pinPop(p,isNew,ev){let d=$('vm30pop');if(d)d.remove();d=document.createElement('div');d.id='vm30pop';d.className='hpanel';
  d.innerHTML=`<h5>${isNew?'New pin':'Pin'}</h5><input id="vmPinT" maxlength="40" placeholder="Label" value="${esc(p.t||'')}"><div class="vmrow">${PCOLS.map((c,i)=>`<button class="vmc${(p.c|0)===i?' on':''}" data-c="${i}" style="background:${c}"></button>`).join('')}</div>
- <div class="vmrow">${PICONS.map((c,i)=>`<button class="btn sm vmi${(p.i|0)===i?' on':''}" data-i="${i}">${c}</button>`).join('')}</div><div class="vmrow"><button class="btn sm accept" data-a="ok">${isNew?'Place':'Save'}</button>${isNew?'':'<button class="btn sm" data-a="del">Remove</button>'}<button class="btn sm" data-a="x">Cancel</button></div>`;
+ <div class="vmrow">${PICONS.map((c,i)=>`<button class="btn sm vmi${(p.i|0)===i?' on':''}" data-i="${i}">${c}</button>`).join('')}</div><div class="vmrow"><button class="btn sm accept" data-a="ok">${isNew?'Place':'Save'}</button>${isNew?'':'<button class="btn sm" data-a="del">Remove</button>'}<button class="btn sm" data-a="x">Cancel</button></div>${isNew&&SC.Nisse25&&SC.Nisse25.list().length?'<div class="vmrow"><button class="btn sm" data-a="nis" title="Your working Nisse gather around this place">Nisse: gather here</button></div>':''}`;
  document.body.appendChild(d);d.style.left=Math.min(innerWidth-260,ev.clientX+8)+'px';d.style.top=Math.min(innerHeight-200,ev.clientY+8)+'px';
  const t=d.querySelector('#vmPinT');setTimeout(()=>t.focus(),20);d.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter')d.querySelector('[data-a=ok]').click();if(e.key==='Escape')d.remove()});
  d.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{p.c=+b.dataset.c;d.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b))});
  d.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{p.i=+b.dataset.i;d.querySelectorAll('[data-i]').forEach(x=>x.classList.toggle('on',x===b))});
  d.querySelector('[data-a=ok]').onclick=()=>{p.t=t.value.trim();if(isNew)pins().push(p);d.remove();G().dirty=true;SC.UI.refreshMap&&redraw()};
- const del=d.querySelector('[data-a=del]');if(del)del.onclick=()=>{const L=pins();const i=L.indexOf(p);if(i>=0)L.splice(i,1);d.remove();G().dirty=true;redraw()};d.querySelector('[data-a=x]').onclick=()=>d.remove()}
+ const del=d.querySelector('[data-a=del]');if(del)del.onclick=()=>{const L=pins();const i=L.indexOf(p);if(i>=0)L.splice(i,1);d.remove();G().dirty=true;redraw()};d.querySelector('[data-a=x]').onclick=()=>d.remove();const nb=d.querySelector('[data-a=nis]');if(nb)nb.onclick=()=>{SC.Nisse25.spotAll([p.x+(p.l|0)*U(),p.y]);d.remove();redraw()}}
 const redraw=()=>{if(lastCv&&lastCv.isConnected)VM.draw(lastCv,ms)};
 function hook(){const cv=$('mapCv');if(!cv||cv._vm30)return;cv._vm30=1;
  cv.addEventListener('contextmenu',e=>{if(!VM.on()||st.view!=='region')return;e.preventDefault();const p=pinAt(cv,e);if(p){pinPop(p,false,e);return}const [x,y]=toTile(cv,e);const g=G();

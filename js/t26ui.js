@@ -23,10 +23,13 @@ U.use=function(po){const e=T.ext();if(!e)return;if(SC.D26&&['cave','stair','repa
 function rescue(){const g=G(),m=g.me,e=T.ext();const i=(m.pets||[]).findIndex(p=>p&&SC.isNisse(p.def));if(i<0){UI.log('The snare is empty.');e.chip=1;return}
  e.chip=1;m.nisse=m.nisse||[];if(!m.nisse.includes(i))m.nisse.push(i);SC.P&&SC.P.summon&&SC.P.summon();
  {const NN=['Tomte','Nilsa','Gubbe','Rumpa','Stuvi','Knytt','Pyssling','Grani'];const p=m.pets[i];if(!p.pn){p.pn=NN[(SC.hseed(String(G().world.seed),'nisse')>>>0)%NN.length]}
- UI.log('You cut the last cord. The little figure shakes itself free and backs away, watching you. It hesitates.','good');
- setTimeout(()=>{UI.log(`Then it steps after you, by its own choice. "${p.pn}," it says, tapping its chest. "That is my name, now."`,'good');
-  setTimeout(()=>{UI.log(`${p.pn}: "Felix came to our grandparents when the world was dim. He taught them to name the bigger light, the Sun. He set them to purpose, kindly, and gave them words. We have worked gladly since. I will gather for you, and stack what I find on piles."`,'good');
-   setTimeout(()=>{SC.C26&&SC.C26.hint('craft')},6000)},3500)},2500)}SC.sfx&&SC.sfx('chest_open',{vol:.5});G().dirty=true}
+ UI.log('You tear the old cord from the roots. A small figure tumbles out of the tree, shakes itself and backs away, watching you.','good');
+ const say=(t,ms)=>new Promise(r=>setTimeout(()=>{UI.log(t,'good');r()},ms));
+ (async()=>{await say(`"Oh. You're not stuck. I was."`,1800);await say('It hesitates, looks back at the tree, then at you.',2200);
+  await say(`"I'll walk with you a while, if that's all right. My name's mine to say, so here it is: ${p.pn}."`,2400);
+  await say(`${p.pn}: "I'm a Nisse. We're the tree's small folk: we fetch wood and stone, tend what grows, and stack it tidy. We eat what you'd throw away, bark and husks and scraps. Feed us and we work gladly."`,3200);
+  await say(`${p.pn}: "Felix came to our grandparents when the world was dim. He taught them to name the bigger light, the Sun. He set them to purpose, kindly, and gave them words. We have worked gladly since."`,4200);
+  await say(`${p.pn}: "I'll tell you what I notice as we go. If I talk too much, say so (Traditions, H, Hints)."`,4200);SC.C26&&SC.C26.hint('craft')})()}SC.sfx&&SC.sfx('chest_open',{vol:.5});G().dirty=true}
 
 // ---------- the in-world window ----------
 let W26=null,WT=null,WH=null;
@@ -161,7 +164,7 @@ function renderTrads(){const L=T.world();const e=T.ext();if(!L||!e){WT.body.inne
 function profPage(){const e=T.ext();const jobs=e.jobs.filter(j=>!j.done);
  return `<h4>Professions</h4><p class="dim">A profession is a title: train to Expert at one of its trainers (rings 6–10) once its skill is ${T.EXPERT}, then to Master (rings 10–20) at ${T.MASTER}.</p>`+T.PROFS.map((P,p)=>{const r=T.rank(p);return `<div class="t26row"><span><b>${esc(P.n)}</b> <span class="dim">· reads ${esc(SC.SKILLS[P.sk].n)} ${T.skillLv(p)}${P.init?(e.init[P.id]?' · initiated':' · needs initiation'):''}</span></span><b>${r==='master'?'Master':r==='expert'?'Expert':'—'}</b></div>`}).join('')+
  `<h4>Jobs</h4>`+(jobs.length?jobs.map(j=>`<div class="t26row"><span>Bring ${j.n} ${esc(SC.ITEMS[j.mat].name)} to ${esc(j.giver)}</span><span class="dim">you carry ${T.countOf(j.mat)} · ring ${SC.ringAt(j.x,j.y)}, ${bearing(G().me.x,G().me.y,j.x,j.y)}</span></div>`).join(''):'<p class="dim">No jobs. Members marked "has work" give them.</p>')+
- `<h4>Travel</h4>`+travelLines()+honoursHTML()+`<h4>Hints</h4><div class="t26row"><span>First-hours hints from your Nisse${Object.keys(T.ext().hints||{}).length?' · '+Object.keys(T.ext().hints).length+' given':''}</span><button class="btn sm" data-hints="1">${T.ext().hintsOff?'Turn on':'Turn off'}</button></div>`}
+ `<h4>Travel</h4>`+travelLines()+honoursHTML()+`<h4>Hints</h4><div class="t26row"><span>First-hours hints from your Nisse${Object.keys(T.ext().hints||{}).length?' · '+Object.keys(T.ext().hints).length+' given':''}</span><button class="btn sm" data-hints="1">${T.ext().hintsOff?'Turn on':'Turn off'}</button></div>${(()=>{const H=(SC.C26&&SC.C26.HINTS)||{};const L=Object.entries(T.ext().hints||{}).sort((a,b)=>a[1]-b[1]).filter(([k])=>H[k]);return L.length?`<details class="t26hlog"><summary>Reread what your Nisse told you (${L.length})</summary>${L.map(([k])=>`<p>“${esc(H[k])}”</p>`).join('')}</details>`:''})()}`}
 function honoursHTML(){const R=SC.R26;const ts=R.titles();const s=R.state();const ep=R.epithet();const L=T.world();
  const pos=L.TR.filter(t=>R.rung(t.i)>0).map(t=>`<div class="t26row"><span>${esc(R.RUNGS[R.rung(t.i)][0])} (${esc(R.RUNGS[R.rung(t.i)][1])}) of ${esc(t.name)}</span></div>`).join('');
  return `<h4>Honours</h4>${ts.length?ts.map(n=>`<div class="t26row"><span><b>${esc(n)}</b> <span class="dim">${esc(R.TITLES[n]?R.TITLES[n].why:'')}</span></span>${R.TITLES[n]&&R.TITLES[n].neg?'':`<button class="btn sm${ep===n?' hlG':''}" data-ep="${esc(n)}">${ep===n?'Your epithet':'Use as epithet'}</button>`}</div>`).join(''):'<p class="dim">No titles yet. Deeds earn them: crossing ring 10 on foot, freeing a Nisse, keeping truces.</p>'}${pos||'<p class="dim">No Positions yet: at +15 with a tradition you become its Gest.</p>'}`}
@@ -172,7 +175,7 @@ addEventListener('keydown',ev=>{if(ev.key!=='h'&&ev.key!=='H')return;if(ev.ctrlK
 
 // ---------- HUD: quests and jobs ----------
 setInterval(()=>{try{const e=T.ext();if(!e)return;const q=document.getElementById('q22q'),j=document.getElementById('q22j');if(!q||!j)return;
- const add=[];if(!e.chip)add.push('Free the Nisse trapped in a Trunk tunnel near the camp (bring a blade or torch)');const L=T.world();if(L){const A=T.attW();const n=L.starts.filter(s=>A.re['start:'+s.n]).length;if(n<4)add.push(`Touch the start points round the Trunk (${n}/4)`);if(!(e.cpl&&e.cpl.calgacus))add.push('Find Calgacus at the north start point');else if(!(e.cpl.felix1))add.push('Follow the trail to Felix (ring 12)');else if(!e.cpl.felix2)add.push('Find Felix again (ring 14)')}
+ const add=[];if(!e.chip)add.push('Free the Nisse trapped in a tree near where you woke');const L=T.world();if(L){const A=T.attW();const n=L.starts.filter(s=>A.re['start:'+s.n]).length;if(n<4)add.push(`Touch the start points round the Trunk (${n}/4)`);if(!(e.cpl&&e.cpl.calgacus))add.push('Find Calgacus at the north start point');else if(!(e.cpl.felix1))add.push('Follow the trail to Felix (ring 12)');else if(!e.cpl.felix2)add.push('Find Felix again (ring 14)')}
  const qh=add.map(s=>`<div class="t26q">${esc(s)}</div>`).join('');let x=q.querySelector('.t26qs');if(!x){x=document.createElement('div');x.className='t26qs';q.appendChild(x)}if(x._h!==qh){x.innerHTML=qh;x._h=qh}
  const jh=e.jobs.filter(z=>!z.done).map(z=>`<div class="t26q">${esc(SC.ITEMS[z.mat].name)} ${T.countOf(z.mat)}/${z.n} · ${esc(z.giver.split(' of ')[0])}</div>`).join('');let y=j.querySelector('.t26js');if(!y){y=document.createElement('div');y.className='t26js';j.appendChild(y)}if(y._h!==jh){y.innerHTML=jh;y._h=jh}}catch(err){}},1000);
 })();

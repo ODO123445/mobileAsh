@@ -482,7 +482,7 @@ function interact(){const m=G.me;if(G.inside)return SC.P.insideAct();G.digging=n
   if(tp){if(tp.tm&&SC.T26u){SC.T26u.use(tp);return}if(G.world.deltas.get(tp.key)==='n'&&!tp.special){UI.log(tp.name+' has nothing more to say.');return}G.encDismissed.clear();game.pushReq(['talk',tp.x,tp.y]);return}}}
  {const dt=dangerTarget();if(dt){if(m.d!==dt[1]){m.d=dt[1];G.dirty=true}if(dt[2])m.diag=[dt[2][0],dt[2][1],now()];return attack(dt[0])}}const [fx,fy]=facing();const mo=targetMon();if(mo&&canFeed(mo))return game.action('tame');if(mo)return attack(mo);
  let po=G.world.poi(fx,fy)||G.world.poi(m.x,m.y);if(!po){const p2=G.world.poi(fx+SC.DX[m.d],fy+SC.DY[m.d]);if(p2&&p2.k==='npc'&&!G.world.solid(fx,fy))po=p2}if(!po&&SC.Rootchest&&G.world.tile(fx,fy)!==SC.TK.TREE){const b=SC.Rootchest.near();if(b&&!b.faint){SC.Rootchest.open(b);return}}
- if(!po){m.swingT=now();if(G.world.tile(fx,fy)===SC.TK.TREE&&!G.world.tentAt(fx,fy)){SC.sfx('chest_close',{vol:.7});game.pushReq(['chop',fx,fy])}return}
+ if(!po){m.swingT=now();if(G.world.tile(fx,fy)===SC.TK.TREE&&!G.world.tentAt(fx,fy)){if(SC.C26&&SC.C26.tryFree(fx,fy))return;SC.sfx('chest_close',{vol:.7});game.pushReq(['chop',fx,fy])}return}
  if(po.k==='tent'){if(po.door||(fx===po.x&&fy===po.y+(po.size-1)/2)){SC.P.enter(po);return}UI.log(po.name?po.name+'\'s tent. The way in is the flap at the front.':'A tent.');return}
  if(po.k==='chest'){SC.sfx('chest_open');G.chest={key:po.key,x:po.x,y:po.y,camp:!!po.camp,storage:!!(po.storage||po.camp),kind:po.sk||'misc.chest',items:null,t0:now()};game.pushReq(['open',po.key]);UI.open('inv');UI.open('chest');return}
  if((po.k26||po.tm)&&SC.T26u){SC.T26u.use(po);return}
@@ -588,7 +588,7 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1)*(SC.Gfx?SC.Gfx.dprK
   else if(po.k==='tent'){if(G._tdf!==G._fid){G._tdf=G._fid;G._td=new Set()}if(G._td.has(po.key))continue;G._td.add(po.key);const N=po.size,hf=(N-1)/2;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const X=(po.x-hf+i)*16,Y=(po.y-hf+j)*16;ents.push({y:po.y-hf+j-.4,f:()=>R.quad(R.tentCell(N,po.hue,i,j),X,Y,16,16,1,1,1,0)})}R.addLight(po.x*16+8,(po.y+hf)*16+8,30,[1,.8,.5],.3*po.light/100+.05)}
   else if(po.k==='chest'){const kk=po.sk&&po.sk!=='misc.chest'?po.sk.slice(5):po.storage||po.camp?'chests':st==='o'?'chesto':'chest';ents.push({y:po.y,f:()=>{if(po.pile&&SC.pileCell){R.quadBig(SC.pileCell(R,po.pile,po.fill),px-8,py-16,32,32,1,1,1,0);return}if(SC.Mimic&&SC.Mimic.on())R.quadBig(SC.Mimic.chest(R),px-8,py-16,32,32,1,1,1,0);else R.quad(R.miscCell(kk),px,py,16,16,1,1,1,0)}})}
   else if(po.k==='ore')ents.push({y:po.y,f:()=>R.quad(R.miscCell('ore',po.tier),px,py,16,16,1,1,1,0)});
-  else if(po.k==='hole')ents.push({y:po.y-.4,f:()=>R.quad(R.miscCell('hole',po.tier+(Math.sin(t/700+po.x*1.7+po.y)>.55?'c':'')),px,py,16,16,1,1,1,0)});
+  else if(po.k==='hole'){const rs=SC.O26&&SC.O26.resting(W,po),hs=rs?8:16;ents.push({y:po.y-.4,f:()=>R.quad(R.miscCell('hole',po.tier+(!rs&&Math.sin(t/700+po.x*1.7+po.y)>.55?'c':'')),px+(16-hs)/2,py+(16-hs)/2+(rs?2:0),hs,hs,1,1,1,0)})}
   else if(po.k==='fire'){ents.push({y:po.y,f:()=>R.quad(R.miscCell('fire',((t/150)|0)%2),px,py,16,16,1,1,1,1)});R.addLight(px+8,py+8,140+Math.sin(t/90)*6,[1,.62,.3],1)}
   else if(po.k==='dig'){if(geo>=1&&st!=='d'&&Math.max(Math.abs(po.x-m.x),Math.abs(po.y-m.y))<=1+geo*2&&Math.sin(t/220+po.x*3)>.2)ents.push({y:po.y-.5,f:()=>R.quad(R.miscCell('dig'),px,py,16,16,1,1,1,1)})}
   else if(po.k==='npc'){const K=po.kind>=0?SC.NPCKINDS[po.kind]:null;const resolved=st==='n';
@@ -664,7 +664,7 @@ function promptText(){const m=G.me;if(locked())return'';if(G.inside){const I=G.i
  const [fx,fy]=facing();let po=G.world.poi(fx,fy)||G.world.poi(m.x,m.y);if(!po){const p2=G.world.poi(fx+SC.DX[m.d],fy+SC.DY[m.d]);if(p2&&p2.k==='npc'&&!G.world.solid(fx,fy))po=p2}if(!po){if(SC.Thirst&&SC.Thirst.has(m)&&SC.Thirst.nearWater())return '<kbd>F</kbd> Drink';return G.world.tile(fx,fy)===SC.TK.TREE?'<kbd>Space</kbd> Chop the tree for wood':''}
  if((po.k26||po.tm)&&SC.T26u)return SC.T26u.prompt(po);
  if(po.k==='tent')return po.door||(fx===po.x&&fy===po.y+(po.size-1)/2)?`<kbd>Space</kbd> Enter ${UI.esc(po.name?po.name+'\'s ':'')}tent`:'';
- if(po.k==='chest')return po.pile?`<kbd>Space</kbd> Open the pile of ${UI.esc((SC.ITEMS[po.pile]||{}).name||'things')}`:`<kbd>Space</kbd> Open ${po.storage||po.camp?'storage chest':'chest'}`;if(po.k==='npc')return G.world.deltas.get(po.key)==='n'&&!po.special?'':`<kbd>Space</kbd> Talk to ${UI.esc(po.name)}`;
+ if(po.k==='chest')return po.pile?`<kbd>Space</kbd> Open the pile (${UI.esc((SC.ITEMS[po.pile]||{}).name||'things')})`:`<kbd>Space</kbd> Open ${po.storage||po.camp?'storage chest':'chest'}`;if(po.k==='npc')return G.world.deltas.get(po.key)==='n'&&!po.special?'':`<kbd>Space</kbd> Talk to ${UI.esc(po.name)}`;
  if(po.k==='ore')return `<kbd>Space</kbd> Mine ${UI.esc(SC.METALS[po.tier].n)} ore`;if(po.k==='col')return `<kbd>Space</kbd> Pick up ${UI.esc(SC.dispName({b:po.id},m.sk))}`;if(po.k==='fire')return'The campfire';return''}
 
 // ---------- main loop ----------

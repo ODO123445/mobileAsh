@@ -53,24 +53,41 @@ SC.staRegenK=m=>(has(m,'cold')||has(m,'freezing')||has(m,'frozen')?.5:1)*(has(m,
 // ---------- the first Nisse, trapped in a Trunk tunnel ----------
 let snareAt=null,snareKey='';
 C.snare=function(){const g=G();if(!g||!g.world)return null;const W=g.world;const k=String(W.seed);if(snareKey===k)return snareAt;const S=W.spawn;if(!S)return null;
+ // 0.30.6 (asked 26 Dec 2026, a placeholder for the GDD's Trunk tunnel and first tool): the Nisse is trapped in a tree close to where you wake
+ for(let r=2;r<=24&&!snareAt;r++)for(let dy=-r;dy<=r&&!snareAt;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=S[0]+dx,y=S[1]+dy;if(W.tile(x,y)===SC.TK.TREE&&!W.tentAt(x,y)){snareAt=[x,y];break}}
+ if(snareAt){snareKey=k;return snareAt}
  const R=SC.rng(SC.hseed(W.seed,'snare'));const a0=R()*Math.PI*2;
  for(let r=10;r<=120&&!snareAt;r+=2)for(let k2=0;k2<24;k2++){const a=a0+k2*Math.PI/12;const x=Math.round(S[0]+Math.cos(a)*r),y=Math.round(S[1]+Math.sin(a)*r);
   if(SC.inTrunk(x,y)&&!W.solid(x,y)&&!W.poi(x,y)&&W.tile(x,y)!==SC.TK.WATER){snareAt=[x,y];break}}
  if(!snareAt)snareAt=[S[0]+5,S[1]-3];snareKey=k;return snareAt};
+C.tryFree=function(x,y){const ex=T.ext();if(!ex||ex.chip)return false;const sn=C.snare();if(!sn||sn[0]!==x||sn[1]!==y)return false;SC.T26u.use({k:'snare'});return true};
 C.tool=function(){const m=G().me;return !!(m.eq.weapon||m.inv.some(it=>it&&(it.b==='misc.torch'||it.b.startsWith('w.'))))};
 addEventListener('keydown',e=>{if(e.key!==' ')return;const g=G();if(!g||!g.inGame||g.inside||(SC.S26&&SC.S26.on()))return;const tg=e.target;if(tg&&(tg.tagName==='INPUT'||tg.tagName==='TEXTAREA'))return;
  const ex=T.ext();if(!ex||ex.chip)return;const sn=C.snare();if(!sn)return;const m=g.me;if(Math.max(Math.abs(m.x-sn[0]),Math.abs(m.y-sn[1]))>1)return;e.preventDefault();e.stopImmediatePropagation();
- if(!C.tool()){UI.log('Roots and old cord bind a small figure to the tunnel wall. You need a tool to cut it free: a blade, or a torch to burn the cord.','bad');return}
  SC.T26u.use({k:'snare'});C.hint('freed')},true);
 setInterval(()=>{try{const g=G(),ex=T.ext();if(!g||!g.inGame||!ex||ex.chip)return;const sn=C.snare();if(!sn)return;const m=g.me;const d=Math.max(Math.abs(m.x-sn[0]),Math.abs(m.y-sn[1]));
- if(d<=1&&!C._near){C._near=1;UI.log('A small figure is bound to the wall by roots and cord. Space to cut it free.')}else if(d>1)C._near=0}catch(e){}},500);
+ if(d<=2&&!C._near){C._near=1;UI.log('A small figure is caught in the roots of this tree, bound with old cord. Click the tree (or Space) to free it.')}else if(d>2)C._near=0;
+ if(d>2&&d<=14&&(!C._scr||Date.now()-C._scr>4000)){C._scr=Date.now();SC.sfx&&SC.sfx('dig',{vol:Math.max(.05,.3*(1-d/14)),gap:3000});if(!C._heard){C._heard=1;UI.log('Something is scratching inside a tree nearby.')}}}catch(e){}},500);
 // ---------- first-hours hints, carried by the first Nisse ----------
-const HINTS={freed:'Thank you, thank you! Stay close to the light, keeper. I will tell you what I know as we go.',water:'Water! Hold F in it to drink. Thirst sneaks up on travellers.',fire:'A fire. Rest by it to warm up. At a waypost bench you can bind yourself, so a Renew brings you back there.',
- animal:'That one looks hungry. R near it to feed it. Feed it often enough and it may follow you.',cold:'Brr! Find a fire before the cold gets into your bones.',cave:'A way down. Space to go into the dark. Below, every stratum has a spring and a repair station.',
- craft:'Hold one thing over another in your bag to make simple things: smelt ore with wood, dye with flowers, set a gem. Shapes are made on the Crafting dial (K).',member:'People of a tradition. Talk with Space. Trade, gifts and work raise your standing with them.',way:'A waypost. Rest, drink, mend your gear, and ride to other wayposts you have reached.'};
+const HINTS={freed:'Oh. You\'re not stuck. I was.',water:'That pool\'s the only clean water this close in. The ash dries a throat fast. Hold F in it to drink.',
+ fire:'Folk who sit here tend to come back here. Rest by a fire, and at a bench you can bind yourself (hold R).',scraps:'Those scraps smell like supper to me. Bark and twigs, feed them to a Nisse and it\'ll work all the harder.',
+ dial:'Nothing\'s wasted. If a shape won\'t come right on the dial, the leavings are mine now.',snow:'It\'s colder past the bark. Fire helps. So does a coat.',
+ back:'You came back. You always seem to.',ring6:'The stones out here talk, if you listen right. Each ring out is wilder than the last.',
+ calgacus:'He\'s been dead a long while. He doesn\'t seem to mind. Talk to him; he knows the start points.',
+ animal:'That one looks hungry. Feed it (E) often enough and it may follow you.',cold:'Brr! Find a fire before the cold gets into your bones.',
+ cave:'A way down. Below, every stratum has a spring and a repair station, and things that don\'t like light.',member:'People of a tradition. Talk with Space. Trade, gifts and work raise your standing with them.',
+ way:'A waypost. Rest, drink, mend your gear, and ride on to other wayposts you\'ve reached.',hole:'Hear that gnawing? Little ore-eaters. The ore\'s below; send me down and I\'ll fetch some.',
+ branch:'A Branch! Walk along it and you\'ll fly. They run out to the far rings.',pole:'A Grave Pole. Someone fell here; the runes tell who, and how.',
+ fungus:'Careful with caps. A third of them heal, a third feed you, and a third will make you very sorry.',night:'Night. Stay near light; the dark brings out the Mares.',
+ craft:'Hold one thing over another in your bag to make simple things: smelt ore with wood, dye with flowers, set a gem. Shapes are made on the Crafting dial (K).'};
+C.HINTS=HINTS;
 C.hint=function(k){const ex=T.ext();if(!ex||!ex.chip||ex.hintsOff)return;ex.hints=ex.hints||{};if(ex.hints[k])return;ex.hints[k]=Date.now();const m=G().me;const i=(m.pets||[]).findIndex(p=>SC.isNisse(p.def));const nm=i>=0?(m.pets[i].pn||'Your Nisse'):'Your Nisse';UI.log(`${nm}: "${HINTS[k]}"`,'good')};
 setInterval(()=>{try{const g=G();if(!g||!g.inGame||!g.me||(SC.S26&&SC.S26.on()))return;const m=g.me,W=g.world;if(W.tile(m.x,m.y)===SC.TK.WATER||W.tile(m.x+1,m.y)===SC.TK.WATER)C.hint('water');
- for(const po of W.nearbyPois(m.x,m.y,4)){if(po.k==='fire')C.hint('fire');else if(po.k==='cave')C.hint('cave');else if(po.tm)C.hint('member');else if(po.k==='way')C.hint('way')}
+ for(const po of W.nearbyPois(m.x,m.y,4)){if(po.k==='fire')C.hint('fire');else if(po.k==='cave'||po.k==='stair')C.hint('cave');else if(po.tm&&po.tm.role==='cpl')C.hint('calgacus');else if(po.tm)C.hint('member');else if(po.k==='way')C.hint('way');else if(po.k==='hole')C.hint('hole')}
+ if(W.tile(m.x,m.y)===SC.TK.PATH&&SC.dist(m.x,m.y)>SC.RING.R[5])C.hint('branch');if(SC.dist(m.x,m.y)>SC.RING.R[5]+3)C.hint('snow');if(SC.ringAt(m.x,m.y)>=6&&SC.dist(m.x,m.y)>SC.RING.R[6]-1)C.hint('ring6');
+ if(m.inv.some(it=>it&&(it.b==='mat.bark'||it.b==='mat.twig')))C.hint('scraps');if(SC.F26&&m.inv.some(it=>it&&SC.F26.isFungus(it)))C.hint('fungus');
+ if(SC.S26&&SC.S26.poles&&SC.S26.poles().some(p=>Math.hypot(p.x-m.x,p.y-m.y)<5))C.hint('pole');if(SC.game.dayK&&SC.game.dayK()<.25&&!(SC.D26&&SC.D26.under()))C.hint('night');
+ if(SC.UI.FS&&SC.UI.FS.cur==='craft')C.hint('dial');{const sh=!!(SC.S26&&SC.S26.on());if(C._sh&&!sh)C.hint('back');C._sh=sh}
  for(const e of (g.mons||new Map()).values())if(!e.owner&&Math.max(Math.abs(e.tx-m.x),Math.abs(e.ty-m.y))<=4){const D=SC.monDef(e.def)||{};if(!SC.isHumanoidShape(D.s)){C.hint('animal');break}}}catch(e){}},1000);
 // ---------- after a Renew: the body on the HUD; respawning at the nearest start point ----------
 setInterval(()=>{try{const ex=T.ext();const q=document.getElementById('q22q');if(!ex||!q)return;let el=q.querySelector('.c26body');const b=ex.bodyMark;const m=G().me;

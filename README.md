@@ -6,6 +6,18 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.30.6
+- **The first hours** (lines from "Ash: story craft for subplots and quests"):
+  - A new character wakes a few steps from a tree where the first Nisse is trapped. You hear scratching inside it as you come near.
+  - Click the tree (or press Space beside it) to free the Nisse. No tool is needed for now; this stands in for the GDD's Trunk tunnel and first tool.
+  - Once free, it hesitates, follows you by its own choice, names itself, explains what Nisse are, and tells how Felix came.
+  - After that, it comments the first time you meet each thing: clean water, a fire or bench (Rest and bind), bark and twigs (Nisse food), the Crafting dial, leaving the Trunk (cold), coming back from death, ring 6, Calgacus, creatures, tradition folk, wayposts, ways down, ore holes, Branches, Grave Poles, fungi and the night.
+  - Traditions (H) → Hints can reread everything it has said, or turn the hints off.
+- **Time:** seasons follow the moon (GDD 26 Dec 2026). A year of four seasons runs from new moon to new moon, about 7.4 real days per season, with midwinter at the new moon and midsummer at the full moon. The date shows under the clock as "Summer, day 7", plus Ragnarök while it lasts. There is no year number until a reckoning is learned, which mAsh doesn't have yet. Flora growth, eras and Ragnarök keep their real-calendar timing.
+- **Nisse work spot:** Character tab → Nisse → **Gather here** sets the spot a Nisse gathers around, and **Around me** clears it. On the World map, right-click → **Nisse: gather here** sets it for all working Nisse, and the map shows the spot with its range.
+- **Holes:** a worked hole rests for 30 s (it was 10 minutes) and shrinks to half size while resting. The host's own player sees the shrinking; other players see holes at full size (placeholder).
+- **Piles:** a pile opens as "Pile", described as "A collection of items that have been left on the ground."
+
 ## New in 0.30.5
 - **Hole sound:** the mining holes have their own sound (Itens_15, mono OGG, 16 KB, `audio/sfx/sfx_hole.ogg`). You hear it from the nearest hole, louder as you near (about once every 1.7 s), when you send a Nisse down with Space, and when one of your Nisse goes down a hole or climbs out.
 

@@ -267,3 +267,5 @@ body.a25 #fsMenu .win.infs.a25pl{border-width:0!important}
 #slime30 img{position:absolute;opacity:0;pointer-events:none;image-rendering:auto}
 #slime30 .s30glow{position:absolute;inset:0;opacity:0;box-shadow:inset 0 0 70px 18px rgba(190,233,48,.13)}
 body.s30on #mould22{display:none}
+/* 0.30.6 — the date under the clock */
+#w26date{position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;font:calc(11px*var(--fhud,1)*var(--fg,1)) 'Alegreya Sans',sans-serif;color:#d8c8a8;text-shadow:0 1px 2px #000;margin-top:2px;pointer-events:none}
