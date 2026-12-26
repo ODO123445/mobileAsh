@@ -115,13 +115,19 @@ VM.draw=function(cv,mapState){ms=mapState;lastCv=cv;const g=G();if(!g||!g.world)
   c.textAlign='center';for(const [k,x,y,area] of bins.values()){if(area*S*S<2500*dpr*dpr)continue;const B2=SC.BIOMES[k];if(B2)halo(c,B2.name,x,y,'#2a1e12',Math.round(13*dpr),'italic ',true)}c.textAlign='left'}
  // markers
  if(st.show.mark){const seen=new Set();for(const b of blocks)for(const [x,y,m] of b.marks){const k=x+','+y;if(seen.has(k))continue;seen.add(k);const M=MK[m];if(!M)continue;const [a,bb]=P(x+.5,y+.5);if(a<-20||bb<-20||a>cv.width+20||bb>cv.height+20)continue;glyph(c,M[0],a,bb,M[1],fs)}
-  if(layer===0&&SC.T26&&SC.T26.world){const L=SC.T26.world();if(L){for(const s of L.starts||[]){const [a,bb]=P(s.x,s.y);glyph(c,'✧',a,bb,'#ffe0a0',Math.round(fs*1.2));if(S>2)halo(c,s.n+' start point',a+10*dpr,bb-6*dpr,'#ffe0a0',fs)}
+  if(layer===0&&SC.T26&&SC.T26.world){const L=SC.T26.world();if(L){
    for(const t of L.TR||[]){if(!t.seat||!F.isExp(t.seat.x,t.seat.y))continue;const [a,bb]=P(t.seat.x,t.seat.y);glyph(c,'✪',a,bb,'#f0c060',fs);if(S>3)halo(c,t.n,a+10*dpr,bb-6*dpr,'#f0d8a8',fs)}}}
   const e=SC.T26&&SC.T26.ext();if(e&&e.bind){const [a,bb]=P(e.bind[0]-ox,e.bind[1]);glyph(c,'⛺',a,bb,'#ffd890',fs)}
   if(SC.S26&&SC.S26.poles)for(const p of SC.S26.poles()){if(Math.floor(p.x/U()+.5)!==layer)continue;const [a,bb]=P(p.x-ox,p.y);glyph(c,'☩',a,bb,'#d8d0c0',fs)}
   for(const mo of g.mons.values())if(mo.owner===g.myId){const [a,bb]=P(mo.tx-ox,mo.ty);c.fillStyle='#9fe07a';c.beginPath();c.arc(a,bb,3*dpr,0,7);c.fill()}}
  // Nisse work spots
  if(SC.Nisse25){const seen=new Set();for(const [pt] of SC.Nisse25.list()){if(!pt.spot)continue;const k=pt.spot.join(',');if(seen.has(k))continue;seen.add(k);if(Math.floor(pt.spot[0]/U()+.5)!==layer)continue;const [a,bb]=P(pt.spot[0]-ox+.5,pt.spot[1]+.5);c.strokeStyle='rgba(143,196,106,.7)';c.lineWidth=1.5;c.setLineDash([4,3]);c.beginPath();c.arc(a,bb,SC.NISSE_RANGE*S,0,7);c.stroke();c.setLineDash([]);glyph(c,'⚒',a,bb,'#9fe07a',fs)}}
+ // 0.30.11: key places of the early game, always shown and labelled, with an arrow at the edge when off the map's view
+ if(layer===0&&st.show.mark){const K=keyPlaces(g);for(const q of K){const [a,bb]=P(q.x+.5,q.y+.5);const inV=a>=12&&bb>=12&&a<=cv.width-12&&bb<=cv.height-12;
+   if(inV){c.fillStyle='rgba(0,0,0,.55)';c.beginPath();c.arc(a,bb,9*dpr,0,7);c.fill();glyph(c,q.g,a,bb,q.col,Math.round(fs*1.15));halo(c,q.n,a+11*dpr,bb+4*dpr,q.col,fs)}
+   else{const cx0=cv.width/2,cy0=cv.height/2,dx=a-cx0,dy=bb-cy0;const k=Math.min((cv.width/2-24)/Math.abs(dx||1e-6),(cv.height/2-24)/Math.abs(dy||1e-6));const ex=Math.min(cx0+dx*k,cv.width-262),ey=cy0+dy*k;const ang=Math.atan2(dy,dx);
+    c.save();c.translate(ex,ey);c.rotate(ang);c.fillStyle=q.col;c.strokeStyle='rgba(0,0,0,.8)';c.lineWidth=2;c.beginPath();c.moveTo(10*dpr,0);c.lineTo(-6*dpr,-6*dpr);c.lineTo(-6*dpr,6*dpr);c.closePath();c.stroke();c.fill();c.restore();
+    const lx=Math.max(8,Math.min(cv.width-140*dpr,ex-(dx>0?130*dpr:-12*dpr))),ly=Math.max(14*dpr,Math.min(cv.height-8,ey+(dy>0?-12*dpr:18*dpr)));halo(c,q.g+' '+q.n,lx,ly,q.col,Math.round(fs*.95))}}}
  // pins
  if(st.show.pins)for(const p of pins()){if((p.l|0)!==layer)continue;const [a,bb]=P(p.x+.5,p.y+.5);pinGlyph(c,p,a,bb,dpr,p===hoverPin)}
  // players
@@ -131,6 +137,11 @@ VM.draw=function(cv,mapState){ms=mapState;lastCv=cv;const g=G();if(!g||!g.world)
   O.pins.forEach((p,i)=>{const [a,b]=P(p.x+.5,p.y+.5);c.fillStyle=p===O.cur?'#ffcf50':p.ok>0?'#8ad08a':'#d07060';c.beginPath();c.arc(a,b,7*dpr,0,7);c.fill();c.fillStyle='#140e0a';c.font=`bold ${Math.round(10*dpr)}px sans-serif`;c.textAlign='center';c.fillText(String(i+1),a,b+3.5*dpr);c.textAlign='left'})}}
  const leg=$('mapLeg');if(leg)leg.innerHTML=ms.bamf?'<b style="color:var(--gold)">Bamf:</b> click any explored place to teleport there. Esc to cancel.':`Wheel zooms · drag pans · right-click to pin · Space returns to you${missing?' · drawing…':''}`;
  if(queue.length&&!raf)raf=requestAnimationFrame(()=>{raf=0;work(G(),6);if(lastCv&&lastCv.isConnected)VM.draw(lastCv,ms)})};
+function keyPlaces(g){const out=[];const W=g.world;const S=W.spawn;if(S){out.push({x:S[0],y:S[1]-2,g:'🔥',n:'Camp',col:'#ffd890'});out.push({x:S[0],y:S[1]-5,g:'🌱',n:'The Elder Ashling',col:'#9fe07a'})}
+ try{const e=SC.T26.ext();const sn=SC.C26&&SC.C26.snare();if(sn&&e&&!e.chip)out.push({x:sn[0],y:sn[1],g:'🌳',n:'Tree with the trapped Nisse',col:'#c8f08a'})}catch(err){}
+ try{const L=SC.T26.world();for(const s of L.starts||[])out.push({x:s.x,y:s.y,g:'✧',n:s.n+' start point'+(s.n==='North'?' · Calgacus':''),col:'#ffe0a0'})}catch(err){}
+ return out}
+VM.keyPlaces=keyPlaces;
 function anyChunk(F,x,y,B){const CH=SC.CH;if(B<=CH*4){for(let yy=y;yy<y+B;yy+=CH)for(let xx=x;xx<x+B;xx+=CH)if(F.m.has(SC.cof(xx)+':'+SC.cof(yy)))return true;return false}
  // big blocks: ask the explored chunk list once per redraw
  const k=x+'|'+y+'|'+B+'|'+(F.gv|0);let v=anyMemo.get(k);if(v===undefined){v=false;for(const ck of F.chunks()){const [cx,cy]=ck.split(':').map(Number);if(cx*CH>=x&&cx*CH<x+B&&cy*CH>=y&&cy*CH<y+B){v=true;break}}anyMemo.set(k,v);if(anyMemo.size>4000)anyMemo.clear()}return v}

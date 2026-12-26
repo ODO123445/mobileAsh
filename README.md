@@ -6,6 +6,10 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.30.11
+- **Full-screen windows fill the browser's width:** the menu still scales to fit the height, then widens to the window's width, and every plate and panel spreads and widens with it. Settings → Tuning → Stretch menu to width (0 brings back the 1440 × 900 stage).
+- **Key places on the World map**, shown and labelled whether or not you have explored them: the Camp, the Elder Ashling, the tree with the trapped Nisse (until you free it), and the four start points (Calgacus at the North one). When one is outside the view, an arrow at the map's edge points to it, with its name.
+
 ## New in 0.30.10
 - **Crafting rings:**
   - The runes are gone. Each word now sits at the top of its space with a small icon beneath that shows what it is: elements (☀ Light, 🔥 Fire, ❄ Frost…), forms, measures and targets.
