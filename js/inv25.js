@@ -37,28 +37,38 @@ function bag(W,mid){const g=G(),m=g&&g.me;if(!m||!mid)return;const H=SC.HUD14;
  const cap=SC.invDims(m,m.sk).reduce((a,b)=>a*b,1);const full=SC.Grid.used(m)>=cap;
  if(full||ov){const sq=el('div','well c25w c25sq');sq.innerHTML=`<div class="c25sqh"><b>Squeeze</b> <span class="dim">${full?'the bag is full':'things are waiting in overflow'}</span></div><p class="dim">${esc(SC.game.squeezeRule?SC.game.squeezeRule():'')}</p>`;
   if(ov){const row=el('div','c25row');row.append(...ov.querySelectorAll('button'));const lst=el('div','c25chips');for(const it of m.over.slice(0,6))lst.appendChild(el('span','chip',esc(SC.dispName(it,m.sk))+(it.k>1?' ×'+it.k:'')));sq.append(lst,row)}out.appendChild(sq)}
- // materials ledger
- const mats=new Map();for(const it of m.inv){if(!it||!isMat(it))continue;const n=SC.dispName(it,m.sk);const B=SC.ITEMS[it.b];const e=mats.get(n)||{n,k:0,w:0,bi:B.bi,it};e.k+=it.k||1;e.w+=H?H.weightOf(it):0;mats.set(n,e)}
- const ML=[...mats.values()].sort((a,b)=>b.w-a.w);
- out.appendChild(lbl('Materials','units · from your bag'));const ml=el('div','well c25w c25ml');
- ml.innerHTML=ML.length?ML.map(e=>`<div class="line"><span>${esc(e.n)}${e.bi!=null&&SC.BIOMES[e.bi]?' · '+esc(SC.BIOMES[e.bi].name):''}</span><b>${H&&H.unitOf(e.it)?esc(H.unitText(Object.assign({},e.it,{k:e.k}))):'×'+e.k}${H?' · '+H.fmtKg(e.w):''}</b></div>`).join(''):'<p class="dim">No materials. Gather, or press +10 materials below.</p>';out.appendChild(ml);
  // weight bar
- if(H){const c=H.carry(m),P=c.parts,f=H.fmtKg,tot=Math.max(c.lim,c.w);const seg=(v,col)=>`<i style="width:${v/tot*100}%;background:${col}"></i>`;
+ let wbox=null;if(H){const c=H.carry(m),P=c.parts,f=H.fmtKg,tot=Math.max(c.lim,c.w);const seg=(v,col)=>`<i style="width:${v/tot*100}%;background:${col}"></i>`;
   const wb=el('div','well c25w c25wt'+(c.k<1?' over':''));wb.innerHTML=`<div class="c25vl"><b>Weight ${f(c.w)} of ${f(c.lim)}</b>${c.k<1?`<b class="slow">Over by ${f(c.w-c.lim)} · ${Math.round((1-c.k)*100)}% slower</b>`:''}</div>
   <div class="c25wbar">${seg(P.worn,'#c8661f')}${seg(P.items,'#e8a24a')}${seg(P.mats,'#f0c890')}${seg(P.money,'#e6dccb')}<u style="left:${c.lim/tot*100}%"></u></div>
-  <div class="c25key"><span><i style="background:#c8661f"></i>Worn ${f(P.worn)}</span><span><i style="background:#e8a24a"></i>Items ${f(P.items)}</span><span><i style="background:#f0c890"></i>Materials ${f(P.mats)}</span><span><i style="background:#e6dccb"></i>Silver ${P.money<1?Math.round(P.money*1000)+" g":f(P.money)}</span><span class="dim">${bagN}</span></div>`;wb.title=`Limit: (${SC.T('carry.base')} kg + Might ${c.might} × ${SC.T('carry.might')} + bag ${c.fromBag}) × ${SC.T('carry.mul')}`;out.appendChild(wb)}
+  <div class="c25key"><span><i style="background:#c8661f"></i>Worn ${f(P.worn)}</span><span><i style="background:#e8a24a"></i>Items ${f(P.items)}</span><span><i style="background:#f0c890"></i>Materials ${f(P.mats)}</span><span><i style="background:#e6dccb"></i>Silver ${P.money<1?Math.round(P.money*1000)+" g":f(P.money)}</span></div>${bagN?`<div class="c30cur"><b>Current Bag:</b> ${bagN}</div>`:''}`;wb.title=`Limit: (${SC.T('carry.base')} kg + Might ${c.might} × ${SC.T('carry.might')} + bag ${c.fromBag}) × ${SC.T('carry.mul')}`;wbox=wb}
  // foot: Quick-stack, Sort and the rest of the old bar
  const ft=el('div','c25row c25foot2');const chest=!!(g.chest&&UI.isOpen('chest'));
  const qs=el('button','btn'+(chest?' hlG':''),'Quick-stack');qs.title=chest?'Put everything that stacks with something in the open container onto those stacks':'Open a chest, Rootchest or spare bag to quick-stack into it';qs.disabled=!chest;qs.onclick=()=>SC.game.placeStacks();ft.appendChild(qs);
  const so=el('button','btn','Sort');so.title='Sort again by '+((SORTS.find(s=>s[0]===m.sortMode)||SORTS[1])[1]);so.onclick=()=>SC.game.sortInv(m.sortMode||'type',m.sort2||null);ft.appendChild(so);
  for(const t of ['Rows','Columns','Arrange','Take all','+10','→ Compendium']){const b=byText(t);if(b&&!ft.contains(b)){b.classList.remove('sm');if(t==='Place stacks')continue;ft.appendChild(b)}}
- out.appendChild(ft);
+ // 0.30.16: the buttons at the top, the weight box under them, then search, filters and the grid (asked 26 Dec 2026)
+ const head=document.createDocumentFragment();ft.classList.add('c30top');head.appendChild(ft);if(wbox)head.appendChild(wbox);out.insertBefore(head,out.firstChild);
  mid.innerHTML='';mid.appendChild(out);mid.classList.add('c25bag')}
 
+// ---------- Materials: your bag plus containers near you (0.30.16, asked 26 Dec 2026) ----------
+const NEAR_R=6;
+function nearItems(){const g=G(),m=g&&g.me;const out=[];if(!m)return out;const seen=new Set();
+ if(g.host&&g.host.chests)for(const [k,c] of g.host.chests){if(!c||!c.items)continue;let x,y;const mm=/^(-?\d+),(-?\d+)$/.exec(k);if(mm){x=+mm[1];y=+mm[2]}else if(k.startsWith('pet:')&&g.host.mons){const mo=g.host.mons.get(+k.slice(4));if(!mo)continue;x=mo.x;y=mo.y}else continue;
+  if(Math.max(Math.abs(x-m.x),Math.abs(y-m.y))>NEAR_R)continue;seen.add(k);for(const it of c.items)if(it)out.push(it)}
+ if(g.chest&&g.chest.items&&!seen.has(g.chest.key))for(const it of g.chest.items)if(it)out.push(it);
+ return out}
+function matsBox(){const g=G(),m=g&&g.me;const H=SC.HUD14;const f=document.createDocumentFragment();if(!m)return f;
+ const mats=new Map();const add=(it,near)=>{if(!it||!isMat(it))return;const n=SC.dispName(it,m.sk);const B=SC.ITEMS[it.b]||{};const e=mats.get(n)||{n,k:0,kn:0,w:0,bi:B.bi,it};if(near)e.kn+=it.k||1;else{e.k+=it.k||1;e.w+=H?H.weightOf(it):0}mats.set(n,e)};
+ for(const it of m.inv)add(it,0);const NI=nearItems();for(const it of NI)add(it,1);
+ const ML=[...mats.values()].sort((a,b)=>(b.w-a.w)||(b.kn-a.kn));const u=(e,k)=>H&&H.unitOf(e.it)?esc(H.unitText(Object.assign({},e.it,{k}))):'×'+k;
+ f.appendChild(lbl('Materials','units · bag'+(NI.length?' + nearby containers':'')));const ml=el('div','well c25w c25ml');
+ ml.innerHTML=ML.length?ML.map(e=>`<div class="line"><span>${esc(e.n)}${e.bi!=null&&SC.BIOMES[e.bi]?' · '+esc(SC.BIOMES[e.bi].name):''}</span><b>${e.k?u(e,e.k)+(H?' · '+H.fmtKg(e.w):''):''}${e.kn?`<i class="c30near" title="In containers within ${NEAR_R} tiles">${e.k?' + ':''}${u(e,e.kn)} nearby</i>`:''}</b></div>`).join(''):'<p class="dim">No materials. Gather, or press +10 materials.</p>';f.appendChild(ml);
+ const w=el('div','c30mats');w.appendChild(f);return w}
 // ---------- Inspect ----------
 const CMP=[['atk','Damage'],['magic','Magic'],['arm','Armour'],['mp','Mana'],['hp','Health'],['find','Fortune'],['light','Light'],['val','Value']];
 function inspect(W){const d=W.det;if(!d)return;const g=G(),m=g&&g.me;if(!m)return;d.classList.add('c25ins');const it=UI.sel&&SC.game.itemAt?SC.game.itemAt(UI.sel):null;
- if(!it){d.innerHTML='';d.append(el('p','dim','Select an item to see its details. Click once to inspect, double-click to use or equip.'));return}
+ if(!it){d.innerHTML='';d.append(el('p','dim','Select an item to see its details. Click once to inspect, double-click to use or equip.'));d.appendChild(matsBox());return}
  const B=SC.ITEMS[it.b]||{},s=SC.stats(it),H=SC.HUD14;
  const img=d.querySelector(':scope>img.big'),h3=d.querySelector(':scope>h3'),sub=d.querySelector(':scope>.sub'),desc=d.querySelector(':scope>.desc'),acts=d.querySelector(':scope>.bar2:last-of-type');
  const rest=[...d.childNodes].filter(n=>n!==img&&n!==h3&&n!==sub&&n!==desc&&n!==acts&&!(n.classList&&n.classList.contains('note')&&/Weight/.test(n.textContent)));
@@ -78,7 +88,7 @@ function inspect(W){const d=W.det;if(!d)return;const g=G(),m=g&&g.me;if(!m)retur
  const lore=el('p','c25lore',desc&&desc.textContent.trim()?esc(desc.textContent):'No lore yet.');nd.appendChild(lore);
  const more=el('div','c25more');more.append(...rest);if(more.childNodes.length)nd.appendChild(more);
  if(acts){acts.className='c25acts';acts.querySelectorAll('button').forEach(b=>b.classList.remove('sm'))}
- d.innerHTML='';d.appendChild(nd);if(acts)d.appendChild(acts)}
+ d.innerHTML='';d.appendChild(nd);if(acts)d.appendChild(acts);d.appendChild(matsBox())}
 
 // ---------- Quick bag: the whole bag in a scrolling grid ----------
 let qsel=-1;const confirm25=it=>{const B=SC.ITEMS[it.b]||{};return ((B.val||0)*(it.k||1)<50&&(it.r|0)<2)||confirm('Drop '+SC.dispName(it,G().me.sk)+'? mAsh has no items on the ground yet, so it will be gone.')};

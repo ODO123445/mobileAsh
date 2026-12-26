@@ -286,3 +286,42 @@ body.h30off .h30q{display:none}
 
 /* 0.30.13: the Raakomage window at 1.4×, still fitting the screen */
 #gameWin.raak30{zoom:var(--raakz,1.4);width:min(860px,calc(96vw / var(--raakz,1.4)))!important;max-height:calc(96vh / var(--raakz,1.4));overflow:auto}
+/* 0.30.16: Inventory: buttons on top, Current Bag line, materials at the foot of Inspect with nearby containers */
+body.a25 #invWin .c25ins{display:flex;flex-direction:column;overflow-y:auto}
+body.a25 #invWin .c30mats{margin-top:auto;padding-top:10px}
+body.a25 #invWin .c25bag .c30top{order:-1;margin:0 0 8px;flex-wrap:wrap;gap:6px;justify-content:flex-start}
+.c30near{font-style:normal;color:#a8d47e;font-weight:600}
+.c30cur{margin-top:5px;font-size:12px;color:#d9c9a8}.c30cur b{color:#f0d79a;font-weight:600}
+/* 0.30.16: Journal: Diary / Traditions / Record and the Record list */
+.j30swap.seg{display:flex;gap:0;margin:0 0 8px}.j30swap.seg button{flex:1}
+#rec30Win .wbody{display:flex;flex-direction:column;overflow:hidden;min-height:0}
+#rec30Win .r30bar{display:flex;gap:6px;margin:6px 0}#rec30Win .r30q{flex:1;min-width:0}
+#rec30Win .r30chips{margin-bottom:6px}#rec30Win .r30chips .chip small{opacity:.65;margin-left:3px}
+#rec30Win .r30list{flex:1;min-height:0;overflow-y:auto;border-radius:4px;background:rgba(0,0,0,.18)}
+#rec30Win .r30e{display:flex;gap:10px;padding:4px 8px;border-left:3px solid #6b5a40;border-bottom:1px solid rgba(255,255,255,.04);font-size:13px;line-height:1.3}
+#rec30Win .r30t{flex:none;width:132px;color:#9a8a70;font-size:11px;padding-top:1px}#rec30Win .r30m{flex:1;min-width:0}
+#rec30Win .r30e.bad .r30m{color:#e59a8a}
+.r30-combat{border-left-color:#c0503c!important}.r30-nisse{border-left-color:#7fc06a!important}.r30-craft{border-left-color:#d9a441!important}.r30-gather{border-left-color:#b98d5a!important}
+.r30-health{border-left-color:#d86a7a!important}.r30-travel{border-left-color:#5fa3c8!important}.r30-skills{border-left-color:#b48ae0!important}.r30-quests{border-left-color:#f0d79a!important}
+#rec30Win .r30n{margin-top:4px;font-size:11px}
+#quest30Win .q30l .line span{white-space:normal}
+#hudEvents .eh .r30go{margin-left:4px}
+/* 0.30.16: Crafting runs to the foot of the screen; the bottom bar steps aside while it is open */
+body.fs30craft #hudBottom>*:not(#orbHp):not(#orbMp),body.fs30craft #tethers{visibility:hidden}
+body.fs30craft #hudBottom #orbHp,body.fs30craft #hudBottom #orbMp{visibility:visible}
+body.a25 #fsMenu #ringsWin .rings23{height:784px!important}
+
+/* 0.30.16: Health and Mana are the two halves of the logo's taijitu (the S in Sacred): Health the bottom-left half, Mana
+   the top-right; Z and X sit in each half's hollow, where the other half's head would be (asked 26 Dec 2026) */
+body.ui22 #orbHp{--yy:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 110'%3E%3Cpath d='M91.77 18.23 A52 52 0 0 0 18.23 91.77 A26 26 0 0 0 55 55 A26 26 0 0 1 91.77 18.23 Z' fill='black'/%3E%3C/svg%3E")}body.ui22 #orbMp{--yy:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 110 110'%3E%3Cpath d='M18.23 91.77 A52 52 0 0 0 91.77 18.23 A26 26 0 0 0 55 55 A26 26 0 0 1 18.23 91.77 Z' fill='black'/%3E%3C/svg%3E")}
+body.ui22 .orb.cres::after{display:none!important}
+body.ui22 .orb.cres::before,body.ui22 .orb.cres .ofill,body.ui22 .orb.cres .ogloss{-webkit-mask:var(--yy) left bottom/110px 110px no-repeat!important;mask:var(--yy) left bottom/110px 110px no-repeat!important;border-radius:0!important}
+body.ui22 .orb.cres::before{background:radial-gradient(circle at 34% 66%,#3a1812,#0b0605 70%)!important}
+body.ui22 #orbMp::before{background:radial-gradient(circle at 66% 34%,#142238,#05080f 70%)!important}
+body.ui22 .orb.cres .yy30{position:absolute;left:0;top:0;width:110px;height:110px;overflow:visible;pointer-events:none;z-index:1}
+body.ui22 .orb.cres .yy30 path{fill:none;stroke:#55514a;stroke-width:3.5;stroke-linejoin:round;filter:drop-shadow(0 2px 3px rgba(0,0,0,.7))}
+body.ui22 .orb.cres .yy30 path.in{stroke:#0a0604;stroke-width:1}
+body.ui22 #orbHp .cslot{left:54px!important;top:18px!important}body.ui22 #orbMp .cslot{left:18px!important;top:54px!important}
+body.ui22 .orb.cres .otxt{width:62px!important;transform:none!important}
+body.ui22 #orbHp .otxt{left:6px!important;bottom:20px!important}
+body.ui22 #orbMp .otxt{left:auto!important;right:6px!important;bottom:auto!important;top:28px!important}

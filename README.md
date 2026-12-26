@@ -6,6 +6,13 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.30.16
+- **Journal: Record.** The middle column has three buttons, Diary, Traditions and Record. The Record lists every event, one line each (pickups, crafting, fights, travel, the Nisse...), newest first, with category filters (Hide combat in one click) and a search. It is kept per character and world. The Updates and Events box has a **Record** button that opens it.
+- **Journal: Quests** is the new left column (leads, jobs, what you've finished); **Names and clues** moves to the right.
+- **Inventory:** no Equipped column (gear stays on the Character tab). Bag on the left, Inspect in the middle, the **Compendium** on the right, so you can drag collectables straight onto it. In the Bag, the buttons sit at the top, then the weight box ending with **Current Bag:** and the bag in use. The **Materials** summary sits at the foot of Inspect and adds materials in containers within 6 tiles.
+- **Crafting** reaches the foot of the screen, so the right-hand panels show in full; the dial sits 10% lower, clear of the profession bar. The hotbar steps aside while Crafting is open; the Health and Mana orbs stay for dragging Blood and Mana.
+- **Health and Mana orbs** are now the two halves of the logo's taijitu: Health the bottom-left half, Mana the top-right, with Z and X in each half's hollow.
+
 ## New in 0.30.15
 - **New characters wake at a start point:** a new character (or one entering a world for the first time) wakes beside one of the four start points round the Trunk, picked from the world and the character's name. The Nisse is trapped in a tree near where you wake. Camp and the Elder Ashling stay where they were and show on the map.
 - **The Trunk on the World map** is filled solid dark brown across its rings, explored or not; only tunnels you have walked show through in light brown.

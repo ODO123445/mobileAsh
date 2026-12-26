@@ -7,12 +7,14 @@
 const SC=globalThis.SC,UI=SC.UI;const $=id=>document.getElementById(id);
 const TABS=[
  {k:'char',n:'Character',key:'C',wins:[['char22','char22Win'],['pets','petWin'],['conds','condWin']],hint:'P jumps to Companions'},
- {k:'inv',n:'Inventory',key:'I',wins:[['inv','invWin']]},   /* 0.30.8: Character first, then Inventory (asked 26 Dec 2026) */
+ {k:'inv',n:'Inventory',key:'I',wins:[['inv','invWin'],['comp','compWin']]},   /* 0.30.16: the Compendium is the Inventory's right column (asked 26 Dec 2026) */
+   /* 0.30.8: Character first, then Inventory (asked 26 Dec 2026) */
  {k:'craft',n:'Crafting',key:'K',wins:[['rings','ringsWin']]},   /* 0.23.2: the crafting rings are the Crafting tab; the classic window opens from them */
  {k:'skills',n:'Skills',key:'U',wins:[['gifts','giftWin']]},
  {k:'book',n:'Spellbook',key:'Y',wins:[['realms22','realms22Win'],['book','bookWin']]},
  {k:'music',n:'Music',key:'',wins:[['music22','music22Win']]},   /* 0.30.8: B opens the Quick bag; Music has no key of its own */
- {k:'journal',n:'Journal',key:'J',wins:[['names','namesWin'],['diary','diaryWin'],['comp','compWin']]},   /* 0.24.2: three sections (12 Dec 2026) */
+ {k:'journal',n:'Journal',key:'J',wins:[['quests30','quest30Win'],['diary','diaryWin'],['names','namesWin']]},   /* 0.30.16: Quests left, Diary / Traditions / Record middle, Names and clues right */
+   /* 0.24.2: three sections (12 Dec 2026) */
  {k:'map',n:'World map',key:'M',wins:[['map','mapWin']]}];
 /* v0.21.18 (Ash In-game UI, 10 Dec 2026): eight tabs, Skills on U and Spellbook on Y; the old Skills window still opens on its own */
 const TABOF={};for(const t of TABS)for(const [w] of t.wins)TABOF[w]=t;
@@ -22,11 +24,15 @@ FS.chestOver=function(){setTimeout(()=>{const c=$('chestWin'),col=document.query
 FS.chestOff=function(){const c=$('chestWin');if(c&&c.classList.contains('c30over')){c.classList.remove('c30over');if($('wins'))$('wins').appendChild(c);Object.assign(c.style,{position:'',left:'calc(50% + 330px)',top:'50%',width:'',height:'',transform:'translate(-50%,-50%)',zIndex:''})}};
 // 0.30.8: Traditions is a column of the Journal, in the middle, swapped with the Diary (asked 26 Dec 2026)
 {const JT=TABS.find(t=>t.k==='journal');TABOF.trads=JT;FS.jMid='diary';
- FS.journalMid=function(k){k=k==='trads'?'trads':'diary';if(FS.jMid===k&&JT.wins[1][0]===k)return;const old=JT.wins[1];FS.jMid=k;JT.wins[1]=k==='trads'?['trads','tradWin']:['diary','diaryWin'];
+ const MIDS={diary:['diary','diaryWin'],trads:['trads','tradWin'],rec30:['rec30','rec30Win']};TABOF.rec30=JT;
+ FS.journalMid=function(k){k=MIDS[k]?k:'diary';if(FS.jMid===k&&JT.wins[1][0]===k)return;const old=JT.wins[1];FS.jMid=k;JT.wins[1]=MIDS[k];
   if(FS.cur==='journal'){park(old[0],old[1]);FS.show('journal')}};
- FS.swapBtn=function(W,to){if(!W||!W.body||W.body.querySelector('.j30swap'))return;const b=document.createElement('button');b.className='btn sm j30swap';b.textContent=to==='trads'?'Traditions ⇄':'Diary ⇄';b.title=to==='trads'?'Show the Traditions in the middle column':'Show the Diary in the middle column';
-  b.onclick=()=>FS.journalMid(to);W.body.prepend(b)}}
-setInterval(()=>{if(FS.cur!=='journal'||!UI._WINS)return;const W=UI._WINS[FS.jMid];FS.swapBtn(W,FS.jMid==='diary'?'trads':'diary')},400);
+ // 0.30.16: three buttons at the top of the middle column: Diary, Traditions, Record
+ FS.swapBtn=function(W){if(!W||!W.body||W.body.querySelector('.j30swap'))return;const d=document.createElement('div');d.className='seg j30swap';
+  for(const [k,n,t] of [['diary','Diary','Your diary'],['trads','Traditions','The traditions and your standing with them'],['rec30','Record','Every event, one line each, with filters']]){const b=document.createElement('button');b.textContent=n;b.title=t;if(FS.jMid===k)b.className='on';b.onclick=()=>FS.journalMid(k);d.appendChild(b)}
+  W.body.prepend(d)}}
+setInterval(()=>{document.body.classList.toggle('fs30craft',FS.cur==='craft'&&!!FS.el&&!FS.el.classList.contains('hidden'))},150);
+setInterval(()=>{if(FS.cur!=='journal'||!UI._WINS)return;const W=UI._WINS[FS.jMid];FS.swapBtn(W)},400);
 // Conditions (Character tab, right column in Ash): what encounters have left on you
 function buildConds(){const W=UI._makeWin('condWin','Conditions',{key:'conds',pos:{left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(420px,94vw)'}});UI._WINS.conds=W;
  W.render=function(){const G=SC.G,m=G&&G.me;const b=W.body;if(!m)return;const act=SC.condActive(m);const a=SC.condAttrs(m);
@@ -71,7 +77,7 @@ FS.step=function(d){const i=TABS.findIndex(t=>t.k===FS.cur);FS.show(TABS[(i+d+TA
 // a container (chest, storage, a tent's shelf) opens beside a small bag window rather than the full-screen menu (0.12.3)
 const bagMode=on=>{const el=$('invWin');if(!el)return;if(on&&!el.classList.contains('cbag')){/* 0.30.8: the board leaves inline sizes and offsets on the window and its columns; the small bag window must not inherit them */for(const n of [el,...el.querySelectorAll('.wbody,.invwrap,.invwrap>*,.invwrap>*>*')]){if(n.style.cssText){n.dataset.b30=n.style.cssText;n.style.cssText=''}}}
  if(!on&&el.classList.contains('cbag')){for(const n of el.querySelectorAll('[data-b30]')){n.style.cssText=n.dataset.b30;delete n.dataset.b30}if(el.dataset.b30){el.style.cssText=el.dataset.b30;delete el.dataset.b30}}el.classList.toggle('cbag',on);const t=el.querySelector('.wtitle h2');if(t)t.textContent=on?'Bag':'Inventory'};
-UI.open=function(k){if(k==='trads'&&FS.journalMid){FS.journalMid('trads')}else if(k==='diary'&&FS.journalMid){FS.journalMid('diary')}
+UI.open=function(k){if((k==='trads'||k==='diary'||k==='rec30')&&FS.journalMid){FS.journalMid(k)}
  /* 0.30.8: a container opens with the full Inventory, the container laid over the Inspect column (the small bag window broke after the board had laid out the Inventory) */
  if(!busy&&k==='inv'&&SC.G&&SC.G.chest&&on()){bagMode(false);FS.show('inv');FS.chestOver();return}
  if(!busy&&k==='chest'&&FS.cur==='inv'){const r=oOpen('chest');FS.chestOver();return r}
