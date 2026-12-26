@@ -6,6 +6,23 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.30.8
+- **Crafting tab, laid out as Ash's crafting shack screen** (`crafting/shack30.css`, `shack30.js`):
+  - A rail of material filters on the left.
+  - **Item being crafted:** picture, name (the name is given to what you make), bowl, Form, Element and Step, and Make · Enter.
+  - **Materials** as tiles with item icons, with Blood and Mana first.
+  - **Professions** above the dial: Weapon, Armour and Tool Smith, Alchemist, Botanist. Alchemist and Botanist stay locked until initiation; Expert abilities are locked below.
+  - **Workshop:** the chosen profession's stations, whether one is close by, and Step outside.
+  - **Rings:** Turn or Thread, 3, 5 or 7, Empty the bowl, Sound. **Alignment** with a log, and the **Mortar** (placeholder).
+- **Crafted pop-up:** when a craft finishes, a card shows what was made, its stats, and where it went (your bag, stacked, the Compendium, or carried over a full bag), with Show in inventory.
+- **Containers:** a chest, crate or pile now opens with the full Inventory, the container laid over the Inspect column. Fixes the small bag window drawing its cells shifted to the right after the full Inventory had been open.
+- **Menu and keys:**
+  - Character is the first tab, then Inventory.
+  - **I** opens the full Inventory and **B** the Quick bag; Shift+B is still the handpan. Music has no key now; open it from its tab.
+  - Traditions has no hotkey. It is the Journal's middle column: a button at the top swaps it with the Diary.
+- **Right-click an empty tile** to turn and face it.
+- **? help:** every window and HUD element has a ? (HUD ones show while the pointer is over them) that explains what it is and how to use it. The crafting panels have their own. Settings → Tuning → Help buttons.
+
 ## New in 0.30.7
 - **Tents:** clicking a tent's door flap from up to 3 tiles away (in front of it) takes you straight in, without walking to it first.
 - **Placing things:** a chest, crate, barrel or wardrobe now has a **Place** button in the Inventory and the Quick bag. Press it, then click any free tile within 4 tiles to set the item down there. A ghost of the item follows the cursor, green where it fits and red where it doesn't, and the log gives the reason (too far, solid, occupied, inside the Trunk, a creature, water). Right-click or Esc cancels. Inside a tent, Place still sets it on the floor tile you face.

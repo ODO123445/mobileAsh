@@ -68,6 +68,7 @@ html,body{min-height:0;height:100%}main{min-height:0;height:100vh;box-sizing:bor
 body.ingame .orb{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important}body.ingame .orbrow{display:flex;justify-content:space-around;margin-top:12px}body.ingame .orb canvas{width:120px;height:63px}
 body.ingame aside .seal{margin:8px 0 10px;width:100%}body.ingame main{padding-bottom:12px!important}
 </style>
+<link rel="stylesheet" href="shack30.css?v=0.30.8">
 </head>
 <body>
 <main>
@@ -217,7 +218,8 @@ function setLevel(l){if(l===level||!settled())return;audioInit();fromB=rings.map
  document.querySelectorAll('#levels button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===l));
  say(l>fromLevel?'The rings part. Two more turn up from under the bowl.':'The inner rings sink back under the bowl.');update()}
 function layout(){const vw=innerWidth,wide=vw>1100,avail=wide?vw-230-320-40-Math.max(vw*.04,28):vw-28,H=innerHeight*.8;
- D=Math.floor(Math.max(240,Math.min(H,avail)));R=D/2;dpr=Math.min(2,devicePixelRatio||1);
+ D=Math.floor(Math.max(240,Math.min(H,avail)));
+ if(document.body.classList.contains('ash30')){const st=document.querySelector('.stage');if(st&&st.clientWidth)D=Math.floor(Math.max(220,Math.min(st.clientWidth,st.clientHeight-112)-6))}R=D/2;dpr=Math.min(2,devicePixelRatio||1);
  cv.width=cv.height=Math.round(D*dpr);cv.style.width=cv.style.height=D+'px';rings.forEach(r=>{if(r.items.length)relayout(r,r.bb)})}
 
 /* ---------- sound ---------- */
@@ -465,5 +467,6 @@ if(HOST)setTimeout(hostSync,0);
 }
 
 </script>
+<script src="shack30.js?v=0.30.8"></script>
 </body>
 </html>

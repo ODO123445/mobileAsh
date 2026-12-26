@@ -179,7 +179,7 @@ function showJob(el){const m=G().me;if(!el)return;if(!m.job){el.innerHTML='';ret
  el.innerHTML=`<div class="note">Making ${esc(SC.stats(m.job.it).name)}… ${Math.ceil(left/1000)} s (the work can't be hurried)</div><div class="xpb"><i style="width:${100-left/m.job.dur*100}%"></i></div>`}
 // finish the job, even with the window closed
 setInterval(()=>{const g=G();if(!g||!g.inGame||!g.me||!g.me.job)return;const m=g.me;if(UI.isOpen&&UI.isOpen('craft'))showJob(document.querySelector('#craftWin .cprog'));
- if(Date.now()<m.job.at)return;const it=m.job.it,xp=m.job.xp;m.job=null;game().addItem(it);game().addXP('crafting',xp);SC.sfx('craft');
+ if(Date.now()<m.job.at)return;const it=m.job.it,xp=m.job.xp;m.job=null;const k0=it.k;game().addItem(it);game().addXP('crafting',xp);SC.sfx('craft');try{craftedPop(it,m)}catch(e){console.error(e)}
  UI.log(`Crafted ${SC.stats(it).name} · Level ${it.x.L}!`,'loot');game().done();if(UI.isOpen('craft'))WINS.craft.render()},250);
 
 UI.openCraft=function(o,slots){cs=fresh(o.form);const F=Craft.FORMS[o.form];const idx=slots.map(s=>s&&s.c==='inv'?s.i:null);
@@ -210,6 +210,13 @@ function imbue(it,name,lore){name=String(name||'').replace(/[^\w \-'.]/g,'').tri
  lore=String(lore||'').slice(0,400);const t=Date.now();x.im={lo:lore,t,fp:Craft.hash(x.gh+'|'+G().name+'|'+t+'|'+lore)};it.n=name;it.c=G().name;it.cl=true;
  UI.log(`Imbued: ${name}. Its fingerprint is sealed.`,'loot');game().addXP('crafting',8);SC.sfx('cast');game().recompute();game().done();UI.refresh()}
 
+// 0.30.8: a pop-up when a craft is finished: what was made, and where it was put (asked 26 Dec 2026)
+function craftedPop(it,m){let where='Put in your bag.';if(m.over&&m.over.includes(it))where='Your bag was full: it is carried over the top of your bag until you make room.';
+ else if(!m.inv.includes(it)){const st=m.inv.find(s=>s&&s.b===it.b&&s!==it);if(st)where='Stacked with the same in your bag.';else if(m.comp&&m.comp[it.b])where='Filed in your Compendium.'}
+ let d=document.getElementById('craft30');if(d)d.remove();d=document.createElement('div');d.id='craft30';d.className='hpanel';const S=UI.statsHTML(it,true);
+ d.innerHTML=`<div class="a30h" style="font:600 12px 'Cinzel',serif;letter-spacing:.12em;color:#e8a24a;margin-bottom:6px">CRAFTED</div><div class="c30top"><img src="${SC.iconURL(it,56)}" alt=""><div><h4 style="color:${SC.RARCOL[it.r|0]}">${UI.esc(S.name)}</h4><div class="muted" style="font-size:12.5px">${UI.esc(S.cat||'')}${it.x&&it.x.L?' · Level '+it.x.L:''}</div></div></div><div>${S.rows}</div><div class="c30where">${where}</div><div style="display:flex;gap:6px;justify-content:flex-end"><button class="btn sm" data-a="inv">Show in inventory</button><button class="btn sm accept" data-a="ok">OK</button></div>`;
+ document.body.appendChild(d);requestAnimationFrame(()=>d.classList.add('on'));const close=()=>{d.classList.remove('on');setTimeout(()=>d.remove(),220)};
+ d.querySelector('[data-a=ok]').onclick=close;d.querySelector('[data-a=inv]').onclick=()=>{close();UI.open('inv')};setTimeout(()=>{if(d.isConnected&&!d.matches(':hover'))close()},12000)}
 // ---------- hook into the UI ----------
 // ---------- 0.23.2: the crafting rings as the Crafting tab (K) ----------
 // The dial (crafting/rings.html, from the mAsh Crafting Rings test) runs in a frame and asks this for your pools,
@@ -221,7 +228,7 @@ const rgb=hx=>{const n=parseInt(String(hx||'#888').slice(1),16);return [n>>16&25
 const RC=SC.RingCraft={
  forms(){const o={magic:SC.ASPECTS.map(a=>a.n)};for(const d of DOMS)o[d]=FORMDOM(d).map(f=>Craft.FORMS[f].n);return o},
  state(){const m=G().me;const by=new Map();m.inv.forEach((it,i)=>{if(!it)return;const d=domOf(it);if(!d)return;let e=by.get(it.b);
-   if(!e){const col=SC.itemColors(it);const nm=SC.dispName(it,m.sk).replace(/\s*\([^)]*\)$/,'');e={id:it.b,n:nm,dom:d,adj:nm.toLowerCase(),stock:0,c:rgb(col[0]),rar:SC.TIERS[SC.itemTier(it)]||'Common'};by.set(it.b,e)}e.stock+=it.k|0||1});
+   if(!e){const col=SC.itemColors(it);const nm=SC.dispName(it,m.sk).replace(/\s*\([^)]*\)$/,'');e={id:it.b,n:nm,dom:d,adj:nm.toLowerCase(),stock:0,c:rgb(col[0]),rar:SC.TIERS[SC.itemTier(it)]||'Common',icon:SC.iconURL?(u=>{try{return u&&!/^data:/.test(u)?new URL(u,location.href).href:u}catch(e){return u}})(SC.iconURL(it,48)):''};by.set(it.b,e)}e.stock+=it.k|0||1});
   return {hp:Math.floor(m.hp),mhp:m.mhp,mp:Math.floor(m.mp),mmp:m.mmp,mats:[...by.values()]}},
  seal(o){const m=G().me,P=o.picks||{};
   const RI=n=>SC.ELEMENTS.indexOf(n);
@@ -245,13 +252,21 @@ const RC=SC.RingCraft={
    const ri=RI(P.element),r2=P.second&&P.second!=='None'?RI(P.second):-1;const x=it.x;x.el=x.el||[];
    if(ri>=0)x.el.push([ri,1]);if(r2>=0&&r2!==ri)x.el.push([r2,1]);x.rg={fp:o.fp,p:Object.values(P).slice(0,7)};
    for(const u of p.used)game().consume(u.i,u.n);
+   try{const f=document.querySelector('iframe.rings23');const nm=f&&f.contentDocument&&f.contentDocument.getElementById('nm30');const v=nm&&nm.value.replace(/[^\w \-'.]/g,'').trim().slice(0,30);if(v){it.n=v;nm.value=''}}catch(e){}
    m.job={it,at:Date.now()+p.wait,dur:p.wait,xp:6+Math.round(it.x.L/25)};SC.sfx('craft');UI.log(`Working on ${SC.stats(it).name}…`);game().done();
    return {ok:true,msg:`Sealed: ${SC.stats(it).name}. It will be ready in ${Math.round(p.wait/1000)} s.`}}
   finally{cs=save}},
+ // 0.30.8: the shack screen's professions and workshop (GDD 15 Dec 2026: five Making professions; Alchemist and Botanist need initiation)
+ profs(){const e=SC.T26&&SC.T26.ext?SC.T26.ext():null;const has=k=>!!(e&&e.prof&&(e.prof[k]||e.prof[k.toLowerCase()]));const sm=[{k:'forge',g:'🔥',n:'Forge',d:'Heats, forges and folds.'},{k:'quench',g:'💧',n:'Quench trough',d:'Water or oil to set the temper.'},{k:'anvil',g:'⚒',n:'Anvil',d:'Shapes hot metal under the hammer.'},{k:'barrel',g:'🛢',n:'Barrel',d:'Holds water, oil or brine.'},{k:'grind',g:'◎',n:'Grindstone',d:'Puts an edge on blades and tools.'}];
+  return [{n:'Weapon Smith',g:'⚔',ok:true,st:sm},{n:'Armour Smith',g:'🛡',ok:true,st:sm},{n:'Tool Smith',g:'⛏',ok:true,st:sm},
+   {n:'Alchemist',g:'⚗',ok:has('Alchemist'),st:[{k:'fire',g:'🔥',n:'Hearth',d:'Gentle heat for the still.'},{k:'still',g:'⚗',n:'Still',d:'Draws essences from what is boiled.'},{k:'barrel',g:'🛢',n:'Barrel',d:'Ferments and steeps.'}]},
+   {n:'Botanist',g:'❦',ok:has('Botanist'),st:[{k:'bench',g:'🌿',n:'Drying rack',d:'Dries herbs and fungi.'},{k:'barrel',g:'🛢',n:'Barrel',d:'Steeps and soaks.'},{k:'mortar',g:'◍',n:'Mortar',d:'Grinds roots, seeds and caps.'}]}]},
+ workshop(){const g=G(),m=g.me;let place='';try{const B=SC.BIOMES[g.world.biome(m.x,m.y)];place=B?B.name:''}catch(e){}let fire=false;try{for(const po of g.world.nearbyPois(m.x,m.y,3))if(po.k==='fire'||po.k==='forge')fire=true}catch(e){}
+  return {place,near:{forge:fire,fire}}},
  close(){if(UI.FS&&UI.FS.cur)UI.FS.close();else UI.close('rings')},
  classic(){if(UI.FS&&UI.FS.cur)UI.FS.close();setTimeout(()=>UI.open('craft'),20)}};
 function buildRings(){const W=UI._makeWin('ringsWin','Crafting',{key:'rings',pos:{left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(1400px,96vw)',height:'min(860px,90vh)'}});UI._WINS.rings=W;
- W.render=function(){const b=W.body;let f=b.querySelector('iframe');if(!f){b.innerHTML='';f=document.createElement('iframe');f.className='rings23';f.title='Crafting rings';f.src='crafting/rings.html?v=0.25.0';b.appendChild(f)}
+ W.render=function(){const b=W.body;let f=b.querySelector('iframe');if(!f){b.innerHTML='';f=document.createElement('iframe');f.className='rings23';f.title='Crafting rings';f.src='crafting/rings.html?v=0.30.8';b.appendChild(f)}
   else{try{f.contentWindow.ringsSync&&f.contentWindow.ringsSync()}catch(e){}}
   clearInterval(W._iv);W._iv=setInterval(()=>{if(!UI.isOpen('rings')){clearInterval(W._iv);return}try{f.contentWindow.ringsSync&&f.contentWindow.ringsSync()}catch(e){}},2500);setTimeout(()=>{try{f.contentWindow.focus()}catch(e){}},60)}}
 const oldBuild=UI.build;UI.build=function(){oldBuild();buildCraft();buildRings()};

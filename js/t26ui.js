@@ -29,7 +29,7 @@ function rescue(){const g=G(),m=g.me,e=T.ext();const i=(m.pets||[]).findIndex(p=
   await say(`"I'll walk with you a while, if that's all right. My name's mine to say, so here it is: ${p.pn}."`,2400);
   await say(`${p.pn}: "I'm a Nisse. We're the tree's small folk: we fetch wood and stone, tend what grows, and stack it tidy. We eat what you'd throw away, bark and husks and scraps. Feed us and we work gladly."`,3200);
   await say(`${p.pn}: "Felix came to our grandparents when the world was dim. He taught them to name the bigger light, the Sun. He set them to purpose, kindly, and gave them words. We have worked gladly since."`,4200);
-  await say(`${p.pn}: "I'll tell you what I notice as we go. If I talk too much, say so (Traditions, H, Hints)."`,4200);SC.C26&&SC.C26.hint('craft')})()}SC.sfx&&SC.sfx('chest_open',{vol:.5});G().dirty=true}
+  await say(`${p.pn}: "I'll tell you what I notice as we go. If I talk too much, say so (Journal, Traditions, Hints)."`,4200);SC.C26&&SC.C26.hint('craft')})()}SC.sfx&&SC.sfx('chest_open',{vol:.5});G().dirty=true}
 
 // ---------- the in-world window ----------
 let W26=null,WT=null,WH=null;
@@ -170,7 +170,7 @@ function honoursHTML(){const R=SC.R26;const ts=R.titles();const s=R.state();cons
  return `<h4>Honours</h4>${ts.length?ts.map(n=>`<div class="t26row"><span><b>${esc(n)}</b> <span class="dim">${esc(R.TITLES[n]?R.TITLES[n].why:'')}</span></span>${R.TITLES[n]&&R.TITLES[n].neg?'':`<button class="btn sm${ep===n?' hlG':''}" data-ep="${esc(n)}">${ep===n?'Your epithet':'Use as epithet'}</button>`}</div>`).join(''):'<p class="dim">No titles yet. Deeds earn them: crossing ring 10 on foot, freeing a Nisse, keeping truces.</p>'}${pos||'<p class="dim">No Positions yet: at +15 with a tradition you become its Gest.</p>'}`}
 function travelLines(){const A=T.attW();if(!A)return '';const re=Object.values(A.re);const cr=Object.keys(A.cr).map(Number).sort((a,b)=>a-b);
  return `<p class="dim">Anchors reached: ${re.length} (${re.filter(a=>/start point/.test(a[3])).length} start points). Rings crossed unbroken: ${cr.length?cr.join(', '):'none yet'}. ${A.run?`Ring ${A.run.ring} crossing: ${A.run.ok?'unbroken so far':'broken (start again from its inner edge)'}.`:''}</p>`}
-addEventListener('keydown',ev=>{if(ev.key!=='h'&&ev.key!=='H')return;if(ev.ctrlKey||ev.altKey||ev.metaKey)return;const t=ev.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;if(!G()||!G().inGame)return;
+false&&addEventListener('keydown',ev=>{/* 0.30.8: Traditions has no hotkey; it lives in the Journal */if(ev.key!=='h'&&ev.key!=='H')return;if(ev.ctrlKey||ev.altKey||ev.metaKey)return;const t=ev.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;if(!G()||!G().inGame)return;
  ev.preventDefault();if(UI.isOpen('trads'))UI.close('trads');else{UI.open('trads');WT.render()}},true);
 
 // ---------- HUD: quests and jobs ----------

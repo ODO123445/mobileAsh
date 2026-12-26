@@ -224,7 +224,7 @@ H.wearSet=function(n){const g=G(),m=g.me;const S=H.sets(m)[n];if(!S){UI.log(`Set
 H.clearSet=function(n){H.sets()[n]=null;G().dirty=true;UI.refresh()};
 addEventListener('keydown',e=>{if(!e.shiftKey||e.ctrlKey||e.altKey||e.metaKey)return;const d=/^Digit([123])$/.exec(e.code||'');if(!d)return;const g=G();if(!g||!g.inGame)return;
  const t=document.activeElement;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;e.preventDefault();e.stopImmediatePropagation();H.wearSet(+d[1]-1)},true);
-H.openBag=function(full){if(full||UI.S.qbagFirst===false){UI.close('qbag');UI.toggle('inv');return}UI.toggle('qbag')};
+H.openBag=function(full){if(full){UI.close('qbag');UI.toggle('inv');return}UI.toggle('qbag')};
 
 // ---------- highlights: green for the most important element in a window, blue for the second ----------
 UI.hl=function(el,c){if(el)el.classList.add(c==='b'?'hlB':'hlG');return el};

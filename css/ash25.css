@@ -269,3 +269,17 @@ body.a25 #fsMenu .win.infs.a25pl{border-width:0!important}
 body.s30on #mould22{display:none}
 /* 0.30.6 — the date under the clock */
 #w26date{position:absolute;left:50%;top:100%;transform:translateX(-50%);white-space:nowrap;font:calc(11px*var(--fhud,1)*var(--fg,1)) 'Alegreya Sans',sans-serif;color:#d8c8a8;text-shadow:0 1px 2px #000;margin-top:2px;pointer-events:none}
+/* 0.30.8 — Journal: Diary ⇄ Traditions; crafted pop-up */
+.j30swap{float:right;margin:0 0 6px 8px;position:relative;z-index:2}
+#craft30{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.96);z-index:9600;width:min(380px,92vw);padding:14px 18px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:auto}
+#craft30.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#craft30 .c30top{display:flex;gap:12px;align-items:center;margin-bottom:8px}#craft30 .c30top img{width:56px;height:56px;border:1px solid #5b4029;border-radius:4px;background:#0b0806}
+#craft30 h4{margin:0;font:600 17px 'Cinzel',serif}#craft30 .c30where{margin:8px 0;padding:6px 8px;border-left:3px solid #8fc46a;background:rgba(143,196,106,.08);font-size:14px}
+#craft30 .st{display:flex;justify-content:space-between;font-size:13px;border-bottom:1px solid rgba(255,255,255,.05)}#craft30 .st b{font-weight:400;color:#a89880}
+/* 0.30.8 — ? help buttons */
+.h30q{position:absolute;top:10px;right:82px;width:20px;height:20px;border-radius:50%;border:1px solid #8a6a3a;background:#1a120a;color:#e8c890;font:700 12px/18px 'Alegreya Sans',sans-serif;padding:0;cursor:pointer;z-index:6;opacity:.75}
+.h30q:hover{opacity:1;border-color:#e8a24a;color:#fff}
+.h30q.hud{top:2px;right:2px;width:16px;height:16px;font-size:10px;line-height:14px;opacity:0;transition:opacity .15s}
+[data-hud]:hover>.h30q.hud{opacity:.85}
+body.h30off .h30q{display:none}
+#help30{position:fixed;z-index:9900;width:min(320px,92vw);padding:10px 12px;font-size:13.5px;line-height:1.4}#help30 h5{margin:0 0 4px;font:600 13px 'Cinzel',serif;color:#e8a24a;letter-spacing:.06em}#help30 p{margin:0 0 8px;color:#e0d2b6}

@@ -35,7 +35,7 @@ H22.build=function(){if(built||!document.body.classList.contains('ui22'))return;
  const al=h('div','hudel hpanel');al.id='hudAlert';al.innerHTML='<b>Alert</b> · <span></span>';hud.appendChild(al);
  // key links
  const lk=h('div','hudel');lk.id='hudLinks22';lk.dataset.hud='menu';
- for(const [t,k,w] of [['Bag','I','inv'],['Character','C','char22'],['Skills','U','gifts'],['Spells','Y','book'],['Craft','K','craft'],['Journal','J','diary'],['Map','M','map'],['Pastimes','O','games'],['Tent','G','tent'],['Settings','Esc','settings']]){const a=h('a','',`${t} <kbd>${k}</kbd>`);a.href='#';a.onclick=e=>{e.preventDefault();UI.toggle(w)};lk.appendChild(a)}
+ for(const [t,k,w] of [['Character','C','char22'],['Bag','B','qbag'],['Inventory','I','inv'],['Skills','U','gifts'],['Spells','Y','book'],['Craft','K','craft'],['Journal','J','diary'],['Map','M','map'],['Pastimes','O','games'],['Tent','G','tent'],['Settings','Esc','settings']]){const a=h('a','',`${t} <kbd>${k}</kbd>`);a.href='#';a.onclick=e=>{e.preventDefault();UI.toggle(w)};lk.appendChild(a)}
  hud.appendChild(lk);
  // the old captions give way to the events window; old saved positions don't fit the new layout
  try{const o=JSON.parse(localStorage.getItem('mash.ui')||'null');if(o&&o.els&&!localStorage.getItem('mash.hud22')){for(const id of ['hudVitals','hudParty','hudBiome','hudMini','hudLog','hudChat','hudMenu','hudTarget','hudPrompt'])delete o.els[id];localStorage.setItem('mash.ui',JSON.stringify(o));localStorage.setItem('mash.hud22','1')}}catch(e){}
