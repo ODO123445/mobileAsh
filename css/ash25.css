@@ -262,3 +262,8 @@ body.a25 #fsMenu .win.infs.a25pl{border-width:0!important}
 .win>.qb25x.on{transform:none;opacity:1;pointer-events:auto}
 .qb25xh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font:600 12px 'Cinzel',serif;letter-spacing:.08em;color:#e8a24a}
 .qb25xr .st{display:flex;justify-content:space-between;gap:8px;padding:1px 0;border-bottom:1px solid rgba(255,255,255,.04)}.qb25xr .st b{font-weight:400;color:#a89880}
+/* 0.30.4 — slime-mould alert trails (painted) */
+#slime30{position:fixed;inset:0;pointer-events:none;z-index:40}
+#slime30 img{position:absolute;opacity:0;pointer-events:none;image-rendering:auto}
+#slime30 .s30glow{position:absolute;inset:0;opacity:0;box-shadow:inset 0 0 70px 18px rgba(190,233,48,.13)}
+body.s30on #mould22{display:none}

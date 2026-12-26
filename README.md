@@ -6,6 +6,12 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.30.4
+- **Slime-mould alert trails, the new design** (`js/slime30.js`, `img/slime/`):
+  - When an event touches part of the HUD, the painted trail whose end lies nearest it plays. The first half fades in (250 ms), crossfades to the last half (700 ms), holds (600 ms) and dries away (900 ms), with a faint lime glow round the screen's edges.
+  - The pack's twelve 1920 × 1080 PNGs (2.5 MB) are cropped to each trail and saved as WebP, 106 KB in all. The edge glow is drawn by CSS instead of being baked into every image.
+  - Settings → Tuning → Slime trails (0) brings back the old drawn strands.
+
 ## New in 0.30.3
 - **World map (M) as a vector relief map** (`js/vmap30.js`; decided 19 Dec 2026):
   - Built only from explored ground. Biome areas are filled in their colours on parchment, with smooth curves for coastlines, biome borders and relief contours, and Branches as green strokes.

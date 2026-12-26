@@ -56,7 +56,7 @@ H22.panel=function(){const g=G(),m=g&&g.me;if(!m)return;const ring=SC.ringAt(m.x
  const alone=!$('hudParty').children.length;$('q22p').classList.toggle('alone',alone)};
 
 // ---------- updates and events ----------
-const EV=[];let evShown=0,evT=0;
+const EV=[];let evShown=0,evT=0;H22.events=()=>EV;
 const TARGET=[[/thirst/i,['hudConds','orbHp']],[/brings you|Nisse|delivers/i,['hudQuests']],[/companion|affinity|eats|♥/i,['hudQuests']],[/nearby|hostile|appears|ambush|wolf|creature/i,['hudMini']],[/Entered /,['hudBiome']],[/health|faint|hurt|bleed|poison|burn/i,['orbHp']],[/magic|mana/i,['orbMp']],[/rose to|level|Expert/i,['hudAlert']]];
 H22.event=function(msg,cls){const tg=[];for(const [re,t] of TARGET)if(re.test(msg)){tg.push(...t);break}EV.push({msg,cls,tg,t:performance.now()});while(EV.length>12)EV.shift();
  if(/rose to|reached|level \d|Expert/i.test(msg))H22.alert(msg);H22.showEvents()};
