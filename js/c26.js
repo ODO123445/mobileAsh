@@ -52,7 +52,13 @@ setInterval(()=>{try{C.tick()}catch(e){}},250);
 SC.staRegenK=m=>(has(m,'cold')||has(m,'freezing')||has(m,'frozen')?.5:1)*(has(m,'steamborn')?1.5:has(m,'thawed')?1.25:1);
 // ---------- the first Nisse, trapped in a Trunk tunnel ----------
 let snareAt=null,snareKey='';
-C.snare=function(){const g=G();if(!g||!g.world)return null;const W=g.world;const k=String(W.seed);if(snareKey===k)return snareAt;const S=W.spawn;if(!S)return null;
+// 0.30.15: a new character wakes beside one of the four start points round the Trunk, picked from the world and the
+// character's name so it stays the same each time (asked 26 Dec 2026)
+C.wake=function(W,name){const L=SC.T26&&SC.T26.world&&SC.T26.world(W);const st=L&&L.starts;if(!st||!st.length)return null;
+ const s=st[(SC.hseed(W.seed,'wake',String(name||''))>>>0)%st.length];const ok=(x,y)=>{try{const t=W.tile(x,y);return !W.solid(x,y)&&t!==SC.TK.WATER&&t!==SC.TK.DEEP&&!SC.inTrunk(x,y)&&!W.poi(x,y)}catch(e){return false}};
+ for(let r=2;r<=16;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=s.x+dx,y=s.y+Math.abs(dy)*(dy<0?-1:1)+0;if(y<s.y&&r<4)continue;if(ok(x,y))return [x,y,s.n]}
+ return [s.x,s.y+2,s.n]};
+C.snare=function(){const g=G();if(!g||!g.world)return null;const W=g.world;const k=String(W.seed)+'|'+(g.name||'');if(snareKey===k)return snareAt;snareAt=null;const S=C.wake(W,g.name)||W.spawn;if(!S)return null;
  // 0.30.6 (asked 26 Dec 2026, a placeholder for the GDD's Trunk tunnel and first tool): the Nisse is trapped in a tree close to where you wake
  for(let r=2;r<=24&&!snareAt;r++)for(let dy=-r;dy<=r&&!snareAt;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=S[0]+dx,y=S[1]+dy;if(W.tile(x,y)===SC.TK.TREE&&!W.tentAt(x,y)){snareAt=[x,y];break}}
  if(snareAt){snareKey=k;return snareAt}

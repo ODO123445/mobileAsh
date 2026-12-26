@@ -747,7 +747,7 @@ function enter(){G.inGame=true;G.path=null;G.cam={x:0,y:0};G.camSnap=false;setTi
  UI.log(G.isHost?`Welcome to ${G.world.seedStr}. Invite code: ${G.code} (Settings → Multiplayer).`:'Joining world '+G.world.seedStr+'…','good');UI.log('You wake as a Shadow in a borrowed body, with no memory. Talk to the Elder Ashling, then walk outward. Rarer, deadlier things lie farther out.');if(SC.Comp15)SC.Comp15.start()}
 function baseStart(seed){game.leaveQuiet();G.world=new SC.World(seed);const ws=LS.get('mash.world.'+seed)||{};G.fog=new Fog();G.fog.load(ws.fog||{});
  {const ch=LS.get('mash.char');G.me=charLoad(ch);G.name=ch&&ch.name?clean(ch.name):(clean($('nameIn').value)||G.name);G.nick=clean($('nickIn').value)||'';}G.col=G.colPick|0;if(ws.pos){G.me.x=ws.pos[0];G.me.y=ws.pos[1]}
- if(!ws.pos||G.world.solid(G.me.x,G.me.y)||G.world.tile(G.me.x,G.me.y)===SC.TK.FLOOR&&SC.inTrunk(G.me.x,G.me.y)){G.me.x=G.world.spawn[0];G.me.y=G.world.spawn[1]}G.me.rx=G.me.x;G.me.ry=G.me.y;G.zoomMul=UI.S.zoom||1;return ws}
+ if(!ws.pos||G.world.solid(G.me.x,G.me.y)||G.world.tile(G.me.x,G.me.y)===SC.TK.FLOOR&&SC.inTrunk(G.me.x,G.me.y)){const wk=SC.C26&&SC.C26.wake&&SC.C26.wake(G.world,G.name);const sp=wk||G.world.spawn;G.me.x=sp[0];G.me.y=sp[1];if(wk)G.wokeAt=wk[2]} /* 0.30.15: new characters wake at a start point */G.me.rx=G.me.x;G.me.ry=G.me.y;G.zoomMul=UI.S.zoom||1;return ws}
 async function startHost(seed){const ws=baseStart(seed);G.isHost=true;G.myId=NET.me;G.hostId=NET.me;G.code=seed+'.'+NET.me;G.host=new SC.Host(G.world);G.host.load(ws.host);
  G.host.updatePlayer(G.myId,presence());
  try{G.roomH=await NET.join(roomName(G.code),G.hostId)}catch(e){G.roomH=null}if(G.roomH)G.roomH.onPeers(onPeers);

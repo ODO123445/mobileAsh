@@ -403,7 +403,7 @@ UI.showEnc=function(e){const W=WINS.enc;const b=W.body;const g=G();const key=e.i
  UI.open('enc')};
 
 // ---------- map ----------
-let mapState={cx:0,cy:0,scale:3,bamf:false};
+let mapState={cx:0,cy:0,scale:3,bamf:false};UI._mapState=mapState;
 function buildMap(){const W=makeWin('mapWin','World Map',{key:'map',pos:{left:'50%',top:'50%',transform:'translate(-50%,-50%)'}});WINS.map=W;
  W.body.innerHTML='<div class="maptools"><button class="btn sm hlG" id="mapShareB">Share map…</button><button class="btn sm hlB" id="mapRingB">Explore to ring…</button><div class="mappop hidden" id="mapPop"></div></div><div class="mapwrap"><canvas id="mapCv"></canvas><div class="mapleg" id="mapLeg"></div></div>';const cv=W.body.querySelector('#mapCv');
  // 0.13.2: share what you've explored with other players, and explore everything out to a chosen ring

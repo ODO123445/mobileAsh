@@ -69,6 +69,8 @@ function build(){if(document.body.classList.contains('ash30'))return;const main=
    const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);save()};h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up)})}
  new ResizeObserver(()=>{clearTimeout(window._rs30);window._rs30=setTimeout(save,300)}).observe(main);for(const p of Object.values(PANELS))new ResizeObserver(()=>{clearTimeout(window._rs30);window._rs30=setTimeout(save,300)}).observe(p);
  const rb=el('button','','Reset layout');rb.title='Put the panels and the dial back where they started';rb.onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}main.classList.remove('free30');for(const p of Object.values(PANELS)){p.style.cssText=p.style.cssText.replace(/(position|left|top|width|height|margin|z-index):[^;]+;?/g,'')}setK(1.25)};aside.appendChild(rb);
+ // 0.30.14: the same reset as a button beside Undo, always in view (asked 26 Dec 2026)
+ {const tb=el('button','r30tb','⟲ Reset panels');tb.id='r30';tb.title='Put every panel back to its starting size and place, and the dial back to 1.25×';tb.onclick=()=>rb.onclick();tools.insertBefore(tb,$('dk30m'))}
  load();setK(window.DIALK);
  setTimeout(lay,30);setTimeout(lay,400)}
 setTimeout(build,40)})();

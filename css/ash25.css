@@ -283,3 +283,6 @@ body.s30on #mould22{display:none}
 [data-hud]:hover>.h30q.hud{opacity:.85}
 body.h30off .h30q{display:none}
 #help30{position:fixed;z-index:9900;width:min(320px,92vw);padding:10px 12px;font-size:13.5px;line-height:1.4}#help30 h5{margin:0 0 4px;font:600 13px 'Cinzel',serif;color:#e8a24a;letter-spacing:.06em}#help30 p{margin:0 0 8px;color:#e0d2b6}
+
+/* 0.30.13: the Raakomage window at 1.4×, still fitting the screen */
+#gameWin.raak30{zoom:var(--raakz,1.4);width:min(860px,calc(96vw / var(--raakz,1.4)))!important;max-height:calc(96vh / var(--raakz,1.4));overflow:auto}

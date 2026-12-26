@@ -182,7 +182,7 @@ GS.renderInvite=function(){let d=document.getElementById('gmInvite');const inv=G
  const [a,b]=d.querySelectorAll('button');a.onclick=()=>GS.accept(inv);b.onclick=()=>GS.decline(inv)};
 GS.build=function(){const U=UI();const W=U._makeWin('gameWin','Pastimes',{key:'games',pos:{left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(860px,96vw)'}});U._WINS.games=W;W.render=()=>GS.render();GS.W=W;
  W.onclose=()=>{};setInterval(()=>{GS.invites=GS.invites.filter(x=>performance.now()-x.t<60000);GS.renderInvite()},5000)};
-GS.render=function(){const W=GS.W;if(!W||!UI().isOpen('games'))return;const b=W.body;const C=GS.cur;
+GS.render=function(){const W=GS.W;if(!W||!UI().isOpen('games'))return;const b=W.body;const C=GS.cur;{const gw=document.getElementById('gameWin');if(gw)gw.classList.toggle('raak30',!!(C&&C.g==='raak'))} /* 0.30.13: Raakomage table at 1.4× (asked 26 Dec 2026) */
  if(!C){b.innerHTML=lobby();bindLobby(b);return}
  b.innerHTML=C.g==='tablut'?tablutView(C):raakView(C);(C.g==='tablut'?bindTablut:bindRaak)(b,C)};
 function lobby(){const g=G();const peers=(g&&g.peerList||[]).filter(p=>!p.me);

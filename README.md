@@ -6,6 +6,20 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.30.15
+- **New characters wake at a start point:** a new character (or one entering a world for the first time) wakes beside one of the four start points round the Trunk, picked from the world and the character's name. The Nisse is trapped in a tree near where you wake. Camp and the Elder Ashling stay where they were and show on the map.
+- **The Trunk on the World map** is filled solid dark brown across its rings, explored or not; only tunnels you have walked show through in light brown.
+- Fix: while the map is still drawing, a coarse placeholder no longer spills past its own square.
+
+## New in 0.30.14
+- **Crafting: Reset panels button** above the dial, beside Undo. It puts every panel back to its starting size and place and returns the dial to 1.25×. The Undo, Reset panels, − and + buttons now stay on one line.
+
+## New in 0.30.13
+- **Raakomage window at 1.4×:** the card table opens 40% larger. On small screens it is kept inside the window and scrolls if it has to. Tablut and the Pastimes lobby keep their size.
+
+## New in 0.30.12
+- **Slime trails hug the screen's sides:** trails keep their painted shape at any window size. Trails toward Conditions, the player panel (vitals, and the Character, Bag and Inventory links) and Health grow from the left edge; trails toward every other part of the HUD are mirrored and grow from the right edge.
+
 ## New in 0.30.11
 - **Full-screen windows fill the browser's width:** the menu still scales to fit the height, then widens to the window's width, and every plate and panel spreads and widens with it. Settings → Tuning → Stretch menu to width (0 brings back the 1440 × 900 stage).
 - **Key places on the World map**, shown and labelled whether or not you have explored them: the Camp, the Elder Ashling, the tree with the trapped Nisse (until you free it), and the four start points (Calgacus at the North one). When one is outside the view, an arrow at the map's edge points to it, with its name.

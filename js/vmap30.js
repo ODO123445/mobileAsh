@@ -28,7 +28,7 @@ const U=()=>SC.D26?SC.D26.U:1e8;
 // ---------- colours ----------
 const PARCH=[200,182,140];const mix=(a,b,t)=>a.map((v,i)=>Math.round(v+(b[i]-v)*t));const hex=c=>'rgb('+c.join(',')+')';
 const colCache=new Map();
-function fillCol(k){let c=colCache.get(k);if(c)return c;if(k===1000)c='#4a7088';else if(k===1001)c='#0b0910';else{const B=SC.BIOMES[k];const g=B&&B.pal?SC.rgb(B.pal.g[0]):[120,120,90];c=hex(mix(g,PARCH,.3))}colCache.set(k,c);return c}
+function fillCol(k){let c=colCache.get(k);if(c)return c;if(k===1000)c='#4a7088';else if(k===1001)c='#0b0910';else if(k===1002)c='#2a1a0e';else if(k===1003)c='#a88a5e';else{const B=SC.BIOMES[k];const g=B&&B.pal?SC.rgb(B.pal.g[0]):[120,120,90];c=hex(mix(g,PARCH,.3))}colCache.set(k,c);return c}
 // ---------- sampling ----------
 function hnoise(seed,x,y,s){const X=Math.floor(x/s),Y=Math.floor(y/s),fx=x/s-X,fy=y/s-Y;const h=(i,j)=>SC.h2(X+i,Y+j,seed);const sm=t=>t*t*(3-2*t);const a=sm(fx),b=sm(fy);
  return (h(0,0)*(1-a)+h(1,0)*a)*(1-b)+(h(0,1)*(1-a)+h(1,1)*a)*b}
@@ -60,8 +60,8 @@ function blockKey(layer,stp,bx,by){return layer+'|'+stp+'|'+bx+'|'+by}
 function blockVer(g,layer,stp,bx,by,B){const F=g.fog;if(stp<=2){let v=F.rav|0;const CH=SC.CH,ox=layer*U();for(let y=by;y<by+B;y+=CH)for(let x=bx;x<bx+B;x+=CH)v+=F.ver(SC.cof(x+ox),SC.cof(y))*7;return v}return (F.gv|0)+(F.rav|0)*1e7}
 function buildBlock(g,layer,stp,bx,by){const W=g.world,F=g.fog,B=stp*16,N=16+3,ox=layer*U();const tb=sampler(W,layer,stp);const seed=W.seed>>>0;
  const cls=new Int32Array(N*N),zz=new Float32Array(N*N);let any=0;
- for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=bx+(i-1)*stp,y=by+(j-1)*stp;const o=j*N+i;if(!F.isExp(x+ox,y)){cls[o]=-1;zz[o]=NaN;continue}any=1;
-  const [t,b]=tb(x,y);cls[o]=t===TK.WATER||t===TK.DEEP?1000:t===TK.VOID?1001:b;const rk=t===TK.ROCK||t===TK.LOWROCK?.22:t===TK.TREE?.04:0;
+ for(let j=0;j<N;j++)for(let i=0;i<N;i++){const x=bx+(i-1)*stp,y=by+(j-1)*stp;const o=j*N+i;const inT=layer===0&&SC.inTrunk(x,y);if(!F.isExp(x+ox,y)){if(inT){cls[o]=1002;zz[o]=NaN;any=1;continue}cls[o]=-1;zz[o]=NaN;continue}any=1;
+  const [t,b]=tb(x,y);cls[o]=inT?(t===TK.FLOOR?1003:1002):t===TK.WATER||t===TK.DEEP?1000:t===TK.VOID?1001:b;const rk=t===TK.ROCK||t===TK.LOWROCK?.22:t===TK.TREE?.04:0;
   zz[o]=hnoise(seed^0x5ee,x,y,90)*.7+hnoise(seed^0x77,x,y,31)*.3+rk}
  const blk={bx,by,B,stp,fills:[],coast:null,border:null,cont:null,labels:[],marks:[],branch:null,any};if(!any)return blk;
  const kinds=new Map();for(let o=0;o<N*N;o++){const k=cls[o];if(k>=0)kinds.set(k,(kinds.get(k)||0)+1)}
@@ -69,7 +69,7 @@ function buildBlock(g,layer,stp,bx,by){const W=g.world,F=g.fog,B=stp*16,N=16+3,o
  const border=new Path2D(),coast=new Path2D();
  for(const [k,n] of kinds){const P=new Path2D();const Ls=loops(N,v(k));for(const L of Ls){smooth(P,L,ox0,oy0,stp);if(k===1000)smooth(coast,L,ox0,oy0,stp);else if(k!==1001)smooth(border,L,ox0,oy0,stp)}
   blk.fills.push([fillCol(k),P,k]);
-  if(k<1000){let sx=0,sy=0,c=0;for(let j=1;j<N-1;j++)for(let i=1;i<N-1;i++)if(cls[j*N+i]===k){sx+=i;sy+=j;c++}if(c>4)blk.labels.push([k,(sx/c-1)*stp,(sy/c-1)*stp,c*stp*stp])}}
+  if(k<1000&&k>=0){let sx=0,sy=0,c=0;for(let j=1;j<N-1;j++)for(let i=1;i<N-1;i++)if(cls[j*N+i]===k){sx+=i;sy+=j;c++}if(c>4)blk.labels.push([k,(sx/c-1)*stp,(sy/c-1)*stp,c*stp*stp])}}
  blk.fills.sort((a,b)=>(a[2]===1000)-(b[2]===1000));blk.coast=coast;blk.border=border;
  const cont=new Path2D();const z=(i,j)=>{const q=zz[j*N+i];return isNaN(q)||cls[j*N+i]>=1000?null:q};for(const lv of [.42,.52,.62,.72])for(const L of contours(N,z,lv))smooth(cont,L,ox0,oy0,stp);blk.cont=cont;
  // Branches: their centre lines, where explored
@@ -92,14 +92,16 @@ VM.draw=function(cv,mapState){ms=mapState;lastCv=cv;const g=G();if(!g||!g.world)
  const c=cv.getContext('2d');c.setTransform(1,0,0,1,0,0);c.fillStyle='#050403';c.fillRect(0,0,cv.width,cv.height);panel();
  if(st.view==='world'){drawWorld(c,cv,dpr);return}
  const S=mapState.scale;const Wt=cv.width/S,Ht=cv.height/S;const x0=mapState.cx-Wt/2,y0=mapState.cy-Ht/2;const layer=st.layer|0;
- const stp=lodFor(mapState.scale);const B=stp*16;const ax=Math.floor(x0/B)*B,ay=Math.floor(y0/B)*B;const blocks=[];let missing=0;
+ const stp=lodFor(mapState.scale);const B=stp*16;const ax=Math.floor(x0/B)*B,ay=Math.floor(y0/B)*B;const blocks=[];let missing=0;const standIn=new Map();
  const F=g.fog;const ox=layer*U();
- for(let by=ay;by<y0+Ht;by+=B)for(let bx=ax;bx<x0+Wt;bx+=B){if(!F.ra&&!anyChunk(F,bx+ox,by,B))continue;const b=getBlock(g,layer,stp,bx,by);if(b)blocks.push(b);else{missing++;
+ // 0.30.15: the Trunk's rings are filled solid dark brown, explored or not; only tunnels you have walked show through (asked 26 Dec 2026)
+ const nearT=(bx,by,B)=>layer===0&&Math.hypot(Math.max(bx,Math.min(0,bx+B)),Math.max(by,Math.min(0,by+B)))<SC.TRUNK_R;
+ for(let by=ay;by<y0+Ht;by+=B)for(let bx=ax;bx<x0+Wt;bx+=B){if(!F.ra&&!anyChunk(F,bx+ox,by,B)&&!nearT(bx,by,B))continue;const b=getBlock(g,layer,stp,bx,by);if(b)blocks.push(b);else{missing++;
   // a coarser block already built stands in while this one is made
-  for(let s2=stp*2;s2<=512;s2*=2){const B2=s2*16;const k=blockKey(layer,s2,Math.floor(bx/B2)*B2,Math.floor(by/B2)*B2);const b2=cache.get(k);if(b2){if(!blocks.includes(b2))blocks.push(b2);break}}}}
+  for(let s2=stp*2;s2<=512;s2*=2){const B2=s2*16;const k=blockKey(layer,s2,Math.floor(bx/B2)*B2,Math.floor(by/B2)*B2);const b2=cache.get(k);if(b2){if(!blocks.includes(b2))blocks.push(b2);let a=standIn.get(b2);if(!a)standIn.set(b2,a=[]);a.push([bx,by,B]);break}}}}
  const T=(px,py)=>c.setTransform(S,0,0,S,(px-x0)*S,(py-y0)*S);
  // paper under the curves
- for(const b of blocks){if(!b.any)continue;T(b.bx,b.by);c.save();c.beginPath();c.rect(0,0,b.B,b.B);c.clip();
+ for(const b of blocks){if(!b.any)continue;T(b.bx,b.by);c.save();c.beginPath();const si=standIn.get(b);if(si&&!blocks.some(o=>o!==b&&o.stp===stp&&o.bx===b.bx&&o.by===b.by))for(const [qx,qy,qB] of si)c.rect(qx-b.bx,qy-b.by,qB,qB);else c.rect(0,0,b.B,b.B);c.clip();
   if(st.show.bio)for(const [col,P] of b.fills){c.fillStyle=col;c.fill(P,'evenodd')}else{c.fillStyle='#c8b68c';for(const [,P,k] of b.fills){c.fillStyle=k===1000?'#4a7088':'#c8b68c';c.fill(P,'evenodd')}}
   if(st.show.cont){c.strokeStyle='rgba(90,62,36,.45)';c.lineWidth=1/S;c.stroke(b.cont)}
   c.strokeStyle='rgba(40,28,18,.55)';c.lineWidth=1.1/S;c.stroke(b.border);c.strokeStyle='#22465e';c.lineWidth=1.6/S;c.stroke(b.coast);

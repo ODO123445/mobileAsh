@@ -57,3 +57,5 @@ body.ash30 .drag30{cursor:move;user-select:none}
 body.ash30 .a30tools{position:absolute;top:110px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;z-index:2}
 body.ash30 .a30tools span{font-size:12px;color:#cdbfa5;min-width:3.2em;text-align:center}
 body.ash30 .a30prof{z-index:2}
+body.ash30 .a30tools{white-space:nowrap}body.ash30 .a30tools button{white-space:nowrap;flex:none}body.ash30 .a30tools span{flex:none;color:#f3e6c8;text-shadow:0 1px 2px #000}
+body.ash30 .a30tools span{background:rgba(20,14,8,.85);border-radius:4px;padding:3px 4px}
