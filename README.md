@@ -6,6 +6,21 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.30.10
+- **Crafting rings:**
+  - The runes are gone. Each word now sits at the top of its space with a small icon beneath that shows what it is: elements (☀ Light, 🔥 Fire, ❄ Frost…), forms, measures and targets.
+  - Long words shrink to fit their slot.
+  - The rings are lighter, and the words are black, with a dark glow when chosen.
+
+## New in 0.30.9
+- **Crafting screen:**
+  - **Panels:** drag a panel by its title to move it, and by its bottom-right corner to size it. The layout is kept between sessions; Reset layout (in Rings) puts everything back.
+  - **Dial:** it sits behind the panels at 1.25× its old size. − and + above it scale it in 0.25 steps (0.5× to 2.5×), and the size is kept.
+  - **Labels:** the words on the rings are 1.8× larger, and the runes a little larger.
+  - **Undo** (above the dial, or Ctrl+Z) takes back the last turn of a ring or change of the number of rings.
+- **Drop** replaces Discard in the Inventory and the Quick bag. The item goes onto a pile on the ground in front of you, or the nearest free tile, as a plain brown heap with odd shapes showing. A heap holds up to 16 stacks of anything and grows as you add to it. Open it like any pile to take things back; an empty heap disappears.
+- **Chopping:** chopping a tree now takes 3 seconds, like digging. Your character strikes the tree about every 0.7 s, leaning into each stroke, and chips fly. Moving stops it.
+
 ## New in 0.30.8
 - **Crafting tab, laid out as Ash's crafting shack screen** (`crafting/shack30.css`, `shack30.js`):
   - A rail of material filters on the left.

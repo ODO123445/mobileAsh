@@ -12,7 +12,7 @@ body.ash30 button:disabled{cursor:default}
 body.ash30 .a30rail{grid-area:rail;display:flex;flex-direction:column;gap:8px;padding-top:8px}
 body.ash30 .a30rail button{width:34px;height:34px;padding:0;font-size:15px}
 body.ash30 .a30item{grid-area:item}body.ash30 section.mats{grid-area:mats}body.ash30 .a30prof{position:absolute;top:0;left:50%;transform:translateX(-50%);padding:8px;z-index:2}
-body.ash30 .stage{grid-area:stage;position:relative;top:0;min-height:0;display:grid;place-items:end center;padding-top:112px}
+body.ash30 .stage{grid-area:stage;position:relative;top:0;min-height:0;display:grid;place-items:center;padding-top:0}
 body.ash30 .a30work{grid-area:work}body.ash30 aside.wood{grid-area:rings}body.ash30 .a30align{grid-area:align}body.ash30 .a30mortar{grid-area:mortar;text-align:center;cursor:pointer}
 body.ash30 .a30foot{grid-area:foot;text-align:center;font-size:12.5px;color:#a7997f}
 body.ash30 .a30item .ihead{display:flex;gap:10px;align-items:flex-start;margin-bottom:6px}
@@ -47,3 +47,13 @@ body.ash30 aside.wood .row{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}body
 body.ash30 .a30align dl{margin:0;font-size:13px}body.ash30 .a30align .hint,body.ash30 .a30align .line{font-size:12.5px}
 body.ash30 .a30align .a30log{font-size:12.5px;color:#cdbfa5;max-height:9em;overflow:auto}body.ash30 .a30align .a30log p{margin:2px 0}
 body.ash30 .a30mortar .bowl30{width:70px;height:34px;margin:6px auto;border-radius:0 0 40px 40px;background:radial-gradient(ellipse at 50% 0,#4a3a2a,#1a120a);border:1px solid #6b4a2a}
+
+/* 0.30.9: the dial at the back, panels movable and sizeable */
+body.ash30 main{position:relative;overflow:hidden}
+body.ash30 .stage{z-index:0;overflow:visible}body.ash30 .stage canvas#cv{position:relative;z-index:0}
+body.ash30 main>.a30p,body.ash30 main>.wood,body.ash30 main>section.mats{position:relative;z-index:1;resize:both;min-width:150px;min-height:70px}
+body.ash30 main.free30>.mv30{position:absolute}
+body.ash30 .drag30{cursor:move;user-select:none}
+body.ash30 .a30tools{position:absolute;top:110px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;z-index:2}
+body.ash30 .a30tools span{font-size:12px;color:#cdbfa5;min-width:3.2em;text-align:center}
+body.ash30 .a30prof{z-index:2}

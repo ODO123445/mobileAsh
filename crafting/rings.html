@@ -68,7 +68,7 @@ html,body{min-height:0;height:100%}main{min-height:0;height:100vh;box-sizing:bor
 body.ingame .orb{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important}body.ingame .orbrow{display:flex;justify-content:space-around;margin-top:12px}body.ingame .orb canvas{width:120px;height:63px}
 body.ingame aside .seal{margin:8px 0 10px;width:100%}body.ingame main{padding-bottom:12px!important}
 </style>
-<link rel="stylesheet" href="shack30.css?v=0.30.8">
+<link rel="stylesheet" href="shack30.css?v=0.30.9">
 </head>
 <body>
 <main>
@@ -219,7 +219,7 @@ function setLevel(l){if(l===level||!settled())return;audioInit();fromB=rings.map
  say(l>fromLevel?'The rings part. Two more turn up from under the bowl.':'The inner rings sink back under the bowl.');update()}
 function layout(){const vw=innerWidth,wide=vw>1100,avail=wide?vw-230-320-40-Math.max(vw*.04,28):vw-28,H=innerHeight*.8;
  D=Math.floor(Math.max(240,Math.min(H,avail)));
- if(document.body.classList.contains('ash30')){const st=document.querySelector('.stage');if(st&&st.clientWidth)D=Math.floor(Math.max(220,Math.min(st.clientWidth,st.clientHeight-112)-6))}R=D/2;dpr=Math.min(2,devicePixelRatio||1);
+ if(document.body.classList.contains('ash30')){const st=document.querySelector('.stage');if(st&&st.clientWidth){const k=window.DIALK||1.25;D=Math.floor(Math.max(220,(Math.min(st.clientWidth,st.clientHeight)-6)*k))}}R=D/2;dpr=Math.min(2,devicePixelRatio||1);
  cv.width=cv.height=Math.round(D*dpr);cv.style.width=cv.style.height=D+'px';rings.forEach(r=>{if(r.items.length)relayout(r,r.bb)})}
 
 /* ---------- sound ---------- */
@@ -264,6 +264,15 @@ function threadStep(x,y){const r=Math.hypot(x,y),ang=Math.atan2(x,-y),t=thread,A
   if(t.sel.length===A.length&&j===A.length-1){t.done=true;finishThread()}}}
 function finishThread(){const sel=thread.sel.slice(),A=thread.act;say('Thread drawn. The rings turn to meet it.');
  A.forEach((r,j)=>setTimeout(()=>{r.target=near(-r.itemSlot[sel[j]]*step(r),r.theta);r.vel=0;r.locked=false;r.drag=false},500+j*650))}
+/* 0.30.10: a small icon for each ring choice */
+const ICON30=(n,id)=>{const t=String(n).toLowerCase();const E={spirit:'✨',light:'☀️',storm:'⚡',fire:'🔥',earth:'⛰️',frost:'❄️',water:'💧',iron:'⚙️',chthonic:'💀',none:'○'};if(E[t])return E[t];
+ const K=[['sword','🗡️'],['blade','🗡️'],['axe','🪓'],['hammer','🔨'],['mace','🔨'],['spear','🔱'],['bow','🏹'],['arrow','🏹'],['bolt','⚡'],['shield','🛡️'],['ward','🛡️'],['aegis','🛡️'],['helm','⛑️'],['armour','🦺'],['armor','🦺'],['boot','🥾'],['glove','🧤'],['ring','💍'],['amulet','📿'],['staff','🪄'],['wand','🪄'],['pick','⛏️'],['knife','🔪'],['saw','🪚'],['tool','🔧'],
+  ['mend','➕'],['heal','➕'],['flesh','➕'],['bloom','🌸'],['thorn','🌵'],['nova','💥'],['burst','💥'],['beam','🔆'],['lantern','🏮'],['farsight','👁️'],['sight','👁️'],['veil','🌫️'],['step','👣'],['haste','💨'],['fury','😠'],['transmut','♻️'],['command','👑'],['rune','ᚱ'],['draw','🧲'],['aether','🌀'],['fold','📐'],['quench','💧'],['infuse','🧪'],['temper','🔥'],['cast','🎲'],
+  ['reach','📏'],['weight','⚖️'],['endurance','🛡️'],['edge','🔪'],['focus','🎯'],['self','🙂'],['ally','🤝'],['foe','🎯'],['area','⭕'],['touch','✋'],['ranged','🎯'],['small','·'],['large','●']];
+ for(const [k,v] of K)if(t.includes(k))return v;return '◆'};
+window.UNDO=[];const snapState=()=>({lv:level,t:rings.map(r=>r.target)});window.pushUndo=()=>{const s0=snapState();const L=window.UNDO;const last=L[L.length-1];if(last&&last.lv===s0.lv&&last.t.every((v,i)=>Math.abs(v-s0.t[i])<1e-4))return;L.push(s0);if(L.length>40)L.shift()};
+window.undoDial=()=>{const L=window.UNDO;if(L.length<2){say('Nothing to undo.');return}L.pop();const p=L[L.length-1];if(p.lv!==level){level=p.lv;fromB=rings.map(r=>band(r.k));toB=bandsFor(level);prog=0}rings.forEach((r,i)=>{r.target=p.t[i];r.vel=0;r.locked=false;r.drag=false});say('Undone.');update()};
+setInterval(()=>{try{if(settled()&&!rings.some(r=>r.drag))window.pushUndo()}catch(e){}},400);
 const endDrag=()=>{if(active){const r=active;r.drag=false;r.target=near(-nearItemSlot(r,mod(Math.round(-(r.theta+r.vel*12)/step(r)),r.S))*step(r),r.theta);active=null;cv.style.cursor='grab'}
  if(thread&&!thread.done){thread.sel.length=0;say('The thread fell short. Draw from the bowl past the outer ring.')}};
 cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
@@ -417,21 +426,21 @@ function draw(now){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,D,D);cons
  const b=bowl&&ING(bowl.k),glowB=b?b.glow:'#d9c9a8',Lv=live();let glow=glowB;
  ctx.save();ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=R*.08;ctx.fillStyle='#16120e';ctx.beginPath();ctx.arc(cx,cy,.93*R,0,TAU);ctx.fill();ctx.restore();
  rings.forEach(r=>{const a=alphaOf(r.k);if(a<=.01||!r.tex)return;const [b0,b1]=band(r.k),s=((b0+b1)/2)/((r.bb[0]+r.bb[1])/2);
-  ctx.save();ctx.globalAlpha=a*(1-modeT*.78);ctx.translate(cx,cy);ctx.rotate(r.theta);ctx.scale(s,s);ctx.drawImage(r.tex,-R,-R,D,D);ctx.restore()});
+  ctx.save();ctx.globalAlpha=a*(1-modeT*.78);ctx.translate(cx,cy);ctx.rotate(r.theta);ctx.scale(s,s);ctx.filter='brightness(1.7) saturate(.8)';ctx.drawImage(r.tex,-R,-R,D,D);ctx.filter='none';ctx.restore()});
  rings.forEach(r=>{const iv=infOf(r.k),a=alphaOf(r.k);if(!iv||a<.05)return;const [b0,b1]=band(r.k),gl=ING(iv.k).glow,pulse=.7+.3*Math.sin(now/600+r.k);
   ctx.save();ctx.globalAlpha=a*pulse;ctx.strokeStyle=gl;ctx.shadowColor=gl;ctx.shadowBlur=12;ctx.lineWidth=1.6;[b0+(b1-b0)*.07,b1-(b1-b0)*.07].forEach(q=>{ctx.beginPath();ctx.arc(cx,cy,q*R,0,TAU);ctx.stroke()});
   ctx.globalAlpha=a*.14;ctx.shadowBlur=0;ctx.lineWidth=(b1-b0)*R*.8;ctx.beginPath();ctx.arc(cx,cy,(b0+b1)/2*R,0,TAU);ctx.stroke();ctx.restore()});
  if(dropHover&&scoop){const [b0,b1]=band(dropHover.k),ok=dropHover.ok===true,gl=ok?ING(scoop.k).glow:'#b8503a';ctx.save();ctx.strokeStyle=gl;ctx.lineWidth=2;ctx.setLineDash(ok?[8,6]:[3,5]);ctx.shadowColor=gl;ctx.shadowBlur=ok?10:0;
   [b0,b1].forEach(q=>{ctx.beginPath();ctx.arc(cx,cy,q*R,0,TAU);ctx.stroke()});ctx.restore()}
  if(focusRing>=0&&mode==='turn'&&document.activeElement===cv&&Lv.includes(rings[focusRing])){const [a2,b2]=band(focusRing);ctx.strokeStyle='rgba(90,168,255,.55)';ctx.lineWidth=1.5;ctx.setLineDash([4,6]);[a2,b2].forEach(q=>{ctx.beginPath();ctx.arc(cx,cy,q*R+2,0,TAU);ctx.stroke()});ctx.setLineDash([])}
- rings.forEach((r,k)=>{const va=alphaOf(k);if(va<=.05)return;const [b0,b1]=band(k),bw=(b1-b0)*R,fs=Math.min(bw*.44,R*.075),ls=Math.max(9,Math.min(bw*.16,R*.034)),al=itemIdx(r),isLive=Lv.includes(r),rm=(b0+b1)/2*R;
+ rings.forEach((r,k)=>{const va=alphaOf(k);if(va<=.05)return;const [b0,b1]=band(k),bw=(b1-b0)*R,fs=Math.min(bw*.5,R*.085),ls=Math.max(12,Math.min(bw*.16,R*.034)*1.8),al=itemIdx(r),isLive=Lv.includes(r),rm=(b0+b1)/2*R;
   r.items.forEach((it,i)=>{const a=r.itemSlot[i]*step(r)+r.theta;ctx.save();ctx.globalAlpha=va;ctx.translate(cx+Math.sin(a)*rm,cy-Math.cos(a)*rm);ctx.rotate(a);ctx.textAlign='center';ctx.textBaseline='middle';
    const glow=infOf(k)?ING(infOf(k).k).glow:glowB,ti=thread?thread.act.indexOf(r):-1,hov=ti>=0&&!thread.done&&thread.hover&&thread.hover.j===ti&&thread.hover.i===i,sel=ti>=0&&thread.sel[ti]===i&&trailFade>0,top=isLive&&al===i&&r.locked&&b;
-   const gy=-fs*.3,ly=fs*.5+ls*.55;ctx.font=`${fs}px "Noto Sans Runic","Segoe UI Historic",serif`;
-   if(hov||sel||top){ctx.shadowColor=glow;ctx.shadowBlur=hov?18:12;ctx.fillStyle=hov||sel?'#fff4e0':glow;ctx.fillText(it.g,0,gy)}
-   else if(modeT>.5){ctx.fillStyle=`rgba(225,212,190,${.35+modeT*.2})`;ctx.fillText(it.g,0,gy)}
-   else{ctx.fillStyle='rgba(255,236,210,.16)';ctx.fillText(it.g,0,gy+1.2);ctx.fillStyle=MAT[k]==='iron'?'rgba(14,14,16,.9)':'rgba(30,24,18,.88)';ctx.fillText(it.g,0,gy)}
-   ctx.shadowBlur=0;ctx.font=`500 ${ls}px "Alegreya Sans",sans-serif`;ctx.fillStyle=hov||sel||top?'rgba(255,240,220,.95)':`rgba(230,215,190,${.45+modeT*.1})`;ctx.fillText(it.n,0,ly);ctx.restore()})});
+   /* 0.30.10: no runes; the word sits at the top of its space with a small icon of what it is beneath; black words on lighter rings */
+   const ly=-bw/2+ls*.72,isz=Math.max(10,Math.min(bw*.34,ls*1.35)),iy=ly+ls*.55+isz*.6;
+   ctx.shadowBlur=0;ctx.font=`600 ${ls}px "Alegreya Sans",sans-serif`;
+   if(hov||sel||top){ctx.shadowColor=glow;ctx.shadowBlur=hov?14:9;ctx.fillStyle='#2a0e00'}else ctx.fillStyle=`rgba(0,0,0,${.82+modeT*.1})`;
+   {const mw=step(r)*rm*.9,tw=ctx.measureText(it.n).width;if(tw>mw){const f=Math.max(.55,mw/tw);ctx.font=`600 ${ls*f}px "Alegreya Sans",sans-serif`}}ctx.fillText(it.n,0,ly);ctx.shadowBlur=0;ctx.font=`${isz}px "Segoe UI Emoji","Noto Color Emoji","Apple Color Emoji",sans-serif`;ctx.globalAlpha=va*(hov||sel||top?1:.85);ctx.fillText(ICON30(it.n,r.id),0,iy);ctx.restore()})});
  const sw=R*.05;ctx.save();ctx.globalAlpha=.85-modeT*.4;ctx.strokeStyle='rgba(10,8,6,.9)';ctx.lineWidth=3;
  [-1,1].forEach(s=>{ctx.beginPath();ctx.moveTo(cx+s*sw,cy-BR*R-4);ctx.lineTo(cx+s*sw*1.9,cy-.93*R);ctx.stroke()});ctx.restore();
  rings.forEach((r,k)=>{const va=alphaOf(k);if(va<.05)return;const b0=band(k)[0],y=cy-(b0-.006)*R,on=r.locked&&b&&Lv.includes(r),x=cx-sw*(1+(b0-BR)/(.93-BR)*.9)-6;
@@ -467,6 +476,6 @@ if(HOST)setTimeout(hostSync,0);
 }
 
 </script>
-<script src="shack30.js?v=0.30.8"></script>
+<script src="shack30.js?v=0.30.9"></script>
 </body>
 </html>

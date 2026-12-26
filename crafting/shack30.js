@@ -46,9 +46,29 @@ function build(){if(document.body.classList.contains('ash30'))return;const main=
   a30prof:['Professions','The five Making professions. The one chosen sets the workshop and its stations. Alchemist and Botanist need initiation at a trainer; the locked row holds each profession\'s Expert abilities.'],
   a30work:['Workshop','The stations of the chosen profession and whether one is close by. Step outside goes back to the world.'],wood:['Rings','Turn the rings by dragging, or draw a thread from the bowl outward. 3, 5 or 7 rings show more layers. Empty the bowl gives back what is in it.'],
   a30align:['Alignment','What the dial reads now: the bowl, what sealing will spend, and each ring\'s choice. The log keeps what happened.'],a30mortar:['Mortar','Grinding and splitting materials before the bowl (comes with the professions).']};
- const qp=(panel,key)=>{if(!panel||panel.querySelector(':scope>.q30'))return;const b=el('button','q30','?');b.title='What is this?';b.style.cssText='position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;padding:0;font:700 11px/16px sans-serif;z-index:3';panel.style.position=panel.style.position||'relative';
+ const qp=(panel,key)=>{if(!panel||panel.querySelector(':scope>.q30'))return;const b=el('button','q30','?');b.title='What is this?';b.style.cssText='position:absolute;top:6px;right:6px;width:18px;height:18px;border-radius:50%;padding:0;font:700 11px/16px sans-serif;z-index:3';if(getComputedStyle(panel).position==='static')panel.style.position='relative';
   b.onclick=e=>{e.stopPropagation();let p=document.getElementById('q30pop');if(p){const same=p.dataset.k===key;p.remove();if(same)return}p=el('div','a30p');p.id='q30pop';p.dataset.k=key;p.style.cssText='position:fixed;z-index:50;width:280px;font-size:13px;line-height:1.4';const h=HP[key];p.innerHTML=`<div class="a30h">${h[0]}</div><div>${h[1]}</div>`;document.body.appendChild(p);const r=b.getBoundingClientRect();p.style.left=Math.max(4,Math.min(innerWidth-290,r.left-140))+'px';p.style.top=(r.bottom+6)+'px';p.onclick=()=>p.remove()};panel.appendChild(b)};
  qp(item,'a30item');qp(mats,'mats');qp(prof,'a30prof');qp(work,'a30work');qp(aside,'wood');qp(al,'a30align');qp(mo,'a30mortar');
  const oDraw=drawWork;setInterval(()=>qp(work,'a30work'),1000);
- const lay=()=>{try{layout()}catch(e){}};setTimeout(lay,30);setTimeout(lay,400)}
+ // 0.30.9: the dial stays at the back, 1.25× by default and scaled by the player in 0.25 steps; Undo above it
+ const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||'null');localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+ const lay=()=>{try{layout()}catch(e){}};window.DIALK=LS('mash.dialk')||1.25;const stage=main.querySelector('.stage');
+ const tools=el('div','a30tools',`<button id="u30" title="Undo the last turn of a ring or change of rings">↶ Undo</button><button id="dk30m" title="Smaller dial">−</button><span id="dk30"></span><button id="dk30p" title="Larger dial">+</button>`);stage.appendChild(tools);
+ const setK=k=>{window.DIALK=Math.round(Math.max(.5,Math.min(2.5,k))*4)/4;LS('mash.dialk',window.DIALK);$('dk30').textContent=window.DIALK.toFixed(2)+'×';lay()};
+ $('u30').onclick=()=>window.undoDial&&window.undoDial();$('dk30m').onclick=()=>setK(window.DIALK-.25);$('dk30p').onclick=()=>setK(window.DIALK+.25);
+ addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();window.undoDial&&window.undoDial()}});
+ // 0.30.9: panels can be moved (drag their title) and sized (drag the corner); the layout is kept, and Reset layout puts it back
+ const PANELS={item,mats,work,rings:aside,align:al,mortar:mo};const KEY='mash.shack30';
+ const free=()=>{if(main.classList.contains('free30'))return;const mr=main.getBoundingClientRect();const rects={};for(const [k,p] of Object.entries(PANELS)){const r=p.getBoundingClientRect();rects[k]=[r.left-mr.left,r.top-mr.top,r.width,r.height]}
+  main.classList.add('free30');for(const [k,p] of Object.entries(PANELS)){const q=rects[k];Object.assign(p.style,{position:'absolute',left:q[0]+'px',top:q[1]+'px',width:q[2]+'px',height:q[3]+'px',margin:'0'})}};
+ const save=()=>{if(!main.classList.contains('free30'))return;const o={};for(const [k,p] of Object.entries(PANELS))o[k]=[p.offsetLeft,p.offsetTop,p.offsetWidth,p.offsetHeight];LS(KEY,o)};
+ const load=()=>{const o=LS(KEY);if(!o)return;free();for(const [k,p] of Object.entries(PANELS)){const q=o[k];if(q)Object.assign(p.style,{left:q[0]+'px',top:q[1]+'px',width:q[2]+'px',height:q[3]+'px'})}};
+ for(const [k,p] of Object.entries(PANELS)){p.classList.add('mv30');const h=p.querySelector('.a30h');if(!h)continue;h.classList.add('drag30');h.title='Drag to move this panel; drag its corner to size it';
+  h.addEventListener('pointerdown',e=>{if(e.button!==0||e.target.closest('button'))return;free();const sx=e.clientX,sy=e.clientY,l0=p.offsetLeft,t0=p.offsetTop;h.setPointerCapture(e.pointerId);for(const q of Object.values(PANELS))q.style.zIndex=q===p?3:1;
+   const mv=ev=>{p.style.left=Math.max(0,Math.min(main.clientWidth-40,l0+ev.clientX-sx))+'px';p.style.top=Math.max(0,Math.min(main.clientHeight-30,t0+ev.clientY-sy))+'px'};
+   const up=()=>{h.removeEventListener('pointermove',mv);h.removeEventListener('pointerup',up);save()};h.addEventListener('pointermove',mv);h.addEventListener('pointerup',up)})}
+ new ResizeObserver(()=>{clearTimeout(window._rs30);window._rs30=setTimeout(save,300)}).observe(main);for(const p of Object.values(PANELS))new ResizeObserver(()=>{clearTimeout(window._rs30);window._rs30=setTimeout(save,300)}).observe(p);
+ const rb=el('button','','Reset layout');rb.title='Put the panels and the dial back where they started';rb.onclick=()=>{try{localStorage.removeItem(KEY)}catch(e){}main.classList.remove('free30');for(const p of Object.values(PANELS)){p.style.cssText=p.style.cssText.replace(/(position|left|top|width|height|margin|z-index):[^;]+;?/g,'')}setK(1.25)};aside.appendChild(rb);
+ load();setK(window.DIALK);
+ setTimeout(lay,30);setTimeout(lay,400)}
 setTimeout(build,40)})();

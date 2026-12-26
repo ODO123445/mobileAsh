@@ -285,7 +285,7 @@ function buildInv(){const W=makeWin('invWin','Inventory',{key:'inv',pos:{left:'5
    if(SC.isStone(it)&&SC.hasAb(sk,'transmute'))add('Transmute',()=>game().transmute(UI.sel));
    if(B.cat==='bag'&&SC.HUD14)add('Open',()=>game().openNest(UI.sel.i));
    if(SC.HUD14&&SC.HUD14.isConsumable(it))[0,1,2].forEach(n=>add('To '+(7+n),()=>SC.HUD14.assign(n,UI.sel)));
-   if(it.k>1)add('Split',()=>game().split(UI.sel));if(SC.Grid.canTurn(it)&&UI.sel.i<SC.invDims(G().me,sk).reduce((a,b)=>a*b,1))add('Turn',()=>game().turn(UI.sel.i));add(game().isLocked(UI.sel.i)?'Unlock slot':'Lock slot',()=>game().toggleLock(UI.sel.i));add('Discard',()=>game().discard(UI.sel),'danger')}
+   if(it.k>1)add('Split',()=>game().split(UI.sel));if(SC.Grid.canTurn(it)&&UI.sel.i<SC.invDims(G().me,sk).reduce((a,b)=>a*b,1))add('Turn',()=>game().turn(UI.sel.i));add(game().isLocked(UI.sel.i)?'Unlock slot':'Lock slot',()=>game().toggleLock(UI.sel.i));add('Drop',()=>{if(game().dropHeap)game().dropHeap(UI.sel);else game().discard(UI.sel)},'danger')}
   if(UI.sel.c!=='inv'&&SC.hasRead(it))add('Read',()=>UI.openRead(UI.sel),'accept');
   if(UI.sel.c==='eq'){add('Unequip',()=>game().use(UI.sel));if(SC.hasAb(G().me.sk,'reforge'))add('Reforge',()=>game().reforge(UI.sel))}
   {const bs=[...acts.querySelectorAll('button:not(.danger)')];if(bs[0])UI.hl(bs[0],'g');if(bs[1])UI.hl(bs[1],'b')}

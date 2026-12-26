@@ -266,7 +266,7 @@ const RC=SC.RingCraft={
  close(){if(UI.FS&&UI.FS.cur)UI.FS.close();else UI.close('rings')},
  classic(){if(UI.FS&&UI.FS.cur)UI.FS.close();setTimeout(()=>UI.open('craft'),20)}};
 function buildRings(){const W=UI._makeWin('ringsWin','Crafting',{key:'rings',pos:{left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(1400px,96vw)',height:'min(860px,90vh)'}});UI._WINS.rings=W;
- W.render=function(){const b=W.body;let f=b.querySelector('iframe');if(!f){b.innerHTML='';f=document.createElement('iframe');f.className='rings23';f.title='Crafting rings';f.src='crafting/rings.html?v=0.30.8';b.appendChild(f)}
+ W.render=function(){const b=W.body;let f=b.querySelector('iframe');if(!f){b.innerHTML='';f=document.createElement('iframe');f.className='rings23';f.title='Crafting rings';f.src='crafting/rings.html?v=0.30.10';b.appendChild(f)}
   else{try{f.contentWindow.ringsSync&&f.contentWindow.ringsSync()}catch(e){}}
   clearInterval(W._iv);W._iv=setInterval(()=>{if(!UI.isOpen('rings')){clearInterval(W._iv);return}try{f.contentWindow.ringsSync&&f.contentWindow.ringsSync()}catch(e){}},2500);setTimeout(()=>{try{f.contentWindow.focus()}catch(e){}},60)}}
 const oldBuild=UI.build;UI.build=function(){oldBuild();buildCraft();buildRings()};

@@ -411,7 +411,7 @@ function updateMove(dt){const m=G.me;SC.ailTick(G,hurt);if(SC.ailSpread)SC.ailSp
  if(!G._bcT||now()-G._bcT>300){G._bcT=now();G.bootCalm=SC.bootCalm(G)}
  {const c=G._carry||(SC.HUD14&&SC.HUD14.carry(m));const k=c?c.k:1;G.lean=k>=.995?0:Math.min(3,1+Math.floor((1-k)/.6*3))}   // 0.21.25: how far you bend under the load
  const step=Math.max(25,SC.STEP/((SC.HUD14?SC.HUD14.moveK(true):1)*(G.derived.speed||1)*SC.bootMoveK(G)*SC.ailSlowK(m)*((SC.Console&&SC.Console.speedK)||1)*(onBranch?SC.T('move.branch'):1)*((G.path&&!held.length&&tdir<0&&G.pathLen)?SC.pathPace(G.pathLen):1)));
- if(G.digging)digTick(m);
+ if(G.digging)digTick(m);if(G.chopping)chopTick(m);
  if(d>=0)G.path=null;else if(G.path&&!locked()&&!(SC.ailRooted&&SC.ailRooted(m))&&m.mcd<=0)d=pathDir();
  if(G.inside){const I=G.inside;if(d>=0&&m.mcd<=0){m.mcd=Math.max(m.mcd,-60)+step;const ox=I.x,oy=I.y;SC.P.insideStep(d);if(G.inside&&(I.x!==ox||I.y!==oy))SC.sfx('step_wood',{vol:.28,gap:90});if(G.path&&G.inside&&I.x===ox&&I.y===oy)pathBump()}if(G.inside){const sp=dt/step*1.06;const ox=I.rx,oy=I.ry;I.rx+=SC.clamp(I.x-I.rx,-sp,sp);I.ry+=SC.clamp(I.y-I.ry,-sp,sp);if(ox!==I.rx||oy!==I.ry)I.walk=now()}if(G.path&&!G.path.length&&m.mcd<=0)pathArrive();return}
  // eight-way movement: the newest horizontal and vertical keys combine into a diagonal
@@ -445,6 +445,11 @@ function nbOut(x,y,out){const me=G.me;
   if(c===4){const jx=nx+SC.DX[d],jy=ny+SC.DY[d],c2=terr(jx,jy);if(c2&&c2!==4&&G.fog.isExp(jx,jy)&&!monAt(jx,jy))out.push(jx,jy,2.2+(c2===3?7:c2===2?1:0))}
   else if(c&&G.fog.isExp(nx,ny)&&!monAt(nx,ny))out.push(nx,ny,c===1?1:c===2?2:c===5?20:9)}}
 function nbIn(x,y,out){for(let d=0;d<4;d++){const nx=x+SC.DX[d],ny=y+SC.DY[d];if(SC.P.interiorFree(nx,ny))out.push(nx,ny,1)}}
+// 0.30.9: chopping takes a few seconds, like digging: strokes on the tree, chips flying; moving stops it
+SC.CHOP_MS=3000;
+function chopTick(m){const C=G.chopping;if(m.x!==C.x||m.y!==C.y||G.inside||G.world.tile(C.tx,C.ty)!==SC.TK.TREE){G.chopping=null;UI.log('You stop chopping.');return}const el=now()-C.t0;
+ if(Math.floor(el/700)>C.n){C.n=Math.floor(el/700);m.swingT=now();m.d=dirTo(m.x,m.y,C.tx,C.ty);SC.sfx('chest_close',{vol:.6,gap:200});SC.P.bleed&&SC.P.bleed(C.tx+(m.x<C.tx?-.3:m.x>C.tx?.3:0),C.ty+.3,3,'chips',['#c8a060','#a07840','#e0c080'][(Math.random()*3)|0])}
+ if(el>=SC.CHOP_MS){G.chopping=null;game.pushReq(['chop',C.tx,C.ty])}}
 function digTick(m){const D=G.digging;if(m.x!==D.x||m.y!==D.y||G.inside){G.digging=null;UI.log('You stop digging.');return}const el=now()-D.t0;
  if(Math.floor(el/1000)>D.n){D.n=Math.floor(el/1000);m.swingT=now();SC.sfx('dig',{vol:.7,gap:300})}
  /* 0.30.3: digging shows: the body heaves with each stroke and earth flies from the hole */
@@ -492,7 +497,7 @@ function interact(){const m=G.me;if(G.inside)return SC.P.insideAct();G.digging=n
   if(tp){if(tp.tm&&SC.T26u){SC.T26u.use(tp);return}if(G.world.deltas.get(tp.key)==='n'&&!tp.special){UI.log(tp.name+' has nothing more to say.');return}G.encDismissed.clear();game.pushReq(['talk',tp.x,tp.y]);return}}}
  {const dt=dangerTarget();if(dt){if(m.d!==dt[1]){m.d=dt[1];G.dirty=true}if(dt[2])m.diag=[dt[2][0],dt[2][1],now()];return attack(dt[0])}}const [fx,fy]=facing();const mo=targetMon();if(mo&&canFeed(mo))return game.action('tame');if(mo)return attack(mo);
  let po=G.world.poi(fx,fy)||G.world.poi(m.x,m.y);if(!po){const p2=G.world.poi(fx+SC.DX[m.d],fy+SC.DY[m.d]);if(p2&&p2.k==='npc'&&!G.world.solid(fx,fy))po=p2}if(!po&&SC.Rootchest&&G.world.tile(fx,fy)!==SC.TK.TREE){const b=SC.Rootchest.near();if(b&&!b.faint){SC.Rootchest.open(b);return}}
- if(!po){m.swingT=now();if(G.world.tile(fx,fy)===SC.TK.TREE&&!G.world.tentAt(fx,fy)){if(SC.C26&&SC.C26.tryFree(fx,fy))return;SC.sfx('chest_close',{vol:.7});game.pushReq(['chop',fx,fy])}return}
+ if(!po){m.swingT=now();if(G.world.tile(fx,fy)===SC.TK.TREE&&!G.world.tentAt(fx,fy)){if(SC.C26&&SC.C26.tryFree(fx,fy))return;if(G.chopping)return;G.path=null;G.chopping={t0:now(),x:m.x,y:m.y,tx:fx,ty:fy,n:0};m.swingT=now();SC.sfx('chest_close',{vol:.7})}return}
  if(po.k==='tent'){if(po.door||(fx===po.x&&fy===po.y+(po.size-1)/2)){SC.P.enter(po);return}UI.log(po.name?po.name+'\'s tent. The way in is the flap at the front.':'A tent.');return}
  if(po.k==='chest'){SC.sfx('chest_open');G.chest={key:po.key,x:po.x,y:po.y,camp:!!po.camp,storage:!!(po.storage||po.camp),kind:po.sk||'misc.chest',items:null,t0:now()};game.pushReq(['open',po.key]);UI.open('inv');UI.open('chest');return}
  if((po.k26||po.tm)&&SC.T26u){SC.T26u.use(po);return}
@@ -626,7 +631,7 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1)*(SC.Gfx?SC.Gfx.dprK
  G.peerList=plist;
  if(G.placing&&G.cursor){const [gx,gy]=G.cursor;const ok=!game.placeOk(gx,gy);const kk=G.placing.b!=='misc.chest'?G.placing.b.slice(5):'chest';ents.push({y:gy,f:()=>R.quad(R.miscCell(kk),gx*16,gy*16,16,16,ok?.7:1.6,ok?1.5:.5,ok?.7:.5,0)})}
  if(G.digging){const k=Math.min(1,(now()-G.digging.t0)/SC.digMs()),sz=6+10*k;ents.push({y:m.ry-.45,f:()=>R.quad(R.miscCell('dig'),m.rx*16+8-sz/2,m.ry*16+12-sz/2,sz,sz,1,1,1,0)})}/* 0.30.3: the hole grows as you dig */
- for(const p of plist){const mov=now()-(p.walk||0)<120;const fr=mov?(((t/130)|0)%2)+1:0;const px=p.rx*16;let py=p.ry*16;if(p.me&&G.digging){const ph=((now()-G.digging.t0)%1000)/1000;py+=ph<.35?ph/.35*3:3*(1-(ph-.35)/.65)}if(p.me&&m.jump){const q=(now()-m.jump.t0)/m.jump.dur;if(q>=1)m.jump=null;else py-=Math.sin(q*Math.PI)*7}const wade=terr(p.x,p.y)===3&&Math.abs(p.rx-p.x)+Math.abs(p.ry-p.y)<.6;if(wade)py+=3;p.wade=wade;const hit=p.me&&now()-m.hitT<160;const tint=hit?3:1;
+ for(const p of plist){const mov=now()-(p.walk||0)<120;const fr=mov?(((t/130)|0)%2)+1:0;const px=p.rx*16;let py=p.ry*16;if(p.me&&G.chopping){const ph=((now()-G.chopping.t0)%700)/700;py+=ph<.3?-1.5:ph<.5?1.5:0}if(p.me&&G.digging){const ph=((now()-G.digging.t0)%1000)/1000;py+=ph<.35?ph/.35*3:3*(1-(ph-.35)/.65)}if(p.me&&m.jump){const q=(now()-m.jump.t0)/m.jump.dur;if(q>=1)m.jump=null;else py-=Math.sin(q*Math.PI)*7}const wade=terr(p.x,p.y)===3&&Math.abs(p.rx-p.x)+Math.abs(p.ry-p.y)<.6;if(wade)py+=3;p.wade=wade;const hit=p.me&&now()-m.hitT<160;const tint=hit?3:1;
   if(p.inTent)continue;let look=p.me?(G.look||SC.lookFromEq(m.eq,G.col)):SC.lookUnpack(p.ap,p.col);if(p.me&&(G.lean||G.stance))look=Object.assign({},look,{ln:G.lean|0,st:G.stance|0});const cs=p.me?G.custStr:(p.cu||'');const cu=cs?custObj(cs):null;
   const stA=(look&&look.st?(p.me?(look.st>1?.5:.7):Math.pow(.5,look.st)):1)*(p.me&&SC.S26&&SC.S26.on()?.4:1);if(p.me&&SC.S26&&SC.S26.on())SC.S26.drawBody(R,ents,look,cu,cs);ents.push({y:p.ry+.01,f:()=>{SC.Gfx&&SC.Gfx.shadow(R,px+8,py+15,look&&look.st>1?1.3:1,stA);R.alpha=stA;const _r=R.quadBig(R.playerBig(look,cu,cs,p.d,fr),px-4.8,py-7.2-(mov&&fr===1?1:0),25.6,25.6,tint,tint,tint,0);R.alpha=1;return _r}});
   const sight=p.me?D.sight:6;R.addLight(px+8,py+8,(sight+.5)*16,[1,.84,.6],p.me?.9:.6)}
