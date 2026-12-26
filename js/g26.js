@@ -9,7 +9,7 @@ const SC=globalThis.SC,UI=SC.UI;const G=()=>SC.G;
 const X=SC.G26={};
 const defOf=mo=>mo.custom||SC.monDef(mo.def)||{};
 X.can=mo=>{if(!mo||mo.owner)return false;const D=defOf(mo);return SC.isHumanoidShape(D.s)&&!SC.untameable(D,mo.def)};
-X.act=function(mo){const g=G();const gr=X._greet&&X._greet[mo.id];if(gr&&gr>Date.now())SC.game.pushReq(['follow',mo.id]);else SC.game.pushReq(['greet',mo.id])};
+X.act=function(mo){const g=G();const gr=X._greet&&X._greet[mo.id];if(gr&&gr>Date.now()&&(g.me.pets||[]).some(p=>p&&p.fol)){UI.log('You already have a follower. Only one humanoid follower travels with you at a time (two animals and one follower; GDD 25 Dec 2026).','bad');return}if(gr&&gr>Date.now())SC.game.pushReq(['follow',mo.id]);else SC.game.pushReq(['greet',mo.id])};
 X.defShare=(lvl,mine)=>SC.clamp(Math.round(25+(lvl-mine)*4),5,75);
 X.fol=()=>{const m=G().me;const pt=m.pet>=0?m.pets[m.pet]:null;return pt&&pt.fol?pt:null};
 // a follower's cut of what you collect

@@ -6,6 +6,83 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.30.0: mAsh catches up with Ash's 0.27–0.30 road map
+mAsh versions follow Ash's minor version, so this build jumps from 0.26.4 to 0.30.0. It covers the four Unity builds planned after 0.26.
+- **0.27, underground spaces and the camera by place** (`js/u27.js`):
+  - **Ruins:** about a third of the 64 × 64 stretches of every stratum hold a ruin of 2–4 walled rooms with doorways, joined by corridors. The largest room has a chest. Every room gives a line of lore the first time you enter.
+  - **Root caverns:** under rings 1–4, the first stratum opens into wide caverns of the Trunk's roots, where ash buds grow.
+  - **Camera by place:** the view eases closer underground (1.25×) and in tents, a little closer in dense growth, and wider in the open. Tuning → Camera by place.
+- **0.28, sky** (`js/s28.js`): when you stand on a Branch out of the canopy, a band of sky fades in along the top and bottom of the view. It is coloured by the time of day, the season and Ragnarök, with distant Branches hanging from above and rising from below. Tuning → Sky glimpses. There is no curving of distant terrain, because a top-down 2D view has no horizon to bend.
+- **0.29, the bag:** nothing new. mAsh already has what Ash's 0.29 adds: the shaped grid, squeeze, nested bags (bags carried in bags) and slowing down past the carry limit.
+- **0.30, the handpan** (`js/p30.js`): the last two of the seven handpan recommendations.
+  - The pan is tuned to one scale and its blessing follows that tuning. Retune it beside a fire or a natural forge with **Retune…** on the pan bar; it takes 5 s, standing still. The scale menu inside the pan is locked.
+  - The pan has shell and tone-field stats: the starter pan has a Nitrided steel shell, die 4, and 9 tone fields.
+
+## New in 0.26.4: start-up, main menu, report a bug, sharper bodies
+- **Start-up:** a title card for Sacred Rings Games and Sacred Roots Studios, then a disclaimer about flashing lights (photosensitive epilepsy) and mature content (16+). Then a loading screen: world tables, painted art, and the multiplayer connection check. Any key or click skips the cards. Add `?noboot` to the address to skip all three.
+- **Main menu:**
+  - A new darker background: golden rings round a dim Trunk, with slow embers.
+  - The title with *Edo Saga*, "a game by odo mckloaki" and the copyright line.
+  - The character currently loaded, drawn large with name, level and Haming.
+- **Report a bug** (main menu and pause menu): gathers version, browser, world, place, recent log lines and caught errors with your notes, to copy or save as a .txt file.
+- **Sharper bodies and creatures:**
+  - The atlas is now 4096 px, and its big cells are 96 px (3× before).
+  - Painted bodies keep 3× their old detail from the Miniature Army parts.
+  - Creatures were rebuilt from the original packs at 60 px (`img/cre/creatures26.png`); they stay the same size in the world.
+  - Bodies and creatures are smoothed when shown smaller than their pixels, and stay crisp when zoomed in.
+
+## New in 0.26.3: the GDD's 24 and 25 Dec 2026 decisions
+
+### Survival
+- **Cold and heat:**
+  - In a Frost place you start Cooling at once. After 30 s you are Cold and Freezing; 30 s later Frozen; 30 s after that you faint.
+  - A body that fainted from cold dies after 3 minutes unless there is a fire within 3 tiles of it.
+  - Heat works the same way in Fire-realm and desert places: Warming, then Hot and Burning (heat), then Burned. Water beside the body cools it.
+  - Being wet speeds up the cold steps and slows the heat steps.
+- **Health drains:** Freezing, Burning and Thirsty each cost 2% of max Health every 5 s, and they add together.
+
+### Shadows and death
+- A snapped tether no longer costs skill XP. It leaves a permanent mark on the character instead ("born, dying, reborn").
+- Each climate has its own rescuer: a frost hare in cold places, a desert beetle in hot, dry ones, and a travelling mushroom in damp ones.
+- A body that fainted from thirst slowly recovers while your Shadow stands on it (90 s).
+- **Grave Pole:**
+  - Dying raises a carved pole whose runes say who you were and how you died. There is one pole per 50 × 50 m; a later death there reuses it.
+  - It becomes a Fellowship pole when other players are within 50 m.
+  - After a Renew, the biome's materials stay in the pole's bag, and your gear loses 10% durability. Press Space beside the pole to read it and take the bag back.
+- While dead you are a spirit of your Haming animal.
+
+### Companions and travel
+- Only one humanoid follower travels with you at a time.
+- Transit fares are capped at 20 g.
+- Boots give no extra speed on a Branch.
+
+### Combat
+- Resistance rolls no longer count fortune.
+
+### The first Nisse
+- Once freed, it hesitates, follows you by its own choice and names itself.
+- It tells how Felix came to its people, and teaches hover-crafting.
+
+### The world changes with time (`js/w26.js`)
+- Seasons follow the real calendar (UTC). In winter, the outer rings count as Frost places: all day from ring 20, at night from ring 12.
+- Plants grow a little each month, from January to December. Each size group has its own range, scaled so the mid-year size is mAsh's normal size. Turn it off with Settings → Tuning → Seasonal growth.
+- Each tradition's settlement has a condition for the current quarter. Vendors add up to 50% to prices as it gets worse; generous traditions add nothing.
+- Ragnarök runs from 10 Dec to 15 Jan and peaks on 1 Jan. Cold comes on up to 50% faster, and settlements strain.
+- The HUD shows the season next to the weather.
+
+### Ore below, holes above (`js/o26.js`)
+- Ore on the surface is replaced by holes ringed with fungi named after the metal. The ore itself is in the dungeon strata.
+- The ore-eating creatures in a hole can be heard: you hear the nearest hole gnaw, louder as you get closer, and the log says which way it is.
+- Press Space at a hole while you have an active Nisse: it climbs down and returns after 15 s with ore. Each hole works once every 10 minutes.
+
+### Fungi and food (`js/f26.js`)
+- **Fungi:** a third are harmful (Sick and Poisoned), a third heal, and a third are food. About two thirds of the food fungi are condition foods.
+- **Preparing:** some fungi must be boiled first; use them next to a fire.
+- **Spoiling:** some fungi spoil within a game day, and bread grows Blue mould after three.
+- **Hover-crafting:** hold a fungus over bread or mead. A harmful one spoils it; any other makes Wild-yeast mead or Sourdough.
+- A Botanist can see a fungus's effects.
+- Prepared, spoiled and cultured states are lost when the game reloads.
+
 ## New in 0.26.2 — the GDD's 23 Dec 2026 decisions
 - **Reputation, Titles and Positions** (Alpha):
   - **Reputation:** −100 to +100 per tradition, worked out from your deeds, starting at −5 per weight of the tradition's xenophobia. Trades, gifts (a new tab on every member), jobs, truces and titles are deeds, and each tradition weighs them by its ideology. Deeds fade by 1 point a game day.

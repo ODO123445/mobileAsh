@@ -92,13 +92,13 @@ SC.itemRes=function(it){const r=new Array(9).fill(0);if(!it)return r;const B=SC.
  if(it.x&&Array.isArray(it.x.el))for(const [e,v] of it.x.el)if(e>=0&&e<9)r[e]+=Math.max(0,Math.round(+v||0));
  return r};
 SC.gearRes=function(m){const r=new Array(9).fill(0);for(const sl of RESSLOTS){const it=m&&m.eq&&m.eq[sl];if(!it)continue;const a=SC.itemRes(it);for(let i=0;i<9;i++)r[i]+=a[i]}return r};
-// realm damage is halved up to four times; each halving succeeds at 1 − 30/(30 + resistance + fortune)
+// realm damage is halved up to four times; each halving succeeds at 1 − 30/(30 + resistance) (fortune dropped 25 Dec 2026)
 SC.resistRoll=function(dmg,res,fortune){const K=SC.T('res.k');const p=1-K/(K+Math.max(0,res)+Math.max(0,fortune|0));let n=0;for(let i=0;i<SC.T('res.halve');i++){if(Math.random()<p){dmg/=2;n++}else break}return {dmg,halved:n,p}};
 // a creature's hit on you: until creatures carry their own damage split, half of a beast's blow is its realm (its biome's),
 // armed folk hit with plain steel, and dragons are all realm. A hit you halved at least once leaves no ailment.
 SC.resistHit=function(G,dmg,def){const m=G.me;const D=def!=null&&SC.monDef?SC.monDef(def):null;if(!G.world||G.inside)return {dmg,halved:0};
  if(D&&D.s==='hum'&&!D.dragon)return {dmg,halved:0};const el=SC.realmOf(G,m.x,m.y);if(el<0)return {dmg,halved:0};
- const share=D&&D.dragon?1:SC.T('res.share');const res=(G.derived&&G.derived.res?G.derived.res[el]:0)|0;const r=SC.resistRoll(dmg*share,res,G.derived?G.derived.find:0);
+ const share=D&&D.dragon?1:SC.T('res.share');const res=(G.derived&&G.derived.res?G.derived.res[el]:0)|0;const r=SC.resistRoll(dmg*share,res,0);
  if(r.halved&&SC.game&&SC.game.float)SC.game.float(m.x,m.y,r.halved>1?'resisted ×'+r.halved:'resisted',SC.ELCOL[el]);
  return {dmg:dmg*(1-share)+r.dmg,halved:r.halved,el}};
 

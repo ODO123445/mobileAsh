@@ -1,6 +1,6 @@
 // mAsh 0.26.2 — GDD decisions of 23 Dec 2026 brought into mAsh:
-// - Cold and Freezing: Cold after 2 minutes in a Frost-realm biome without warmth, Freezing after 5 more; being wet
-//   (Soaked, or in water) halves both. Cold halves Stamina regeneration; Freezing costs 5 Health every 5 seconds and
+// - Cold and heat ladders (0.26.3, GDD 25 Dec 2026): see below. Earlier: Cold after 2 minutes, Freezing after 5 more.
+//   Cold halves Stamina regeneration; Freezing costs 5 Health every 5 seconds and
 //   faints you at the last (a Shadow, as with thirst). Warmth: a fire within 3 tiles, a tent, a building. Warming up by a
 //   fire for 5 s: after Cold, Thawed (+25% Stamina regeneration, no Cold for 10 minutes); after Freezing, Steam-born
 //   (+50% Health and Stamina regeneration, no Cold for 20 minutes).
@@ -14,25 +14,42 @@
 'use strict';
 const SC=globalThis.SC,UI=SC.UI,T=SC.T26;const G=()=>SC.G;
 const C=SC.C26={};const now=()=>Date.now();
-// ---------- conditions ----------
-Object.assign(SC.AILMENTS,{cold:{n:'Cold',s:0,img:'s_ice_shards',g:'🥶',col:'#9cc4f0'},freezing:{n:'Freezing',s:0,img:'s_ice_nova',g:'❄',col:'#c8e4ff'},
+// ---------- cold and heat ladders (GDD 25 Dec 2026, replacing the 23 Dec timings) ----------
+// Cold: in a Frost place, Cooling at once (lasts 5 s after you leave); after 30 s, Cold (lasts 30 s after you leave) and
+// Freezing; after 30 s more, Frozen; after 30 s Frozen you faint, and a body fainted from cold dies after 3 minutes
+// unless warmed. Heat mirrors it: Warming, then Hot and Burning, then Burned. Being wet speeds the cold ladder and
+// slows the heat ladder. Freezing, Burning and Thirsty each cost 2% of max Health every 5 s, and add together.
+Object.assign(SC.AILMENTS,{cooling:{n:'Cooling',s:0,img:'s_ice_shards',g:'❄',col:'#b8d4f0'},cold:{n:'Cold',s:0,img:'s_ice_shards',g:'🥶',col:'#9cc4f0'},freezing:{n:'Freezing',s:0,img:'s_ice_nova',g:'❄',col:'#c8e4ff'},frozen:{n:'Frozen',s:0,img:'s_ice_nova',g:'🧊',col:'#e0f0ff'},
+ warming:{n:'Warming',s:0,img:'s_fire',g:'☀',col:'#f0c890'},hot:{n:'Hot',s:0,img:'s_fire',g:'🥵',col:'#f0a060'},hburn:{n:'Burning (heat)',s:0,img:'s_fire',g:'🔥',col:'#ff8040'},burned:{n:'Burned',s:0,img:'s_fire',g:'🔥',col:'#ff6030'},
  thawed:{n:'Thawed',s:0,img:'s_fire',g:'♨',col:'#f0b070'},steamborn:{n:'Steam-born',s:0,img:'s_fire',g:'♨',col:'#ffc890'}});
 const has=(m,k)=>SC.ailHas(m,k);
 function setAil(m,k,ms){m.ails=(m.ails||[]).filter(a=>a.k!==k);if(ms>0)m.ails.push({k,until:now()+ms,src:'c26'})}
 function warmAt(m){const g=G();if(g.inside)return true;for(const po of g.world.nearbyPois(m.x,m.y,3))if(po.k==='fire'||po.k==='tent')return true;return false}
-let coldT=0,warmT=0,lastT=0,hurtT=0;
+C.place=function(x,y){const g=G(),W=g.world;const B=SC.BIOMES[W.biome(x,y)]||{};const dep=SC.D26?SC.D26.depth(x):0;
+ const hot=!dep&&(B.el===3||/desert|badland|dune|ash ?waste/i.test(B.name||''));
+ const frost=dep>=4||(!dep&&(B.el===5||(SC.W26&&SC.W26.wintry(x,y))));return frost?'frost':hot?'hot':''};
+const LAD={frost:['cooling','cold','freezing','frozen','cold'],hot:['warming','hot','hburn','burned','heat']};
+let lad={frost:0,hot:0},out={frost:0,hot:0},warmT=0,lastT=0,drainT=0;
+C.state=()=>({t:lad,out});
 C.tick=function(){const g=G();if(!g||!g.inGame||!g.me||!g.world||(SC.S26&&SC.S26.on()))return;const m=g.me;const t=now();const dt=lastT?Math.min(1000,t-lastT):250;lastT=t;
- const B=SC.BIOMES[g.world.biome(m.x,m.y)]||{};const frost=B.el===5&&!(SC.D26&&SC.D26.under());const warm=warmAt(m);const wet=has(m,'soaked')||g.world.tile(m.x,m.y)===SC.TK.WATER;const immune=has(m,'thawed')||has(m,'steamborn');
- if(frost&&!warm&&!immune){coldT+=dt*(wet?2:1);if(coldT>=120000&&!has(m,'cold')&&!has(m,'freezing')){setAil(m,'cold',864e5);UI.log('You are Cold. Stamina comes back at half speed. Find a fire.','bad');C.hint('cold')}
-  if(coldT>=420000&&!has(m,'freezing')){setAil(m,'cold',0);setAil(m,'freezing',864e5);UI.log('You are Freezing: 5 Health every 5 seconds until you warm up.','bad')}}
- else if(!frost)coldT=Math.max(0,coldT-dt*.5);
- if(coldT<=0&&!frost){if(has(m,'cold'))setAil(m,'cold',0)}
- if(has(m,'freezing')&&t-hurtT>=5000){hurtT=t;m.hp-=5;if(m.hp<=0){m.hp=0;setAil(m,'freezing',0);coldT=0;SC.S26&&SC.S26.down('faint','cold')}}
+ const pl=C.place(m.x,m.y);const warm=warmAt(m);const wet=has(m,'soaked')||g.world.tile(m.x,m.y)===SC.TK.WATER;const immune=has(m,'thawed')||has(m,'steamborn');
+ const rag=SC.W26?1+SC.W26.ragnarok()*.5:1;
+ for(const kind of ['frost','hot']){const [a,b,c,d,why]=LAD[kind];const inIt=pl===kind&&!(kind==='frost'&&(warm||immune))&&!(kind==='hot'&&g.world.tile(m.x,m.y)===SC.TK.WATER);
+  if(inIt){out[kind]=0;lad[kind]+=dt*(kind==='frost'?(wet?1.5:1)*rag:(wet?.5:1))}
+  else if(lad[kind]>0){out[kind]+=dt;if(out[kind]>=(lad[kind]>=30000?30000:5000)){lad[kind]=0;out[kind]=0}}
+  const v=lad[kind],keep=864e5;
+  setAil(m,a,v>0&&v<30000?keep:0);setAil(m,b,v>=30000?keep:0);setAil(m,c,v>=30000&&v<60000?keep:0);setAil(m,d,v>=60000?keep:0);
+  if(v>=30000&&!C['_n'+kind]){C['_n'+kind]=1;UI.log(kind==='frost'?'You are Cold, and Freezing: 2% of your Health every 5 seconds. Stamina comes back at half speed. Find a fire.':'You are Hot, and Burning: 2% of your Health every 5 seconds. Find water or shade.','bad');if(kind==='frost')C.hint('cold')}
+  if(v===0)C['_n'+kind]=0;
+  if(v>=90000){lad[kind]=0;for(const k of [a,b,c,d])setAil(m,k,0);SC.S26&&SC.S26.down('faint',why)}}
+ // drains: Freezing (and Frozen), Burning (and Burned) and Thirsty each cost 2% of max Health every 5 s
+ if(t-drainT>=5000){drainT=t;let n=0;if(has(m,'freezing')||has(m,'frozen'))n++;if(has(m,'hburn')||has(m,'burned'))n++;
+  if(n){const dmg=Math.max(1,Math.round(m.mhp*.02))*n;if(m.hp-dmg<=0){m.hp=1}else m.hp-=dmg}}
  // warming up by a fire
- if(warm&&(has(m,'cold')||has(m,'freezing'))){warmT+=dt;if(warmT>=5000){const fz=has(m,'freezing');setAil(m,'cold',0);setAil(m,'freezing',0);coldT=0;warmT=0;setAil(m,fz?'steamborn':'thawed',fz?12e5:6e5);UI.log(fz?'The heat soaks into you: Steam-born. Health and Stamina return faster, and the cold can\'t touch you for 20 minutes.':'You thaw by the fire: Thawed. Stamina returns faster, and the cold can\'t touch you for 10 minutes.','good')}}else warmT=0;
+ if(warm&&lad.frost>0){warmT+=dt;if(warmT>=5000){const fz=lad.frost>=30000;lad.frost=0;for(const k of LAD.frost.slice(0,4))setAil(m,k,0);warmT=0;setAil(m,fz?'steamborn':'thawed',fz?12e5:6e5);UI.log(fz?'The heat soaks into you: Steam-born. Health and Stamina return faster, and the cold can\'t touch you for 20 minutes.':'You thaw by the fire: Thawed. Stamina returns faster, and the cold can\'t touch you for 10 minutes.','good')}}else warmT=0;
  if(has(m,'steamborn')&&t%5000<260)m.hp=Math.min(m.mhp,m.hp+Math.max(1,Math.round(m.mhp*.01)))};
 setInterval(()=>{try{C.tick()}catch(e){}},250);
-SC.staRegenK=m=>(has(m,'cold')||has(m,'freezing')?.5:1)*(has(m,'steamborn')?1.5:has(m,'thawed')?1.25:1);
+SC.staRegenK=m=>(has(m,'cold')||has(m,'freezing')||has(m,'frozen')?.5:1)*(has(m,'steamborn')?1.5:has(m,'thawed')?1.25:1);
 // ---------- the first Nisse, trapped in a Trunk tunnel ----------
 let snareAt=null,snareKey='';
 C.snare=function(){const g=G();if(!g||!g.world)return null;const W=g.world;const k=String(W.seed);if(snareKey===k)return snareAt;const S=W.spawn;if(!S)return null;
@@ -50,7 +67,7 @@ setInterval(()=>{try{const g=G(),ex=T.ext();if(!g||!g.inGame||!ex||ex.chip)retur
 // ---------- first-hours hints, carried by the first Nisse ----------
 const HINTS={freed:'Thank you, thank you! Stay close to the light, keeper. I will tell you what I know as we go.',water:'Water! Hold F in it to drink. Thirst sneaks up on travellers.',fire:'A fire. Rest by it to warm up. At a waypost bench you can bind yourself, so a Renew brings you back there.',
  animal:'That one looks hungry. R near it to feed it. Feed it often enough and it may follow you.',cold:'Brr! Find a fire before the cold gets into your bones.',cave:'A way down. Space to go into the dark. Below, every stratum has a spring and a repair station.',
- member:'People of a tradition. Talk with Space. Trade, gifts and work raise your standing with them.',way:'A waypost. Rest, drink, mend your gear, and ride to other wayposts you have reached.'};
+ craft:'Hold one thing over another in your bag to make simple things: smelt ore with wood, dye with flowers, set a gem. Shapes are made on the Crafting dial (K).',member:'People of a tradition. Talk with Space. Trade, gifts and work raise your standing with them.',way:'A waypost. Rest, drink, mend your gear, and ride to other wayposts you have reached.'};
 C.hint=function(k){const ex=T.ext();if(!ex||!ex.chip||ex.hintsOff)return;ex.hints=ex.hints||{};if(ex.hints[k])return;ex.hints[k]=Date.now();const m=G().me;const i=(m.pets||[]).findIndex(p=>SC.isNisse(p.def));const nm=i>=0?(m.pets[i].pn||'Your Nisse'):'Your Nisse';UI.log(`${nm}: "${HINTS[k]}"`,'good')};
 setInterval(()=>{try{const g=G();if(!g||!g.inGame||!g.me||(SC.S26&&SC.S26.on()))return;const m=g.me,W=g.world;if(W.tile(m.x,m.y)===SC.TK.WATER||W.tile(m.x+1,m.y)===SC.TK.WATER)C.hint('water');
  for(const po of W.nearbyPois(m.x,m.y,4)){if(po.k==='fire')C.hint('fire');else if(po.k==='cave')C.hint('cave');else if(po.tm)C.hint('member');else if(po.k==='way')C.hint('way')}

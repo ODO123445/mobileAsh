@@ -346,7 +346,7 @@ function buildSkills(){const W=makeWin('skillWin','Skills',{key:'skills',pos:{le
   if(S.k==='wizardry'&&SC.realmRanks){const R=SC.realmRanks(m),cap=SC.realmCap(m),res=(G().derived&&G().derived.res)||[];const c=h('div','card realms');
    c.innerHTML=`<h4>Realms <span class="muted" style="font-weight:400;font-size:13px">· ranks 1–5, earned by casting spells of each realm · your Wizardry allows up to rank ${Math.min(5,cap)}</span></h4>`+
     '<div class="rgrid">'+SC.ELEMENTS.map((n,i)=>{const r=R.r[i]|0||1,x=R.x[i]|0,nx=r<5?SC.RANKXP[r+1]:0;return `<div class="rrow"><span class="elchip" style="background:${SC.ELCOL[i]}">${n}</span><b>${r}</b><span class="muted">${r<5?`${x}/${nx} casts`:'mastered'}${r>=cap&&r<5?' · held by Wizardry':''}</span><span title="Resistance from your gear">🛡 ${res[i]|0}</span></div>`}).join('')+'</div>'+
-    '<div class="note">Each rank adds 15% to that realm\'s spell power and makes its Bolt or Nova likelier to leave the realm\'s ailment. Resistance halves a realm\'s hit up to four times: each halving succeeds at 1 − 30/(30 + resistance + fortune).</div>';b.appendChild(c)}}}
+    '<div class="note">Each rank adds 15% to that realm\'s spell power and makes its Bolt or Nova likelier to leave the realm\'s ailment. Resistance halves a realm\'s hit up to four times: each halving succeeds at 1 − 30/(30 + resistance).</div>';b.appendChild(c)}}}
 // ---------- spellbook: create your own spells ----------
 let draft={n:'',a:[],el:[-1,-1,-1]};
 function buildBook(){const W=makeWin('bookWin','Spellbook',{key:'book',pos:{left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(820px,96vw)'}});WINS.book=W;

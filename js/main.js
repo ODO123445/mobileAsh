@@ -205,6 +205,8 @@ function equip(i,slot){const m=G.me;const it=m.inv[i];if(!it)return;const B=SC.I
  if(B.slot==='bag'&&it.x&&Array.isArray(it.x.c)&&it.x.c.some(Boolean)){UI.log('That bag still holds things. Open it and empty it before you wear it.','bad');return}
  if(B.slot==='bag'&&!bagFits(it,it.k>1?null:it,m.eq.bag||null)){UI.log('That bag is too small for everything you carry. Empty some slots first.','bad');return}
  const one=SC.clone(it);one.k=1;const prev=m.eq[B.slot];m.eq[B.slot]=one;if(it.k>1){it.k--;if(prev)addItem(prev)}else{m.inv[i]=null;if(prev&&!placeAt(prev,i))addItem(prev)}UI.log('Equipped '+SC.stats(one).name+'.');done()}
+game.charPreview=()=>{const ch=LS.get('mash.char');if(!ch||!ch.name)return null;const m=charLoad(ch);return {name:ch.name,nick:ch.nick||'',look:SC.lookFromEq(m.eq,(ch.col!=null?ch.col:G.colPick)|0),lv:m.sk.reduce((a,b)=>a+b,0),ham:m.ham||null}};
+game.give=it=>{if(!it)return false;addItem(it,true);return true};
 game.use=function(s){const m=G.me;const it=game.itemAt(s);if(!it)return;
  if(s.c==='eq'){if(s.i==='bag'&&!bagFits(null,null,it)){UI.log('Your pockets can\'t hold everything in the bag. Empty it first, or swap in another bag.','bad');return}delete m.eq[s.i];addItem(it);return done()}
  if(s.c==='comp')return fromComp(s.i,-1);if(s.c==='chest')return game.quick(s);
@@ -452,7 +454,7 @@ function planTo(tx,ty,replan){const m=G.me;G.path=null;G.pathGoal=null;
  if(!G.fog.isExp(tx,ty)){UI.log('You haven\'t explored there yet.');return}
  const tt=G.world.tents.size?G.world.tentAt(tx,ty):null;if(tt){tx=tt.x;ty=tt.y+(tt.size-1)/2}
  const mo=monAt(tx,ty);const po=G.world.poi(tx,ty);const c=terr(tx,ty);
- let act=null;if(mo&&!mo.owner)act={mon:mo.id};else if(tt)act={face:true,tent:1};else if(po&&(po.k==='npc'||po.k==='chest'||po.k==='ore'||po.k==='fire'||po.k26))act={face:true};else if(po&&po.k==='col'&&!UI.S.feat.autopick)act={on:true};
+ let act=null;if(mo&&!mo.owner)act={mon:mo.id};else if(tt)act={face:true,tent:1};else if(po&&(po.k==='npc'||po.k==='chest'||po.k==='ore'||po.k==='hole'||po.k==='fire'||po.k26))act={face:true};else if(po&&po.k==='col'&&!UI.S.feat.autopick)act={on:true};
  const stand=c&&c!==4&&!mo&&!(act&&act.face);
  let goals=stand?[[tx,ty]]:[0,1,2,3].map(d=>[tx+SC.DX[d],ty+SC.DY[d]]).filter(g=>{const cc=terr(g[0],g[1]);return (cc&&cc!==4&&!monAt(g[0],g[1]))||(g[0]===m.x&&g[1]===m.y)});
  if(tt)goals=goals.filter(g=>g[1]===ty+1);
@@ -483,6 +485,7 @@ function interact(){const m=G.me;if(G.inside)return SC.P.insideAct();G.digging=n
  if(po.k==='chest'){SC.sfx('chest_open');G.chest={key:po.key,x:po.x,y:po.y,camp:!!po.camp,storage:!!(po.storage||po.camp),kind:po.sk||'misc.chest',items:null,t0:now()};game.pushReq(['open',po.key]);UI.open('inv');UI.open('chest');return}
  if((po.k26||po.tm)&&SC.T26u){SC.T26u.use(po);return}
  if(po.k==='npc'){if(G.world.deltas.get(po.key)==='n'&&!po.special){UI.log(po.name+' has nothing more to say.');return}G.encDismissed.clear();game.pushReq(['talk',po.x,po.y]);return}
+ if(po.k==='hole'&&SC.O26){SC.O26.use(po);return}
  if(po.k==='ore'){m.swingT=now();SC.sfx('mine');game.pushReq(['mine',po.x,po.y]);return}
  if(po.k==='col'){game.pushReq(['take',po.x,po.y]);return}
  if(po.k==='fire'){UI.log('The campfire is warm. Beyond the Trunk, the rings of the great Ash are waiting.');return}}
@@ -546,7 +549,7 @@ function dayAmb(bi){const T=(G.hostTime+(now()-G.hostTimeAt))/1000;const ph=((T/
  if(!UI.S.feat.daynight)return B.map(v=>v*f);const n=[.17,.19,.32];return [SC.lerp(n[0]*B[0],B[0],k)*f,SC.lerp(n[1]*B[1],B[1],k)*f,SC.lerp(n[2]*B[2],B[2],k)*f]}
 function render(t){const dpr=Math.min(2,devicePixelRatio||1)*(SC.Gfx?SC.Gfx.dprK():1);const w=Math.round(innerWidth*dpr),h=Math.round(innerHeight*dpr);R.resize(w,h);if(ov.width!==w||ov.height!==h){ov.width=w;ov.height=h}
  const m=G.me,W=G.world,D=G.derived;
- const across=SC.clamp(innerWidth/94,9,26);const zoom=w/(across*16)*G.zoomMul;
+ const across=SC.clamp(innerWidth/94,9,26);const zoom=w/(across*16)*G.zoomMul*(G.zoomPlace||1);
  if(G.inside){const c=SC.P.renderInterior(R,t,w,h,zoom);G.view={cx:c.cx,cy:c.cy,zoom:c.zoom,w,h,dpr,inside:true};oc.setTransform(1,0,0,1,0,0);oc.clearRect(0,0,w,h);const I=G.inside;const fsz=Math.max(12,Math.round(13*dpr));oc.font=`${fsz}px Averia Serif Libre, serif`;oc.textAlign='center';
   for(const [id,p] of G.peers){const pr=p.presence;if(pr.in!==I.key)continue;const sx=((pr.ix|0)*16+8-c.cx)*c.zoom+w/2,sy=((pr.iy|0)*16-c.cy)*c.zoom+h/2;oc.fillStyle='rgba(10,7,5,.65)';const tw=oc.measureText(clean(pr.n)).width;oc.fillRect(sx-tw/2-5,sy-fsz-2,tw+10,fsz+4);oc.fillStyle=SC.PCOL[(pr.col|0)%8][0];oc.fillText(clean(pr.n),sx,sy)}
   drawPath((x,y)=>[(x*16-c.cx)*c.zoom+w/2,(y*16-c.cy)*c.zoom+h/2],c.zoom,dpr);
@@ -583,6 +586,7 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1)*(SC.Gfx?SC.Gfx.dprK
   else if(po.k==='tent'){if(G._tdf!==G._fid){G._tdf=G._fid;G._td=new Set()}if(G._td.has(po.key))continue;G._td.add(po.key);const N=po.size,hf=(N-1)/2;for(let j=0;j<N;j++)for(let i=0;i<N;i++){const X=(po.x-hf+i)*16,Y=(po.y-hf+j)*16;ents.push({y:po.y-hf+j-.4,f:()=>R.quad(R.tentCell(N,po.hue,i,j),X,Y,16,16,1,1,1,0)})}R.addLight(po.x*16+8,(po.y+hf)*16+8,30,[1,.8,.5],.3*po.light/100+.05)}
   else if(po.k==='chest'){const kk=po.sk&&po.sk!=='misc.chest'?po.sk.slice(5):po.storage||po.camp?'chests':st==='o'?'chesto':'chest';ents.push({y:po.y,f:()=>{if(po.pile&&SC.pileCell){R.quadBig(SC.pileCell(R,po.pile,po.fill),px-8,py-16,32,32,1,1,1,0);return}if(SC.Mimic&&SC.Mimic.on())R.quadBig(SC.Mimic.chest(R),px-8,py-16,32,32,1,1,1,0);else R.quad(R.miscCell(kk),px,py,16,16,1,1,1,0)}})}
   else if(po.k==='ore')ents.push({y:po.y,f:()=>R.quad(R.miscCell('ore',po.tier),px,py,16,16,1,1,1,0)});
+  else if(po.k==='hole')ents.push({y:po.y-.4,f:()=>R.quad(R.miscCell('hole',po.tier+(Math.sin(t/700+po.x*1.7+po.y)>.55?'c':'')),px,py,16,16,1,1,1,0)});
   else if(po.k==='fire'){ents.push({y:po.y,f:()=>R.quad(R.miscCell('fire',((t/150)|0)%2),px,py,16,16,1,1,1,1)});R.addLight(px+8,py+8,140+Math.sin(t/90)*6,[1,.62,.3],1)}
   else if(po.k==='dig'){if(geo>=1&&st!=='d'&&Math.max(Math.abs(po.x-m.x),Math.abs(po.y-m.y))<=1+geo*2&&Math.sin(t/220+po.x*3)>.2)ents.push({y:po.y-.5,f:()=>R.quad(R.miscCell('dig'),px,py,16,16,1,1,1,1)})}
   else if(po.k==='npc'){const K=po.kind>=0?SC.NPCKINDS[po.kind]:null;const resolved=st==='n';
@@ -765,7 +769,7 @@ function boot(){UI.loadSettings();UI.build();if(SC.Music){SC.Music.setVolume(UI.
  $('relayBtn').onclick=()=>{const b=$('relayBox');if(b.classList.contains('hidden'))UI.openRelay();else b.classList.add('hidden')};UI.relayState();
  $('importBtn').onclick=()=>$('importFile').click();
  $('importFile').onchange=async()=>{const f=$('importFile').files[0];if(!f)return;try{const o=importSave(await f.text());$('titleErr').textContent='';$('titleNet').textContent=`Loaded ${o.char.name||'character'} (${Object.keys(o.worlds||{}).length} world${Object.keys(o.worlds||{}).length===1?'':'s'}).`;titleInit()}catch(e){$('titleErr').textContent='Could not load: '+e.message}$('importFile').value=''};
- initNet().then(n=>{NET=n;$('titleNet').textContent=game.netNote();$('hostBtn').disabled=!R;$('joinBtn').disabled=!R||NET.kind==='offline'});
+ initNet().then(n=>{NET=n;$('titleNet').textContent=game.netNote();try{dispatchEvent(new CustomEvent('mash-net',{detail:{kind:NET.kind,note:game.netNote()}}))}catch(e){}$('hostBtn').disabled=!R;$('joinBtn').disabled=!R||NET.kind==='offline'});
  requestAnimationFrame(frame)}
 boot();
 })();

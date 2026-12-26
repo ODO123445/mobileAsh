@@ -19,7 +19,7 @@ N.begin=function(R){N.q.length=0;N.sh.length=0;N.q2.length=0;N._R=R;if(!N.on())r
  if(N.up!==A){const gl=A.gl;gl.bindTexture(gl.TEXTURE_2D,A.tex);gl.texSubImage2D(gl.TEXTURE_2D,0,0,A.natY,gl.RGBA,gl.UNSIGNED_BYTE,N.img);N.up=A}
  const G=SC.G,w=N.who;w.length=0;if(G.me)w.push(G.me.rx,G.me.ry);if(G.prender)for(const e of G.prender.values())w.push(e.rx,e.ry);if(G.mons)for(const e of G.mons.values())if(e.owner)w.push(e.rx,e.ry)};
 function uv(A,xy,w,h){const s=A.size,e=.02;return [(xy[0]+e)/s,(A.natY+xy[1]+e)/s,(xy[0]+w-e)/s,(A.natY+xy[1]+h-e)/s]}
-function queue(o,x,y,k,t,sk,sc,row){const s=(SC.T?SC.T('nat.scale'):.375)/.375*(sc||1);const ax=x*16+8,ay=y*16+13;
+function queue(o,x,y,k,t,sk,sc,row){const s=(SC.T?SC.T('nat.scale'):.375)/.375*(sc||1)*(SC.W26&&k!=='r'?SC.W26.florK(k==='t'?'t':k==='b'?'b':'f'):1);const ax=x*16+8,ay=y*16+13;
  N.q.push([o,ax-o.ax*s,ay-o.ay*s,o.w*s,o.h*s,t,sk||0,row]);if(o.sh)N.sh.push([o,ax-o.sax*s,ay-o.say*s,o.sw*s,o.shh*s])}
 const h2=(x,y,s)=>SC.h2(x,y,s);
 // a tree or rock tile: returns true when it was painted here (the caller then draws only the ground under it)

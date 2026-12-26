@@ -217,7 +217,7 @@ const save=()=>store("handpan",S);
 /* ---------- mAsh 0.24.0: the game behind the pan ---------- */
 const HOST=(()=>{try{return parent!==window&&parent.SC&&parent.SC.Handpan||null}catch(e){return null}})();
 if(HOST)document.body.classList.add('ingame');
-window.panMode=m=>{document.body.classList.toggle('compact',m==='compact')};
+window.panSetScale=v=>{if(!SCALES[v])return;S.scale=v;syncUI();build();try{apply("scale")}catch(e){}};window.panLock=b=>{const e=$("scale");if(e){e.disabled=!!b;e.title=b?"Tuned at a station: retune it beside a fire or a natural forge (Retune… on the pan bar)":""}};window.panMode=m=>{document.body.classList.toggle('compact',m==='compact')};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 

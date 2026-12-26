@@ -6,12 +6,31 @@
 <title>mAsh</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&family=MedievalSharp&family=Courier+Prime&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=0.26.2">
-<link rel="stylesheet" href="css/ui22.css?v=0.26.2">
+<link rel="stylesheet" href="css/style.css?v=0.30.0">
+<link rel="stylesheet" href="css/ui22.css?v=0.30.0">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/ash25.css?v=0.26.2">
+<link rel="stylesheet" href="css/ash25.css?v=0.30.0">
 </head>
 <body>
+<div id="boot26" aria-live="polite">
+  <div class="b26card on" id="b26brand">
+    <div class="b26marks">
+      <div class="b26mark"><svg viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#e8a24a" stroke-width="2.2"><circle cx="60" cy="60" r="16"/><circle cx="60" cy="60" r="26" opacity=".85"/><circle cx="60" cy="60" r="42" opacity=".6"/><circle cx="60" cy="60" r="56" opacity=".35"/></g><circle cx="60" cy="60" r="5" fill="#f0c070"/></svg><b>Sacred Rings Games</b><small>presents</small></div>
+      <div class="b26mark"><svg viewBox="0 0 120 120" aria-hidden="true"><g fill="none" stroke="#8fc46a" stroke-width="2.4" stroke-linecap="round"><path d="M60 8v52"/><path d="M60 60c0 16-14 22-30 30s-20 18-22 26"/><path d="M60 60c0 16 14 22 30 30s20 18 22 26"/><path d="M60 64c-2 18-4 30-2 50"/><path d="M44 80c-10 4-16 10-18 20" opacity=".7"/><path d="M76 80c10 4 16 10 18 20" opacity=".7"/></g></svg><b>Sacred Roots Studios</b><small>a division of Sacred Rings Games</small></div>
+    </div>
+  </div>
+  <div class="b26card" id="b26warn">
+    <h2>Before you play</h2>
+    <div class="b26w"><h3>⚠ Photosensitivity warning</h3><p>This game contains flashing lights, bright effects and patterns that may trigger seizures in people with photosensitive epilepsy. If you or anyone in your family has epilepsy, talk to a doctor before playing. Stop playing at once and see a doctor if you feel dizzy, have altered vision, eye or muscle twitches, loss of awareness, disorientation, or any involuntary movement.</p></div>
+    <div class="b26w"><h3>Mature content · 16+</h3><p>Fantasy violence and blood, death and decay, frightening creatures, and alcohol (mead). Online co-op play is not rated: other players' names and chat are their own.</p></div>
+    <p class="b26skip">Press any key to continue</p>
+  </div>
+  <div class="b26card" id="b26load">
+    <div class="b26lt">mAsh</div>
+    <ul class="b26steps"><li data-s="0">Reading the world tables <small></small></li><li data-s="1">Painting creatures and bodies <small></small></li><li data-s="2">Checking multiplayer connections <small></small></li></ul>
+    <div class="b26bar"><i></i></div>
+  </div>
+</div>
 <canvas id="gl"></canvas>
 <canvas id="canopy"></canvas>
 <canvas id="ov"></canvas>
@@ -68,84 +87,91 @@
     </div>
     <p class="err" id="titleErr"></p>
     <p class="note" id="titleNet">Checking multiplayer…</p>
-    <p class="note"><button class="btn sm" id="relayBtn" type="button">Network settings…</button> <span id="relayState"></span> <span class="muted" id="verTag">· mAsh v0.26.2</span></p>
+    <p class="note"><button class="btn sm" id="relayBtn" type="button">Network settings…</button> <span id="relayState"></span> <span class="muted" id="verTag">· mAsh v0.30.0</span></p>
     <div id="relayBox" class="card hidden"></div>
     <p class="copyright">Ash and mAsh are © Sacred Roots Studios, a division of Sacred Rings Games.</p>
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js"></script>
-<script src="js/config.js?v=0.26.2"></script>
-<script src="js/core.js?v=0.26.2"></script>
-<script src="js/tune.js?v=0.26.2"></script>
-<script src="js/uitune25.js?v=0.26.2"></script>
-<script src="js/perf.js?v=0.26.2"></script>
-<script src="js/craft.js?v=0.26.2"></script>
-<script src="js/data.js?v=0.26.2"></script>
-<script src="js/items.js?v=0.26.2"></script>
-<script src="js/extras.js?v=0.26.2"></script>
-<script src="js/ash.js?v=0.26.2"></script>
-<script src="js/fossils.js?v=0.26.2"></script>
-<script src="js/conditions.js?v=0.26.2"></script>
-<script src="js/dragons.js?v=0.26.2"></script>
-<script src="js/audiolist.js?v=0.26.2"></script>
-<script src="js/audio.js?v=0.26.2"></script>
-<script src="js/world.js?v=0.26.2"></script>
-<script src="js/ashgen.js?v=0.26.2"></script>
-<script src="js/host.js?v=0.26.2"></script>
-<script src="js/icons.js?v=0.26.2"></script>
-<script src="js/gicons.js?v=0.26.2"></script>
-<script src="js/fx23.js?v=0.26.2"></script>
-<script src="js/iconimg.js?v=0.26.2"></script>
-<script src="js/render.js?v=0.26.2"></script>
-<script src="js/ground22.js?v=0.26.2"></script>
-<script src="js/art22.js?v=0.26.2"></script>
-<script src="js/mim25.js?v=0.26.2"></script>
-<script src="js/army22.js?v=0.26.2"></script>
-<script src="js/nature22.js?v=0.26.2"></script>
-<script src="js/gfx22.js?v=0.26.2"></script>
-<script src="js/grid.js?v=0.26.2"></script>
-<script src="js/ui.js?v=0.26.2"></script>
-<script src="js/ui2.js?v=0.26.2"></script>
-<script src="js/games.js?v=0.26.2"></script>
-<script src="js/crafting.js?v=0.26.2"></script>
-<script src="js/joy.js?v=0.26.2"></script>
-<script src="js/look.js?v=0.26.2"></script>
-<script src="js/fsmenu.js?v=0.26.2"></script>
-<script src="js/diary.js?v=0.26.2"></script>
-<script src="js/uiedit.js?v=0.26.2"></script>
-<script src="js/cmds.js?v=0.26.2"></script>
-<script src="js/powers.js?v=0.26.2"></script>
-<script src="js/ailments.js?v=0.26.2"></script>
-<script src="js/thirst.js?v=0.26.2"></script>
-<script src="js/boots.js?v=0.26.2"></script>
-<script src="js/hud14.js?v=0.26.2"></script>
-<script src="js/hb22.js?v=0.26.2"></script>
-<script src="js/hud22.js?v=0.26.2"></script>
-<script src="js/fs22.js?v=0.26.2"></script>
-<script src="js/esc22.js?v=0.26.2"></script>
-<script src="js/ui24.js?v=0.26.2"></script>
-<script src="js/ui25.js?v=0.26.2"></script>
-<script src="js/char25.js?v=0.26.2"></script>
-<script src="js/inv25.js?v=0.26.2"></script>
-<script src="js/hud25.js?v=0.26.2"></script>
-<script src="js/silver25.js?v=0.26.2"></script>
-<script src="js/pile25.js?v=0.26.2"></script>
-<script src="js/canopy.js?v=0.26.2"></script>
-<script src="js/giants21.js?v=0.26.2"></script>
-<script src="js/comp15.js?v=0.26.2"></script>
-<script src="js/rootchest.js?v=0.26.2"></script>
-<script src="js/mapshare.js?v=0.26.2"></script>
-<script src="js/vil24.js?v=0.26.2"></script>
-<script src="js/t26core.js?v=0.26.2"></script>
-<script src="js/t26ui.js?v=0.26.2"></script>
-<script src="js/s26.js?v=0.26.2"></script>
-<script src="js/d26.js?v=0.26.2"></script>
-<script src="js/g26.js?v=0.26.2"></script>
-<script src="js/l26.js?v=0.26.2"></script>
-<script src="js/r26.js?v=0.26.2"></script>
-<script src="js/c26.js?v=0.26.2"></script>
-<script src="js/pan24.js?v=0.26.2"></script>
-<script src="js/main.js?v=0.26.2"></script>
-<script src="js/touch21.js?v=0.26.2"></script>
+<script src="js/config.js?v=0.30.0"></script>
+<script src="js/core.js?v=0.30.0"></script>
+<script src="js/tune.js?v=0.30.0"></script>
+<script src="js/uitune25.js?v=0.30.0"></script>
+<script src="js/perf.js?v=0.30.0"></script>
+<script src="js/craft.js?v=0.30.0"></script>
+<script src="js/data.js?v=0.30.0"></script>
+<script src="js/items.js?v=0.30.0"></script>
+<script src="js/extras.js?v=0.30.0"></script>
+<script src="js/ash.js?v=0.30.0"></script>
+<script src="js/fossils.js?v=0.30.0"></script>
+<script src="js/conditions.js?v=0.30.0"></script>
+<script src="js/dragons.js?v=0.30.0"></script>
+<script src="js/audiolist.js?v=0.30.0"></script>
+<script src="js/audio.js?v=0.30.0"></script>
+<script src="js/world.js?v=0.30.0"></script>
+<script src="js/ashgen.js?v=0.30.0"></script>
+<script src="js/host.js?v=0.30.0"></script>
+<script src="js/icons.js?v=0.30.0"></script>
+<script src="js/gicons.js?v=0.30.0"></script>
+<script src="js/fx23.js?v=0.30.0"></script>
+<script src="js/iconimg.js?v=0.30.0"></script>
+<script src="js/render.js?v=0.30.0"></script>
+<script src="js/ground22.js?v=0.30.0"></script>
+<script src="js/art22.js?v=0.30.0"></script>
+<script src="js/mim25.js?v=0.30.0"></script>
+<script src="js/army22.js?v=0.30.0"></script>
+<script src="js/nature22.js?v=0.30.0"></script>
+<script src="js/gfx22.js?v=0.30.0"></script>
+<script src="js/grid.js?v=0.30.0"></script>
+<script src="js/ui.js?v=0.30.0"></script>
+<script src="js/ui2.js?v=0.30.0"></script>
+<script src="js/games.js?v=0.30.0"></script>
+<script src="js/crafting.js?v=0.30.0"></script>
+<script src="js/joy.js?v=0.30.0"></script>
+<script src="js/look.js?v=0.30.0"></script>
+<script src="js/fsmenu.js?v=0.30.0"></script>
+<script src="js/diary.js?v=0.30.0"></script>
+<script src="js/uiedit.js?v=0.30.0"></script>
+<script src="js/cmds.js?v=0.30.0"></script>
+<script src="js/powers.js?v=0.30.0"></script>
+<script src="js/ailments.js?v=0.30.0"></script>
+<script src="js/thirst.js?v=0.30.0"></script>
+<script src="js/boots.js?v=0.30.0"></script>
+<script src="js/hud14.js?v=0.30.0"></script>
+<script src="js/hb22.js?v=0.30.0"></script>
+<script src="js/hud22.js?v=0.30.0"></script>
+<script src="js/fs22.js?v=0.30.0"></script>
+<script src="js/esc22.js?v=0.30.0"></script>
+<script src="js/ui24.js?v=0.30.0"></script>
+<script src="js/ui25.js?v=0.30.0"></script>
+<script src="js/char25.js?v=0.30.0"></script>
+<script src="js/inv25.js?v=0.30.0"></script>
+<script src="js/hud25.js?v=0.30.0"></script>
+<script src="js/silver25.js?v=0.30.0"></script>
+<script src="js/pile25.js?v=0.30.0"></script>
+<script src="js/canopy.js?v=0.30.0"></script>
+<script src="js/giants21.js?v=0.30.0"></script>
+<script src="js/comp15.js?v=0.30.0"></script>
+<script src="js/rootchest.js?v=0.30.0"></script>
+<script src="js/mapshare.js?v=0.30.0"></script>
+<script src="js/vil24.js?v=0.30.0"></script>
+<script src="js/t26core.js?v=0.30.0"></script>
+<script src="js/t26ui.js?v=0.30.0"></script>
+<script src="js/s26.js?v=0.30.0"></script>
+<script src="js/d26.js?v=0.30.0"></script>
+<script src="js/g26.js?v=0.30.0"></script>
+<script src="js/l26.js?v=0.30.0"></script>
+<script src="js/r26.js?v=0.30.0"></script>
+<script src="js/c26.js?v=0.30.0"></script>
+<script src="js/w26.js?v=0.30.0"></script>
+<script src="js/o26.js?v=0.30.0"></script>
+<script src="js/f26.js?v=0.30.0"></script>
+<script src="js/pan24.js?v=0.30.0"></script>
+<script src="js/main.js?v=0.30.0"></script>
+<script src="js/touch21.js?v=0.30.0"></script>
+<script src="js/title26.js?v=0.30.0"></script>
+<script src="js/u27.js?v=0.30.0"></script>
+<script src="js/s28.js?v=0.30.0"></script>
+<script src="js/p30.js?v=0.30.0"></script>
 </body>
 </html>

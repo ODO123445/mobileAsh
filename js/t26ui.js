@@ -22,7 +22,11 @@ U.use=function(po){const e=T.ext();if(!e)return;if(SC.D26&&['cave','stair','repa
  ctx={po};tab=po.tm?(po.tm.role==='gate'?'gate':po.tm.role==='trainer'||po.tm.role==='master'?'train':po.tm.role==='jobs'?'jobs':po.tm.role==='cpl'?'talk':'trade'):po.k;UI.open('t26');W26.render()};
 function rescue(){const g=G(),m=g.me,e=T.ext();const i=(m.pets||[]).findIndex(p=>p&&SC.isNisse(p.def));if(i<0){UI.log('The snare is empty.');e.chip=1;return}
  e.chip=1;m.nisse=m.nisse||[];if(!m.nisse.includes(i))m.nisse.push(i);SC.P&&SC.P.summon&&SC.P.summon();
- UI.log(`You loosen the snare. ${m.pets[i].pn||'The Nisse'} shakes itself free, looks you over, and decides to stay. It will gather for you and stack what it finds on piles.`,'good');SC.sfx&&SC.sfx('chest_open',{vol:.5});G().dirty=true}
+ {const NN=['Tomte','Nilsa','Gubbe','Rumpa','Stuvi','Knytt','Pyssling','Grani'];const p=m.pets[i];if(!p.pn){p.pn=NN[(SC.hseed(String(G().world.seed),'nisse')>>>0)%NN.length]}
+ UI.log('You cut the last cord. The little figure shakes itself free and backs away, watching you. It hesitates.','good');
+ setTimeout(()=>{UI.log(`Then it steps after you, by its own choice. "${p.pn}," it says, tapping its chest. "That is my name, now."`,'good');
+  setTimeout(()=>{UI.log(`${p.pn}: "Felix came to our grandparents when the world was dim. He taught them to name the bigger light, the Sun. He set them to purpose, kindly, and gave them words. We have worked gladly since. I will gather for you, and stack what I find on piles."`,'good');
+   setTimeout(()=>{SC.C26&&SC.C26.hint('craft')},6000)},3500)},2500)}SC.sfx&&SC.sfx('chest_open',{vol:.5});G().dirty=true}
 
 // ---------- the in-world window ----------
 let W26=null,WT=null,WH=null;
@@ -100,10 +104,10 @@ function wayHTML(po){const m=G().me,A=T.attW();const here=po.wk;const list=Objec
  <div class="t26row"><span>Rest on the bench and bind your Renew here${(T.ext().bind||[])[2]===po.name+' waypost'?' (bound)':''}</span><button class="btn sm" data-bind="1">Bind</button></div>
  <div class="t26row"><span>Drink from the trough</span><button class="btn sm" data-drink="1">Drink</button></div>
  <div class="t26row"><span>Repair bench: mend worn gear${du.n?` (${du.n} worn, ${silver(du.cost)})`:''}</span><button class="btn sm" data-repair="${du.cost}" ${du.n&&m.gold>=du.cost?'':'disabled'}>Repair</button></div>
- <h4>Transit</h4><p class="dim">Transit stops are the wayposts and start points you have reached; the fare is 1 g plus √distance ÷ 20 (no vehicle in the Alpha). An outer anchor also needs an unbroken crossing of the ring inside it.</p>`;
+ <h4>Transit</h4><p class="dim">Transit stops are the wayposts and start points you have reached; the fare is 1 g plus √distance ÷ 20, at most 20 g (no vehicle in the Alpha). An outer anchor also needs an unbroken crossing of the ring inside it.</p>`;
  h+=list.length?list.slice(0,30).map(([k,a,d])=>{const ok=T.attuned(k);const cost=fare(d);return `<div class="t26row"><span>${esc(a[3])} · ring ${a[2]} · ${Math.round(d)} tiles ${bearing(po.x,po.y,a[0],a[1])}</span><span class="dim">${ok?'':esc(T.why(k))}</span><b>${silver(cost)}</b><button class="btn sm" data-ride="${k}" data-cost="${cost}" ${ok&&m.gold>=cost?'':'disabled'}>Ride</button></div>`}).join(''):'<p class="dim">No other waypost reached yet.</p>';
  return h}
-function fare(d){return Math.round(1+Math.sqrt(d)/20)}
+function fare(d){return Math.min(20,Math.round(1+Math.sqrt(d)/20))}
 function gearWear(m){let n=0,cost=0;for(const k in m.eq){const it=m.eq[k];if(it&&it.x&&it.x.du&&it.du!=null&&it.du<it.x.du){n++;cost+=Math.ceil((it.x.du-it.du)/it.x.du*20)}}return {n,cost}}
 function ride(key,cost,label){const A=T.attW(),a=A.re[key];const m=G().me;if(!a)return;m.gold-=cost;UI.close('t26');const d=Math.max(Math.abs(a[0]-m.x),Math.abs(a[1]-m.y));const ms=1500;
  const ov=document.createElement('div');ov.className='t26ride';ov.innerHTML=`<div><b>${esc(label||'Riding')}</b><span>to ${esc(a[3])}</span><i><u style="animation-duration:${ms}ms"></u></i></div>`;document.body.appendChild(ov);

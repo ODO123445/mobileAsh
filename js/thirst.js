@@ -26,7 +26,7 @@ T.step=function(){const g=G();if(!g||!g.inGame||!g.me)return;const m=g.me;const 
   if(SC.ailHas&&SC.ailHas(m,'disease'))T.give(m,'a fever');
   return}
  tick+=dt;const every=SC.T('thirst.every')*1000;while(tick>=every){tick-=every;
-  if(g.inside)continue;const n=Math.round(SC.T('thirst.hp'));
+  if(g.inside)continue;const n=Math.max(1,Math.round(m.mhp*SC.T('thirst.hp')/100));
   if(m.hp-n<=0){T.faint(m);return}game().hurt(n,{nobleed:true,col:'#7ab8ff'})}};
 T.faint=function(m){m.hp=Math.max(1,Math.round(m.mhp*.5));m.mp=Math.round(m.mmp*.5);delete m.conds.thirsty;m.dry=0;m.ails=[];m.thirstFaints=(m.thirstFaints|0)+1;
  SC.sfx('die');SC.UI.log('You faint from thirst. Your body falls still and you rise as a Shadow. Take a body to go on; you keep everything you carry.','bad');

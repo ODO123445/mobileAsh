@@ -427,6 +427,7 @@ SC.Renderer=class{
   else if(k==='fire'){px('#5a3a1c',3,12,10,2);px('#3a2410',5,11,6,1);const f=a|0;px('#ff7020',5,6+f,6,6-f);px('#ffb040',6,8,4,4);px('#fff0a0',7,10,2,2)}
   else if(k==='ore'){const M=SC.METALS[a|0];px('rgba(0,0,0,.25)',2,13,12,3);g.fillStyle='#6a6670';g.beginPath();g.moveTo(1,15);g.lineTo(3,6);g.lineTo(9,3);g.lineTo(14,7);g.lineTo(15,15);g.fill();
    g.fillStyle='#4a4650';g.beginPath();g.moveTo(9,3);g.lineTo(14,7);g.lineTo(15,15);g.lineTo(10,15);g.fill();[[5,8],[9,7],[7,11],[11,11],[12,9]].forEach(p=>{px(M.col,p[0],p[1],2,2);px(M.hi,p[0],p[1])})}
+  else if(k==='hole'){const M=SC.METALS[parseInt(a)|0]||{col:'#888',hi:'#ccc'};g.fillStyle='rgba(0,0,0,.35)';g.beginPath();g.ellipse(8,10,6,3.5,0,0,7);g.fill();g.fillStyle='#0c0806';g.beginPath();g.ellipse(8,10,4,2.4,0,0,7);g.fill();[[2,9],[3,12],[6,13],[10,13],[13,11],[13,8],[4,7],[11,7]].forEach((p,i)=>{px(i%2?'#d8c8a8':M.hi,p[0],p[1]-1,2,1);px('#e8dcc0',p[0]+.5,p[1],1,1)});if(String(a).endsWith('c')){px(M.col,7,8,3,2);px('#fff',8,8,1,1)}}
   else if(k==='dig'){px('#fff8c0',7,7,2,2);px('#ffe070',8,5,1,6);px('#ffe070',5,8,6,1)}
   else if(k==='mark'){px('#140e0a',6,0,4,11);px('#140e0a',6,12,4,4);px(a||'#ffd040',7,1,2,9);px(a||'#ffd040',7,13,2,2)}})}
  // ---- frame ----

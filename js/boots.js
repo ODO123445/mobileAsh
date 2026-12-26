@@ -39,7 +39,7 @@ SC.stats=function(it){const s=baseStats(it);if(!isBoots(it))return s;const U=it.
  return s};
 
 // speed: the boots' flat bonus joins the other bonuses (P.speed); Wayfarer's extra is applied while moving
-SC.bootSpeed=m=>{const f=feet(m);if(!f)return 0;const U=SC.bootOf(m);return U?U.spd:SC.BOOT_BASE};
+SC.bootSpeed=m=>{const f=feet(m);if(!f)return 0;{const g=SC.G;if(g&&g.world&&!g.inside&&g.world.tile(m.x,m.y)===SC.TK.PATH)return 0}const U=SC.bootOf(m);return U?U.spd:SC.BOOT_BASE};
 SC.bootCalm=function(G){const U=SC.bootOf(G.me);if(!U||!U.calm||G.inside)return false;const m=G.me;if(now()-(m.lastHurt||0)<6000)return false;
  for(const mo of G.mons.values()){if(mo.owner||mo.tame||mo.hp<=0)continue;if(Math.max(Math.abs(mo.tx-m.x),Math.abs(mo.ty-m.y))<=7)return false}return true};
 SC.bootMoveK=function(G){return G.bootCalm?(1+SC.bootSpeed(G.me)+SC.BOOTS.wayfarer.calm)/(1+SC.bootSpeed(G.me)):1};
