@@ -6,6 +6,10 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.30.7
+- **Tents:** clicking a tent's door flap from up to 3 tiles away (in front of it) takes you straight in, without walking to it first.
+- **Placing things:** a chest, crate, barrel or wardrobe now has a **Place** button in the Inventory and the Quick bag. Press it, then click any free tile within 4 tiles to set the item down there. A ghost of the item follows the cursor, green where it fits and red where it doesn't, and the log gives the reason (too far, solid, occupied, inside the Trunk, a creature, water). Right-click or Esc cancels. Inside a tent, Place still sets it on the floor tile you face.
+
 ## New in 0.30.6
 - **The first hours** (lines from "Ash: story craft for subplots and quests"):
   - A new character wakes a few steps from a tree where the first Nisse is trapped. You hear scratching inside it as you come near.

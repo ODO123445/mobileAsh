@@ -93,7 +93,7 @@ class Host{
    const A=c.items[f],B=c.items[to];if(A&&B&&SC.canStack(A,B)){B.k+=A.k;c.items[f]=null}else{c.items[f]=B;c.items[to]=A}if(c.box)this.syncBox(String(a[2]));return}
   case 'csort':{const c=this.chests.get(String(a[2]));if(!c||!c.items||!c.viewers||!c.viewers.has(p.id))return;const n=c.items.length;c.items=SC.sortItems(c.items.filter(Boolean),a[3]||'type');while(c.items.length<n)c.items.push(null);if(c.box)this.syncBox(String(a[2]));return}
   case 'place':{const x=a[2]|0,y=a[3]|0;const k=x+','+y;const kind=SC.STORE[a[4]]?a[4]:'misc.chest';
-   if(!this.near(p,x,y,1)||this.w.solid(x,y)||this.w.poi(x,y)||SC.inTrunk(x,y)||this.monAt(x,y)){this.send(p.id,{it:[SC.pack(SC.mkItem(kind))],msg:'You can\'t place that there.'});return}
+   if(!this.near(p,x,y,4)||this.w.solid(x,y)||this.w.poi(x,y)||SC.inTrunk(x,y)||this.monAt(x,y)){this.send(p.id,{it:[SC.pack(SC.mkItem(kind))],msg:'You can\'t place that there.'});return}
    this.w.setDelta(k,SC.CODE_OF[kind]);this.chests.set(k,{type:'s',items:new Array(SC.STORE[kind]).fill(null),viewers:new Set()});this.msg(p.id,SC.ITEMS[kind].name+' placed.');return}
   case 'pickup':{const x=a[2]|0,y=a[3]|0,k=x+','+y;const code=this.w.deltas.get(k);if(!code||!SC.STORE_CODE[code]||!this.near(p,x,y,1))return;const c=this.chests.get(k);
    if(c&&c.items&&c.items.some(Boolean))return this.msg(p.id,'Empty it before picking it up.');

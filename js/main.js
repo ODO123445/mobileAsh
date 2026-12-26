@@ -153,7 +153,17 @@ function freeSlots(){const m=G.me;const [c,r]=SC.invDims(m,m.sk);return Math.max
 function setRt(it,v){if(v)it.rt=1;else delete it.rt}
 function placeAt(it,i){const m=G.me;const [c,r]=SC.invDims(m,m.sk);if(i<0||i>=c*r)return false;const o=SC.Grid.occ(m.inv,c,r);const sz=SC.Grid.size(it);
  for(const rt of SC.Grid.canTurn(it)?[!!it.rt,!it.rt]:[false]){const [w,h]=rt?[sz[1],sz[0]]:sz;if(SC.Grid.fits(o,c,r,i,w,h)){setRt(it,rt);m.inv[i]=it;return true}}return false}
-game.placeAt=placeAt;
+game.placeAt=placeAt;game.planTo=(x,y)=>planTo(x,y);
+// 0.30.7: Place, then click a tile within 4 tiles to set a chest, crate, barrel or wardrobe down there (Esc or right-click cancels)
+game.PLACE_R=4;
+game.placeOk=(x,y)=>{const m=G.me,W=G.world;if(Math.max(Math.abs(x-m.x),Math.abs(y-m.y))>game.PLACE_R)return 'too far';if(x===m.x&&y===m.y)return 'you are standing there';
+ if(W.solid(x,y))return 'something solid is there';if(W.poi(x,y))return 'something is already there';if(SC.inTrunk(x,y))return 'nothing can be placed inside the Trunk';if(monAt(x,y))return 'a creature is there';
+ const k=W.tile(x,y);if(k===SC.TK.WATER||k===SC.TK.DEEP)return 'it would sink';return ''};
+game.startPlace=function(s){const it=game.itemAt(s);if(!it||!SC.STORE[it.b])return;if(G.inside)return game.use(s);G.placing={s:{c:s.c,i:s.i},b:it.b};UI.close('inv');UI.close('qbag');UI.FS&&UI.FS.cur&&UI.FS.close&&UI.FS.close();
+ UI.log(`Click a spot within ${game.PLACE_R} tiles to place the ${SC.stats(it).name}. Right-click or Esc to cancel.`)};
+game.placeClick=function(t){const P=G.placing;if(!P||!t)return;const [x,y]=t;const why=game.placeOk(x,y);if(why){UI.log(`Can't place it there: ${why}.`,'bad');return}
+ const it=game.itemAt(P.s);if(!it||it.b!==P.b){G.placing=null;return}G.placing=null;consume(P.s.i);game.pushReq(['place',x,y,it.b]);SC.sfx('chest_close',{vol:.6})};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&G.placing){G.placing=null;UI.log('Placing cancelled.');e.stopImmediatePropagation()}},true);
 
 // ---------- items ----------
 function addItem(it,quiet){const m=G.me;if(!it)return;const B=SC.ITEMS[it.b];
@@ -454,7 +464,7 @@ function planTo(tx,ty,replan){const m=G.me;G.path=null;G.pathGoal=null;
   const goals=free?[[tx,ty]]:[0,1,2,3].map(d=>[tx+SC.DX[d],ty+SC.DY[d]]).filter(g=>SC.P.interiorFree(g[0],g[1])||(g[0]===I.x&&g[1]===I.y));
   if(!goals.length)return;const p=(goals.some(g=>g[0]===I.x&&g[1]===I.y))?[]:astar(I.x,I.y,goals,nbIn,900);if(!p)return;G.path=p;G.pathGoal={x:tx,y:ty,act,door:k==='door',fails:0};return}
  if(!G.fog.isExp(tx,ty)){UI.log('You haven\'t explored there yet.');return}
- const tt=G.world.tents.size?G.world.tentAt(tx,ty):null;if(tt){tx=tt.x;ty=tt.y+(tt.size-1)/2}
+ const tt=G.world.tents.size?G.world.tentAt(tx,ty):null;if(tt){const dx0=tt.x,dy0=tt.y+(tt.size-1)/2;/* 0.30.7: click the flap from up to 3 tiles away to go straight in */if(!replan&&tx===dx0&&ty===dy0&&Math.max(Math.abs(m.x-dx0),Math.abs(m.y-dy0))<=3&&m.y>=dy0){G.path=null;SC.P.enter(Object.assign({},tt,{door:true}));return}tx=dx0;ty=dy0}
  const mo=monAt(tx,ty);const po=G.world.poi(tx,ty);const c=terr(tx,ty);
  let act=null;if(mo&&!mo.owner)act={mon:mo.id};else if(tt)act={face:true,tent:1};else if(po&&(po.k==='npc'||po.k==='chest'||po.k==='ore'||po.k==='hole'||po.k==='fire'||po.k26))act={face:true};else if(po&&po.k==='col'&&!UI.S.feat.autopick)act={on:true};
  const stand=c&&c!==4&&!mo&&!(act&&act.face);
@@ -614,6 +624,7 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1)*(SC.Gfx?SC.Gfx.dprK
   plist.push({id,me:false,n:clean(pr.n),nk:clean(pr.nk||''),col:(pr.col|0)%8,x:pr.x,y:pr.y,rx:e.rx,ry:e.ry,d:pr.d|0,hp:pr.hp|0,mhp:pr.mhp|0,walk:e.walk,host:pr.r==='h',ap:pr.ap,cu:typeof pr.cu==='string'?pr.cu.slice(0,1600):'',inTent:!!pr.in})}
  for(const k of [...G.prender.keys()])if(!G.peers.has(k))G.prender.delete(k);
  G.peerList=plist;
+ if(G.placing&&G.cursor){const [gx,gy]=G.cursor;const ok=!game.placeOk(gx,gy);const kk=G.placing.b!=='misc.chest'?G.placing.b.slice(5):'chest';ents.push({y:gy,f:()=>R.quad(R.miscCell(kk),gx*16,gy*16,16,16,ok?.7:1.6,ok?1.5:.5,ok?.7:.5,0)})}
  if(G.digging){const k=Math.min(1,(now()-G.digging.t0)/SC.digMs()),sz=6+10*k;ents.push({y:m.ry-.45,f:()=>R.quad(R.miscCell('dig'),m.rx*16+8-sz/2,m.ry*16+12-sz/2,sz,sz,1,1,1,0)})}/* 0.30.3: the hole grows as you dig */
  for(const p of plist){const mov=now()-(p.walk||0)<120;const fr=mov?(((t/130)|0)%2)+1:0;const px=p.rx*16;let py=p.ry*16;if(p.me&&G.digging){const ph=((now()-G.digging.t0)%1000)/1000;py+=ph<.35?ph/.35*3:3*(1-(ph-.35)/.65)}if(p.me&&m.jump){const q=(now()-m.jump.t0)/m.jump.dur;if(q>=1)m.jump=null;else py-=Math.sin(q*Math.PI)*7}const wade=terr(p.x,p.y)===3&&Math.abs(p.rx-p.x)+Math.abs(p.ry-p.y)<.6;if(wade)py+=3;p.wade=wade;const hit=p.me&&now()-m.hitT<160;const tint=hit?3:1;
   if(p.inTent)continue;let look=p.me?(G.look||SC.lookFromEq(m.eq,G.col)):SC.lookUnpack(p.ap,p.col);if(p.me&&(G.lean||G.stance))look=Object.assign({},look,{ln:G.lean|0,st:G.stance|0});const cs=p.me?G.custStr:(p.cu||'');const cu=cs?custObj(cs):null;
@@ -713,12 +724,13 @@ function lRelease(){const H=G.lhold;G.lhold=null;if(!H||!H.t)return;if(locked()|
 addEventListener('mouseup',e=>{if(e.button===0&&G.rdraw)rdFinish();else if(e.button===0&&G.lhold)lRelease()});
 glc.addEventListener('mousemove',e=>{if(G.rdraw){if(!(e.buttons&1)){rdFinish();return}rdAdd(scrTile(e));return}if(G.lhold){if(!(e.buttons&1)){G.lhold=null;return}lPreview(scrTile(e))}});
 glc.addEventListener('mousedown',e=>{if(!G.inGame)return;
+ if(G.placing&&!G.inside){e.preventDefault();e.stopImmediatePropagation();if(e.button===0)game.placeClick(scrTile(e));else{G.placing=null;UI.log('Placing cancelled.')}return}
  if(e.button===1){e.preventDefault();if(G.inside)return;pan={x:e.clientX,y:e.clientY,moved:0};G.camSnap=false;glc.style.cursor='grabbing';return}
  if(e.button===0){if(locked()||(SC.Console&&SC.Console.open))return;const ae=document.activeElement;if(ae&&ae.blur&&ae!==document.body)ae.blur();if(UI.S.feat.route){G.rdraw={pts:[]};rdAdd(scrTile(e));return}G.lhold={t:null};lPreview(scrTile(e))}});
 addEventListener('mousemove',e=>{if(!pan||!G.view)return;const V=G.view;const dx=e.clientX-pan.x,dy=e.clientY-pan.y;pan.x=e.clientX;pan.y=e.clientY;pan.moved+=Math.abs(dx)+Math.abs(dy);
  const lim=48*16;G.cam.x=SC.clamp(G.cam.x-dx*V.dpr/V.zoom,-lim,lim);G.cam.y=SC.clamp(G.cam.y-dy*V.dpr/V.zoom,-lim,lim)});
 addEventListener('mouseup',e=>{if(e.button!==1||!pan)return;if(pan.moved<5){G.cam.x=G.cam.y=0;G.camSnap=false}pan=null;glc.style.cursor=''});
-glc.addEventListener('mousemove',e=>{if(G.inGame&&!G.inside)G.cursor=scrTile(e)});glc.addEventListener('mouseleave',()=>{G.cursor=null});
+glc.addEventListener('mousemove',e=>{if(G.inGame&&!G.inside)G.cursor=scrTile(e);if(G.placing)glc.style.cursor='copy';else if(glc.style.cursor==='copy')glc.style.cursor=''});glc.addEventListener('mouseleave',()=>{G.cursor=null});
 glc.addEventListener('auxclick',e=>{if(e.button===1)e.preventDefault()});
 glc.addEventListener('wheel',e=>{if(!G.inGame)return;e.preventDefault();G.zoomMul=SC.clamp(G.zoomMul*(e.deltaY<0?SC.T('zoom.step'):1/SC.T('zoom.step')),SC.T('zoom.min'),SC.T('zoom.max'))},{passive:false});
 addEventListener('pagehide',()=>{if(G.inGame&&UI.S.autosave)game.saveNow()});

@@ -278,7 +278,7 @@ function buildInv(){const W=makeWin('invWin','Inventory',{key:'inv',pos:{left:'5
   const S=UI.statsHTML(it,true);d.innerHTML=`<img class="big" src="${SC.iconURL(it,72)}"><h3 style="color:${SC.RARCOL[it.r|0]}">${esc(S.name)}</h3><div class="sub">${S.cat}${it.k>1?' · ×'+it.k:''}${S.s.sub?'<br>'+esc(S.s.sub):''}</div>${S.rows}<div class="desc">${esc(S.desc)}</div>`;
   const acts=h('div','bar2');const B=SC.ITEMS[it.b];
   const add=(l,f,cls)=>{const bt=h('button','btn sm'+(cls?' '+cls:''),l);bt.onclick=f;acts.appendChild(bt)};
-  if(UI.sel.c==='inv'){if(B.slot)add('Equip',()=>game().use(UI.sel));if(B.cat==='potion'||it.b==='misc.bread'||it.b==='misc.mead')add('Use',()=>game().use(UI.sel));if(it.b==='misc.chest')add('Place',()=>game().use(UI.sel));
+  if(UI.sel.c==='inv'){if(B.slot)add('Equip',()=>game().use(UI.sel));if(B.cat==='potion'||it.b==='misc.bread'||it.b==='misc.mead')add('Use',()=>game().use(UI.sel));if(SC.STORE[it.b])add('Place',()=>game().startPlace(UI.sel),'','Click a spot within 4 tiles to set it down');
    if(SC.SMALLCATS.includes(B.cat))add('To compendium',()=>game().quick(UI.sel));const sk=G().me.sk;
    if(SC.hasRead(it))add(it.b==='misc.wispper'?'Listen':'Read',()=>{if(it.b==='misc.wispper')SC.P.speak(it);UI.openRead(UI.sel)},'accept');
    if((B.cat==='weapon'||B.cat==='armor')&&SC.hasAb(sk,'salvage'))add('Salvage',()=>game().salvage(UI.sel));if((B.cat==='weapon'||B.cat==='armor')&&SC.hasAb(sk,'reforge'))add('Reforge',()=>game().reforge(UI.sel));
