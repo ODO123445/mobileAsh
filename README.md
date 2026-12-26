@@ -6,6 +6,9 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.30.1
+- Fix: the start-up could stay on the title card. A failsafe in index.html now clears the cards if `js/title26.js` doesn't start within 4 s, and always after 40 s. Any error during start-up drops straight to the main menu (the error is logged in the browser console).
+
 ## New in 0.30.0: mAsh catches up with Ash's 0.27–0.30 road map
 mAsh versions follow Ash's minor version, so this build jumps from 0.26.4 to 0.30.0. It covers the four Unity builds planned after 0.26.
 - **0.27, underground spaces and the camera by place** (`js/u27.js`):

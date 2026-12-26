@@ -1,15 +1,35 @@
-mAsh v0.30.0 Partial, unzip over v0.26.4.
-Changed or added (13):
-  README.md
-  css/ash25.css
-  index.html
-  js/art22.js
-  js/extras.js
-  js/iconimg.js
-  js/main.js
-  js/p30.js
-  js/s28.js
-  js/tune.js
-  js/u27.js
-  js/ui2.js
-  music/handpan.html
+mAsh v0.30.1 catch-up: unzip over a v0.26.2 Full folder (or any later build). It holds every file changed since 0.26.2.
+
+Files:
+README.md
+css/ash25.css
+img/cre/creatures26.png
+index.html
+js/ailments.js
+js/army22.js
+js/art22.js
+js/boots.js
+js/c26.js
+js/extras.js
+js/f26.js
+js/g26.js
+js/iconimg.js
+js/main.js
+js/nature22.js
+js/o26.js
+js/p30.js
+js/render.js
+js/s26.js
+js/s28.js
+js/t26ui.js
+js/thirst.js
+js/title26.js
+js/tune.js
+js/u27.js
+js/ui.js
+js/ui2.js
+js/w26.js
+music/handpan.html
+
+Delete:
+img/cre/creatures25.png (optional: no longer used)

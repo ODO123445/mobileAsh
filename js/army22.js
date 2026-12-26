@@ -40,15 +40,16 @@ function compose(L,fr){cv();const A=D.A[B.arch(L)]||D.A.Peasant;const g=W.getCon
    else if(s==='wB'){if(L.wt==='bow')lay(g,A.v.wB.bow);else if(L.shield)lay(g,A.v.wB.shield)}}}
  g.setTransform(1,0,0,1,0,0);return W}
 // shrink 4× → 1× (alpha-weighted box), hard alpha, dark outline; paints into a 32×32 context
-function shrink(g){const F=D.F,k=F/32;const src=W.getContext('2d').getImageData(0,0,F,F).data;const o=new ImageData(32,32);const d=o.data;
- for(let y=0;y<32;y++)for(let x=0;x<32;x++){let r=0,gg=0,b=0,a=0;for(let j=0;j<k;j++)for(let i=0;i<k;i++){const p=((y*k+j)*F+x*k+i)*4;const al=src[p+3];r+=src[p]*al;gg+=src[p+1]*al;b+=src[p+2]*al;a+=al}
-  const q=(y*32+x)*4;if(a>=255*k*k*.4){d[q]=r/a;d[q+1]=gg/a;d[q+2]=b/a;d[q+3]=255}}
- const s=new Uint8Array(32*32);for(let i=0;i<1024;i++)s[i]=d[i*4+3]?1:0;
- for(let y=0;y<32;y++)for(let x=0;x<32;x++){const i=y*32+x;if(s[i])continue;if((x>0&&s[i-1])||(x<31&&s[i+1])||(y>0&&s[i-32])||(y<31&&s[i+32])){const q=i*4;d[q]=22;d[q+1]=16;d[q+2]=12;d[q+3]=210}}
- const c=document.createElement('canvas');c.width=c.height=32;c.getContext('2d').putImageData(o,0,0);g.drawImage(c,0,0)}
+// 0.26.3: shrink 4× → N px (N = 32 × the atlas's 3×, so 96: closer to the source art), hard alpha, dark outline,
+// then drawn into the 32-unit context (which a hi big cell scales back up to N)
+function shrink(g,N){N=N||96;const F=D.F;const t=document.createElement('canvas');t.width=t.height=N;const tg=t.getContext('2d');tg.imageSmoothingEnabled=true;tg.imageSmoothingQuality='high';tg.drawImage(W,0,0,F,F,0,0,N,N);
+ const o=tg.getImageData(0,0,N,N);const d=o.data;for(let i=0;i<N*N;i++){const q=i*4;d[q+3]=d[q+3]>=100?255:0}
+ const s=new Uint8Array(N*N);for(let i=0;i<N*N;i++)s[i]=d[i*4+3]?1:0;
+ for(let y=0;y<N;y++)for(let x=0;x<N;x++){const i=y*N+x;if(s[i])continue;if((x>0&&s[i-1])||(x<N-1&&s[i+1])||(y>0&&s[i-N])||(y<N-1&&s[i+N])){const q=i*4;d[q]=22;d[q+1]=16;d[q+2]=12;d[q+3]=210}}
+ tg.putImageData(o,0,0);const sm=g.imageSmoothingEnabled;g.imageSmoothingEnabled=false;g.drawImage(t,0,0,32,32);g.imageSmoothingEnabled=sm}
 // a 32 px canvas of a look (menus, previews)
-B.canvas=function(L,fr){const c=document.createElement('canvas');c.width=c.height=32;compose(L,fr|0);shrink(c.getContext('2d'));return c};
+B.canvas=function(L,fr,px){px=px||32;const c=document.createElement('canvas');c.width=c.height=px;compose(L,fr|0);const g=c.getContext('2d');g.scale(px/32,px/32);shrink(g,Math.min(128,Math.max(32,px)));return c};
 // big-atlas cell for a look; dir 1 is mirrored (facing left)
 // the soldiers are drawn facing left, so it's facing right (dir 2) that's mirrored (0.21.25)
-B.cell=function(R,L,dir,fr){const key='M'+JSON.stringify(L)+(dir===2?'f':'')+(fr|0);return R.atlas.getBig(key,g=>{compose(L,fr|0);if(dir===2){g.translate(32,0);g.scale(-1,1)}shrink(g)})};
+B.cell=function(R,L,dir,fr){const key='M'+JSON.stringify(L)+(dir===2?'f':'')+(fr|0);return R.atlas.getBig(key,g=>{compose(L,fr|0);if(dir===2){g.translate(32,0);g.scale(-1,1)}shrink(g)},true)};
 })();

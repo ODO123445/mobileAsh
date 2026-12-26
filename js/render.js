@@ -86,16 +86,22 @@ function prog(gl,vs,fs){const p=gl.createProgram();gl.attachShader(p,sh(gl,gl.VE
 
 // ---------- atlas (20px cells: 25% more detail than 16px) ----------
 const CELL=20,K=CELL/16;SC.CELL=CELL;
-class Atlas{constructor(gl){this.gl=gl;this.size=2048;this.cell=CELL;this.per=Math.floor(this.size/CELL);this.map=new Map();this.next=0;
+class Atlas{constructor(gl){this.gl=gl;this.size=4096;/* 0.26.3: 4096, so big cells can hold 3× detail */this.cell=CELL;this.per=Math.floor(this.size/CELL);this.map=new Map();this.next=0;
   this.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.tex);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,this.size,this.size);
-  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.NEAREST);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);/* 0.26.3: smooth when the hi-res bodies are shown smaller than their texels */gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
   this.cv=document.createElement('canvas');this.cv.width=this.cv.height=CELL;this.g=this.cv.getContext('2d',{willReadFrequently:true});
-  this.rows=80;this.bigY=this.rows*CELL;this.bper=Math.floor(this.size/32);this.natY=this.size-80;this.vilY=this.natY-70;/* 0.24.1: 70 px above it hold the village sheet */this.bmax=this.bper*Math.floor((this.vilY-this.bigY)/32);   /* 0.21.24: bottom 80 px hold the painted trees and rocks */this.bmap=new Map();this.bnext=0;
-  this.bcv=document.createElement('canvas');this.bcv.width=this.bcv.height=32;this.bg=this.bcv.getContext('2d',{willReadFrequently:true});}
- getBig(key,paint){let i=this.bmap.get(key);if(i!==undefined)return i;if(this.bnext>=this.bmax){this.bmap.clear();this.bnext=0}i=this.bnext++;const g=this.bg;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,32,32);g.imageSmoothingEnabled=false;paint(g);g.setTransform(1,0,0,1,0,0);
-  const gl=this.gl;gl.bindTexture(gl.TEXTURE_2D,this.tex);gl.texSubImage2D(gl.TEXTURE_2D,0,(i%this.bper)*32,this.bigY+Math.floor(i/this.bper)*32,gl.RGBA,gl.UNSIGNED_BYTE,this.bcv);this.bmap.set(key,i);return i}
- uvBig(i){const s=this.size,x=(i%this.bper)*32,y=this.bigY+Math.floor(i/this.bper)*32,e=.02;return [(x+e)/s,(y+e)/s,(x+32-e)/s,(y+32-e)/s]}
+  this.rows=80;this.bigY=this.rows*CELL;this.BS=3;this.BC=32*this.BS;this.bper=Math.floor(this.size/this.BC);this.natY=this.size-80;this.vilY=this.natY-70;/* 0.24.1: 70 px above it hold the village sheet */this.bmax=this.bper*Math.floor((this.vilY-this.bigY)/this.BC);   /* 0.21.24: bottom 80 px hold the painted trees and rocks */this.bmap=new Map();this.bnext=0;
+  this.bcv=document.createElement('canvas');this.bcv.width=this.bcv.height=32;this.bg=this.bcv.getContext('2d',{willReadFrequently:true});
+  this.hcv=document.createElement('canvas');this.hcv.width=this.hcv.height=this.BC;this.hg=this.hcv.getContext('2d',{willReadFrequently:true});}
+ // 0.26.3: big cells are BC (96) px. A painter drawn in 32-unit space is enlarged 3× (crisp); hi painters draw straight
+ // into the 96 px cell under a 3× transform (painted bodies and creatures, at the source art's detail).
+ getBig(key,paint,hi){let i=this.bmap.get(key);if(i!==undefined)return i;if(this.bnext>=this.bmax){this.bmap.clear();this.bnext=0}i=this.bnext++;const BC=this.BC,h=this.hg;
+  h.setTransform(1,0,0,1,0,0);h.clearRect(0,0,BC,BC);h.imageSmoothingEnabled=false;
+  if(hi){h.setTransform(this.BS,0,0,this.BS,0,0);paint(h,true);h.setTransform(1,0,0,1,0,0)}
+  else{const g=this.bg;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,32,32);g.imageSmoothingEnabled=false;paint(g);g.setTransform(1,0,0,1,0,0);h.drawImage(this.bcv,0,0,BC,BC)}
+  const gl=this.gl;gl.bindTexture(gl.TEXTURE_2D,this.tex);gl.texSubImage2D(gl.TEXTURE_2D,0,(i%this.bper)*BC,this.bigY+Math.floor(i/this.bper)*BC,gl.RGBA,gl.UNSIGNED_BYTE,this.hcv);this.bmap.set(key,i);return i}
+ uvBig(i){const s=this.size,B=this.BC,x=(i%this.bper)*B,y=this.bigY+Math.floor(i/this.bper)*B,e=.5;return [(x+e)/s,(y+e)/s,(x+B-e)/s,(y+B-e)/s]}
  get(key,paint){let i=this.map.get(key);if(i!==undefined)return i;if(this.next>=this.per*this.rows){this.map.clear();this.next=0}
   i=this.next++;const g=this.g;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,CELL,CELL);g.imageSmoothingEnabled=false;g.globalAlpha=1;paint(g);g.setTransform(1,0,0,1,0,0);
   const gl=this.gl;gl.bindTexture(gl.TEXTURE_2D,this.tex);gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL,false);
