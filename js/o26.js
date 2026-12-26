@@ -3,7 +3,7 @@
 // by fungi found nowhere else, of a species matching the ore. Small ore-eating creatures go in and out of each hole
 // and make their own sound, which you can follow. Send a Nisse down a hole (Space beside it) and it brings the ore
 // back, as Warcraft's peons work a gold mine. Placeholders: the creatures are drawn as a glint at the hole's mouth and
-// heard as soft gnawing, louder as you near; a hole can be worked once every 10 minutes; the fungi aren't pickable yet.
+// heard as the hole sound (Itens_15, 26 Dec 2026), louder as you near; a hole can be worked once every 10 minutes; the fungi aren't pickable yet.
 (function(){
 'use strict';
 const SC=globalThis.SC;const O=SC.O26={};const G=()=>SC.G;
@@ -12,7 +12,7 @@ O.critter=t=>(SC.METALS[t]||{n:'Stone'}).n+' gnawer';
 {const Wp=SC.World.prototype;const og=Wp.genPois;Wp.genPois=function(c){const r=og.apply(this,arguments);try{const CH=SC.CH;if(!(SC.D26&&SC.D26.depth(c.cx*CH+CH/2)>0))for(const p of c.pois)if(p.k==='ore'){p.k='hole';p.solid=0}}catch(e){console.error(e)}return r}}
 O.use=function(po){const g=G(),m=g.me;const nis=(m.pets||[]).some(p=>p&&SC.isNisse(p.def))&&(m.nisse||[]).length;
  if(!nis){UI().log(`A small hole, ringed by ${O.fungus(po.tier)}s. Something gnaws far below: ${O.critter(po.tier)}s, feeding on ${(SC.METALS[po.tier]||{}).n||'ore'}. The ore lies in the dark beneath; a Nisse could fetch it.`);return}
- SC.game.pushReq(['hole',po.x,po.y])};
+ SC.sfx&&SC.sfx('hole',{vol:.7,gap:300});SC.game.pushReq(['hole',po.x,po.y])};
 const UI=()=>SC.UI;
 // host: a Nisse goes down and comes back with ore after 15 s
 {const H=SC.Host.prototype;const o=H.req;H.req=function(p,a){if(a[1]!=='hole')return o.call(this,p,a);const x=a[2]|0,y=a[3]|0;const po=this.w.poi(x,y);if(!po||po.k!=='hole'||!this.near(p,x,y,2))return;
@@ -32,9 +32,12 @@ const UI=()=>SC.UI;
  const oH=H.nisseHarvest;H.nisseHarvest=function(t,m){if(t.k!=='hole')return oH.apply(this,arguments);const R=this.R;const n=1+Math.floor(R()*3);
   return [SC.mkItem('ore.'+t.tier,{k:n,q:Math.floor(R()*100)})]}}
 // a Nisse down a hole isn't drawn; the hole glints while it's below
+// the hole sound when one of your Nisse goes down or climbs out
+{const inH=new Map();setInterval(()=>{try{const g=SC.G;if(!g||!g.inGame)return;for(const e of g.mons.values()){if(!e.owner||!SC.isNisse(e.def))continue;const p=g.world.poi(e.tx,e.ty);const h=!!(p&&p.k==='hole');
+ if(inH.has(e.id)&&inH.get(e.id)!==h){const d=Math.hypot(e.tx-g.me.x,e.ty-g.me.y);if(d<20)SC.sfx&&SC.sfx('hole',{vol:Math.max(.15,.7*(1-d/20)),gap:400})}inH.set(e.id,h)}}catch(err){}},300)}
 // sound: the nearest hole's creatures gnaw, louder as you near
 setInterval(()=>{try{const g=G();if(!g||!g.inGame||g.inside||(SC.D26&&SC.D26.under()))return;const m=g.me;let best=null,bd=17;
  for(const po of g.world.nearbyPois(m.x,m.y,16))if(po.k==='hole'){const d=Math.hypot(po.x-m.x,po.y-m.y);if(d<bd){bd=d;best=po}}
- if(!best)return;SC.sfx&&SC.sfx('mine',{vol:Math.max(.04,.35*(1-bd/17)),gap:900});
+ if(!best)return;SC.sfx&&SC.sfx('hole',{vol:Math.max(.05,.45*(1-bd/17)),gap:1700});
  if(!O._told||O._told!==best.key){O._told=best.key;if(bd>3){const a=Math.atan2(best.y-m.y,best.x-m.x);const dir=['east','south-east','south','south-west','west','north-west','north','north-east'][((Math.round(a/(Math.PI/4))%8)+8)%8];UI().log(`You hear gnawing to the ${dir}: ${O.critter(best.tier)}s at a hole.`)}}}catch(e){}},1500);
 })();

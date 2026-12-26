@@ -6,6 +6,9 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.30.5
+- **Hole sound:** the mining holes have their own sound (Itens_15, mono OGG, 16 KB, `audio/sfx/sfx_hole.ogg`). You hear it from the nearest hole, louder as you near (about once every 1.7 s), when you send a Nisse down with Space, and when one of your Nisse goes down a hole or climbs out.
+
 ## New in 0.30.4
 - **Slime-mould alert trails, the new design** (`js/slime30.js`, `img/slime/`):
   - When an event touches part of the HUD, the painted trail whose end lies nearest it plays. The first half fades in (250 ms), crossfades to the last half (700 ms), holds (600 ms) and dries away (900 ms), with a faint lime glow round the screen's edges.

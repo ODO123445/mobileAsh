@@ -1,6 +1,6 @@
-# version 0.30.4
+# version 0.30.5
 da39a3ee5e6b4b0d3255bfef95601890afd80709  .nojekyll
-06a27d5326c7237234ddaa15ccb22c8f37a32f6a  README.md
+f1e7878de11ec6bf3153acce44a96753ea860e2b  README.md
 a1de45db3a170147f491954726d0e19c6e9cf82e  audio/01_Limbo.ogg
 4ad933a5e73ace4ebc246e59749cae843065b87a  audio/02_Darkness.ogg
 9937d8aa6224368f1c6e5295702eeeff940f3f42  audio/03_Limbo2.ogg
@@ -57,6 +57,7 @@ c76bc94f71677d76fca7895f64a531e8da07f0ef  audio/sfx/sfx_enc_open.ogg
 773205294a55d6759ad92597346f39a77a04cfba  audio/sfx/sfx_hit1.ogg
 10aa56b75f0fdf2f30e23d4ba67702a438c95a20  audio/sfx/sfx_hit2.ogg
 daa59fc405eb44c18c44d0e27e9fb4a98a674365  audio/sfx/sfx_hitmetal.ogg
+9a24113cd1cefb1bc66334473bbaae23b8997b0d  audio/sfx/sfx_hole.ogg
 a7498d6da0940341ceb3bf5895bd2437173452e5  audio/sfx/sfx_hurt1.ogg
 c940d38f33be0387a0ac0f212a09d789b9fe526d  audio/sfx/sfx_hurt2.ogg
 45def55663fca0dff6c52308386a53f4814d1d5a  audio/sfx/sfx_jump.ogg
@@ -871,10 +872,10 @@ f0d3925d190fa66c864ec93d99cbf94217df80aa  img/slime/t3b.webp
 49f4f9c25213c8fb726f93ec7f461ca76d2fdd3e  img/slime/t6a.webp
 789207ac880c4e9c5937bdf2c170ce720120be93  img/slime/t6b.webp
 26f9968c675979b7eff39ffa5ff835540a6bd1fd  img/village/village.png
-97abca9c6d7319c945e3b936cc1d4dbda6c44e89  index.html
+d2b1311351f2665bc9884131fef9cc369a08185a  index.html
 63444c55025e636309ee268bba9240f2efbb9cfd  js/ailments.js
 81645b34e47812a2d35523b78ecfbb99fb2816df  js/army22.js
-a3b74bcf655e7f995eda67f8ee2f7dc2b472dac3  js/art22.js
+3966de5cdddaf4f11d54f03679929a5635809161  js/art22.js
 b505957cc19d175bb961e5b4e4c71564bd3bd19a  js/ash.js
 5f977e9b2692d5bfeae7a487223bc21e5c94dbf7  js/ashgen.js
 95e882fd65c0ff634afd67f4a79a6dcf3dae9b0c  js/audio.js
@@ -895,7 +896,7 @@ ad5f40dfd8b0d6c657a80a7237c288c404256c4f  js/craft.js
 6c1cdb6599b4c90a18708dfc4204de0e301cc959  js/diary.js
 0fc337e1ad730211d731a6910c7f957cf0e79158  js/dragons.js
 9ac06bdaba825ceb7f1af32d4540c55e5cdca988  js/esc22.js
-d52ac6eb7b5b267a2262f364d3aeac1198cc274d  js/extras.js
+3bc9ead6e0d07c0356e3a97da7b2a6ca0be988c6  js/extras.js
 b7fcf87924053eea5fc8dcdd4f6d2229c0b0739a  js/f26.js
 a9391f8a6f246df5ac30b8a6cbf42c00d0643712  js/fossils.js
 0b34841007ece5db9481284e8809b75049419f71  js/fs22.js
@@ -913,7 +914,7 @@ a3862a15fec2b7763292272e28564eee7b4d5ea1  js/host.js
 808c98e1ad973c22ae5f1da080a5801bb8bcbf9d  js/hud14.js
 bc1d6b1c80cf47ae0c27ffeecd68cc69e2b4d8e7  js/hud22.js
 a0b14ac6575b77cbf410c140aa424ad446f6c759  js/hud25.js
-fcd273cbb808b1839ebd3c8d7a64f15fd6db02d7  js/iconimg.js
+78e065cd8ce9fb5ec50090def2a0f4d45955cbf6  js/iconimg.js
 559475153f3da3e260e90c0fad79c1cc52a87aba  js/icons.js
 de538a04d83316a28f4563a96eaec75769540c27  js/inv25.js
 9d4aabc8c1f7173c7520a6a2b7c8d30c3646cac9  js/items.js
@@ -924,7 +925,7 @@ c49da342cbf56303b30c71c3894c79d04e6c453e  js/main.js
 ba3682655f1555dc49f4b50c6e97288e492596ac  js/mapshare.js
 9cd5ff1bcda92fa0f07444fa8bb22b7587d994c0  js/mim25.js
 ffd97b7d0d7eb1cec3c344176680be653f5a0dca  js/nature22.js
-5b40c9a92f00ee277ed15a2f8cb93d0f0df3acb7  js/o26.js
+663c160f59662e791adf7a2cb988b5f0185ebcaa  js/o26.js
 3dcac506f4d59d198e6f153463952c613905d9a7  js/p30.js
 ba21f6f13fb44b06baa8fb0c9660580d34d49899  js/pan24.js
 dc714c9666bfb2c2067ac9bec6164354aebf106c  js/perf.js
@@ -945,7 +946,7 @@ ce35d148a2cf086021a8753ccd13b9c15f83a6ed  js/touch21.js
 e77319dff547cc2a88bee78c879ac5f201de79fb  js/tune.js
 97fdaae5786ad08dfd721e18d3b054b82a1b6a48  js/u27.js
 ea918b31773afe8c02900aac4aedd824be3fa6d0  js/ui.js
-4745feefd2731fb349ec5c8fd65d60488c908072  js/ui2.js
+da301418a151812beb886f45865b973260b34128  js/ui2.js
 d97e0c628c978c65184eee41b3b3a53bc3c78f7c  js/ui24.js
 7565d1eb11fd3abce1adbad5c352b90c6785c92d  js/ui25.js
 0daa97729b6c4dc7a7bf3ee1099795649e8cf11d  js/uiedit.js
