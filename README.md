@@ -6,6 +6,23 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.30.3
+- **World map (M) as a vector relief map** (`js/vmap30.js`; decided 19 Dec 2026):
+  - Built only from explored ground. Biome areas are filled in their colours on parchment, with smooth curves for coastlines, biome borders and relief contours, and Branches as green strokes.
+  - Each block of ground is turned into curves once and cached, so later redraws only rescale it. Blocks get coarser as you zoom out and are built a few at a time, only while the map is open. A redraw takes about 1 ms, even zoomed out over everything to ring 8.
+  - Region and whole-world views (26 rings drawn evenly, tier rings dashed, explored ground as a speck). Layers: the surface or any stratum you've explored.
+  - Markers: the Trunk, ring lines, start points, seats, wayposts, dungeon entrances, stairs, forges, statues, outposts, holes, Grave Poles, your bound place, companions and players.
+  - Custom pins: right-click explored ground to place one with a label, colour and icon. Drag to move, right-click to edit or remove.
+  - The side panel lists your pins (click one to go there), explored area, cursor position and how travel works. Space returns to you.
+  - Tuning → Vector relief map switches back to the painted map.
+- **Nisse work holes:** a Nisse set to gather now goes down a hole within range by itself. It walks onto the hole, disappears inside for its gathering time and climbs out with ore, which it hauls to a pile. Each hole then rests for 10 minutes, and the message says how long is left.
+- **Digging animation:** the body heaves with each stroke, earth flies from the spot and the hole grows under your feet.
+- **Quick bag:** selecting an item slides out a bar beside the window with its details (rarity, stats, value, description). Close it with ✕ or by selecting nothing.
+
+## New in 0.30.2
+- **Inventory's left column** now matches the Character tab's: the same gear figure with its slot columns, the same Vitals bars, and the same name card (level, body, Haming, Body and look). The order differs: the gear comes first, with Vitals and the other details below it. Weapon, Bags and Lowest durability are in a card at the bottom, and the column scrolls if the plate is short.
+- **Performance overlay (F3)** splits the quads drawn each frame into tiles, creatures, objects and players, and effects. Lights, loaded creatures and chunks are on their own line.
+
 ## New in 0.30.1
 - Fix: the start-up could stay on the title card. A failsafe in index.html now clears the cards if `js/title26.js` doesn't start within 4 s, and always after 40 s. Any error during start-up drops straight to the main menu (the error is logged in the browser console).
 

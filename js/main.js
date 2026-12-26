@@ -15,7 +15,7 @@ class Fog{constructor(){this.m=new Map();this.v=new Map();this.ra=0;this.raR2=0}
  isExp(x,y){if(SC.Console&&SC.Console.flags.exploremap)return 1;if(this.ra&&x*x+y*y<=this.raR2)return 1;const cx=SC.cof(x),cy=SC.cof(y);const a=this.m.get(cx+':'+cy);return a?a[(y-cy*CH)*CH+(x-cx*CH)]:0}
  reveal(x,y,r){const r2=r*r;const touched=new Set();for(let j=-r;j<=r;j++)for(let i=-r;i<=r;i++){if(i*i+j*j>r2)continue;const X=x+i,Y=y+j,cx=SC.cof(X),cy=SC.cof(Y),k=cx+':'+cy;
   let a=this.m.get(k);if(!a){a=new Uint8Array(CH*CH);this.m.set(k,a)}const o=(Y-cy*CH)*CH+(X-cx*CH);if(!a[o]){a[o]=1;touched.add(k)}}
-  for(const k of touched)this.v.set(k,(this.v.get(k)|0)+1);return touched.size}
+  for(const k of touched)this.v.set(k,(this.v.get(k)|0)+1);if(touched.size)this.gv=(this.gv|0)+1;return touched.size}
  ver(cx,cy){return (this.v.get(cx+':'+cy)|0)+(this.rav|0)*100000}
  chunks(){return this.m.keys()}
  save(){const o={};for(const [k,a] of this.m){const b=new Uint8Array(128);for(let i=0;i<1024;i++)if(a[i])b[i>>3]|=1<<(i&7);o[k]=SC.b64(b)}if(this.ra)o._ra=this.ra;return o}
@@ -437,6 +437,8 @@ function nbOut(x,y,out){const me=G.me;
 function nbIn(x,y,out){for(let d=0;d<4;d++){const nx=x+SC.DX[d],ny=y+SC.DY[d];if(SC.P.interiorFree(nx,ny))out.push(nx,ny,1)}}
 function digTick(m){const D=G.digging;if(m.x!==D.x||m.y!==D.y||G.inside){G.digging=null;UI.log('You stop digging.');return}const el=now()-D.t0;
  if(Math.floor(el/1000)>D.n){D.n=Math.floor(el/1000);m.swingT=now();SC.sfx('dig',{vol:.7,gap:300})}
+ /* 0.30.3: digging shows: the body heaves with each stroke and earth flies from the hole */
+ if(!D.pt||now()-D.pt>260){D.pt=now();const col=['#4a3220','#5a3c22','#6b4a2c'][(Math.random()*3)|0];SC.P.bleed&&SC.P.bleed(m.x+(m.dir===2?-.4:.4),m.y+.35,3,'dirt',col)}
  if(el>=SC.digMs()){G.digging=null;game.pushReq(['dig',m.x,m.y])}}
 SC.DIG_MS=5000;SC.digMs=()=>SC.DIG_MS*(1-((G.derived&&G.derived.gath)|0)/100);   // gloves that help gathering shorten digging
 // the attack action turns you to the most dangerous creature you can reach (most damage per hit, then nearest)
@@ -598,29 +600,32 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1)*(SC.Gfx?SC.Gfx.dprK
     const s=K&&K.big?20:16;R.quad(cell,px+8-s/2,py+16-s,s,s,resolved&&po.t==='str'?.6:1,resolved&&po.t==='str'?.6:1,resolved&&po.t==='str'?.6:1,0)}});
    if(po.special)R.addLight(px+8,py+8,70,[.8,1,.6],.6);if(po.t==='str'&&!resolved)R.addLight(px+8,py+6,30,[.5,1,.85],.35);
    po._ov=!resolved}}
- for(const e of G.mons.values()){const px=e.rx*16,py=e.ry*16;const D2=e.custom||SC.monDef(e.def)||{s:'blob',c:['#888','#444']};const hit=now()-e.hit<140;const tint=hit?3:1;const mov=now()-(e.walk||0)<120;
+ const _p0=ents.push;ents.push=function(o){o.c=1;return _p0.call(this,o)};/* 0.30.2: creature entities tagged for the performance overlay */
+ for(const e of G.mons.values()){if(e.owner&&SC.isNisse(e.def)){const hp=W.poi(e.tx,e.ty);if(hp&&hp.k==='hole')continue}/* 0.30.3: a Nisse down a hole isn't drawn */const px=e.rx*16,py=e.ry*16;const D2=e.custom||SC.monDef(e.def)||{s:'blob',c:['#888','#444']};const hit=now()-e.hit<140;const tint=hit?3:1;const mov=now()-(e.walk||0)<120;
   const bob=D2.s==='bat'||D2.s==='bird'||D2.s==='wisp'?Math.sin(t/120+e.id)*2-3:D2.s==='blob'?Math.sin(t/200+e.id):0;
   if(D2.dragon&&!e.owner){const fr=Math.floor(t/180+e.id)%2;const fb=Math.sin(t/260+e.id)*2;ents.push({y:e.ry+1.2,f:()=>{SC.Gfx&&SC.Gfx.shadow(R,px+8,py+16,2.2,1);return R.quadBig(R.dragonBig(D2.c[0],D2.c[1],e.dir===1,fr),px,py-10+fb,32,32,tint,tint,tint,0)}});continue}
   if(e.owner){const cu=e.cust?custObj(e.cust):null;ents.push({y:e.ry,f:()=>{SC.Gfx&&SC.Gfx.shadow(R,px+8,py+15,.9,bob?.6:1);const rt=e.cmd==='root'&&SC.isBox(e.def)?1:0;if(SC.isBox(e.def)&&SC.Mimic&&SC.Mimic.on())return R.quadBig(SC.Mimic.cell(R,rt?0:SC.Mimic.frame(mov,performance.now()),e.dir===1),px-8,py-16+rt*3,32,32,1-rt*.25,1-rt*.15,1-rt*.3,0);return R.quadBig(R.creatureBig(D2.s,D2.c[0],D2.c[1],cu,e.cust,e.dir===1,e.dir|0),px-4.8,py-6.4+bob-(mov?1:0)+rt*3,25.6,25.6,1-rt*.25,1-rt*.15,1-rt*.3,D2.s==='wisp'?1:0)}})}   /* 0.21.26: rooted, it sinks a little into the ground */
   else ents.push({y:e.ry,f:()=>{SC.Gfx&&SC.Gfx.shadow(R,px+8,py+15,D2.big?1.3:.9,bob?.6:1);if(SC.Art22&&SC.Art22.draw(R,D2,px,py+bob-(mov?1:0),e.dir===1,tint,tint,tint,D2.s==='wisp'?1:0))return;const cell=D2.s==='hum'?R.shapeCell('hum',D2.c[0],D2.c[1],false,e.dir|0):R.shapeCell(D2.s,D2.c[0],D2.c[1],e.dir===1);R.quad(cell,px,py+bob-(mov?1:0),16,16,tint,tint,tint,D2.s==='wisp'?1:0)}});
   if(D2.s==='wisp'){const c=SC.rgb(D2.c[0]);R.addLight(px+8,py+8,48,[c[0]/255,c[1]/255,c[2]/255],.6)}}
+ delete ents.push;
  // players
  const plist=[];const meP={id:G.myId,me:true,n:G.name,nk:G.nick||'',col:G.col,x:m.x,y:m.y,rx:m.rx,ry:m.ry,d:m.d,hp:m.hp,mhp:m.mhp,walk:m.walk,host:G.isHost};plist.push(meP);
  for(const [id,p] of G.peers){const pr=p.presence;if(typeof pr.x!=='number')continue;let e=G.prender.get(id);if(!e){e={rx:pr.x,ry:pr.y};G.prender.set(id,e)}e.tx=pr.x;e.ty=pr.y;
   plist.push({id,me:false,n:clean(pr.n),nk:clean(pr.nk||''),col:(pr.col|0)%8,x:pr.x,y:pr.y,rx:e.rx,ry:e.ry,d:pr.d|0,hp:pr.hp|0,mhp:pr.mhp|0,walk:e.walk,host:pr.r==='h',ap:pr.ap,cu:typeof pr.cu==='string'?pr.cu.slice(0,1600):'',inTent:!!pr.in})}
  for(const k of [...G.prender.keys()])if(!G.peers.has(k))G.prender.delete(k);
  G.peerList=plist;
- for(const p of plist){const mov=now()-(p.walk||0)<120;const fr=mov?(((t/130)|0)%2)+1:0;const px=p.rx*16;let py=p.ry*16;if(p.me&&m.jump){const q=(now()-m.jump.t0)/m.jump.dur;if(q>=1)m.jump=null;else py-=Math.sin(q*Math.PI)*7}const wade=terr(p.x,p.y)===3&&Math.abs(p.rx-p.x)+Math.abs(p.ry-p.y)<.6;if(wade)py+=3;p.wade=wade;const hit=p.me&&now()-m.hitT<160;const tint=hit?3:1;
+ if(G.digging){const k=Math.min(1,(now()-G.digging.t0)/SC.digMs()),sz=6+10*k;ents.push({y:m.ry-.45,f:()=>R.quad(R.miscCell('dig'),m.rx*16+8-sz/2,m.ry*16+12-sz/2,sz,sz,1,1,1,0)})}/* 0.30.3: the hole grows as you dig */
+ for(const p of plist){const mov=now()-(p.walk||0)<120;const fr=mov?(((t/130)|0)%2)+1:0;const px=p.rx*16;let py=p.ry*16;if(p.me&&G.digging){const ph=((now()-G.digging.t0)%1000)/1000;py+=ph<.35?ph/.35*3:3*(1-(ph-.35)/.65)}if(p.me&&m.jump){const q=(now()-m.jump.t0)/m.jump.dur;if(q>=1)m.jump=null;else py-=Math.sin(q*Math.PI)*7}const wade=terr(p.x,p.y)===3&&Math.abs(p.rx-p.x)+Math.abs(p.ry-p.y)<.6;if(wade)py+=3;p.wade=wade;const hit=p.me&&now()-m.hitT<160;const tint=hit?3:1;
   if(p.inTent)continue;let look=p.me?(G.look||SC.lookFromEq(m.eq,G.col)):SC.lookUnpack(p.ap,p.col);if(p.me&&(G.lean||G.stance))look=Object.assign({},look,{ln:G.lean|0,st:G.stance|0});const cs=p.me?G.custStr:(p.cu||'');const cu=cs?custObj(cs):null;
   const stA=(look&&look.st?(p.me?(look.st>1?.5:.7):Math.pow(.5,look.st)):1)*(p.me&&SC.S26&&SC.S26.on()?.4:1);if(p.me&&SC.S26&&SC.S26.on())SC.S26.drawBody(R,ents,look,cu,cs);ents.push({y:p.ry+.01,f:()=>{SC.Gfx&&SC.Gfx.shadow(R,px+8,py+15,look&&look.st>1?1.3:1,stA);R.alpha=stA;const _r=R.quadBig(R.playerBig(look,cu,cs,p.d,fr),px-4.8,py-7.2-(mov&&fr===1?1:0),25.6,25.6,tint,tint,tint,0);R.alpha=1;return _r}});
   const sight=p.me?D.sight:6;R.addLight(px+8,py+8,(sight+.5)*16,[1,.84,.6],p.me?.9:.6)}
- ents.sort((a,b)=>a.y-b.y);for(const e of ents)e.f();SC.P.renderParts(R,G._dt||16);
+ const _nT=R.n;let _nC=0;ents.sort((a,b)=>a.y-b.y);for(const e of ents){if(e.c){const a=R.n;e.f();_nC+=R.n-a}else e.f()}const _nE=R.n;SC.P.renderParts(R,G._dt||16);
  // fog grid
  const dk=dayK(),expV=Math.round(135+120*SC.clamp((dk-.35)/.4,0,1));G.dayK=dk;const sgM=1.25+.25*dk;
  const fw=x1-x0+1,fh=y1-y0+1;if(!G.fogBuf||G.fogBuf.length<fw*fh)G.fogBuf=new Uint8Array(fw*fh*2);const fb=G.fogBuf;const sg=D.sight*sgM;
  for(let j=0;j<fh;j++)for(let i=0;i<fw;i++){const x=x0+i,y=y0+j;let v=G.fog.isExp(x,y)?expV:0;const d=Math.hypot(x-m.rx,y-m.ry);if(d<sg+.5){const k=SC.clamp((sg+.5-d)/1.6,0,1);v=Math.max(v,Math.round(135+120*k))}fb[j*fw+i]=v}
  const MT=SC.MIST[W.biome(m.x,m.y)];const mk=Math.min(1,(G._dt||16)/1500);const mc=SC.rgb(MT.c).map(v=>v/255);const mi=G.mist;mi.c=mi.c.map((v,i)=>v+(mc[i]-v)*mk);const ma=UI.S.feat.mist?MT.a*(1.15-.4*dk):0;mi.a+=(ma-mi.a)*mk;mi.s+=(MT.s-mi.s)*mk;mi.v+=(MT.v-mi.v)*mk;
- if(SC.Canopy&&SC.Canopy.sunLights)SC.Canopy.sunLights(R,x0,y0,x1,y1,dayK());SC.Perf.m('world: tiles, creatures, effects (CPU)');R.end({lightGain:SC.T('light.gain'),dpr,blurPx:UI.S.feat.edgeblur!==false?SC.T('blur.px'):0,blurIn:SC.T('blur.inner'),vigStr:UI.S.feat.vignette?SC.T('vig.str'):0,vigIn:SC.T('vig.inner'),mist:mi,time:t/1000,lights:UI.S.feat.lights,fogOn:UI.S.feat.fog,amb:dayAmb(W.biome(m.x,m.y)),fog:{x0,y0,w:fw,h:fh,data:fb.subarray(0,fw*fh)}});SC.Perf.m('world: WebGL draw and fog');
+ if(SC.Canopy&&SC.Canopy.sunLights)SC.Canopy.sunLights(R,x0,y0,x1,y1,dayK());R.cnt={tiles:_nT,cre:_nC,obj:_nE-_nT-_nC,fx:R.n-_nE};SC.Perf.m('world: tiles, creatures, effects (CPU)');R.end({lightGain:SC.T('light.gain'),dpr,blurPx:UI.S.feat.edgeblur!==false?SC.T('blur.px'):0,blurIn:SC.T('blur.inner'),vigStr:UI.S.feat.vignette?SC.T('vig.str'):0,vigIn:SC.T('vig.inner'),mist:mi,time:t/1000,lights:UI.S.feat.lights,fogOn:UI.S.feat.fog,amb:dayAmb(W.biome(m.x,m.y)),fog:{x0,y0,w:fw,h:fh,data:fb.subarray(0,fw*fh)}});SC.Perf.m('world: WebGL draw and fog');
  // overlay
  oc.setTransform(1,0,0,1,0,0);oc.clearRect(0,0,w,h);const S=(x,y)=>[(x*16-cx)*zoom+w/2,(y*16-cy)*zoom+h/2];if(SC.FX23)try{SC.FX23.draw(oc,S,zoom)}catch(e){}const fs=Math.max(12,Math.round(13*dpr));
  const vis=(x,y)=>!UI.S.feat.fog||Math.hypot(x-m.rx,y-m.ry)<sg+.5||(expV>250&&G.fog.isExp(x,y));

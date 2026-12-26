@@ -16,6 +16,7 @@ const D=[
  ['light.max','light','engine','Most lights drawn',400,50,800,10,'','Cap on point lights per frame (lamps, glows and sun patches together).'],
  ['ground.scale','world','engine','Ground texture size',3.5,1,24,.5,'tiles','How many tiles one painted ground texture spans before it repeats.'],
  ['ground.tint','world','engine','Ground tint',.35,0,1,.05,'','How far each biome tints its painted ground toward its own colours (0: the textures as painted).'],
+ ['map.vec','world','ash','Vector relief map',1,0,1,1,'','The World map drawn as smooth vector curves with pins and layers (decided 19 Dec 2026). 0 returns the painted tile map.'],
  ['cam.place','world','ash','Camera by place',1,0,1,1,'','The view eases closer underground and in tents, a little closer in dense growth, wider in the open (Ash v0.27.0). 0 turns it off.'],
  ['sky.on','world','ash','Sky glimpses',1,0,1,1,'','A band of sky and distant Branches along the view\'s edges when you stand on a Branch out of the canopy (Ash v0.28.0). 0 turns it off.'],
  ['season.grow','world','ash','Seasonal growth',1,0,1,1,'','Plants grow each month, from smallest in January to largest in December (GDD 24 Dec 2026). 0 turns it off.'],

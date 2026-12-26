@@ -92,7 +92,13 @@ function qbag(W){const g=G(),m=g&&g.me;if(!m)return;const b=W.body;const anchor=
   add('Use',()=>SC.game.use({c:'inv',i:qsel}),'Use, equip, eat or drink');if(SC.HB)add('To hotbar',()=>SC.HB.put('it:'+SC.HB.sigOf(it)),'Put it on the first free hotbar slot');
   add('Drop',()=>{const it2=m.inv[qsel];if(!it2)return;if((SC.ITEMS[it2.b]||{}).stack&&SC.game.dropPile){SC.game.dropPile({c:'inv',i:qsel})}else if(confirm25(it2))SC.game.discard({c:'inv',i:qsel});qsel=-1},'Stackable things go on a pile in front of you; anything else is gone (single items on the ground come later)');add('Inspect',()=>{UI.sel={c:'inv',i:qsel};UI.toggle&&UI.close('qbag');UI.FS&&UI.FS.show?UI.FS.show('inv'):UI.open('inv')},'Open it in the full inventory');box.appendChild(r)}else qsel=-1;
  const qr=el('div','qb25a');const chest=!!(g.chest&&UI.isOpen('chest'));const qs=el('button','btn sm','Quick-stack');qs.disabled=!chest;qs.title=chest?'Put everything that stacks with the open container onto its stacks':'Open a chest, Rootchest or spare bag first';qs.onclick=()=>{SC.game.placeStacks();W.render()};qr.appendChild(qs);box.appendChild(qr);
- anchor.after(box)}
+ anchor.after(box);slide(W,it)}
+// 0.30.3: a bar slides out beside the Quick bag with the selected item's details; it slides away when nothing is selected
+function slide(W,it){const win=W.body.closest('.win')||W.body.parentElement;if(!win)return;let s=win.querySelector(':scope>.qb25x');
+ if(!s){s=el('div','qb25x');win.appendChild(s);s.addEventListener('wheel',e=>e.stopPropagation(),{passive:true})}
+ if(!it){s.classList.remove('on');return}const r=win.getBoundingClientRect();s.classList.toggle('left',r.right+330>innerWidth);
+ s.innerHTML=`<div class="qb25xh"><span>Item</span><button class="btn sm" title="Close">✕</button></div><div class="qb25xb"></div>`;{const S=UI.statsHTML(it,true);const box=s.querySelector('.qb25xb');box.innerHTML=`<h4 style="color:${SC.RARCOL[it.r|0]};margin:0 0 2px">${esc(S.name)}${it.k>1?' ×'+it.k:''}</h4><div class="muted" style="font-size:12px;margin-bottom:6px">${esc(S.cat||'')}</div><div class="qb25xr">${S.rows}</div>${S.desc?`<p class="dim" style="margin:6px 0 0">${esc(S.desc)}</p>`:''}`}
+ s.querySelector('button').onclick=()=>{qsel=-1;W.render()};requestAnimationFrame(()=>s.classList.add('on'))}
 
 // ---------- hooks ----------
 function hook(){const IW=UI._WINS&&UI._WINS.inv;if(IW&&!IW._i25){const or=IW.render,od=IW.renderDetails;

@@ -44,7 +44,7 @@ function show(){const n=pnow();if(n-lastShow<500)return;const span=(n-lastShow)/
  const tot=rows.find(r=>r[0].startsWith('·'));
  el.querySelector('.pt').innerHTML='<table><tr><th>Part</th><th>ms/s</th><th>worst</th></tr>'+rows.map(r=>{const share=r[3]/10;return `<tr class="${r[0].startsWith('·')?'tot':''}"><td>${esc(r[0])}</td><td><i style="width:${Math.min(100,share).toFixed(0)}%"></i>${r[3].toFixed(1)}</td><td>${r[2].toFixed(1)}</td></tr>`}).join('')+'</table>'+
   `<div class="pl">ms/s: milliseconds of work per second (1000 = the whole second). ${tot?`Game code uses ${(tot[3]/10).toFixed(0)}% of the time.`:''} If fps is low but this is small, the cost is in drawing the page (effects, blur, the GPU): try switching effects off below.</div>`;
- el.querySelector('.pn').innerHTML=`Quads ${quads} · lights ${lights} · creatures ${mons} · chunks ${chunks}<br>Memory ${mem} · page elements ${dom}<br>Screen ${innerWidth}×${innerHeight} ×${devicePixelRatio} · zoom ${g.zoomMul?g.zoomMul.toFixed(2):'-'}`;
+ const Cn=R&&R.cnt||{};el.querySelector('.pn').innerHTML=`Quads ${quads}: tiles ${Cn.tiles|0} · creatures ${Cn.cre|0} · objects and players ${Cn.obj|0} · effects ${Cn.fx|0}<br>Lights ${lights} · creatures loaded ${mons} · chunks ${chunks}<br>Memory ${mem} · page elements ${dom}<br>Screen ${innerWidth}×${innerHeight} ×${devicePixelRatio} · zoom ${g.zoomMul?g.zoomMul.toFixed(2):'-'}`;
  // frame-time graph: green under 16.7 ms, yellow under 33, red above
  const c=cv.getContext('2d');c.clearRect(0,0,260,46);c.fillStyle='rgba(255,255,255,.08)';c.fillRect(0,46-16.7,260,1);c.fillRect(0,46-33.3,260,1);
  frames.slice(-130).forEach((ms,i)=>{c.fillStyle=ms<17.5?'#6fd47a':ms<34?'#e6c24a':'#e0604a';const hh=Math.min(46,ms);c.fillRect(i*2,46-hh,2,hh)})}

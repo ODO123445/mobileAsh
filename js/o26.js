@@ -16,9 +16,22 @@ O.use=function(po){const g=G(),m=g.me;const nis=(m.pets||[]).some(p=>p&&SC.isNis
 const UI=()=>SC.UI;
 // host: a Nisse goes down and comes back with ore after 15 s
 {const H=SC.Host.prototype;const o=H.req;H.req=function(p,a){if(a[1]!=='hole')return o.call(this,p,a);const x=a[2]|0,y=a[3]|0;const po=this.w.poi(x,y);if(!po||po.k!=='hole'||!this.near(p,x,y,2))return;
- this._holes=this._holes||new Map();const k=po.key;const t=this.time;if((this._holes.get(k)||0)>t){this.msg(p.id,'Your Nisse peers down the hole and shakes its head: it was worked lately. (Again in a few minutes.)');return}
+ this._holes=this._holes||new Map();const k=po.key;const t=this.time;if((this._holes.get(k)||0)>t){this.msg(p.id,`Your Nisse peers down the hole and shakes its head: it was worked lately. (Ready in ${Math.ceil(((this._holes.get(k)||0)-t)/60000)} min.)`);return}
  this._holes.set(k,t+600000);this.msg(p.id,'Your Nisse squeezes down the hole, between the fungi.');const self=this;
  setTimeout(()=>{try{const R=self.R;const n=1+Math.floor(R()*3);self.send(p.id,{it:[SC.pack(SC.mkItem('ore.'+po.tier,{k:n,q:Math.floor(R()*100)}))],msg:`Your Nisse climbs out, dusty, with ${n} ${(SC.METALS[po.tier]||{}).n||''} ore.`})}catch(e){}},15000)}}
+// 0.30.3: Nisse at work go down holes by themselves, as peons work a gold mine: a hole off cooldown in range is
+// preferred to a tree; the Nisse walks onto the hole, disappears inside for its usual gathering time, and climbs out
+// with ore, which it hauls to a pile like any other load. Each hole rests for 10 minutes after.
+{const H=SC.Host.prototype;
+ const oF=H.nisseFind;H.nisseFind=function(m,o,claimed){const best=oF.apply(this,arguments);try{const r=SC.NISSE_RANGE,t=this.time;this._holes=this._holes||new Map();let h=null,hd=1e9;
+  for(const po of this.w.nearbyPois(o.x,o.y,r)){if(po.k!=='hole'||(this._holes.get(po.key)||0)>t||claimed(po.key)||(m.ns.skip.get(po.key)>t))continue;const d=Math.abs(po.x-m.x)+Math.abs(po.y-m.y);if(d<hd){hd=d;h=po}}
+  if(h)return {k:'hole',x:h.x,y:h.y,key:h.key,tier:h.tier}}catch(e){}return best};
+ const oS=H.nisseStep;H.nisseStep=function(m,o){const N=m.ns;const t=N&&N.tgt;const was=N&&N.st;const r=oS.apply(this,arguments);
+  try{if(t&&t.k==='hole'&&was==='seek'&&N.st==='work'){m.x=t.x;m.y=t.y;m.inHole=1;this._holes=this._holes||new Map();this._holes.set(t.key,this.time+600000);this.fx(t.x,t.y,'⛏',2);this.send(m.owner,{msg:`${m.pname||'Your Nisse'} squeezes down the hole, between the fungi.`})}
+   if(m.inHole&&N.st!=='work'){m.inHole=0;this.fx(m.x,m.y,'♦',3)}}catch(e){}return r};
+ const oH=H.nisseHarvest;H.nisseHarvest=function(t,m){if(t.k!=='hole')return oH.apply(this,arguments);const R=this.R;const n=1+Math.floor(R()*3);
+  return [SC.mkItem('ore.'+t.tier,{k:n,q:Math.floor(R()*100)})]}}
+// a Nisse down a hole isn't drawn; the hole glints while it's below
 // sound: the nearest hole's creatures gnaw, louder as you near
 setInterval(()=>{try{const g=G();if(!g||!g.inGame||g.inside||(SC.D26&&SC.D26.under()))return;const m=g.me;let best=null,bd=17;
  for(const po of g.world.nearbyPois(m.x,m.y,16))if(po.k==='hole'){const d=Math.hypot(po.x-m.x,po.y-m.y);if(d<bd){bd=d;best=po}}

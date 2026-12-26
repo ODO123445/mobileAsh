@@ -25,11 +25,12 @@ function gearGrid(m,slotEls){const g=document.createElement('div');g.className='
 const bodyName=b=>['most masculine','masculine','between','feminine','most feminine'][b|0]||'';
 
 // ---------- Character: left ----------
-function charLeft(W){const g=G(),m=g&&g.me;if(!m)return;const lv=m.sk.reduce((a,b)=>a+b,0);const st=SC.HUD14?SC.HUD14.maxSta(m):0;const D=g.derived||{};
- const sets=SC.HUD14?SC.HUD14.sets(m):[];const tr=trend(m);
- W.body.innerHTML=`${lbl('Vitals')}<div class="well c25w">${bar('Health',m.hp,m.mhp,'linear-gradient(90deg,#7a160e,#e0502c)',tr)}${bar('Stamina',m.st==null?st:m.st,st,'linear-gradient(90deg,#7a5a18,#e0b84c)')}${bar('Mana',m.mp,m.mmp,'linear-gradient(90deg,#1a3278,#5b8fe0)')}</div>
- <div class="well c25w c25name"><div><h3>${esc(g.nick||g.name)}${SC.R26&&SC.R26.epithet()?' <small class="c25ep">'+esc(SC.R26.epithet())+'</small>':''}</h3><p class="dim">Level ${lv}${m.body!=null&&m.body!==''?' · body '+((m.body|0)+1)+' ('+bodyName(m.body)+')':''}</p></div><div class="c25lv"><b>${lv}</b><small>level</small></div>${SC.T26&&SC.T26.titles().length?`<div class="c25ham"><b>${esc(SC.T26.titles().join(' · '))}</b></div>`:''}
- ${m.ham?`<div class="c25ham"><b>Haming · ${esc(m.ham.side)} · ${esc(m.ham.animal)}</b> <span class="dim">${m.ham.side==='Ny'?'growing and creating':'protection and hunting'} · fortune ${m.ham.str|0}</span></div>`:''}<button class="btn sm" data-a="look">Body and look… L</button></div>
+// 0.30.2: the vitals and name cards are shared by the Character tab and the Inventory's left column
+function vitalsHTML(m){const st=SC.HUD14?SC.HUD14.maxSta(m):0;const tr=trend(m);return `${lbl('Vitals')}<div class="well c25w">${bar('Health',m.hp,m.mhp,'linear-gradient(90deg,#7a160e,#e0502c)',tr)}${bar('Stamina',m.st==null?st:m.st,st,'linear-gradient(90deg,#7a5a18,#e0b84c)')}${bar('Mana',m.mp,m.mmp,'linear-gradient(90deg,#1a3278,#5b8fe0)')}</div>`}
+function nameHTML(g,m){const lv=m.sk.reduce((a,b)=>a+b,0);return `<div class="well c25w c25name"><div><h3>${esc(g.nick||g.name)}${SC.R26&&SC.R26.epithet()?' <small class="c25ep">'+esc(SC.R26.epithet())+'</small>':''}</h3><p class="dim">Level ${lv}${m.body!=null&&m.body!==''?' · body '+((m.body|0)+1)+' ('+bodyName(m.body)+')':''}</p></div><div class="c25lv"><b>${lv}</b><small>level</small></div>${SC.T26&&SC.T26.titles().length?`<div class="c25ham"><b>${esc(SC.T26.titles().join(' · '))}</b></div>`:''}
+ ${m.ham?`<div class="c25ham"><b>Haming · ${esc(m.ham.side)} · ${esc(m.ham.animal)}</b> <span class="dim">${m.ham.side==='Ny'?'growing and creating':'protection and hunting'} · fortune ${m.ham.str|0}</span></div>`:''}<button class="btn sm" data-a="look">Body and look… L</button></div>`}
+function charLeft(W){const g=G(),m=g&&g.me;if(!m)return;const D=g.derived||{};const sets=SC.HUD14?SC.HUD14.sets(m):[];
+ W.body.innerHTML=`${vitalsHTML(m)}${nameHTML(g,m)}
  ${lbl('Gear',`Set ${(sets.findIndex(s=>s)+1)||'—'} · armour ${D.arm|0}`)}<div class="c25gearhost"></div>`;
  W.body.querySelector('.c25gearhost').appendChild(gearGrid(m,null));putFig(W.body,150);
  W.body.querySelector('[data-a=look]').onclick=()=>UI.toggle('look')}
@@ -69,12 +70,13 @@ function equipped(col){const g=G(),m=g&&g.me;if(!m||!col)return;const D=g.derive
  const sets=SC.HUD14?SC.HUD14.sets(m):[null,null,null];const nm=it=>it?SC.dispName(it,m.sk):'—';
  let low=null;for(const sl of SC.EQSLOTS){const it=m.eq[sl];if(!it)continue;const s=SC.stats(it);const du=it.x&&it.x.du?it.du!=null?it.du/it.x.du:null:null;if(du!=null&&(!low||du<low[1]))low=[SLOTL[sl],du]}
  const top=document.createElement('div');top.className='c25eq';
- top.innerHTML=`<div class="c25row">${[0,1,2].map(i=>`<button class="btn sm${sets[i]?'':' c25empty'}" data-set="${i}" title="${sets[i]?'Wear set '+(i+1)+' (Shift+'+(i+1)+')':'Empty: save what you wear into it from the Quick bag'}">Set ${i+1}</button>`).join('')}</div>
- <div class="line"><span>Armour</span><b>${D.arm|0}</b></div><div class="line"><span>Weapon</span><b>${esc(nm(m.eq.weapon))}</b></div><div class="line"><span>Bags</span><b>${esc(nm(m.eq.bag))}</b></div>
- <div class="line"><span>Lowest durability</span><b>${low?esc(low[0])+' · '+Math.round(low[1]*100)+'%':'—'}</b></div><div class="line"><span>Look</span><a href="#" data-a="look">Body and look</a></div>`;
- const grid=gearGrid(m,slotEls);const note=document.createElement('p');note.className='dim c25foot';note.textContent=m.body!=null&&m.body!==''?`Body ${(m.body|0)+1} · as chosen at the start`:'';
- col.innerHTML='';col.append(top,grid,note);putFig(col,170);
- top.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>SC.HUD14&&SC.HUD14.wearSet(+b.dataset.set));top.querySelector('[data-a=look]').onclick=e=>{e.preventDefault();UI.toggle('look')}}
+ top.innerHTML=`${lbl('Gear',`Set ${(sets.findIndex(x=>x)+1)||'—'} · armour ${D.arm|0}`)}<div class="c25row">${[0,1,2].map(i=>`<button class="btn sm${sets[i]?'':' c25empty'}" data-set="${i}" title="${sets[i]?'Wear set '+(i+1)+' (Shift+'+(i+1)+')':'Empty: save what you wear into it from the Quick bag'}">Set ${i+1}</button>`).join('')}</div>`;
+ const grid=document.createElement('div');grid.className='c25gearhost';grid.appendChild(gearGrid(m,slotEls));
+ const below=document.createElement('div');below.className='c25eq c25below';
+ below.innerHTML=`${vitalsHTML(m)}${nameHTML(g,m)}<div class="well c25w"><div class="line"><span>Weapon</span><b>${esc(nm(m.eq.weapon))}</b></div><div class="line"><span>Bags</span><b>${esc(nm(m.eq.bag))}</b></div>
+ <div class="line"><span>Lowest durability</span><b>${low?esc(low[0])+' · '+Math.round(low[1]*100)+'%':'—'}</b></div></div>`;
+ col.innerHTML='';col.append(top,grid,below);putFig(col,150);
+ top.querySelectorAll('[data-set]').forEach(b=>b.onclick=()=>SC.HUD14&&SC.HUD14.wearSet(+b.dataset.set));below.querySelector('[data-a=look]').onclick=e=>{e.preventDefault();UI.toggle('look')}}
 
 // ---------- hooks ----------
 function wrap(key,fn){const W=UI._WINS&&UI._WINS[key];if(!W||W['_c25'])return;const or=W.render;W.render=function(){if(live(W)&&!W._c25full)try{return fn(W)}catch(e){console.error(e)}

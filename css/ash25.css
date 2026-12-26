@@ -242,3 +242,23 @@ body.a25 #fsMenu .win.infs.a25pl{border-width:0!important}
 #p30{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9000;width:min(460px,92vw);padding:12px 16px}
 #p30 .p30s{font-size:13px;color:#d8c8a8;margin-bottom:8px}#p30 .p30h{font-size:12.5px;color:#a89880;margin:6px 0}
 #p30 .p30l{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-bottom:8px}#p30 .p30l button{display:flex;justify-content:space-between}#p30 .p30l small{color:#8a7c66}
+/* 0.30.2 — Inventory's left column: gear, then vitals, name and what you wear; scrolls if the plate is short */
+.invwrap>*:first-child{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#5a4632 transparent}
+.c25below{margin-top:6px}.c25below .c25w{margin-bottom:6px}
+/* 0.30.3 — vector relief World map: side panel and pin editor */
+#mapWin .mapwrap{position:relative}
+#vm30{position:absolute;right:8px;top:8px;bottom:8px;width:230px;overflow-y:auto;background:rgba(14,11,9,.88);border:1px solid #3a3024;padding:8px 10px;font-size:13px;color:#d8c8a8;scrollbar-width:thin}
+#vm30 h5{margin:8px 0 4px;font:600 12px 'Cinzel',serif;letter-spacing:.08em;color:#e8a24a}#vm30 h5 small{font:11px 'Alegreya Sans',sans-serif;color:#8a7c66;letter-spacing:0}
+#vm30 .vmrow{display:flex;gap:4px;flex-wrap:wrap}#vm30 .btn.on{outline:1px solid #b8e05a}
+#vm30 select{width:100%;background:#0e0b09;color:#e8dcc4;border:1px solid #3a3024}
+#vm30 .vmshow label{display:block;font-size:12.5px}
+#vm30 .vmpin{cursor:pointer;padding:2px 0;border-bottom:1px solid #2a2219}#vm30 .vmpin small{display:block;color:#8a7c66;font-size:11px}#vm30 .vmpin:hover{color:#fff}
+#vm30pop{position:fixed;z-index:9500;width:240px;padding:8px 10px}#vm30pop input{width:100%;background:#0e0b09;color:#e8dcc4;border:1px solid #3a3024;padding:4px;margin-bottom:6px}
+#vm30pop .vmrow{display:flex;gap:4px;margin-bottom:6px;flex-wrap:wrap}#vm30pop .vmc{width:22px;height:22px;border:2px solid #000;border-radius:50%;cursor:pointer}#vm30pop .vmc.on,#vm30pop .vmi.on{outline:2px solid #fff}
+/* 0.30.3 — Quick bag: slide-out item details */
+.win>.qb25x{position:absolute;top:8px;left:calc(100% - 6px);width:300px;max-height:calc(100% - 16px);overflow-y:auto;background:rgba(16,12,9,.96);border:1px solid #4a3a2a;border-left:3px solid #e8a24a;
+ box-shadow:6px 6px 24px rgba(0,0,0,.6);padding:8px 10px;transform:translateX(-24px);opacity:0;pointer-events:none;transition:transform .22s ease-out,opacity .22s;z-index:-1;font-size:13px;scrollbar-width:thin}
+.win>.qb25x.left{left:auto;right:calc(100% - 6px);border-left:1px solid #4a3a2a;border-right:3px solid #e8a24a;transform:translateX(24px)}
+.win>.qb25x.on{transform:none;opacity:1;pointer-events:auto}
+.qb25xh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;font:600 12px 'Cinzel',serif;letter-spacing:.08em;color:#e8a24a}
+.qb25xr .st{display:flex;justify-content:space-between;gap:8px;padding:1px 0;border-bottom:1px solid rgba(255,255,255,.04)}.qb25xr .st b{font-weight:400;color:#a89880}

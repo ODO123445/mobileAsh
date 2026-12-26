@@ -422,8 +422,8 @@ function buildMap(){const W=makeWin('mapWin','World Map',{key:'map',pos:{left:'5
  cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>4)drag.moved=true;const r=cv.getBoundingClientRect(),sc=mapState.scale*cv.width/r.width;mapState.cx=drag.cx-dx*(cv.width/r.width)/mapState.scale;mapState.cy=drag.cy-dy*(cv.height/r.height)/mapState.scale;drawMap()});
  cv.addEventListener('pointerup',e=>{if(drag&&!drag.moved&&mapState.bamf){const r=cv.getBoundingClientRect();const x=Math.round(mapState.cx+((e.clientX-r.left)*(cv.width/r.width)-cv.width/2)/mapState.scale),y=Math.round(mapState.cy+((e.clientY-r.top)*(cv.height/r.height)-cv.height/2)/mapState.scale);
   if(game().doBamf(x,y)){mapState.bamf=false;UI.close('map')}}drag=null});
- if(SC.Pinch)SC.Pinch.attach(cv,()=>mapState.scale,v=>{mapState.user=1;mapState.scale=SC.clamp(v,.5,48);drawMap()},()=>{drag=null});   /* v0.21.8: pinch to zoom */
- cv.addEventListener('wheel',e=>{e.preventDefault();mapState.user=1;mapState.scale=SC.clamp(mapState.scale*(e.deltaY<0?1.25:.8),.5,48);drawMap()},{passive:false});
+ if(SC.Pinch)SC.Pinch.attach(cv,()=>mapState.scale,v=>{mapState.user=1;mapState.scale=SC.clamp(v,SC.VMap&&SC.VMap.on()?.02:.5,64);drawMap()},()=>{drag=null});   /* v0.21.8: pinch to zoom */
+ cv.addEventListener('wheel',e=>{e.preventDefault();mapState.user=1;mapState.scale=SC.clamp(mapState.scale*(e.deltaY<0?1.15:.87),SC.VMap&&SC.VMap.on()?.02:.5,64);drawMap()},{passive:false});
  // hover: what's on that tile and the biome it's in
  cv.addEventListener('pointermove',e=>{if(drag&&drag.moved){UI.wtipHide();return}const r=cv.getBoundingClientRect();const x=Math.floor(mapState.cx+((e.clientX-r.left)*(cv.width/r.width)-cv.width/2)/mapState.scale),y=Math.floor(mapState.cy+((e.clientY-r.top)*(cv.height/r.height)-cv.height/2)/mapState.scale);
   const info=SC.tileInfo&&SC.tileInfo(x,y,true);if(info)UI.wtip(info,e.clientX,e.clientY);else UI.wtipHide()});
@@ -436,7 +436,7 @@ function chunkCanvas(cx,cy,st){st=st||1;const g=G();const k=cx+':'+cy+':'+st;con
  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const X=cx*SC.CH+i*st,Y=cy*SC.CH+j*st,o=(j*n+i)*4;if(!g.fog.isExp(X,Y)){img.data[o+3]=0;continue}const col=SC.rgb(cols?cols[j*n+i]:g.world.miniColor(X,Y));img.data[o]=col[0];img.data[o+1]=col[1];img.data[o+2]=col[2];img.data[o+3]=255}
  SC.sepia(img.data,SC.MAP_SEPIA);x.putImageData(img,0,0);chunkImg.set(k,{ver,cv});if(chunkImg.size>9000)chunkImg.delete(chunkImg.keys().next().value);return cv}
 UI.mapFocus=function(x,y){mapState.cx=x;mapState.cy=y;mapState.scale=Math.max(mapState.scale,6)};
-function drawMap(){const g=G();const cv=$('mapCv');if(!cv)return;const r=cv.getBoundingClientRect();cv.width=Math.max(200,r.width|0);cv.height=Math.max(200,r.height|0);const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
+function drawMap(){const g=G();const cv=$('mapCv');if(!cv)return;if(SC.VMap&&SC.VMap.on()){try{SC.VMap.draw(cv,mapState);return}catch(e){console.error(e)}}const r=cv.getBoundingClientRect();cv.width=Math.max(200,r.width|0);cv.height=Math.max(200,r.height|0);const c=cv.getContext('2d');c.imageSmoothingEnabled=false;
  c.fillStyle='#050403';c.fillRect(0,0,cv.width,cv.height);const S=mapState.scale,W=cv.width/S,H=cv.height/S;
  const x0=mapState.cx-W/2,y0=mapState.cy-H/2;
  if(S>=4&&SC.mapTile){const tx0=Math.floor(x0),ty0=Math.floor(y0),tx1=Math.ceil(x0+W),ty1=Math.ceil(y0+H),seed=g.world.seed;
