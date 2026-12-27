@@ -6,6 +6,9 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.30.17
+- **Branches wear the Ash bark** (Ash_Bark_small_trans). The grain follows each Branch's direction, and the cut-out cracks show the green and orange Heartsap glow scrolling outward from the Trunk. The same bark is used for Branch tiles on the minimap. Settings → Tuning → Branch bark size (2.5 tiles per repeat) sets the scale.
+
 ## New in 0.30.16
 - **Journal: Record.** The middle column has three buttons, Diary, Traditions and Record. The Record lists every event, one line each (pickups, crafting, fights, travel, the Nisse...), newest first, with category filters (Hide combat in one click) and a search. It is kept per character and world. The Updates and Events box has a **Record** button that opens it.
 - **Journal: Quests** is the new left column (leads, jobs, what you've finished); **Names and clues** moves to the right.

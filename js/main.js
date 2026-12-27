@@ -32,6 +32,10 @@ let NET=null,R=null;
 const game=SC.game={};
 
 // ---------- networking ----------
+// 0.30.17: a Branch's local direction (0..1 for 0..180°), from the Branch tiles within 3 tiles, snapped to 16 steps so neighbours agree
+{const BD=new Map();let bdSeed=null;SC.branchDir=function(W,x,y){if(bdSeed!==W.seed){BD.clear();bdSeed=W.seed}const k=x+','+y;let v=BD.get(k);if(v!==undefined)return v;
+ const P=SC.TK.PATH;let sxx=0,syy=0,sxy=0,n=0;for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if(W.tile(x+dx,y+dy)===P){sxx+=dx*dx;syy+=dy*dy;sxy+=dx*dy;n++}
+ let a=n>2?.5*Math.atan2(2*sxy,sxx-syy):Math.atan2(y,x);a=((a%Math.PI)+Math.PI)%Math.PI;v=Math.round(a/Math.PI*16)%16/16;if(BD.size>60000)BD.clear();BD.set(k,v);return v}}
 function wrapRoom(r){return{setPresence(o){return r.presence(o).catch(e=>console.warn('presence',e&&e.code,e&&e.message))},
  onPeers(f){return r.onPeers(ch=>f(ch.peers.map(p=>({id:p.peer,isMe:p.sameTab,presence:p.presence||{}}))),e=>{console.warn('room',e);netLost(e&&e.code)})},leave(){return r.leave().catch(()=>{})}}}
 function bcNet(){if(typeof BroadcastChannel==='undefined')return {kind:'offline',me:rid(),join:async()=>null};const me=rid();
@@ -586,7 +590,7 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1)*(SC.Gfx?SC.Gfx.dprK
    const wk=SC.windK==null?1:SC.windK;const ph=SC.h2(x,y,seed^41)*6.283,rate=(.85+SC.h2(x,y,seed^43)*.4)*B.sway*(.4+.6*wk);const gust=.65+.35*Math.sin(tw*.35*B.sway+x*.07+y*.05);
    const amp=(k===TKs.TREE?1.25:k===TKs.DET?.8:1.05)*Math.min(2.2,wk);if(NT&&k===TKs.TREE&&NT.tile(k,bi,x,y,v,amp*gust*Math.sin(tw*1.6*rate+ph)+amp*.35*gust))continue;{const tf=k===TKs.TREE&&GR&&GR.treeOn()?GR.tree(bi):null;sway.push([R.tileCell(bi,k,v,'t'),x*16,y*16,amp*gust*Math.sin(tw*1.6*rate+ph)+amp*.35*gust,tf?tf[0]:SC.tileFlag(bi,k),tf&&tf[1],tf&&tf[2],tf&&tf[3]])}}
   else if(k===TKs.PATH&&SC.Gfx&&SC.Gfx.S().bark){const P=TKs.PATH,h=SC.h2;const mk=(W.tile(x-1,y)===P&&h(2*x,2*y+1,seed^0xba)<.42?1:0)|(W.tile(x+1,y)===P&&h(2*x+2,2*y+1,seed^0xba)<.42?2:0)|(W.tile(x,y-1)===P&&h(2*x+1,2*y,seed^0xba)<.42?4:0)|(W.tile(x,y+1)===P&&h(2*x+1,2*y+2,seed^0xba)<.42?8:0);
-   R.quadUV([0,0,.0001,.0001],x*16,y*16,16,16,mk/15,Math.atan2(y+.5,x+.5)/6.28318+.5,1,50)}   /* 0.21.25 bark Branch */
+   R.quadUV([0,0,.0001,.0001],x*16,y*16,16,16,mk/15,SC.branchDir(W,x,y),1,50)}   /* 0.21.25 bark Branch; 0.30.17: G carries the Branch's local direction so the bark's grain follows it */
   else if(NT&&k===TKs.ROCK&&NT.tile(k,bi,x,y,v,0)){if(GR)GR.draw(R,bi,TKs.G,x,y);else R.quad(R.tileCell(bi,TKs.G,v),x*16,y*16,16,16,1,1,1,0)}
   else{const gd=GR&&GR.draw(R,bi,k,x,y);if(gd!=='only')R.quad(R.tileCell(bi,k,v),x*16,y*16,16,16,1,1,1,SC.tileFlag(bi,k));if(NT){NT.decor(k,bi,x,y);NT.cluster(k,bi,x,y)}}
   const lc=SC.tileLight(bi,k);if(lc&&em<90&&G.fog.isExp(x,y)&&((x*7+y*13)&1)===0){em++;const c=SC.rgb(lc);R.addLight(x*16+8,y*16+8,38,[c[0]/255,c[1]/255,c[2]/255],.42)}}

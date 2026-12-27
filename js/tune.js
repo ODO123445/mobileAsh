@@ -16,6 +16,7 @@ const D=[
  ['light.max','light','engine','Most lights drawn',400,50,800,10,'','Cap on point lights per frame (lamps, glows and sun patches together).'],
  ['ground.scale','world','engine','Ground texture size',3.5,1,24,.5,'tiles','How many tiles one painted ground texture spans before it repeats.'],
  ['ground.tint','world','engine','Ground tint',.35,0,1,.05,'','How far each biome tints its painted ground toward its own colours (0: the textures as painted).'],
+ ['branch.bark','world','ash','Branch bark size',2.5,1,8,.25,'tiles','How many tiles one repeat of the Ash bark image covers on a Branch (27 Dec 2026).'],
  ['ui.stretch','world','ash','Stretch menu to width',1,0,1,1,'','Full-screen windows widen to fill the browser window (26 Dec 2026). 0 keeps the 1440 × 900 stage.'],
  ['ui.help','world','ash','Help buttons',1,0,1,1,'','A ? on every window and HUD element that explains it (26 Dec 2026). 0 hides them.'],
  ['ui.slime','world','ash','Slime trails',1,0,1,1,'','Painted slime-mould trails grow toward what an event touches (26 Dec 2026 design). 0 brings back the drawn strands.'],

@@ -7,7 +7,7 @@ layout(location=0) in vec2 aP;layout(location=1) in vec2 aT;layout(location=2) i
 uniform vec2 uS;uniform vec2 uCam;out vec2 vT;out vec4 vC;out float vF;out highp vec2 vW;
 void main(){vT=aT;vC=aC;vF=aF;vW=(aP+uCam)/16.0;gl_Position=vec4(aP.x*uS.x,-aP.y*uS.y,0.,1.);}`;
 const FS_SCENE=`#version 300 es
-precision highp float;precision mediump sampler2DArray;in vec2 vT;in vec4 vC;in float vF;in highp vec2 vW;uniform sampler2D uTex;uniform sampler2DArray uGround;uniform highp float uGS;uniform highp float uCS;uniform highp float uWS;uniform float uTT;uniform vec3 uWat;uniform float uTime;uniform vec4 uBark;out vec4 o;
+precision highp float;precision mediump sampler2DArray;in vec2 vT;in vec4 vC;in float vF;in highp vec2 vW;uniform sampler2D uTex;uniform sampler2DArray uGround;uniform highp float uGS;uniform highp float uCS;uniform highp float uWS;uniform float uTT;uniform vec3 uWat;uniform float uTime;uniform vec4 uBark;uniform highp sampler2D uBarkT;uniform highp float uBarkS;out vec4 o;
 highp float h21(highp vec2 p){p=fract(p*vec2(.1031,.1030));p+=dot(p,p.yx+33.33);return fract((p.x+p.y)*p.x);}
 float vn(highp vec2 p){highp vec2 i=floor(p);vec2 f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}
 float dseg(vec2 p,vec2 a,vec2 b){vec2 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h);}
@@ -28,8 +28,8 @@ void main(){
   if((m&1)!=0)rd=min(rd,dseg(uv,vec2(0.,.22+.56*h21(t+vec2(0.,.5))),cc));if((m&2)!=0)rd=min(rd,dseg(uv,vec2(1.,.22+.56*h21(t+vec2(1.,.5))),cc));
   if((m&4)!=0)rd=min(rd,dseg(uv,vec2(.22+.56*h21(t+vec2(.5,0.)),0.),cc));if((m&8)!=0)rd=min(rd,dseg(uv,vec2(.22+.56*h21(t+vec2(.5,1.)),1.),cc));
 float rib=smoothstep(.11,.06,rd),grv=smoothstep(.16,.115,rd)*(1.-rib);
-  vec3 col=mix(vec3(.2,.13,.08),vec3(.47,.34,.21),bk);col*=.72+.28*ed;col=mix(col,vec3(.56,.42,.27)+g2*.08,rib*.8);col*=1.-.45*grv;
-  float hole=max(crack,pit)*(1.-rib)*uBark.x;float em=0.;
+  float th=vC.g*3.14159265;vec2 bd=vec2(cos(th),sin(th));highp vec2 bu=vec2(dot(w,vec2(-bd.y,bd.x)),dot(w,bd))/uBarkS;vec4 bt=textureGrad(uBarkT,fract(bu),dFdx(bu),dFdy(bu));vec3 col=bt.rgb;col=mix(col,col*1.18+.03,rib*.35);col*=1.-.25*grv;   /* 0.30.17: the Ash bark image, grain along the Branch */
+  float hole=smoothstep(.55,.15,bt.a)*uBark.x;float em=0.;
   if(hole>.01){highp float f=al*1.1-uTime*uBark.y*.9;float gl=vn(vec2(f,ac*1.4))*.6+vn(vec2(f*2.3,ac*3.+3.))*.4;
    vec3 gc=mix(vec3(.35,1.,.32),vec3(1.,.55,.12),smoothstep(.35,.65,vn(vec2(f*.37,ac*.45+7.))));col=mix(col,gc*(.45+.95*gl)*uBark.z,hole);em=hole;}
   o=vec4(min(col*vC.b+col*(1.-vC.b),vec3(1.)),1.-em*.5);return;}
@@ -86,7 +86,9 @@ function prog(gl,vs,fs){const p=gl.createProgram();gl.attachShader(p,sh(gl,gl.VE
 
 // ---------- atlas (20px cells: 25% more detail than 16px) ----------
 const CELL=20,K=CELL/16;SC.CELL=CELL;
-class Atlas{constructor(gl){this.gl=gl;this.size=4096;/* 0.26.3: 4096, so big cells can hold 3× detail */this.cell=CELL;this.per=Math.floor(this.size/CELL);this.map=new Map();this.next=0;
+// 0.30.17: every Branch wears Ash_Bark_small_trans (102 × 102); its see-through cracks open onto the Heartsap glow (asked 27 Dec 2026)
+const BARK=new Image();const ATLASES=new Set();BARK.onload=()=>{for(const a of ATLASES){a.map.clear();a.next=0}};BARK.src='img/nature/ash_bark_small_trans.png?v=0.30.17';SC.BARK30=BARK;
+class Atlas{constructor(gl){ATLASES.add(this);this.gl=gl;this.size=4096;/* 0.26.3: 4096, so big cells can hold 3× detail */this.cell=CELL;this.per=Math.floor(this.size/CELL);this.map=new Map();this.next=0;
   this.tex=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,this.tex);gl.texStorage2D(gl.TEXTURE_2D,1,gl.RGBA8,this.size,this.size);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR);/* 0.26.3: smooth when the hi-res bodies are shown smaller than their texels */gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.NEAREST);
   gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE);
@@ -160,7 +162,8 @@ function paintTile(g,bi,kind,v,layer){const B=SC.BIOMES[bi],P=B.pal;const r=i=>S
  switch(kind){
  case TK.G:ground(0);break;case TK.G2:ground(1);break;
  case TK.DET:ground(0);for(let i=0;i<3;i++){const a=2+((r(i+20)*14)|0),b=2+((r(i+30)*14)|0),c=P.det[(r(i+60)*3)|0];nat(g,c,a,b+1,3,1);nat(g,c,a+1,b,1,3);nat(g,SC.shade(c,-50),a+1,b+1);nat(g,'#3f7a2c',a+1,b+3,1,2)}break;
- case TK.PATH:speck(P.path,[SC.shade(P.path,-16),SC.shade(P.path,12),SC.shade(P.path,-26)],22);for(let i=0;i<3;i++)nat(g,SC.shade(P.path,-38),(r(i+70)*18)|0,(r(i+73)*18)|0,2,1);
+ case TK.PATH:if(BARK.complete&&BARK.naturalWidth){g.fillStyle='#2a1a0e';g.fillRect(0,0,CELL,CELL);const bs=34,bx=Math.floor(r(200)*(102-bs)),by=Math.floor(r(201)*(102-bs));g.drawImage(BARK,bx,by,bs,bs,0,0,CELL,CELL);break}
+ speck(P.path,[SC.shade(P.path,-16),SC.shade(P.path,12),SC.shade(P.path,-26)],22);for(let i=0;i<3;i++)nat(g,SC.shade(P.path,-38),(r(i+70)*18)|0,(r(i+73)*18)|0,2,1);
   { // Branch: raised root veins in the bark (ports at 5 and 11 on every edge, so veins meet across tiles), a knot, and a rare green glint of the tree's magic
    const PT=[[0,5],[0,11],[16,5],[16,11],[5,0],[11,0],[5,16],[11,16]];const dark=SC.mix(SC.shade(P.path,-52),'#3a2414',.55),hi=SC.mix(SC.shade(P.path,22),'#a07848',.4);
    const vein=(a,b,w)=>{const A=PT[a],B=PT[b];const mx=(A[0]+B[0])/2+(r(a*7+b)-.5)*6,my=(A[1]+B[1])/2+(r(a*5+b+3)-.5)*6;
@@ -443,7 +446,10 @@ SC.Renderer=class{
   // scene
   gl.bindFramebuffer(gl.FRAMEBUFFER,this.sT.fb);gl.viewport(0,0,w,h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);gl.disable(gl.BLEND);
   gl.useProgram(this.scene.p);gl.uniform2f(this.scene.u.uS,z*2/w,z*2/h);gl.uniform2f(this.scene.u.uCam,this.cx-this.ox,this.cy-this.oy);gl.uniform1f(this.scene.u.uTime,opts.time);
-  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.atlas.tex);gl.uniform1i(this.scene.u.uTex,0);if(this.scene.u.uBark){const gf=SC.Gfx?SC.Gfx.S():null;gl.uniform4f(this.scene.u.uBark,gf&&gf.glow===false?0:1,gf?gf.glowSpeed:1,gf?gf.glowBright:1,0)}if(this.ground){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D_ARRAY,this.ground);gl.uniform1i(this.scene.u.uGround,1);gl.uniform1f(this.scene.u.uGS,SC.T?SC.T('ground.scale'):8);const GD=SC.Ground;gl.uniform1f(this.scene.u.uCS,SC.T?SC.T('tree.scale'):3);gl.uniform1f(this.scene.u.uWS,SC.T?SC.T('water.scale'):6);gl.uniform1f(this.scene.u.uTT,SC.T?SC.T('tree.tint'):.55);gl.uniform3f(this.scene.u.uWat,GD&&GD.idx.water_shallow!=null?GD.idx.water_shallow:0,GD&&GD.idx.water_deep!=null?GD.idx.water_deep:0,GD&&GD.on()&&GD.waterOn()?1:0);gl.activeTexture(gl.TEXTURE0)}
+  gl.activeTexture(gl.TEXTURE0);gl.bindTexture(gl.TEXTURE_2D,this.atlas.tex);gl.uniform1i(this.scene.u.uTex,0);if(this.scene.u.uBark){const gf=SC.Gfx?SC.Gfx.S():null;gl.uniform4f(this.scene.u.uBark,gf&&gf.glow===false?0:1,gf?gf.glowSpeed:1,gf?gf.glowBright:1,0)}if(this.scene.u.uBarkT){if(!this.barkT){const t=gl.createTexture();gl.bindTexture(gl.TEXTURE_2D,t);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,1,1,0,gl.RGBA,gl.UNSIGNED_BYTE,new Uint8Array([90,62,40,255]));this.barkT=t;this.barkOk=false}
+   if(!this.barkOk&&BARK.complete&&BARK.naturalWidth){gl.bindTexture(gl.TEXTURE_2D,this.barkT);gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,BARK);gl.generateMipmap(gl.TEXTURE_2D);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);this.barkOk=true}
+   gl.activeTexture(gl.TEXTURE3);gl.bindTexture(gl.TEXTURE_2D,this.barkT);gl.uniform1i(this.scene.u.uBarkT,3);gl.uniform1f(this.scene.u.uBarkS,SC.T?SC.T('branch.bark'):2.5);gl.activeTexture(gl.TEXTURE0)}
+  if(this.ground){gl.activeTexture(gl.TEXTURE1);gl.bindTexture(gl.TEXTURE_2D_ARRAY,this.ground);gl.uniform1i(this.scene.u.uGround,1);gl.uniform1f(this.scene.u.uGS,SC.T?SC.T('ground.scale'):8);const GD=SC.Ground;gl.uniform1f(this.scene.u.uCS,SC.T?SC.T('tree.scale'):3);gl.uniform1f(this.scene.u.uWS,SC.T?SC.T('water.scale'):6);gl.uniform1f(this.scene.u.uTT,SC.T?SC.T('tree.tint'):.55);gl.uniform3f(this.scene.u.uWat,GD&&GD.idx.water_shallow!=null?GD.idx.water_shallow:0,GD&&GD.idx.water_deep!=null?GD.idx.water_deep:0,GD&&GD.on()&&GD.waterOn()?1:0);gl.activeTexture(gl.TEXTURE0)}
   gl.bindVertexArray(this.vao);gl.bindBuffer(gl.ARRAY_BUFFER,this.vbo);gl.bufferSubData(gl.ARRAY_BUFFER,0,this.buf,0,this.n*54);gl.drawArrays(gl.TRIANGLES,0,this.n*6);
   // lights
   gl.bindFramebuffer(gl.FRAMEBUFFER,this.lT.fb);gl.viewport(0,0,this.lT.w,this.lT.h);gl.clearColor(0,0,0,1);gl.clear(gl.COLOR_BUFFER_BIT);
