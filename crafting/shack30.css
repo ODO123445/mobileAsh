@@ -2,7 +2,7 @@
    The Crafting tab laid out as Ash's crafting shack screen (Unity v0.26.8 board). */
 body.ash30{background:transparent;overflow:hidden;min-height:0;height:100vh}
 body.ash30 main{display:grid;grid-template-columns:44px minmax(290px,27%) minmax(0,1fr) minmax(190px,16%) minmax(170px,14%);grid-template-rows:auto auto minmax(0,1fr) auto;
- grid-template-areas:"rail item stage work work" "rail mats stage rings align" "rail mats stage mortar align" "foot foot foot foot foot";gap:10px 12px;padding:6px 10px 4px;height:100vh;min-height:0;align-items:stretch}
+ grid-template-areas:"rail item stage work work" "rail mats stage mortar mortar" "rail mats stage mortar mortar" "foot foot foot foot foot";gap:10px 12px;padding:6px 10px 4px;height:100vh;min-height:0;align-items:stretch}
 body.ash30 main>.wood,body.ash30 .a30p{background:rgba(14,10,7,.86);border:1px solid #4a3522;border-radius:6px;box-shadow:inset 0 0 18px rgba(0,0,0,.6),0 2px 10px rgba(0,0,0,.5);padding:10px 12px;max-height:none;overflow:auto;scrollbar-width:thin}
 body.ash30 .a30h{font:600 12px/1.2 "Uncial Antiqua",'Cinzel',serif;letter-spacing:.14em;text-transform:uppercase;color:#e8a24a;margin:0 0 8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 body.ash30 .a30h small{font:13px "Alegreya Sans",sans-serif;letter-spacing:0;text-transform:none;color:#a7997f}
@@ -61,3 +61,10 @@ body.ash30 .a30tools{white-space:nowrap}body.ash30 .a30tools button{white-space:
 body.ash30 .a30tools span{background:rgba(20,14,8,.85);border-radius:4px;padding:3px 4px}
 /* 0.30.16: the dial sits 10% lower so the profession bar never covers its top (asked 26 Dec 2026) */
 body.ash30 .stage canvas#cv{transform:translateY(10%)}
+
+/* 0.30.21: Alignment inside the item panel; Rings panel gone */
+body.ash30 .a30item{max-height:62vh;overflow-y:auto}body.ash30 .a30acts{display:flex;gap:6px;margin:8px 0 6px}body.ash30 .a30acts button{flex:1}body.ash30 .a30alignin .a30log{max-height:110px;overflow-y:auto}
+/* 0.30.21: Norse headings; Make stays in view at the foot of the item panel */
+@font-face{font-family:'Norse';src:url('../fonts/Norse.otf') format('opentype');font-display:swap}
+body.ash30 .a30h,body.ash30 #q30pop .a30h{font-family:'Norse',serif!important;letter-spacing:.1em}
+body.ash30 .a30item #seal,body.ash30 .a30item .a30acts{position:sticky;z-index:2}body.ash30 .a30item #seal{bottom:0;box-shadow:0 -8px 12px rgba(20,14,8,.9)}

@@ -19,7 +19,7 @@ function putFig(root,px){const f=root.querySelector('.c25fig');if(!f)return;cons
 // slots around the figure; live slot elements are moved in so drag and drop keep working
 function gearGrid(m,slotEls){const g=document.createElement('div');g.className='c25gear';
  const col=(list,side)=>{const c=document.createElement('div');c.className='c25col '+side;for(const sl of list){const w=document.createElement('div');w.className='c25slot';const el=slotEls?slotEls[sl]:null;
-   if(el)w.appendChild(el);else{const d=document.createElement('div');d.className='slot c25ro';const it=m.eq[sl];if(it){const im=document.createElement('img');im.src=SC.iconURL(it,40);im.title=SC.dispName(it,m.sk);d.appendChild(im)}w.appendChild(d)}
+   if(el)w.appendChild(el);else{const d=document.createElement('div');d.className='slot c25ro';const it=m.eq[sl];if(it){const im=document.createElement('img');im.src=SC.iconURL(it,40);d.appendChild(im);d.onmousemove=e=>UI.tip(it,e.clientX,e.clientY);d.onmouseleave=()=>UI.tipHide()}   /* 0.30.21: the item's full tooltip */w.appendChild(d)}
    const s=document.createElement('span');s.textContent=SLOTL[sl];w.appendChild(s);c.appendChild(w)}return c};
  g.appendChild(col(LEFT,'l'));const mid=document.createElement('div');mid.className='c25mid';mid.innerHTML=figHTML();g.appendChild(mid);g.appendChild(col(RIGHT,'r'));return g}
 const bodyName=b=>['most masculine','masculine','between','feminine','most feminine'][b|0]||'';

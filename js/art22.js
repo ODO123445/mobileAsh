@@ -19,6 +19,8 @@ A.cell=function(R,i,flip){const S=MAP.S;return R.atlas.getBig('A22'+i+(flip?'f':
 const surl=new Map();
 A.spriteCanvas=function(D,px){if(!on()||!D)return null;const i=A.pick(D);if(i<0)return null;const S=MAP.S;const c=document.createElement('canvas');c.width=c.height=px;const g=c.getContext('2d');g.imageSmoothingEnabled=false;
  const k=Math.max(1,Math.floor(px*.86/(S*HK)))*HK;g.drawImage(A.img,i*S*HK,0,S*HK,S*HK,(px-S*k)/2,px-S*k-Math.round(px*.04),S*k,S*k);return c};
+// 0.30.21: the sprite at the art's own full resolution (one sheet pixel to one canvas pixel), for encounter portraits
+A.fullCanvas=function(D){if(!A.img||!D)return null;const i=A.pick(D);if(i<0)return null;const S=MAP.S*HK;const c=document.createElement('canvas');c.width=c.height=S;const g=c.getContext('2d');g.imageSmoothingEnabled=false;g.drawImage(A.img,i*S,0,S,S,0,0,S,S);return c};
 A.spriteURL=function(D,px){const key=JSON.stringify([D&&D.n,D&&D.s,D&&D.c,px]);let u=surl.get(key);if(u)return u;const c=A.spriteCanvas(D,px);if(!c)return null;u=c.toDataURL();surl.set(key,u);return u};
 // draws the creature with its feet on the tile's bottom; returns false when no sprite fits (old shapes then draw)
 A.draw=function(R,D,px,py,flip,r,g,b,f){if(!on()||!D||D.dragon)return false;const i=A.pick(D);if(i<0)return false;
@@ -26,9 +28,9 @@ A.draw=function(R,D,px,py,flip,r,g,b,f){if(!on()||!D||D.dragon)return false;cons
 // ---------- portraits ----------
 const NP=500;
 // 0.23.0: the same face for anything with a stable key (an encounter's place, a humanoid creature's name or id)
-A.porSrc=function(key){const S=SC.UI&&SC.UI.S;if(S&&S.feat&&S.feat.cpor===false)return null;const k=SC.hseed?SC.hseed(0,'por',String(key)):0;return 'img/por/'+((Math.abs(k|0))%NP)+'.webp?v=0.30.20'};
+A.porSrc=function(key){const S=SC.UI&&SC.UI.S;if(S&&S.feat&&S.feat.cpor===false)return null;const k=SC.hseed?SC.hseed(0,'por',String(key)):0;return 'img/por/'+((Math.abs(k|0))%NP)+'.webp?v=0.30.22'};
 A.porFor=function(po){if(!po||!po.key)return null;const S=SC.UI&&SC.UI.S;if(S&&S.feat&&S.feat.cpor===false)return null;
- const k=SC.hseed?SC.hseed(0,'por',po.key):0;const n=(Math.abs(k|0))%NP;let I=A.por.get(n);if(!I){I=new Image();I.src='img/por/'+n+'.webp?v=0.30.20';A.por.set(n,I)}return I};
+ const k=SC.hseed?SC.hseed(0,'por',po.key):0;const n=(Math.abs(k|0))%NP;let I=A.por.get(n);if(!I){I=new Image();I.src='img/por/'+n+'.webp?v=0.30.22';A.por.set(n,I)}return I};
 // 0.23.0: portraits re-cut from the pack at 192 px (shown at 96 px, so crisp on high-density screens)
 A.drawPor=function(cv,po){const I=A.porFor(po);if(!I)return false;const g=cv.getContext('2d');cv.width=cv.height=192;
  const paint=()=>{g.clearRect(0,0,192,192);g.imageSmoothingEnabled=true;g.drawImage(I,0,0,192,192)};if(I.complete&&I.naturalWidth)paint();else I.addEventListener('load',paint,{once:true});cv.classList.add('por22');return true};

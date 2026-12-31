@@ -28,7 +28,7 @@ SC.showName=(n,nk)=>nk&&nk!==n?`${nk} (${n})`:n;   // 0.12.2: a nickname shows f
 const G=SC.G={inGame:false,nick:'',name:'Traveler',col:0,me:null,world:null,host:null,isHost:false,code:'',myId:null,hostId:null,roomH:null,fog:new Fog(),
  peers:new Map(),peerList:[],prender:new Map(),mons:new Map(),encs:[],encDismissed:new Set(),encSeen:new Set(),chest:null,q:[],seq:0,say:[],saySeq:0,saySeen:new Map(),evSeen:0,fxSeen:0,floats:[],
  hostTime:0,hostTimeAt:0,dirty:true,lastSend:0,zoomMul:1,derived:{atk:2,arm:0,magic:0,mc:0,sight:6,find:0,reach:1,cd:380},lastBiome:-1,cam:{x:0,y:0},camSnap:false,path:null,view:null,pendingTake:new Map(),tentF:new Map(),rules:{tameAll:true},mist:{c:[0,0,0],a:0,s:1,v:0}};
-let NET=null,R=null;
+let NET=null,R=null;SC._NET=()=>NET;   // 0.30.21: Co-op session reads link stats
 const game=SC.game={};
 
 // ---------- networking ----------
@@ -75,7 +75,10 @@ function p2pHost(peer,me){const conns=new Map(),pres=new Map();let mine={},cb=nu
  const list=()=>[{id:me,presence:mine}].concat([...pres].map(([id,p])=>({id,presence:p})));
  const emit=()=>{if(cb)cb(list().map(x=>({id:x.id,isMe:x.id===me,presence:x.presence})))};
  const onConn=conn=>{const cid=strip(conn.peer);conn.on('open',()=>{conns.set(cid,conn);dirty=true});
-  conn.on('data',d=>{if(d&&d.t==='p'&&d.p&&typeof d.p==='object'){pres.set(cid,d.p);dirty=true;emit()}});
+  conn.on('data',d=>{if(d&&d.t==='p'&&d.p&&typeof d.p==='object'){
+   // 0.30.22: the host checks each guest's build fingerprint against the published build
+   if(SC.Verify&&!conn._v30){conn._v30=1;const j=SC.Verify.seen(cid,d.p.bv);if(!j.ok&&SC.BUILD_POLICY!=='mark'){try{conn.send({t:'refused',why:'The host only lets in the official build: your copy '+j.why+'. Load the game from its official page and try again.'})}catch(e){}setTimeout(()=>{try{conn.close()}catch(e){}},400);try{UI.log((d.p.n||d.p.nick||'A player')+' was turned away: their copy '+j.why+'.','bad')}catch(e){}return}if(!j.ok)try{UI.log((d.p.n||'A player')+' joined with an unverified copy: '+j.why+'.','bad')}catch(e){}}
+   pres.set(cid,d.p);dirty=true;emit()}});
   const gone=()=>{conns.delete(cid);pres.delete(cid);dirty=true;emit()};conn.on('close',gone);conn.on('error',gone)};
  peer.on('connection',onConn);
  const iv=setInterval(()=>{if(!dirty||!conns.size)return;dirty=false;const msg={t:'all',list:list()};for(const c of conns.values()){try{if(c.open)c.send(msg)}catch(e){}}},70);
@@ -88,8 +91,9 @@ function p2pClient(peer,me,host){return new Promise((res,rej)=>{let mine={},cb=n
  // watch the WebRTC link so a blocked connection is reported as that, not as a wrong code
  let answered=false;const watch=setInterval(()=>{const pc=conn.peerConnection;if(!pc)return;iceState=pc.iceConnectionState;if(pc.remoteDescription)answered=true;if(iceState==='failed')fail(Object.assign(new Error(SC.Relay.hasTurn()?'The host was found, but the link failed even through the relay. Check the relay in Network settings, or ask the host to add one too.':BLOCKED),{blocked:1}))},400);
  const to=setTimeout(()=>fail(Object.assign(new Error(answered||(iceState&&iceState!=='new')?(SC.Relay.hasTurn()?'The host was found, but the link didn\'t open in time, even with the relay. Try again, or check the relay in Network settings.':BLOCKED):'Could not reach the host. Check the code, and that the host still has the world open.'),{blocked:answered||(!!iceState&&iceState!=='new')})),20000);
- const send=()=>{timer=null;last=now();try{if(conn.open)conn.send({t:'p',p:mine})}catch(e){}};
- conn.on('data',d=>{if(d&&d.t==='all'&&Array.isArray(d.list)&&cb)cb(d.list.map(x=>({id:String(x.id),isMe:x.id===me,presence:x.presence||{}})))});
+ const send=()=>{timer=null;last=now();try{if(conn.open)conn.send({t:'p',p:Object.assign({},mine,{bv:SC.Verify?SC.Verify.badge():null})})}catch(e){}};
+ conn.on('data',d=>{if(d&&d.t==='refused'){const why=String(d.why||'The host turned this copy away.');const el=$('titleErr');if(el)el.textContent=why;try{UI.log(why,'bad')}catch(e){}if(!done)fail(Object.assign(new Error(why),{blocked:true}));else setTimeout(()=>{try{SC.game.leave();setTimeout(()=>{const e2=$('titleErr');if(e2)e2.textContent=why},600)}catch(e){}},1200);return}
+  if(d&&d.t==='all'&&Array.isArray(d.list)&&cb)cb(d.list.map(x=>({id:String(x.id),isMe:x.id===me,presence:x.presence||{}})))});
  conn.on('close',()=>{if(cb)cb([{id:me,isMe:true,presence:mine}])});
  conn.on('open',()=>{if(done)return;done=true;clearTimeout(to);clearInterval(watch);G.joinReject=null;send();
   res({setPresence(o){mine=Object.assign({},mine,o);if(timer)return;const wait=Math.max(0,50-(now()-last));timer=setTimeout(send,wait)},
@@ -553,7 +557,7 @@ game.portrait=function(cv,e){let po0=e.npc||G.world.poi(e.x,e.y);if(po0&&!po0.ke
  else if(po.t==='cre'&&K)SC.paintPx(c,SC.PX[K.s]||SC.PX.quad,{k:'#140e0a',c:K.c[0],d:K.c[1],e:'#ffe040',t:'#e8a030',l:'#fff',w:'#fff'},false);
  else{c.fillStyle='#6a7a6a';c.fillRect(4,2,8,13);c.fillStyle='#7affd8';c.fillRect(7,5,2,6)}};
 
-function npcLook(po,K){const L={skin:po.kind===12||po.kind===13?'#9aa898':'#f0c8a0',hair:SC.PHAIR[po.kind%8],tunic:K.c[0],tunic2:K.c[1],trousers:'#4a3a2a'};const R=SC.h2(po.x,po.y,7);
+SC.npcLook=(po,K)=>npcLook(po,K);function npcLook(po,K){const L={skin:po.kind===12||po.kind===13?'#9aa898':'#f0c8a0',hair:SC.PHAIR[po.kind%8],tunic:K.c[0],tunic2:K.c[1],trousers:'#4a3a2a'};const R=SC.h2(po.x,po.y,7);
  const W=['axe','spear','sword','staff','hammer','dagger','bow','mace'];if(po.disp==='hostile'||R<.5){L.wt=W[(R*97|0)%8];L.wc='#8a8f98';L.wc2='#c0c4cc'}if(R>.6)L.cloak=SC.shade(K.c[1],-10);if(po.disp==='hostile'&&R>.3)L.head='#7a7a82';if(R<.25)L.shield='#7a4a24';return L}
 const custCache=new Map();function custObj(s){let c=custCache.get(s);if(!c){c=SC.custUnpack(s);custCache.set(s,c);if(custCache.size>64)custCache.delete(custCache.keys().next().value)}return c}
 SC.custObj=custObj;

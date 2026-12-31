@@ -7,7 +7,7 @@
 (function(){
 'use strict';
 const SC=globalThis.SC;const LS='mash.tune';
-const CATS=[['light','Light and sky'],['sun','Canopy and sun'],['fx','Screen effects'],['cam','Camera and touch'],['move','Movement and carrying'],['combat','Combat and realms'],['inv','Inventory'],['world','World'],['audio','Sound']];
+const CATS=[['light','Light and sky'],['sun','Canopy and sun'],['fx','Screen effects'],['cam','Camera and touch'],['move','Movement and carrying'],['combat','Combat and realms'],['inv','Inventory'],['craft','Crafting'],['world','World'],['audio','Sound']];
 // [key, cat, group, label, default, min, max, step, unit, description]
 const D=[
  ['amb.day','light','engine','Daylight ambient',.35,.1,1,.05,'×','Ambient light by day, as a share of the biome\'s full light. Sunlit patches show against it.'],
@@ -63,6 +63,9 @@ const D=[
  ['thirst.every','move','ash','Thirst tick',5,1,30,1,'s','How often Thirsty costs Health.'],
  ['aff.hold','move','ash','Affinity hold',45,0,600,5,'s','After a feed, how long a creature\'s affinity holds before it starts to fade.'],
  ['aff.fade','move','ash','Affinity fade',1,0,10,.1,'/min','Affinity points lost per minute once it fades.'],
+ ['craft.mode','craft','ash','Crafting dial input',0,0,1,1,'','0 turns the rings by dragging; 1 draws a thread from the bowl outward (moved here from the Rings panel, 31 Dec 2026).'],
+ ['craft.rings','craft','ash','Rings shown',3,3,7,2,'','How many rings the dial shows: 3, 5 or 7.'],
+ ['craft.sound','craft','ash','Dial sound',1,0,1,1,'','The dial\'s sounds on (1) or off (0).'],
  ['pop.on','world','ash','Population cycles',1,0,1,1,'','Each species rises and falls per region on a seeded cycle, predators a quarter behind their prey; hunting one hard thins it there for about a day (GDD Ecology). 0 turns cycles off.'],
  ['pop.period','world','ash','Population cycle length',1,.1,4,.1,'×','Scales the 6–14 real-day cycles (0.1 makes them fast enough to watch).'],
  ['pop.swing','world','ash','Population swing',1,0,1.5,.05,'×','How far populations rise and fall around their middle.'],

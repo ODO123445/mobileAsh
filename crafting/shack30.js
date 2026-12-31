@@ -25,7 +25,15 @@ function build(){if(document.body.classList.contains('ash30'))return;const main=
  const mute=$('mute');const top=aside.querySelector('.top');if(top)top.outerHTML='<div class="a30h">Rings</div>';$('mTurn').textContent='Turn';$('mThread').textContent='Thread';
  aside.querySelectorAll('#levels button').forEach((b,i)=>b.textContent=['3','5','7'][i]);[...aside.querySelectorAll('h2')].forEach(h=>h.remove());
  const rw=el('div','row');rw.append($('pour'));if(mute)rw.append(mute);aside.appendChild(rw);const cl=$('classic');if(cl){cl.textContent='Classic crafting…';aside.appendChild(cl)}
- const al=el('section','a30p a30align','<div class="a30h">Alignment</div>');al.append($('read'),$('sentence'),$('hint'));const lgH=el('div','a30h','Log');lgH.style.marginTop='8px';const log=el('div','a30log');al.append(lgH,log,$('toast'));main.appendChild(al);
+ // 0.30.21: the Alignment's readout and log join the Item being crafted panel; the Rings panel goes, its choices move to Settings → Tuning (asked 31 Dec 2026)
+ const al=el('div','a30alignin','<div class="a30h" style="margin-top:8px">Alignment</div>');al.append($('read'),$('sentence'),$('hint'));const lgH=el('div','a30h','Log');lgH.style.marginTop='8px';const log=el('div','a30log');al.append(lgH,log,$('toast'));
+ const act=el('div','row a30acts');act.append($('pour'));if(cl)act.append(cl);item.insertBefore(act,$('seal'));item.insertBefore(al,act);aside.style.display='none';
+ const T=k=>{try{return parent.SC.T(k)}catch(e){return null}};
+ const applyT=()=>{const md=T('craft.mode'),rn=T('craft.rings'),snd=T('craft.sound');
+  if(md!=null){const b=$(md>=1?'mThread':'mTurn');if(b&&b.getAttribute('aria-pressed')!=='true')b.click()}
+  if(rn!=null){const i=rn>=7?2:rn>=5?1:0;const b=aside.querySelectorAll('#levels button')[i];if(b&&b.getAttribute('aria-pressed')!=='true')b.click()}
+  if(snd!=null&&mute){const on=mute.getAttribute('aria-pressed')!=='true';if(on!==(snd>=1))mute.click()}};
+ setTimeout(applyT,300);setInterval(applyT,1500);
  const oSay=window.say;window.say=function(t){if(oSay)oSay(t);if(t){const p=el('p','',esc(t));log.prepend(p);while(log.children.length>14)log.lastChild.remove()}};$('toast').style.display='none';
  const mo=el('section','a30p a30mortar','<div class="a30h" style="justify-content:center">Mortar</div><div class="bowl30"></div><div style="font-size:13px;color:#a7997f">Grind or split.</div>');main.appendChild(mo);
  mo.onclick=()=>window.say('The mortar comes with the professions: grinding and splitting materials before the bowl (placeholder).');

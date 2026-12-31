@@ -1,5 +1,7 @@
+/* 0.30.21: the Norse typeface (supplied 31 Dec 2026) for headings, tabs and titles */
+@font-face{font-family:'Norse';src:url('../fonts/Norse.otf') format('opentype');font-display:swap}
 :root{--bg:#1b1410;--panel:#231a14;--panel2:#2c2119;--line:#6e5530;--gold:#e0a845;--ink:#efe4cf;--muted:#ab9f88;--accept:#6a4a18;--close:#5a2418;--btn:#2a1f17;--toggle:#6a9a3a;
- --tfont:'MedievalSharp',serif;--bfont:'Averia Serif Libre',Georgia,serif;--hudA:.92}
+ --tfont:'Norse','MedievalSharp',serif;--bfont:'Averia Serif Libre',Georgia,serif;--hudA:.92}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--ink);font-family:var(--bfont);font-size:calc(16px*var(--fg,1))}
 button,input,select{font:inherit;color:inherit}

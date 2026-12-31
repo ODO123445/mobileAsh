@@ -86,10 +86,11 @@ SC.drawIcon=function(g,icon,c){const a=c[0],b=c[1]||SC.shade(a,-60),acc=c[2];
  default:C(16,16,8,a)}
 };
 const urlCache=new Map();SC.iconCacheClear=()=>urlCache.clear();
-SC.iconURL=function(it,size){size=size||48;const c=SC.itemColors(it);const icon=(SC.ITEMS[it.b]||{}).icon||'stone';const key=icon+c.join()+size;let u=urlCache.get(key);if(u)return u;
+SC.iconURL=function(it,size){size=size||48;const c=SC.itemColors(it);const icon=(SC.ITEMS[it.b]||{}).icon||'stone';const tex=SC.iconTex?SC.iconTex(it):null;const key=icon+c.join()+size+(tex?'|'+tex.k:'');let u=urlCache.get(key);if(u)return u;
  if(typeof document==='undefined')return'';const cv=document.createElement('canvas');cv.width=cv.height=size;const g=cv.getContext('2d');g.scale(size/32,size/32);g.lineJoin='round';
  if(c[3]){const gr=g.createLinearGradient(0,0,32,32);gr.addColorStop(0,'#ff80ff');gr.addColorStop(.5,'#58e0d0');gr.addColorStop(1,'#80a0ff');SC.drawIcon(g,icon,[c[0],c[1],c[2]]);g.globalCompositeOperation='overlay';g.fillStyle=gr;g.fillRect(0,0,32,32);g.globalCompositeOperation='source-over'}
  else SC.drawIcon(g,icon,c);
+ if(tex)try{tex.draw(g)}catch(e){}
  u=cv.toDataURL();urlCache.set(key,u);return u};
 
 // ---------- pixel sprites (16×16 maps) ----------

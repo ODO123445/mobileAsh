@@ -6,6 +6,26 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.30.22 — build integrity and verification
+- **Files can't be changed on the way:** every script and stylesheet tag in `index.html` and `crafting/rings.html` carries an `integrity` fingerprint (SHA-384), so the browser refuses any file that differs by a single byte from what was published. A Content-Security-Policy lets code run only from the game's own site. PeerJS now ships with the game (`js/vendor/`), so nothing is fetched from another site.
+- **Official and current:** at start-up (and every 30 minutes) the game fetches the published `build.json`, never from cache, and compares its root fingerprint with this copy's (`js/buildid.js`). The badge beside the version (title screen, Escape menu, Co-op session) reads **Verified build** (with the time), **Newer build published** (reload), **Unofficial copy (identical files)**, **Unverified copy**, or **Official site unreachable**. A page left open over a day is asked to reload.
+- **Co-op: the host checks every guest:** each guest sends its build fingerprint; a guest whose build doesn't match the published one (or the host's, if that can't be fetched) is turned away with the reason (`SC.BUILD_POLICY='refuse'` in `js/config.js`), or let in and marked with `'mark'`. Co-op session lists each player's build status.
+- **Set the official address** in `js/config.js` (`SC.OFFICIAL_URL`, e.g. `'https://yourname.github.io/mash/'`). Left empty, any `*.github.io` address counts as official.
+- **Publishing:** run `python3 tools/integrity.py` after any change and before uploading, or the browser will refuse the changed files. Every zip from here on has it run already.
+- Limits: a downloaded copy can be edited to remove its own checks; the host-side check is what keeps an edited guest out of other people's worlds. Images and sounds are covered by the build fingerprint, not by the browser's per-file check.
+
+## New in 0.30.21
+- **Norse typeface** (the supplied Norse.otf) for every heading, tab and title, the crafting shack included.
+- **Body and look removed**, with its Appearance window. Body type is now in Settings → Character.
+- **Settings:** the first tab is **Character**: nickname, body type, the Save journal (autosave, exports, load, save now), **Achievements** and **Player metrics**, the last three in folded sections. **General** joins Overview and Gameplay in four folded sections (Look and world, Play and convenience, Gameplay rules, Accessibility). **Tuning** is the last tab; Save journal and Tuning are gone from the Escape menu's rail.
+- **Co-op session:** your role, the seed, the players with each link's round-trip time (direct or relay), how the session is secured, and an **invite link** (`?join=CODE`) that opens mAsh, fills in the code and joins once a character is chosen.
+- **Encounter portraits** show the creature or person you meet, drawn from their own sprite at the art's full resolution (whole-number scaling only).
+- **Crafting:** the Alignment readout and log are part of **Item being crafted**; the **Rings** panel is gone; Turn or Thread, how many rings, and dial sound are in Settings → Tuning → Crafting. Empty the bowl and Classic crafting sit above Make, which stays in view.
+- **Character screen:** hovering worn gear shows its full tooltip.
+- **Bag tooltips** for gear gain a **Compared with equipped** column: what you wear there and how each stat would change.
+- **Inventory:** Inspect stays inside its frame; bag cells are the hotbar's size (42 px); Show (All, Gear, Food and potions…) is a dropdown left of Sort; Quick-stack, Sort, Rows, Arrange and the rest sit at the bag's foot. The **▸** on the Bag's right edge widens it over Inspect with a side column holding **Squeeze** and the **Materials** ledger (bag plus nearby containers); the **◂** on the Compendium's left edge widens it over Inspect.
+- **Icon textures:** fungi, herbs, flowers, minerals and fauna parts get a seeded surface pattern from their name (spots, gills, rings, scales, veins, speckles, strata, stripes), and spoiled or cultured food shows mould or a culture sheen, so items that share a shape read apart.
+
 ## New in 0.30.20
 - **Quick-craft (Shift+K, or Quick-craft in the key links):** a small window like the Quick bag for disposable things. Four kinds (Bag, Ammo, Snack, Tool), then four rows: **Type** (Pouch/Satchel/Pack; Arrows/Throwing darts/Sling stones; Trail cake/Jerky/Herb wrap; Torches/Hatchet/Pick), **Material** (the primary material), **Binding** (bag thread, arrow fletching binding, torch rope, tool lashing, snack binder) and **Element** (any realm, for 1 Heartsap). No Process step. Shafts and hafts take 1 Wood or Twigs. Items get the usual Level from their materials and carry your name; they can't be imbued. The old crafting window keeps its full list of forms.
 - **Separate windows fixed:** with HUD → Separate windows, windows such as the Journal, Quests, Map, Spells and Inventory no longer open off-screen at the top left after the full-screen menu has been used.

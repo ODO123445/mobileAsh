@@ -457,12 +457,12 @@ UI.refreshMap=()=>{chunkImg.clear();drawMap()};
 UI.openBamf=function(){mapState.bamf=true;UI.open('map')};
 
 // ---------- settings ----------
-let setPane='overview';
+let setPane='character';
 UI._setPane=function(k){if(k&&PANES[k]){setPane=k;if(WINS.settings)WINS.settings.render()}return setPane};
 function buildSettings(){const W=makeWin('setWin','mAsh Settings',{key:'settings',foot:true,pos:{left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(1040px,96vw)'}});WINS.settings=W;
  W.foot.innerHTML='';const rs=h('button','btn','Reset');rs.onclick=()=>{const theme=UI.S.theme;UI.S=JSON.parse(JSON.stringify(UI.DEF));UI.S.theme=theme;UI.saveSettings();UI.applyHud();W.render()};const cl=h('button','btn','Close · Esc');cl.onclick=()=>UI.close('settings');W.foot.append(rs,cl);
  W.render=function(){const b=W.body;b.innerHTML='';const wrap=h('div','setwrap');const nav=h('div','nav');const pane=h('div');
-  const NAV=[['Interface',[['overview','Overview'],['hud','HUD']]],['Controls',[['keys','Keys']]],['Game',[['gameplay','Gameplay'],['graphics','Graphics'],['audio','Audio'],['saves','Saves'],['mp','Multiplayer'],['about','About']]],['Tuning',[['tune','Tuning']]]];
+  const NAV=[['You',[['character','Character']]],['Interface',[['general','General'],['hud','HUD']]],['Controls',[['keys','Keys']]],['Game',[['graphics','Graphics'],['audio','Audio'],['mp','Co-op session'],['about','About']]],['Tuning',[['tune','Tuning']]]];
   for(const [sec,items] of NAV){nav.appendChild(h('div','sec',sec.toUpperCase()));for(const [k,l] of items){const bt=h('button',k===setPane?'on':'',l);bt.onclick=()=>{setPane=k;W.render()};nav.appendChild(bt)}}
   wrap.append(nav,pane);b.appendChild(wrap);PANES[setPane](pane)}}
 const toggleEl=(on,fn)=>{const t=h('div','toggle'+(on?' on':''));t.setAttribute('role','switch');t.tabIndex=0;t.onclick=()=>{const v=!t.classList.contains('on');t.classList.toggle('on',v);fn(v)};return t};
@@ -524,6 +524,22 @@ const PANES={
  graphics(p){p.appendChild(h('div','info','Zoom with the mouse wheel in game. This sets the default.'));
   const r=h('div','card srow');r.innerHTML='<div><h4>Default zoom</h4><p>1.0 is the standard view. Higher values are closer.</p></div>';const inp=h('input');inp.type='range';inp.min=.175;inp.max=2.5;inp.step=.025;inp.value=UI.S.zoom;const v=h('span','',(+UI.S.zoom).toFixed(2));
   inp.oninput=()=>{UI.S.zoom=+inp.value;v.textContent=(+inp.value).toFixed(2);game().setZoom(UI.S.zoom);UI.saveSettings()};const w=h('div');w.style.display='flex';w.style.gap='10px';w.append(inp,v);r.appendChild(w);p.appendChild(r)},
+ // 0.30.21: Settings → Character (asked 31 Dec 2026): nickname, body type, the save journal, achievements and player metrics
+ character(p){const g=G(),m=g.me;const sec=(title,open,fill,note)=>{const d=h('details','s31sec');if(open)d.open=true;const sm=h('summary','',title);if(note)sm.appendChild(h('span','dim s31note',note));d.appendChild(sm);const b=h('div','s31body');fill(b);d.appendChild(b);p.appendChild(d);return d};
+  {const tmp=h('div');PANES.overview(tmp);const nick=tmp.querySelector('.card.srow');if(nick)p.appendChild(nick)}
+  if(m){const r=h('div','card srow');r.innerHTML='<div><h4>Body type</h4><p>How your body is built, from most masculine to most feminine. It changes only how you look.</p></div>';const sg=h('div','seg');
+   ['Most masculine','Masculine','Between','Feminine','Most feminine'].forEach((n,k)=>{const b=h('button',(m.body|0)===k?'on':'',n);b.onclick=()=>{m.body=k;try{game().recompute&&game().recompute();game().saveNow&&game().saveNow()}catch(e){}UI.log('Your body type is now '+n.toLowerCase()+'.');WINS.settings.render()};sg.appendChild(b)});r.appendChild(sg);p.appendChild(r)}
+  sec('Save journal',false,b=>PANES.saves(b),'autosave, export, load');
+  sec('Achievements',false,b=>{const A=(UI.achievements?UI.achievements():[]);b.innerHTML=A.length?`<div class="s31ach">${A.map(a=>`<div class="s31a${a.done?' done':''}"><b>${a.done?'✦':'◇'} ${esc(a.n)}</b><span class="dim">${esc(a.d)}</span></div>`).join('')}</div>`:'<p class="dim">None yet.</p>'},(UI.achievements?UI.achievements().filter(a=>a.done).length:0)+' earned');
+  sec('Player metrics',false,b=>{const M=UI.metrics?UI.metrics():[];b.innerHTML=`<div class="s31met">${M.map(([k,v])=>`<div><span class="dim">${esc(k)}</span><b>${esc(v)}</b></div>`).join('')}</div>`})},
+ // 0.30.21: Overview and Gameplay in one tab, in sections that start folded
+ general(p){const tmp=h('div'),tmp2=h('div');PANES.overview(tmp);PANES.gameplay(tmp2);const nick=tmp.querySelector('.card.srow');if(nick)nick.remove();
+  const VIS=/day and night|canopy|light|painted|portrait|blood|fung|wood panels|mist|weather|shadow|glow|fog|sky|slime|tether/i;const vis=[],play=[];
+  for(const c of tmp.querySelectorAll('.fcard')){(VIS.test(c.querySelector('h4')?c.querySelector('h4').textContent:'')?vis:play).push(c)}
+  const acc=[...tmp2.querySelectorAll('.card')].filter(c=>/Accessibility/.test(c.textContent));const rules=[...tmp2.children].filter(c=>!acc.includes(c));
+  const sec=(title,els,note)=>{const d=h('details','s31sec');const sm=h('summary','',title);if(note)sm.appendChild(h('span','dim s31note',note));d.appendChild(sm);const b=h('div','s31body'+(els.some(e=>e.classList&&e.classList.contains('fcard'))?' cards2':''));for(const e of els)b.appendChild(e);d.appendChild(b);p.appendChild(d)};
+  p.appendChild(h('div','info','Everything that changes how the game plays and looks. Open a section to see its switches.'));
+  sec('Look and world',vis,vis.length+' switches');sec('Play and convenience',play,play.length+' switches');sec('Gameplay rules',rules,'squeeze, carrying and more');if(acc.length)sec('Accessibility',acc,'held keys')},
  saves(p){p.appendChild(h('div','info','Your character, inventory, compendium, and the places you have explored are kept in this browser automatically. Export a save file to keep them on your disk.'));
   const r1=h('div','card srow');r1.innerHTML='<div><h4>Autosave</h4><p>Saves to this browser every 20 seconds.</p></div>';r1.appendChild(toggleEl(UI.S.autosave,v=>{UI.S.autosave=v;UI.saveSettings()}));p.appendChild(r1);
   {const r=h('div','card srow');r.innerHTML='<div><h4>Export the map</h4><p>Everything you have explored in this world as one PNG, at the game\'s full resolution (16 px a tile; very large maps step down to fit what the browser can make).</p></div>';const b=h('button','btn','Export map image');b.onclick=()=>{b.disabled=true;b.textContent='Drawing…';setTimeout(()=>{try{SC.Diary.exportMap()}finally{b.disabled=false;b.textContent='Export map image'}},30)};r.appendChild(b);p.appendChild(r)}
@@ -531,6 +547,7 @@ const PANES={
   const r3=h('div','card srow');r3.innerHTML='<div><h4>Load save file</h4><p>Replaces your character with one from a file (from the title screen).</p></div>';const im=h('button','btn','Leave world to load…');im.onclick=()=>{UI.close('settings');game().leave()};r3.appendChild(im);p.appendChild(r3);
   const r4=h('div','card srow');r4.innerHTML='<div><h4>Save now</h4><p>Write everything to this browser immediately.</p></div>';const sv=h('button','btn','Save');sv.onclick=()=>{game().saveNow();UI.log('Saved.','good')};r4.appendChild(sv);p.appendChild(r4)},
  mp(p){const g=G();p.appendChild(h('div','info','Share this code. The seed grows the same world for them; your browser runs everything that happens and streams it.'));
+  if(UI.coopInfo)UI.coopInfo(p);   /* 0.30.21: players, pings, security, seed and an invite link */
   const rc=h('div','card');UI.relayPanel(rc);p.appendChild(rc);
   const r=h('div','card srow');r.innerHTML='<div><h4>Invite code</h4><p>'+esc(game().netNote())+'</p></div>';const row=h('div');row.style.display='flex';row.style.gap='6px';const inp=h('input');inp.readOnly=true;inp.value=g.code||'';inp.style.width='260px';
   const cp=h('button','btn','Copy');cp.onclick=()=>{try{navigator.clipboard.writeText(g.code).then(()=>cp.textContent='Copied!',()=>{inp.select();cp.textContent='Ctrl+C'})}catch(e){inp.select()}};row.append(inp,cp);r.appendChild(row);p.appendChild(r);

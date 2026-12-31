@@ -8,8 +8,8 @@
 const SC=globalThis.SC,UI=SC.UI;const $=id=>document.getElementById(id);
 const G=()=>SC.G,game=()=>SC.game;const esc=s=>UI.esc(s);
 const E22=SC.ESC22={};
-const SET=[['overview','Overview'],['hud','HUD'],['keys','Controls'],['gameplay','Gameplay'],['graphics','Graphics'],['audio','Audio']];
-const RAIL=[['settings','Settings',''],['saves','Save journal',''],['mp','Co-op session',''],['tune','Tuning','test values'],['about','About','']];
+const SET=[['character','Character'],['general','General'],['hud','HUD'],['keys','Controls'],['graphics','Graphics'],['audio','Audio'],['tune','Tuning']];   // 0.30.21: Character first, Overview+Gameplay merged, Tuning last
+const RAIL=[['settings','Settings',''],['mp','Co-op session',''],['about','About','']];
 const TITLE={saves:'Save journal',mp:'Co-op session',tune:'Tuning',about:'About'};
 const on=()=>document.body.classList.contains('ui22')&&G()&&G().inGame;
 function pane(){return UI._setPane?UI._setPane():null}
@@ -24,7 +24,7 @@ E22.render=function(){const d=build();const g=G();const p=pane();const inSet=SET
  const ver=(document.getElementById('verTag')||{}).textContent||'';$('e22ver').textContent=`mAsh ${ver.replace(/^[^v]*v/,'v')} · Seed ${g.world?g.world.seedStr:''} · ${game().clockText?game().clockText():''}`.replace(/ · $/,'');
  const n=g.peerList?g.peerList.length:1;const notes={mp:(g.isHost?'host':'guest')+` · ${n} of 8`};
  $('e22rail').innerHTML=RAIL.map(([k,l,nt])=>{const onk=k==='settings'?inSet:p===k;return `<button class="e22r${onk?' on':''}" data-k="${k}"><span class="mk"></span>${esc(l)}<em>${esc(notes[k]||nt)}</em></button>`}).join('');
- $('e22rail').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;UI._setPane&&UI._setPane(k==='settings'?(inSet?p:'overview'):k)});
+ $('e22rail').querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=b.dataset.k;UI._setPane&&UI._setPane(k==='settings'?(inSet?p:'character'):k)});
  // the window: its title is the page, and Settings shows its tabs across the top
  const W=$('setWin');if(!W)return;const t=W.querySelector('.wtitle h2');if(t)t.textContent=inSet?'Settings':(TITLE[p]||'Settings');
  let row=W.querySelector('.e22tabs');if(!row){row=document.createElement('div');row.className='e22tabs';W.querySelector('.wtitle').appendChild(row)}

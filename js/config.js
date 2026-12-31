@@ -14,4 +14,9 @@
  // Players can also add their own relay in the game: title screen → Network settings, or Settings → Multiplayer.
  SC.TURN_API='';
  SC.TURN=[];
+ // 0.30.22: the official copy's address, where build.json is published (e.g. 'https://yourname.github.io/mash/').
+ // Left empty, any *.github.io address counts as official and checks itself against its own build.json.
+ SC.OFFICIAL_URL='https://odo123445.github.io/mobileAsh/';
+ // Co-op: what the host does with a guest whose build doesn't match the official one: 'refuse' or 'mark'.
+ SC.BUILD_POLICY='refuse';
 })();

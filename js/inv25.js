@@ -26,17 +26,18 @@ function bag(W,mid){const g=G(),m=g&&g.me;if(!m||!mid)return;const H=SC.HUD14;
  const bagN=note?esc(note.textContent):'';
  // search and sort
  const top=el('div','c25bagtop');if(fi){fi.className='c25in';top.appendChild(fi)}
+ // 0.30.21: Show/Hide is a dropdown to the left of Sort
+ const fsel=el('select','c25in c31show');{const cur=fc?fc.value:'';for(const [k,l] of CHIPS){const o=el('option','','Show: '+l);o.value=k;if(cur===k)o.selected=true;fsel.appendChild(o)}}fsel.onchange=()=>{if(!fc)return;fc.value=fsel.value;fc.dispatchEvent(new Event('change'))};top.appendChild(fsel);
  const ss=el('select','c25in');for(const [k,l] of SORTS){const o=el('option','','Sort: '+l);o.value=k;if((m.sortMode||'')===k)o.selected=true;ss.appendChild(o)}
  ss.onchange=()=>{if(ss.value)SC.game.sortInv(ss.value)};top.appendChild(ss);
  const s2=el('select','c25in');{const o=el('option','','then by —');o.value='';s2.appendChild(o)}for(const [k,l] of SORTS.slice(1)){const o=el('option','','then by '+l);o.value=k;if(m.sort2===k)o.selected=true;if(k===m.sortMode)o.disabled=true;s2.appendChild(o)}
  s2.disabled=!m.sortMode;s2.title='Split each row (or column) of the sort into groups';s2.onchange=()=>SC.game.sortInv(m.sortMode,s2.value||null);top.appendChild(s2);out.appendChild(top);
  // filter chips drive the old category picker
- const ch=el('div','c25chips');const cur=fc?fc.value:'';for(const [k,l] of CHIPS){const b=el('button','chip'+(cur===k?' on':''),l);b.onclick=()=>{if(!fc)return;fc.value=k;fc.dispatchEvent(new Event('change'));ch.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===b))};ch.appendChild(b)}out.appendChild(ch);
  if(gr){if(help)gr.title=help.textContent;out.appendChild(gr)}
  // squeeze
  const cap=SC.invDims(m,m.sk).reduce((a,b)=>a*b,1);const full=SC.Grid.used(m)>=cap;
  if(full||ov){const sq=el('div','well c25w c25sq');sq.innerHTML=`<div class="c25sqh"><b>Squeeze</b> <span class="dim">${full?'the bag is full':'things are waiting in overflow'}</span></div><p class="dim">${esc(SC.game.squeezeRule?SC.game.squeezeRule():'')}</p>`;
-  if(ov){const row=el('div','c25row');row.append(...ov.querySelectorAll('button'));const lst=el('div','c25chips');for(const it of m.over.slice(0,6))lst.appendChild(el('span','chip',esc(SC.dispName(it,m.sk))+(it.k>1?' ×'+it.k:'')));sq.append(lst,row)}out.appendChild(sq)}
+  if(ov){const row=el('div','c25row');row.append(...ov.querySelectorAll('button'));const lst=el('div','c25chips');for(const it of m.over.slice(0,6))lst.appendChild(el('span','chip',esc(SC.dispName(it,m.sk))+(it.k>1?' ×'+it.k:'')));sq.append(lst,row)}var sqBox=sq}
  // weight bar
  let wbox=null;if(H){const c=H.carry(m),P=c.parts,f=H.fmtKg,tot=Math.max(c.lim,c.w);const seg=(v,col)=>`<i style="width:${v/tot*100}%;background:${col}"></i>`;
   const wb=el('div','well c25w c25wt'+(c.k<1?' over':''));wb.innerHTML=`<div class="c25vl"><b>Weight ${f(c.w)} of ${f(c.lim)}</b>${c.k<1?`<b class="slow">Over by ${f(c.w-c.lim)} · ${Math.round((1-c.k)*100)}% slower</b>`:''}</div>
@@ -48,8 +49,11 @@ function bag(W,mid){const g=G(),m=g&&g.me;if(!m||!mid)return;const H=SC.HUD14;
  const so=el('button','btn','Sort');so.title='Sort again by '+((SORTS.find(s=>s[0]===m.sortMode)||SORTS[1])[1]);so.onclick=()=>SC.game.sortInv(m.sortMode||'type',m.sort2||null);ft.appendChild(so);
  for(const t of ['Rows','Columns','Arrange','Take all','+10','→ Compendium']){const b=byText(t);if(b&&!ft.contains(b)){b.classList.remove('sm');if(t==='Place stacks')continue;ft.appendChild(b)}}
  // 0.30.16: the buttons at the top, the weight box under them, then search, filters and the grid (asked 26 Dec 2026)
- const head=document.createDocumentFragment();ft.classList.add('c30top');head.appendChild(ft);if(wbox)head.appendChild(wbox);out.insertBefore(head,out.firstChild);
- mid.innerHTML='';mid.appendChild(out);mid.classList.add('c25bag')}
+ // 0.30.21: weight on top, the buttons at the foot; squeeze and the materials ledger live in a side column that the ▸ arrow opens (asked 31 Dec 2026)
+ if(wbox)out.insertBefore(wbox,out.firstChild);out.appendChild(ft);
+ const main=el('div','c31main');main.appendChild(out);const side=el('div','c31side');if(typeof sqBox!=='undefined'&&sqBox)side.appendChild(sqBox);else{const n=el('div','well c25w c25sq');n.innerHTML='<div class="c25sqh"><b>Squeeze</b> <span class="dim">the bag has room</span></div><p class="dim">'+esc(SC.game.squeezeRule?SC.game.squeezeRule():'')+'</p>';side.appendChild(n)}side.appendChild(matsBox());
+ const wide=SC.UI25&&SC.UI25.invMode==='bag';const ar=el('button','c31x'+(wide?' on':''),wide?'◂':'▸');ar.title=wide?'Close the side column and show Inspect again':'Open squeeze and the materials ledger (covers Inspect)';ar.onclick=()=>SC.UI25&&SC.UI25.setInvMode(wide?null:'bag');
+ mid.innerHTML='';mid.append(main,side,ar);mid.classList.add('c25bag');mid.classList.toggle('c31wide',wide)}
 
 // ---------- Materials: your bag plus containers near you (0.30.16, asked 26 Dec 2026) ----------
 const NEAR_R=6;
@@ -68,7 +72,7 @@ function matsBox(){const g=G(),m=g&&g.me;const H=SC.HUD14;const f=document.creat
 // ---------- Inspect ----------
 const CMP=[['atk','Damage'],['magic','Magic'],['arm','Armour'],['mp','Mana'],['hp','Health'],['find','Fortune'],['light','Light'],['val','Value']];
 function inspect(W){const d=W.det;if(!d)return;const g=G(),m=g&&g.me;if(!m)return;d.classList.add('c25ins');const it=UI.sel&&SC.game.itemAt?SC.game.itemAt(UI.sel):null;
- if(!it){d.innerHTML='';d.append(el('p','dim','Select an item to see its details. Click once to inspect, double-click to use or equip.'));d.appendChild(matsBox());return}
+ if(!it){d.innerHTML='';d.append(el('p','dim','Select an item to see its details. Click once to inspect, double-click to use or equip.'));return}
  const B=SC.ITEMS[it.b]||{},s=SC.stats(it),H=SC.HUD14;
  const img=d.querySelector(':scope>img.big'),h3=d.querySelector(':scope>h3'),sub=d.querySelector(':scope>.sub'),desc=d.querySelector(':scope>.desc'),acts=d.querySelector(':scope>.bar2:last-of-type');
  const rest=[...d.childNodes].filter(n=>n!==img&&n!==h3&&n!==sub&&n!==desc&&n!==acts&&!(n.classList&&n.classList.contains('note')&&/Weight/.test(n.textContent)));
@@ -88,7 +92,7 @@ function inspect(W){const d=W.det;if(!d)return;const g=G(),m=g&&g.me;if(!m)retur
  const lore=el('p','c25lore',desc&&desc.textContent.trim()?esc(desc.textContent):'No lore yet.');nd.appendChild(lore);
  const more=el('div','c25more');more.append(...rest);if(more.childNodes.length)nd.appendChild(more);
  if(acts){acts.className='c25acts';acts.querySelectorAll('button').forEach(b=>b.classList.remove('sm'))}
- d.innerHTML='';d.appendChild(nd);if(acts)d.appendChild(acts);d.appendChild(matsBox())}
+ d.innerHTML='';d.appendChild(nd);if(acts)d.appendChild(acts)}
 
 // ---------- Quick bag: the whole bag in a scrolling grid ----------
 let qsel=-1;const confirm25=it=>{const B=SC.ITEMS[it.b]||{};return ((B.val||0)*(it.k||1)<50&&(it.r|0)<2)||confirm('Drop '+SC.dispName(it,G().me.sk)+'? mAsh has no items on the ground yet, so it will be gone.')};
