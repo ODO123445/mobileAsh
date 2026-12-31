@@ -22,14 +22,9 @@ U.use=function(po){const e=T.ext();if(!e)return;if(SC.D26&&['cave','stair','repa
  ctx={po};tab=po.tm?(po.tm.role==='gate'?'gate':po.tm.role==='trainer'||po.tm.role==='master'?'train':po.tm.role==='jobs'?'jobs':po.tm.role==='cpl'?'talk':'trade'):po.k;UI.open('t26');W26.render()};
 function rescue(){const g=G(),m=g.me,e=T.ext();const i=(m.pets||[]).findIndex(p=>p&&SC.isNisse(p.def));if(i<0){UI.log('The snare is empty.');e.chip=1;return}
  e.chip=1;m.nisse=m.nisse||[];if(!m.nisse.includes(i))m.nisse.push(i);SC.P&&SC.P.summon&&SC.P.summon();
- {const NN=['Tomte','Nilsa','Gubbe','Rumpa','Stuvi','Knytt','Pyssling','Grani'];const p=m.pets[i];if(!p.pn){p.pn=NN[(SC.hseed(String(G().world.seed),'nisse')>>>0)%NN.length]}
- UI.log('You tear the old cord from the roots. A small figure tumbles out of the tree, shakes itself and backs away, watching you.','good');
- const say=(t,ms)=>new Promise(r=>setTimeout(()=>{UI.log(t,'good');r()},ms));
- (async()=>{await say(`"Oh. You're not stuck. I was."`,1800);await say('It hesitates, looks back at the tree, then at you.',2200);
-  await say(`"I'll walk with you a while, if that's all right. My name's mine to say, so here it is: ${p.pn}."`,2400);
-  await say(`${p.pn}: "I'm a Nisse. We're the tree's small folk: we fetch wood and stone, tend what grows, and stack it tidy. We eat what you'd throw away, bark and husks and scraps. Feed us and we work gladly."`,3200);
-  await say(`${p.pn}: "Felix came to our grandparents when the world was dim. He taught them to name the bigger light, the Sun. He set them to purpose, kindly, and gave them words. We have worked gladly since."`,4200);
-  await say(`${p.pn}: "I'll tell you what I notice as we go. If I talk too much, say so (Journal, Traditions, Hints)."`,4200);SC.C26&&SC.C26.hint('craft')})()}SC.sfx&&SC.sfx('chest_open',{vol:.5});G().dirty=true}
+ {const p=m.pets[i];if(!p.pn&&SC.Nis31)p.pn=SC.Nis31.randomName();
+ // 0.30.23: the first meeting is an encounter, one statement at a time
+ if(SC.Nis31)SC.Nis31.intro(i);else UI.log('A small figure tumbles out of the tree.','good');}SC.sfx&&SC.sfx('chest_open',{vol:.5});G().dirty=true}
 
 // ---------- the in-world window ----------
 let W26=null,WT=null,WH=null;

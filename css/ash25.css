@@ -389,3 +389,16 @@ body.a25 #invWin .c25bag.c31wide{padding-top:26px}body.a25 #invWin .c31side .c30
 /* 0.30.22: build badges */
 .v30b{font-size:inherit}.v30b[data-s=verified]{color:#a8d47e}.v30b[data-s=outdated],.v30b[data-s=unverified]{color:#e5b07a}.v30b[data-s=unofficial],.v30b[data-s=offline],.v30b[data-s=checking]{color:#c8b89a}
 .c31bv{display:block;font-weight:400;font-size:11px;color:#a8d47e}.c31bv.bad{color:#e59a8a}
+/* 0.30.23: selection panel */
+#sel31{position:fixed;z-index:120;min-width:200px;max-width:260px;padding:8px 10px;border-radius:8px;background:linear-gradient(#2c1f14,#1a120c);border:1px solid #6b5a40;box-shadow:0 6px 20px rgba(0,0,0,.6);color:#e8dcc4}
+#sel31 .s31h{font-family:'Norse',serif;color:#f0d79a;font-size:16px;letter-spacing:.06em;margin-bottom:6px;display:flex;flex-direction:column}#sel31 .s31h small{font-family:'Alegreya Sans',sans-serif;font-size:11px;color:#a7997f;letter-spacing:0}
+#sel31 .s31a{display:flex;flex-direction:column;gap:4px}#sel31 .s31a button{text-align:left;justify-content:flex-start}#sel31 .s31a button span{display:inline-block;width:18px;text-align:center}
+#sel31 .s31a button[disabled]{opacity:.35}#sel31 .s31trib{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}#sel31 .s31trib .dim{width:100%;font-size:12px}
+#sel31 .s31ti{width:34px;height:34px;padding:1px;background:#120c08;border:1px solid #4a3a28;border-radius:4px;cursor:pointer}#sel31 .s31ti img{width:30px;height:30px}
+/* 0.30.23: Nisse encounter */
+#nis31{position:fixed;inset:0;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;z-index:300}
+#nis31 .n31card{display:flex;gap:16px;width:min(720px,94vw);max-height:80vh;background:linear-gradient(#2c1f14,#1a120c);border:2px solid #6b5a40;border-radius:10px;padding:16px;box-shadow:0 10px 40px #000;color:#e8dcc4}
+#nis31 .n31por{flex:none;width:160px;display:flex;align-items:flex-end;justify-content:center;background:radial-gradient(circle at 50% 70%,#3a2a18,#120c08);border-radius:8px;padding:6px}
+#nis31 .n31main{flex:1;display:flex;flex-direction:column;min-width:0}#nis31 h3{margin:0;font-family:'Norse',serif;color:#f0d79a;font-size:22px;letter-spacing:.08em}
+#nis31 .n31txt{flex:1;overflow-y:auto;margin:8px 0;max-height:46vh;padding-right:6px}#nis31 .n31txt p{margin:6px 0;line-height:1.4}#nis31 .n31nar{color:#bfb39a;font-style:italic}#nis31 .n31say b{color:#a8d47e}#nis31 .n31you b{color:#f0d79a}
+#nis31 .n31btns{display:flex;flex-wrap:wrap;gap:6px}#nis31 .n31q{font-size:13px}#nis31 .n31name{display:flex;gap:6px;margin:6px 0}#nis31 .n31name input{flex:1}

@@ -19,7 +19,8 @@ void main(){
  /* v0.21.25 bark Branches (flag 50): grain runs along the branch (vC.g = its angle); ridges cross tile edges where vC.r's bits
     say a Branch tile lies beyond, meeting at a point seeded by the shared edge, so they line up like Carcassonne roads;
     the darkest cracks open onto green and orange Heartsap light flowing outward from the Trunk (uBark: glow on, speed, brightness) */
- if(vF>49.5){highp vec2 w=vW;highp float al=length(w),ac=atan(w.y,w.x)*al;   /* along = distance from the Trunk, across = arc length */
+ if(vF>249.5){highp vec2 w=vW;   /* 0.30.23: Branch bark moved from flag 50 to 250 — canopies use 30 + leaf layer, and leaf layers past 19 were drawn as bark */
+highp float al=length(w),ac=atan(w.y,w.x)*al;   /* along = distance from the Trunk, across = arc length */
   vec2 wp=vec2(vn(vec2(ac*.9,al*.12)),vn(vec2(ac*.9+5.2,al*.12+1.3)))*1.6;
   float g1=vn(vec2(ac*2.6,al*.38)+wp),g2=vn(vec2(ac*8.,al*1.5)+wp*2.),bk=g1*.66+g2*.34;
   float iso=abs(vn(vec2(ac*1.3,al*.16)+wp)-.5);float brk=smoothstep(.3,.45,vn(vec2(ac*.7+9.,al*.9)));

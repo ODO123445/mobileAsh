@@ -6,6 +6,14 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.30.23
+- **Click to select:** clicking a creature, person or structure selects it and opens a small panel beside it: **Speak With**, **Attack**, **Move**, **Enter** (enter or use a place), **Offer Tribute** (greyed out where they don't apply). Aggressive creatures are still attacked straight away, and empty ground still walks. Tribute to an animal offers it food; to a person, an item of your choice (remembered by their tradition); at a place, an item left there.
+- **Your first Nisse gets a random name**, and the first meeting is an **encounter**: one statement at a time, with Continue ▸.
+- **Speak with your Nisse** any time (click it → Speak With) and ask: who it is, how to name it (and name it there and then), what it eats, how to set it to work, where to go next, the Elder Ashling, Felix, the start points.
+- **Dropped things** (pickups and piles) are drawn 40% smaller.
+- **Fix:** trees no longer wear the Branch bark (canopies whose leaf texture was layer 20 or higher shared the Branch's shader flag).
+- **Official address** set: `https://odo123445.github.io/mobileAsh/`.
+
 ## New in 0.30.22 — build integrity and verification
 - **Files can't be changed on the way:** every script and stylesheet tag in `index.html` and `crafting/rings.html` carries an `integrity` fingerprint (SHA-384), so the browser refuses any file that differs by a single byte from what was published. A Content-Security-Policy lets code run only from the game's own site. PeerJS now ships with the game (`js/vendor/`), so nothing is fetched from another site.
 - **Official and current:** at start-up (and every 30 minutes) the game fetches the published `build.json`, never from cache, and compares its root fingerprint with this copy's (`js/buildid.js`). The badge beside the version (title screen, Escape menu, Co-op session) reads **Verified build** (with the time), **Newer build published** (reload), **Unofficial copy (identical files)**, **Unverified copy**, or **Official site unreachable**. A page left open over a day is asked to reload.
