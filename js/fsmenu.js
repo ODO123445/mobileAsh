@@ -71,6 +71,7 @@ FS.show=function(tk,focus){const T=TABS.find(t=>t.k===tk);if(!T)return;build();
  // the map canvas sizes itself from its box: let it settle, then redraw
  if(tk==='map')setTimeout(()=>{try{UI.isOpen('map')&&busy===false&&oOpen('map')}catch(e){}},30)};
 FS.close=function(){if(!FS.cur)return;if(SC.G&&SC.G.chest&&UI.isOpen('chest')){FS.chestOff();oClose('chest')}for(const t of TABS)for(const [k,id] of t.wins)if(UI.isOpen(k)||($(id)&&$(id).classList.contains('infs')))park(k,id);
+{const oc=FS.close;FS.close=function(){const r=oc.apply(this,arguments);try{SC.UI25&&SC.UI25.unplace&&SC.UI25.unplace()}catch(e){}return r}}   // 0.30.20: windows get their own placement back
  FS.cur=null;if(FS.el)FS.el.classList.add('hidden');document.body.classList.remove('fsopen');SC.sfx&&SC.sfx('ui_close',{vol:.35,gap:120});UI.tipHide&&UI.tipHide()};
 FS.step=function(d){const i=TABS.findIndex(t=>t.k===FS.cur);FS.show(TABS[(i+d+TABS.length)%TABS.length].k)};
 

@@ -71,7 +71,9 @@ UI.updateVitals=function(){const g=G(),m=g.me;const key=[Math.ceil(m.hp),m.mhp,M
  $('orbHp').classList.toggle('low',hk<.25);UI.hotGradient(hk,mk);
  $('hvGold').textContent=m.gold;$('hvLv').textContent=m.sk.reduce((a,b)=>a+b,0);{const hn=$('hvName');const k=g.nick?g.nick+'\u0001'+g.name:g.name;if(hn._k!==k){hn._k=k;hn.innerHTML=g.nick?`${esc(g.nick)}<sub>${esc(g.name)}</sub>`:esc(g.name)}}
  {const ch=SC.condHTML(g);const hb=$('hvBuffs');if(hb._h!==ch){hb.innerHTML=ch;hb._h=ch}};UI.updateHot()};
-UI.log=function(msg,cls){if(cls==='bad')SC.sfx('ui_bad',{vol:.35,gap:500});UI.caption(msg,cls);const L=$('hudLog');const d=h('div',cls||'');d.textContent=msg;L.appendChild(d);while(L.children.length>7)L.firstChild.remove();UI.poke('log');setTimeout(()=>{d.style.opacity='.0';d.style.transition='opacity 1s'},9000);setTimeout(()=>d.remove(),10200)};
+// 0.30.20: with the Ash HUD, game events go to the Updates and Events window; chat keeps what people say and a few social notices (asked 31 Dec 2026)
+UI.SOCIAL=/\b(says|said|whispers?|shouts?|joined|left the|has left|connected|disconnected|invite|invites|trade|group|party|host)\b/i;
+UI.log=function(msg,cls){if(cls==='bad')SC.sfx('ui_bad',{vol:.35,gap:500});UI.caption(msg,cls);if(document.body.classList.contains('ui22')&&UI.S.eventsInChat!==true&&!UI.SOCIAL.test(String(msg)))return;const L=$('hudLog');const d=h('div',cls||'');d.textContent=msg;L.appendChild(d);while(L.children.length>7)L.firstChild.remove();UI.poke('log');setTimeout(()=>{d.style.opacity='.0';d.style.transition='opacity 1s'},9000);setTimeout(()=>d.remove(),10200)};
 // every caption also goes into chat history, so a missed message can be found again
 UI.caption=function(text,cls){const L=$('chatLines');if(!L)return;const d=h('div','sys'+(cls?' '+cls:''));const t=new Date();const tm=h('span','tm',String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0'));d.append(tm,document.createTextNode(' '+text));
  const stick=L.scrollTop+L.clientHeight>=L.scrollHeight-8;L.appendChild(d);while(L.children.length>200)L.firstChild.remove();if(stick)L.scrollTop=L.scrollHeight};
@@ -422,8 +424,8 @@ function buildMap(){const W=makeWin('mapWin','World Map',{key:'map',pos:{left:'5
  cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.hypot(dx,dy)>4)drag.moved=true;const r=cv.getBoundingClientRect(),sc=mapState.scale*cv.width/r.width;mapState.cx=drag.cx-dx*(cv.width/r.width)/mapState.scale;mapState.cy=drag.cy-dy*(cv.height/r.height)/mapState.scale;drawMap()});
  cv.addEventListener('pointerup',e=>{if(drag&&!drag.moved&&mapState.bamf){const r=cv.getBoundingClientRect();const x=Math.round(mapState.cx+((e.clientX-r.left)*(cv.width/r.width)-cv.width/2)/mapState.scale),y=Math.round(mapState.cy+((e.clientY-r.top)*(cv.height/r.height)-cv.height/2)/mapState.scale);
   if(game().doBamf(x,y)){mapState.bamf=false;UI.close('map')}}drag=null});
- if(SC.Pinch)SC.Pinch.attach(cv,()=>mapState.scale,v=>{mapState.user=1;mapState.scale=SC.clamp(v,SC.VMap&&SC.VMap.on()?.02:.5,64);drawMap()},()=>{drag=null});   /* v0.21.8: pinch to zoom */
- cv.addEventListener('wheel',e=>{e.preventDefault();mapState.user=1;mapState.scale=SC.clamp(mapState.scale*(e.deltaY<0?1.15:.87),SC.VMap&&SC.VMap.on()?.02:.5,64);drawMap()},{passive:false});
+ if(SC.Pinch)SC.Pinch.attach(cv,()=>mapState.scale,v=>{mapState.user=1;mapState.scale=SC.clamp(v,SC.VMap&&SC.VMap.on()?.5:.5,64);drawMap()},()=>{drag=null});   /* v0.21.8: pinch to zoom */
+ cv.addEventListener('wheel',e=>{e.preventDefault();mapState.user=1;mapState.scale=SC.clamp(mapState.scale*(e.deltaY<0?1.15:.87),SC.VMap&&SC.VMap.on()?.5:.5,64);drawMap()},{passive:false});
  // hover: what's on that tile and the biome it's in
  cv.addEventListener('pointermove',e=>{if(drag&&drag.moved){UI.wtipHide();return}const r=cv.getBoundingClientRect();const x=Math.floor(mapState.cx+((e.clientX-r.left)*(cv.width/r.width)-cv.width/2)/mapState.scale),y=Math.floor(mapState.cy+((e.clientY-r.top)*(cv.height/r.height)-cv.height/2)/mapState.scale);
   const info=SC.tileInfo&&SC.tileInfo(x,y,true);if(info)UI.wtip(info,e.clientX,e.clientY);else UI.wtipHide()});

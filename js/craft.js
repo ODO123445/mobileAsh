@@ -153,7 +153,8 @@ C.FORMS={
  ring: {n:'Ring',slot:'trinket',parts:[['band',['metal','bone','wood'],.6],['setting',['gem','metal'],.4]],dims:[]},
  pick: {n:'Pick',slot:'weapon',parts:[['head',['metal','stone'],.6],['haft',['wood','bone'],.4]],dims:[['length',.6,1.2,.8]],dmg:'pierce',tool:'mine'},
  hatchet:{n:'Hatchet',slot:'weapon',parts:[['head',['metal','stone'],.6],['haft',['wood','bone'],.4]],dims:[['length',.4,.9,.6]],dmg:'slash',tool:'chop'},
- bag:  {n:'Bag',slot:'bag',parts:[['body',['hide','fibre'],.8],['frame',['wood','bone','fibre'],.2]],dims:[['size',0,1,.3]]}
+ bag:  {n:'Bag',slot:'bag',parts:[['body',['hide','fibre'],.8],['frame',['wood','bone','fibre'],.2]],dims:[['size',0,1,.3]]},
+ qbag: {n:'Bag',slot:'bag',quick:1,parts:[['body',['hide','fibre'],.85],['binding',['fibre','hide'],.15]],dims:[['size',0,1,.3]]}
 };
 C.fits=(form,part,cat)=>{const F=C.FORMS[form];const P=F&&F.parts.find(p=>p[0]===part);return !!(P&&P[1].includes(cat))};
 

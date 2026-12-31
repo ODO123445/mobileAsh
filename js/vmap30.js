@@ -55,7 +55,8 @@ function contours(N,z,lv){const segs=[];for(let j=0;j<N-1;j++)for(let i=0;i<N-1;
  const E={T:[i+f(a,b),j],R:[i+1,j+f(b,c)],B:[i+f(d,c),j+1],L:[i,j+f(a,d)]};for(const [p,q] of CASES[idx])segs.push([E[p],E[q]])}return chain(segs)}
 // ---------- blocks: geometry built once per block and level of detail ----------
 const cache=new Map();let queue=[],queued=new Set();
-const lodFor=S=>{let s=1;while(s*S<6&&s<512)s*=2;return s};
+// 0.30.20: one fixed level of detail (every 8th tile), built once and only scaled when zooming: no rebuilding by zoom (asked 31 Dec 2026)
+const lodFor=S=>8;
 function blockKey(layer,stp,bx,by){return layer+'|'+stp+'|'+bx+'|'+by}
 function blockVer(g,layer,stp,bx,by,B){const F=g.fog;if(stp<=2){let v=F.rav|0;const CH=SC.CH,ox=layer*U();for(let y=by;y<by+B;y+=CH)for(let x=bx;x<bx+B;x+=CH)v+=F.ver(SC.cof(x+ox),SC.cof(y))*7;return v}return (F.gv|0)+(F.rav|0)*1e7}
 function buildBlock(g,layer,stp,bx,by){const W=g.world,F=g.fog,B=stp*16,N=16+3,ox=layer*U();const tb=sampler(W,layer,stp);const seed=W.seed>>>0;
@@ -71,7 +72,7 @@ function buildBlock(g,layer,stp,bx,by){const W=g.world,F=g.fog,B=stp*16,N=16+3,o
   blk.fills.push([fillCol(k),P,k]);
   if(k<1000&&k>=0){let sx=0,sy=0,c=0;for(let j=1;j<N-1;j++)for(let i=1;i<N-1;i++)if(cls[j*N+i]===k){sx+=i;sy+=j;c++}if(c>4)blk.labels.push([k,(sx/c-1)*stp,(sy/c-1)*stp,c*stp*stp])}}
  blk.fills.sort((a,b)=>(a[2]===1000)-(b[2]===1000));blk.coast=coast;blk.border=border;
- const cont=new Path2D();const z=(i,j)=>{const q=zz[j*N+i];return isNaN(q)||cls[j*N+i]>=1000?null:q};for(const lv of [.42,.52,.62,.72])for(const L of contours(N,z,lv))smooth(cont,L,ox0,oy0,stp);blk.cont=cont;
+ const cont=new Path2D();const z=(i,j)=>{const q=zz[j*N+i];return isNaN(q)||cls[j*N+i]>=1000?null:q};for(const lv of [.47,.67])for(const L of contours(N,z,lv))smooth(cont,L,ox0,oy0,stp);blk.cont=cont;
  // Branches: their centre lines, where explored
  if(layer===0&&W.gen&&W.gen.branchSegs){const br=new Map();const minW=stp<=2?0:stp*.4;try{for(const sg of W.gen.branchSegs(bx,by,bx+B,by+B)){const bw0=sg.b.w||2;if(bw0<minW)continue;const P=sg.b.pts[sg.i-1],Q=sg.b.pts[sg.i];const mx=(P[0]+Q[0])/2,my=(P[1]+Q[1])/2;if(F.isExp(Math.round(mx),Math.round(my))||F.isExp(Math.round(P[0]),Math.round(P[1]))){const wk=Math.max(1,Math.round(bw0));let p=br.get(wk);if(!p)br.set(wk,p=new Path2D());p.moveTo(P[0]-bx,P[1]-by);p.lineTo(Q[0]-bx,Q[1]-by)}}}catch(e){}blk.branch=[...br]}
  // markers in generated chunks

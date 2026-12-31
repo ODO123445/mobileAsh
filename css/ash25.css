@@ -332,3 +332,15 @@ body.ui22 #orbMp .otxt{left:auto!important;right:6px!important;bottom:auto!impor
 #tr29 .tr29card{width:min(460px,92vw);background:#2a1d12;border:2px solid #6b5a40;border-radius:10px;padding:16px 20px;color:#e8dcc4;box-shadow:0 10px 40px #000}
 #tr29 h3{margin:0 0 6px;color:#f0d79a}#tr29 .tr29l{margin:10px 0 14px;padding-left:20px}#tr29 .tr29l li{margin:6px 0;opacity:.6}
 #tr29 .tr29l li.cur{opacity:1;color:#f0d79a}#tr29 .tr29l li.ok{opacity:1;color:#a8d47e}#tr29 .tr29l li.no{opacity:1;color:#e59a8a}#tr29 .good{color:#a8d47e}#tr29 .bad{color:#e59a8a}
+/* 0.30.20: Updates and Events holds the last minute, up to twice its height, then scrolls */
+body.ui22 #hudEvents{max-height:288px!important;display:flex;flex-direction:column}
+body.ui22 #hudEvents .el{overflow-y:auto;min-height:0;flex:1;scrollbar-width:thin;scrollbar-color:#6b5a40 transparent;padding-right:4px}
+body.ui22 #hudEvents .el::-webkit-scrollbar{width:6px}body.ui22 #hudEvents .el::-webkit-scrollbar-thumb{background:#6b5a40;border-radius:3px}
+/* 0.30.20: Quick-craft */
+#qcraftWin .qc30k{display:flex;margin-bottom:10px}#qcraftWin .qc30k button{flex:1}
+#qcraftWin .qc30r{display:grid;grid-template-columns:78px 1fr;gap:8px;align-items:start;margin:7px 0}
+#qcraftWin .qc30r>span{font-family:var(--tfont,serif);color:#d27a3a;text-transform:uppercase;letter-spacing:.12em;font-size:12px;padding-top:5px}
+#qcraftWin .qc30r select{width:100%}#qcraftWin .qc30t{display:flex;flex-wrap:wrap}#qcraftWin .qc30t button{flex:1}
+#qcraftWin .qc30res{margin-top:12px;padding:10px;border-radius:6px;background:rgba(0,0,0,.22);min-height:44px}
+#qcraftWin .qc30top{display:flex;gap:10px;align-items:center;margin-bottom:6px}#qcraftWin .qc30top img{width:48px;height:48px}
+#qcraftWin .qc30go{margin-top:8px;width:100%}

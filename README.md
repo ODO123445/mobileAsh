@@ -6,6 +6,13 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.30.20
+- **Quick-craft (Shift+K, or Quick-craft in the key links):** a small window like the Quick bag for disposable things. Four kinds (Bag, Ammo, Snack, Tool), then four rows: **Type** (Pouch/Satchel/Pack; Arrows/Throwing darts/Sling stones; Trail cake/Jerky/Herb wrap; Torches/Hatchet/Pick), **Material** (the primary material), **Binding** (bag thread, arrow fletching binding, torch rope, tool lashing, snack binder) and **Element** (any realm, for 1 Heartsap). No Process step. Shafts and hafts take 1 Wood or Twigs. Items get the usual Level from their materials and carry your name; they can't be imbued. The old crafting window keeps its full list of forms.
+- **Separate windows fixed:** with HUD → Separate windows, windows such as the Journal, Quests, Map, Spells and Inventory no longer open off-screen at the top left after the full-screen menu has been used.
+- **Updates and Events** keeps the last 60 seconds of events, growing up to twice its height and then scrolling, and stays up 2 s longer (11 s). Game events no longer go to the chat box; chat keeps what people say and social notices.
+- **New tuning defaults** from your 31 Dec report: Branch bark size 1.5 tiles, canopy cell 7 tiles, sun patches 4–10 tiles with edge sharpness 0.05, Seamglow density 0.12; engine: ground texture 1.5 tiles, at most 80 sun patches.
+- **World map:** one fixed level of detail (half as many contour lines, sampled every 8 tiles), built once and simply scaled when you zoom, so zooming no longer rebuilds it. You can't zoom out past 0.5 px per tile any more; Whole world shows the rings overview.
+
 ## New in 0.30.19 — the rest of Ash's road to co-op, as far as mAsh lacked it
 - **Population cycles (Ash v0.31.0):** every species rises and falls per region (96 × 96 tiles) on a seeded 6–14 real-day cycle; predators trail their prey by a quarter cycle. Hunting one species hard thins it there, recovering over about a day. Fewer spawn points refill while a species is low. F5 → `pop` shows the creatures around you and where their cycles stand. Tuning: Population cycles, cycle length, swing.
 - **UI Stress (Ash v0.33.0):** F5 → `uistress` fills the bag past full, gives an item a very long name, fills every hotbar slot, piles on conditions and 40 events, steps through the interface scales, flicks through every menu tab twice, and prints the slowest frame of each step. `uistress undo` puts everything back.

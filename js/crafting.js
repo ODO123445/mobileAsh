@@ -10,7 +10,7 @@ let h,makeWin,WINS;
 // ---------- crafted item bases ----------
 const BASE={blade:['weapon','sword','sword'],axe:['weapon','axe','axe'],hammer:['weapon','hammer','hammer'],spear:['weapon','spear','spear'],bow:['weapon','bow','bow'],staff:['weapon','staff','staff'],
  pick:['weapon','hammer','hammer'],hatchet:['weapon','axe','axe'],shield:['armor','shield',null,'shield'],helm:['armor','helm',null,'head'],armour:['armor','body',null,'body'],legs:['armor','legs',null,'legs'],gloves:['armor','gloves',null,'hands'],boots:['armor','boots',null,'feet'],
- cloak:['armor','cloak',null,'cloak'],ring:['armor','ring',null,'trinket'],bag:['bag','bag',null,'bag']};
+ cloak:['armor','cloak',null,'cloak'],ring:['armor','ring',null,'trinket'],bag:['bag','bag',null,'bag'],qbag:['bag','bag',null,'bag']};
 for(const f in BASE){const [cat,icon,wt,slot]=BASE[f];const F=Craft.FORMS[f];
  SC.ITEMS['cr.'+f]={id:'cr.'+f,name:F.n,cat,icon,wt:wt||undefined,slot:slot||'weapon',stack:false,val:10,crafted:1,desc:`Crafted without a recipe: its stats come from its materials and how they were worked.`}}
 const MASS={weapon:3,shield:4,head:3,body:5,legs:4,hands:1,feet:2,cloak:3,trinket:1,bag:3};
@@ -73,6 +73,10 @@ function plan(){const F=Craft.FORMS[cs.form];const c=ctx();const used=[],parts={
  const wait=SC.clamp(Math.round(Craft.totalWait(item.graph)/5),2000,20000);
  return {item,used,quenchI,steps,wait,mainSel:cs.parts[main],dims:Object.assign({},cs.dims)}}
 
+// 0.30.20: Quick-craft reuses the core: parts by bag index → an assembled, finished item
+SC.QCore={partCat,inv,
+ make(form,sel,dims,steps){const c=ctx();const parts={};for(const pn in sel){const it=inv()[sel[pn].i];const mat=SC.craftMaterial(it);let st=Craft.stock(mat,sel[pn].n);if(mat.kind==='ore')st=Craft.refine(st,c);parts[pn]=st}
+  const item=Craft.assemble(form,parts,dims,c);const F=Craft.FORMS[form];const p={item,mainSel:{i:sel[F.parts[0][0]].i},steps:steps||['quick-craft'],dims};return {it:toItem(p),level:item.level,wait:SC.clamp(Math.round(Craft.totalWait(item.graph)/10),1500,8000)}}};
 // the crafting core's result → a mAsh item
 function toItem(p){const R=p.item,st=R.stats,F=Craft.FORMS[R.form];const m=G().me;const mainIt=inv()[p.mainSel.i];const mc=partCat(mainIt);
  const x={f:R.form,L:R.level,t:R.tier,du:st.durability,gh:R.graphHash,mk:G().name,mn:SC.TIERS[SC.itemTier(mainIt)]+' '+(CATNAME[mc]||'Wood'),st:p.steps,
@@ -131,7 +135,7 @@ function buildCraft(){h=UI._h;makeWin=UI._makeWin;WINS=UI._WINS;
   b.appendChild(h('div','info','No recipes. Pick a form (a shape, not a recipe), put any suitable material in each part, choose how to work it, and watch the result change. Better materials and careful work give a higher Level (1–800). Hover an item in your bag to see what it combines with.'));
   // 1 form
   const fr=h('div','cfstep');fr.appendChild(h('h4','sech','1 · Form'));const fb=h('div','cforms');
-  for(const f in Craft.FORMS){const bt=h('button','btn sm'+(f===cs.form?' accept':''),Craft.FORMS[f].n);bt.onclick=()=>{cs=fresh(f);W.render()};fb.appendChild(bt)}
+  for(const f in Craft.FORMS){if(Craft.FORMS[f].quick)continue;const bt=h('button','btn sm'+(f===cs.form?' accept':''),Craft.FORMS[f].n);bt.onclick=()=>{cs=fresh(f);W.render()};fb.appendChild(bt)}
   {const bt=h('button','btn sm'+(cs.form==='fossil'?' accept':''),'🦴 Fossils');bt.title='Assemble a skeleton from fossil bones and bring it back to life';bt.onclick=()=>{cs={form:'fossil',slots:{},target:null,hp:10};W.render()};fb.appendChild(bt)}
   fr.appendChild(fb);b.appendChild(fr);if(cs.form==='fossil'){renderFossils(b,W);return}
   const cols=h('div','ccols');b.appendChild(cols);const left=h('div','ccol'),right=h('div','ccol');cols.append(left,right);
