@@ -124,7 +124,8 @@ function bind26(){const b=W26.body,po=ctx.po,m=G().me,e=T.ext();
  b.querySelectorAll('[data-gift]').forEach(x=>x.onclick=()=>{SC.R26.gift(po,+x.dataset.gift);render26()});
  b.querySelectorAll('[data-swear]').forEach(x=>x.onclick=()=>{SC.R26.swear(po.tm.t);render26()});
  b.querySelectorAll('[data-init]').forEach(x=>x.onclick=()=>{e.init[x.dataset.init]=1;UI.log('You are initiated. The trainer shows you the first secrets of the craft.','good');render26()});
- b.querySelectorAll('[data-train]').forEach(x=>x.onclick=()=>{const c=+x.dataset.cost;if(m.gold<c)return;m.gold-=c;const P=T.PROFS[po.tm.prof];e.prof[P.id]=x.dataset.train;UI.log(`You are now ${x.dataset.train==='master'?'a Master':'an Expert'} ${P.n}.`,'good');render26()});
+ b.querySelectorAll('[data-train]').forEach(x=>x.onclick=()=>{const c=+x.dataset.cost;if(m.gold<c)return;const P=T.PROFS[po.tm.prof];const rk=x.dataset.train;const lvl=SC.skLv?SC.skLv(m.sk[P.sk]):0;   /* 0.30.19: a training encounter decides it */
+  if(SC.Train29)SC.Train29.start({prof:P,rank:rk,cost:c,lvl,need:rk==='master'?T.MASTER:T.EXPERT,onPass:()=>{e.prof[P.id]=rk;render26()}});else{m.gold-=c;e.prof[P.id]=rk;render26()}});
  b.querySelectorAll('[data-take]').forEach(x=>x.onclick=()=>{const j=T.jobFor(po);e.jobs.push(j);UI.log(`Job taken: bring ${j.n} ${SC.ITEMS[j.mat].name} to ${po.name}.`,'good');render26()});
  b.querySelectorAll('[data-drop]').forEach(x=>x.onclick=()=>{e.jobs=e.jobs.filter(j=>j.id!==x.dataset.drop);render26()});
  b.querySelectorAll('[data-hand]').forEach(x=>x.onclick=()=>{const j=e.jobs.find(q=>q.id===x.dataset.hand);if(!j||!T.takeN(j.mat,j.n))return;j.done=1;m.gold+=j.reward;if(j.t>=0)SC.R26.deed(j.t,'service',6,['service']);if(j.t>=0)SC.game.addItem(SC.mkItem('tok.'+j.t,{k:1}));UI.log(`Job done: ${silver(j.reward)}${j.t>=0?' and a token of passage':''}.`,'good');UI.refresh&&UI.refresh();render26()});

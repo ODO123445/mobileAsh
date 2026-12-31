@@ -113,5 +113,5 @@ const H=SC.Host.prototype;
  if(was==='haul'&&N.st==='idle'){N.loads=(N.loads|0)+1;if(N.loads>=6){N.st='forage';N.until=t+30000;this.send(ow.id,{msg:`${m.pname||'Your Nisse'} is hungry and goes foraging for a while.`})}}
  return r}}
 {const o=H.req;H.req=function(p,a){if(a[1]==='nisscmd'&&a[3]==='forage'){for(const m of this.mons.values())if(m.owner===p.id&&SC.isNisse(m.def)&&(!a[2]||m.pname===String(a[2])))m.ncmd='forage';return}return o.call(this,p,a)}}
-if(SC.P)SC.P.MAXNISSE=12;
+if(SC.P)SC.P.MAXNISSE=Infinity;   // 0.30.18: no Nisse cap; hunger limits them (GDD 23 Dec 2026)
 })();

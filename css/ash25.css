@@ -325,3 +325,10 @@ body.ui22 #orbHp .cslot{left:54px!important;top:18px!important}body.ui22 #orbMp 
 body.ui22 .orb.cres .otxt{width:62px!important;transform:none!important}
 body.ui22 #orbHp .otxt{left:6px!important;bottom:20px!important}
 body.ui22 #orbMp .otxt{left:auto!important;right:6px!important;bottom:auto!important;top:28px!important}
+/* 0.30.18: hold position badge */
+#hold29{position:fixed;left:50%;bottom:150px;transform:translateX(-50%);padding:4px 12px;border-radius:12px;background:rgba(20,12,6,.8);color:#f0d79a;font:13px Alegreya,serif;border:1px solid #6b5a40;pointer-events:none;opacity:0;transition:opacity .2s;z-index:60}#hold29.on{opacity:1}
+/* 0.30.19: training encounter */
+#tr29{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:300}
+#tr29 .tr29card{width:min(460px,92vw);background:#2a1d12;border:2px solid #6b5a40;border-radius:10px;padding:16px 20px;color:#e8dcc4;box-shadow:0 10px 40px #000}
+#tr29 h3{margin:0 0 6px;color:#f0d79a}#tr29 .tr29l{margin:10px 0 14px;padding-left:20px}#tr29 .tr29l li{margin:6px 0;opacity:.6}
+#tr29 .tr29l li.cur{opacity:1;color:#f0d79a}#tr29 .tr29l li.ok{opacity:1;color:#a8d47e}#tr29 .tr29l li.no{opacity:1;color:#e59a8a}#tr29 .good{color:#a8d47e}#tr29 .bad{color:#e59a8a}

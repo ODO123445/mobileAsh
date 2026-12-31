@@ -344,7 +344,7 @@ game.hurt=(n,o)=>hurt(n,o);
 function die(){const m=G.me;if(SC.S26&&SC.S26.down&&SC.S26.down('dead'))return;m.ails=[];SC.sfx('die');const lost=Math.floor(m.gold*.2);m.gold-=lost;m.hp=Math.round(m.mhp*.5);m.mp=Math.round(m.mmp*.5);UI.log(`You fall… and wake beneath the great Ash.${lost?' (Lost '+lost+' silver)':''}`,'bad');teleport(G.world.spawn[0],G.world.spawn[1]);G.closeEnc=true}
 function teleport(x,y){const m=G.me;G.path=null;G.pathGoal=null;G.cam.x=G.cam.y=0;let best=null;for(let r=0;r<6&&!best;r++)for(let j=-r;j<=r&&!best;j++)for(let i=-r;i<=r;i++){if(!G.world.solid(x+i,y+j)&&!monAt(x+i,y+j)){best=[x+i,y+j];break}}
  if(!best)best=[0,1];m.x=best[0];m.y=best[1];m.rx=m.x;m.ry=m.y;onStep(true)}
-function applyWorld(s){if(!s)return;
+function applyWorld(s){if(!s)return;G.wu=(s.wu||[]).map(a=>({x:a[0],y:a[1],end:performance.now()+a[2],len:a[3],id:a[4]}));
  if(s.t!==undefined){G.hostTime=s.t;G.hostTimeAt=now()}
  if(s.tf&&typeof s.tf==='object'){for(const cid in s.tf){const F=new Map();for(const e of s.tf[cid]){const i=e.lastIndexOf(':');F.set(e.slice(0,i),e.slice(i+1))}G.tentF.set(cid,F)}for(const t of G.world.tents.values())if(!s.tf[t.cid]&&G.tentF.has(t.cid)&&Math.abs(t.x-G.me.x)<40&&Math.abs(t.y-G.me.y)<40)G.tentF.delete(t.cid)}
  if(s.ru)G.rules=s.ru;
@@ -467,7 +467,8 @@ function dangerTarget(){const m=G.me,r=G.derived.reach;let best=null,bs=-1;
  if(!best)for(const [a,b] of [[1,1],[-1,1],[1,-1],[-1,-1]])for(let k=1;k<=Math.max(1,r>>1);k++){const x=m.x+a*k,y=m.y+b*k;const mo=monAt(x,y);if(mo){if(!mo.owner){const D=mo.custom||SC.monDef(mo.def)||{atk:1};const s=(D.atk||1)*(1+mo.lvl*.24)*(mo.hp>0?1:0)-k*.02;if(s>bs){bs=s;best=[mo,a<0?1:2,[a,b]]}}break}if(G.world.solid(x,y))break}
  return best}
 function dirTo(ax,ay,bx,by){const dx=bx-ax,dy=by-ay;if(Math.abs(dx)>=Math.abs(dy)&&dx)return dx<0?1:2;return dy<0?3:0}
-function planTo(tx,ty,replan){const m=G.me;G.path=null;G.pathGoal=null;
+function planTo(tx,ty,replan){const m=G.me;G.path=null;G.pathGoal=null;if(SC.C29&&SC.C29.hold&&!replan&&Math.abs(tx-m.x)+Math.abs(ty-m.y)>1){const dx=tx-m.x,dy=ty-m.y;m.d=Math.abs(dx)>Math.abs(dy)?(dx<0?1:2):(dy<0?3:0);return}   /* 0.30.18: hold position */
+
  if(G.inside){const I=G.inside,L=I.lay;if(tx<0||ty<0||tx>=L.W||ty>=L.H)return;const free=SC.P.interiorFree(tx,ty);const k=L.t[ty*L.W+tx];
   const act=!free&&(k==='bed'||k==='lamp'||k==='door'||(SC.P.furn(I)&&SC.P.furn(I).has(tx+','+ty)));
   const goals=free?[[tx,ty]]:[0,1,2,3].map(d=>[tx+SC.DX[d],ty+SC.DY[d]]).filter(g=>SC.P.interiorFree(g[0],g[1])||(g[0]===I.x&&g[1]===I.y));
@@ -633,11 +634,12 @@ function render(t){const dpr=Math.min(2,devicePixelRatio||1)*(SC.Gfx?SC.Gfx.dprK
   plist.push({id,me:false,n:clean(pr.n),nk:clean(pr.nk||''),col:(pr.col|0)%8,x:pr.x,y:pr.y,rx:e.rx,ry:e.ry,d:pr.d|0,hp:pr.hp|0,mhp:pr.mhp|0,walk:e.walk,host:pr.r==='h',ap:pr.ap,cu:typeof pr.cu==='string'?pr.cu.slice(0,1600):'',inTent:!!pr.in})}
  for(const k of [...G.prender.keys()])if(!G.peers.has(k))G.prender.delete(k);
  G.peerList=plist;
+ if(SC.C29&&G.wu&&G.wu.length)SC.C29.draw(R,ents,G);
  if(G.placing&&G.cursor){const [gx,gy]=G.cursor;const ok=!game.placeOk(gx,gy);const kk=G.placing.b!=='misc.chest'?G.placing.b.slice(5):'chest';ents.push({y:gy,f:()=>R.quad(R.miscCell(kk),gx*16,gy*16,16,16,ok?.7:1.6,ok?1.5:.5,ok?.7:.5,0)})}
  if(G.digging){const k=Math.min(1,(now()-G.digging.t0)/SC.digMs()),sz=6+10*k;ents.push({y:m.ry-.45,f:()=>R.quad(R.miscCell('dig'),m.rx*16+8-sz/2,m.ry*16+12-sz/2,sz,sz,1,1,1,0)})}/* 0.30.3: the hole grows as you dig */
  for(const p of plist){const mov=now()-(p.walk||0)<120;const fr=mov?(((t/130)|0)%2)+1:0;const px=p.rx*16;let py=p.ry*16;if(p.me&&G.chopping){const ph=((now()-G.chopping.t0)%700)/700;py+=ph<.3?-1.5:ph<.5?1.5:0}if(p.me&&G.digging){const ph=((now()-G.digging.t0)%1000)/1000;py+=ph<.35?ph/.35*3:3*(1-(ph-.35)/.65)}if(p.me&&m.jump){const q=(now()-m.jump.t0)/m.jump.dur;if(q>=1)m.jump=null;else py-=Math.sin(q*Math.PI)*7}const wade=terr(p.x,p.y)===3&&Math.abs(p.rx-p.x)+Math.abs(p.ry-p.y)<.6;if(wade)py+=3;p.wade=wade;const hit=p.me&&now()-m.hitT<160;const tint=hit?3:1;
   if(p.inTent)continue;let look=p.me?(G.look||SC.lookFromEq(m.eq,G.col)):SC.lookUnpack(p.ap,p.col);if(p.me&&(G.lean||G.stance))look=Object.assign({},look,{ln:G.lean|0,st:G.stance|0});const cs=p.me?G.custStr:(p.cu||'');const cu=cs?custObj(cs):null;
-  const stA=(look&&look.st?(p.me?(look.st>1?.5:.7):Math.pow(.5,look.st)):1)*(p.me&&SC.S26&&SC.S26.on()?.4:1);if(p.me&&SC.S26&&SC.S26.on())SC.S26.drawBody(R,ents,look,cu,cs);ents.push({y:p.ry+.01,f:()=>{SC.Gfx&&SC.Gfx.shadow(R,px+8,py+15,look&&look.st>1?1.3:1,stA);R.alpha=stA;const _r=R.quadBig(R.playerBig(look,cu,cs,p.d,fr),px-4.8,py-7.2-(mov&&fr===1?1:0),25.6,25.6,tint,tint,tint,0);R.alpha=1;return _r}});
+  const stA=(look&&look.st?(p.me?(look.st>1?.5:.7):Math.pow(.5,look.st)):1)*(p.me&&SC.S26&&SC.S26.on()?.4:1);if(p.me&&SC.S26&&SC.S26.on())SC.S26.drawBody(R,ents,look,cu,cs);if(p.me&&SC.C29&&SC.C29.spirit(R,ents,G.me,px,py,p.d===1,p.ry)){}else ents.push({y:p.ry+.01,f:()=>{SC.Gfx&&SC.Gfx.shadow(R,px+8,py+15,look&&look.st>1?1.3:1,stA);R.alpha=stA;const _r=R.quadBig(R.playerBig(look,cu,cs,p.d,fr),px-4.8,py-7.2-(mov&&fr===1?1:0),25.6,25.6,tint,tint,tint,0);R.alpha=1;return _r}});
   const sight=p.me?D.sight:6;R.addLight(px+8,py+8,(sight+.5)*16,[1,.84,.6],p.me?.9:.6)}
  const _nT=R.n;let _nC=0;ents.sort((a,b)=>a.y-b.y);for(const e of ents){if(e.c){const a=R.n;e.f();_nC+=R.n-a}else e.f()}const _nE=R.n;SC.P.renderParts(R,G._dt||16);
  // fog grid

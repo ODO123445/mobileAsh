@@ -6,6 +6,21 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.30.19 — the rest of Ash's road to co-op, as far as mAsh lacked it
+- **Population cycles (Ash v0.31.0):** every species rises and falls per region (96 × 96 tiles) on a seeded 6–14 real-day cycle; predators trail their prey by a quarter cycle. Hunting one species hard thins it there, recovering over about a day. Fewer spawn points refill while a species is low. F5 → `pop` shows the creatures around you and where their cycles stand. Tuning: Population cycles, cycle length, swing.
+- **UI Stress (Ash v0.33.0):** F5 → `uistress` fills the bag past full, gives an item a very long name, fills every hotbar slot, piles on conditions and 40 events, steps through the interface scales, flicks through every menu tab twice, and prints the slowest frame of each step. `uistress undo` puts everything back.
+- **Expert and Master training is a training encounter (roadmap step 5):** a trainer sets three trials of the profession; pass two to take the title. Each trial passes at 45%, +3% per skill level above the threshold, +1% per 5 points of the profession's attribute. Fall short and half the fee comes back.
+- Already in mAsh: Blood rites (spells sealed from a Blood bowl are paid in Health), the affinity meter over a fed animal, and Item Level 1–800 on crafted items.
+
+## New in 0.30.18 — Ash v0.29.0's survival and combat rules, the parts mAsh still lacked
+- **Wind-ups with ground markers:** every creature blow winds up (0.6 s, longer for big creatures) with a red marker filling on the tile it will land on. Step off the tile in time and it misses ("dodged"). Tuning → Creature wind-up (0 turns it off).
+- **Limits on hard control:** Stunned and Petrified last about 1 s, then you shrug off all hard control for 5 s. Double-tap a direction key to twist free early (the dodge).
+- **Hold position (H):** while held, clicks turn you to face the spot instead of walking; you still strike a creature next to you.
+- **Hold or toggle:** Settings → Gameplay → Accessibility makes Shift (compare) and H (hold position) toggles instead of held keys.
+- **Two animals and one follower** can be out at once (choose them in the Companions window; animals still join only at camp). **No Nisse cap**: hunger limits them.
+- **While dead you walk as your Haming's spirit animal**, translucent, instead of a Shadow-tinted body.
+- Already in mAsh from earlier builds: the cold and heat ladders, the Grave Pole, a rescuer for every climate, resistance rolls per the GDD (fortune left out of creature hits), WASD movement.
+
 ## New in 0.30.17
 - **Branches wear the Ash bark** (Ash_Bark_small_trans). The grain follows each Branch's direction, and the cut-out cracks show the green and orange Heartsap glow scrolling outward from the Trunk. The same bark is used for Branch tiles on the minimap. Settings → Tuning → Branch bark size (2.5 tiles per repeat) sets the scale.
 

@@ -240,6 +240,9 @@ class Host{
      if(petT.hp<=0){petT.hp=0;petT.faint=this.time+30000;this.fx(petT.x,petT.y,'faints',1);if(petT.box)this.boxSpill(petT);if(ow)this.msg(ow.id,`${petT.pname||'Your companion'} faints! Stand by it and press Space to tend it, or it gets up after a rest.`)}}continue}
    if(onSafe){if(m.cd>0)continue;m.cd=m.spd;const d0=this.safeD2(m.x,m.y);let bx=0,by=0,bdd=d0;for(let d=0;d<4;d++){const a=SC.DX[d],b=SC.DY[d];if(this.w.solid(m.x+a,m.y+b)||this.monAt(m.x+a,m.y+b))continue;const dd=this.safeD2(m.x+a,m.y+b);if(dd>bdd){bdd=dd;bx=a;by=b}}m.x+=bx;m.y+=by;if(bdd===Infinity){m.hx=m.x;m.hy=m.y}continue}
    if(tgt&&bd===1&&ail&&ail.weak){/* Afraid: it backs off instead of biting */if(m.cd>0)continue;m.cd=m.spd;const bx=Math.sign(m.x-tgt.x),by=Math.sign(m.y-tgt.y);if(!this.blockedFor(m,m.x+bx,m.y))m.x+=bx;else if(!this.blockedFor(m,m.x,m.y+by))m.y+=by;continue}
+   // 0.30.18 (Ash v0.29.0 rules): every blow has a wind-up and a ground marker on the tile it will land on; step off it in time and it misses
+   if(m.wu){if(this.time<m.wu)continue;const wt=this.players.get(m.wt);m.wu=0;if(!wt||wt.x!==m.wx||wt.y!==m.wy){this.fx(m.wx,m.wy,'dodged',0);m.acd=Math.max(m.acd,500);continue}}
+   else if(tgt&&bd===1&&m.acd<=0&&SC.T('combat.windup')>0){const wu=SC.T('combat.windup')*(m.big?1.4:1);m.wu=this.time+wu;m.wt=tgt.id;m.wx=tgt.x;m.wy=tgt.y;m.wl=wu;continue}
    if(tgt&&bd===1){if(m.acd<=0){m.acd=1100;if(ail&&ail.miss&&this.R()<ail.miss){this.fx(m.x,m.y,'miss',0);continue}const dmg=Math.max(1,m.atk-Math.floor(tgt.arm/2)+Math.floor(this.R()*3)-1);this.send(tgt.id,{hp:-dmg,from:m.id});for(const e of this.enc.values())if(e.bind&&e.by===tgt.id&&!e.res&&!m.enc){e.bind=0;this.msg(tgt.id,'Something else hurts you, and the hold breaks.')}this.fx(tgt.x,tgt.y,String(dmg),1);if(tgt.th){m.hp-=tgt.th;this.fx(m.x,m.y,String(tgt.th),0);if(m.hp<=0){this.kill(m,tgt);continue}}}continue}
    if(m.cd>0)continue;m.cd=m.spd*(0.8+this.R()*0.4)/(ail&&ail.slow?1-ail.slow:1);if(m.tame&&this.time-m.tame.t<10000)continue;let mx=0,my=0;
    if(tgt&&bd<=6){m.alert=this.time;const ax=tgt.x-m.x,ay=tgt.y-m.y;const o=Math.abs(ax)>Math.abs(ay)?[[Math.sign(ax),0],[0,Math.sign(ay)]]:[[0,Math.sign(ay)],[Math.sign(ax),0]];
@@ -400,7 +403,8 @@ class Host{
   if(this.dels&&this.dels.length){for(const k of this.dels.slice(-10)){const [x,y]=k.split(',').map(Number);dl.push([x,y,'-'])}if(this.dels.length>10)this.dels=this.dels.slice(-10)}
   const tf={};for(const t of this.w.tents.values())if(near(t.x,t.y,40)){const F=this.tentF.get(t.cid);if(F&&F.size)tf[t.cid]=[...F].map(([k,v])=>k+':'+v)}
   const af=[];for(const x of this.mons.values())if(x.tame&&!x.owner&&near(x.x,x.y,16))af.push([x.id,x.tame.by,Math.round(100*x.tame.n/Math.max(1,x.tame.need||SC.tameNeed(x,x.custom||SC.monDef(x.def)||{},0)))]);
-  return {t:Math.round(this.time),m,e,c,dl,tf,af,ru:this.rules,ev:this.ev.map(v=>[v[0],v[1],v[2]]),fx:(this.fxl||[]).map(f=>[f[0],f[1],f[2],f[3],f[5]])}}
+  const wu=[];for(const x of this.mons.values())if(x.wu&&near(x.x,x.y,16))wu.push([x.wx,x.wy,Math.max(0,Math.round(x.wu-this.time)),Math.round(x.wl||600),x.id]);
+  return {t:Math.round(this.time),m,e,c,dl,tf,af,wu,ru:this.rules,ev:this.ev.map(v=>[v[0],v[1],v[2]]),fx:(this.fxl||[]).map(f=>[f[0],f[1],f[2],f[3],f[5]])}}
 }
 SC.Host=Host;
 SC.sortItems=function(items,mode){const ord=['weapon','armor','bag','potion','gem','rare','material','ore','ingot','pattern','relic','flora','fauna','mineral','misc'];
