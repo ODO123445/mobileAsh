@@ -64,7 +64,7 @@ function build(){if(document.body.classList.contains('ash30'))return;const main=
  const tools=el('div','a30tools',`<button id="u30" title="Undo the last turn of a ring or change of rings">↶ Undo</button><button id="dk30m" title="Smaller dial">−</button><span id="dk30"></span><button id="dk30p" title="Larger dial">+</button>`);stage.appendChild(tools);
  const setK=k=>{window.DIALK=Math.round(Math.max(.5,Math.min(2.5,k))*4)/4;LS('mash.dialk',window.DIALK);$('dk30').textContent=window.DIALK.toFixed(2)+'×';lay()};
  $('u30').onclick=()=>window.undoDial&&window.undoDial();$('dk30m').onclick=()=>setK(window.DIALK-.25);$('dk30p').onclick=()=>setK(window.DIALK+.25);
- addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();window.undoDial&&window.undoDial()}});
+ addEventListener('keydown',e=>{if(e.target&&e.target.closest&&e.target.closest('input,textarea'))return;if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();window.undoDial&&window.undoDial()}});
  // 0.30.9: panels can be moved (drag their title) and sized (drag the corner); the layout is kept, and Reset layout puts it back
  const PANELS={item,mats,work,rings:aside,align:al,mortar:mo};const KEY='mash.shack30';
  const free=()=>{if(main.classList.contains('free30'))return;const mr=main.getBoundingClientRect();const rects={};for(const [k,p] of Object.entries(PANELS)){const r=p.getBoundingClientRect();rects[k]=[r.left-mr.left,r.top-mr.top,r.width,r.height]}

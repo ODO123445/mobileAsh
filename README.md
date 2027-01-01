@@ -6,6 +6,12 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.30.27
+- Console `realm [name | all] [1–5 | +n | open | lock]`: list realm ranks, or open a realm and set or raise its rank for testing.
+
+## New in 0.30.26
+- Typing in the crafting dial's name field stays in the field (the keys no longer move your character); Enter or Escape leaves the field.
+
 ## New in 0.30.25
 - Hole sounds are quieter (the distant gnawing most of all).
 - The crafting bowl splits by ring: the outer ring (Form) takes the main material; turning the second ring (the item's second part, e.g. the grip) or the third ring off Blank opens a compartment of the bowl for that part's material. On Blank the part is made of the main material (an all-iron blade has an iron grip). With the + layers, the Fourth part ring opens a fourth compartment; Measure needs no material (and now holds Folded, Quenched and Infused). The Element ring for material crafts moved to the outer + layer.

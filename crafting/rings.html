@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lOSu7hM3T6uDWmtlfEqu5WCtB34Lq9NEkfX+Vvu8xI4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https: wss:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" id="csp30">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-InfN/XuSXi6yosDjDtjFMrd1JDFQBKiX6u0CSGMmDqk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https: wss:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" id="csp30">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>mAsh - Crafting Rings</title>
@@ -69,7 +69,7 @@ html,body{min-height:0;height:100%}main{min-height:0;height:100vh;box-sizing:bor
 body.ingame .orb{position:relative!important;left:auto!important;right:auto!important;bottom:auto!important}body.ingame .orbrow{display:flex;justify-content:space-around;margin-top:12px}body.ingame .orb canvas{width:120px;height:63px}
 body.ingame aside .seal{margin:8px 0 10px;width:100%}body.ingame main{padding-bottom:12px!important}
 </style>
-<link rel="stylesheet" href="shack30.css?v=0.30.21" integrity="sha384-Jcr5rsCg+c+EkU9kPF1xy4ModCVtf0RMWOuMnbLuo37yGR+boS0jfIn4gmea1BFy">
+<link rel="stylesheet" href="shack30.css?v=0.30.26" integrity="sha384-Jcr5rsCg+c+EkU9kPF1xy4ModCVtf0RMWOuMnbLuo37yGR+boS0jfIn4gmea1BFy">
 </head>
 <body>
 <main>
@@ -393,7 +393,9 @@ $('seal').onclick=()=>{if(!bowl)return;audioInit();
   spend(bowl.k,bowl.amt);Object.values(bowl.inf).forEach(v=>spend(v.k,v.amt));Object.values(bowl.cmp||{}).forEach(v=>spend(v.k,v.amt));bowl=null;drains=[];setLists(true);hostSync();renderSide();update();
   say(res.msg)},9*140)};
 // keys the dial doesn't use go on to the game (tab keys, Q and E, Escape)
-addEventListener('keydown',e=>{if(!HOST)return;if(e.key==='Escape'){e.preventDefault();HOST.close();return}
+addEventListener('keydown',e=>{if(!HOST)return;/* 0.30.26: typing in a field (the item's name) stays in the field; Escape or Enter just leaves it */
+ const fld=e.target&&e.target.closest&&e.target.closest('input,textarea,select,[contenteditable]');if(fld){if(e.key==='Escape'||(e.key==='Enter'&&fld.tagName==='INPUT')){e.preventDefault();fld.blur();try{cv.focus()}catch(_){}}e.stopPropagation();return}
+ if(e.key==='Escape'){e.preventDefault();HOST.close();return}
  if(/^[a-z]$/i.test(e.key)&&!e.ctrlKey&&!e.metaKey&&!e.altKey){try{e.preventDefault();parent.document.body.dispatchEvent(new KeyboardEvent('keydown',{key:e.key,code:e.code,shiftKey:e.shiftKey,bubbles:true}));parent.focus()}catch(_){}}});
 
 /* ---------- loop ---------- */
@@ -500,6 +502,6 @@ if(HOST)setTimeout(hostSync,0);
 }
 
 </script>
-<script src="shack30.js?v=0.30.21" integrity="sha384-LL8tf3C3FRQKX1SYUSr+6vq0FfChPmSAtwUYrCFH3lgwfuDDkCg1WY4PWUrTR98A"></script>
+<script src="shack30.js?v=0.30.26" integrity="sha384-YC5c1GjaZMwAP7CA5bAbf/zXE0P0+N/D76P3EeVjzLQ+JAggFq4w2WfnoPUQAtnq"></script>
 </body>
 </html>

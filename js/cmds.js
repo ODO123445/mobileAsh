@@ -92,7 +92,7 @@ const oldHelp=C.cmds.help;
 C.cmds.help=a=>{if(a[0])return oldHelp(a);
  P('Information:','c-info');P('  help · clear · where · pos · players · findmobs · object info · fps · version · console');
  P('Settings:','c-info');P('  zoom · volume · wind');
- P('Cheats for you (no one else is affected):','c-info');P('  exploremap · resetmap · nocost · god · ghost · fly · heal · speed · tp · goto · give · raiseskill · resetskill');
+ P('Cheats for you (no one else is affected):','c-info');P('  exploremap · resetmap · nocost · god · ghost · fly · heal · speed · tp · goto · give · raiseskill · resetskill · realm');
  P('World edit and dev (host, or guests the host allows):','c-info');P('  terrain · undo · redo · object · spawn · tame · killall · tod · skiptime · devcommands');
  P('help <command> shows its syntax. Spells can run commands too: Spellbook → Rune of Command.','c-dim')};
 C.complete.terrain=()=>Object.keys(KINDS).concat(['reset','radius=','square','at=']);C.complete.object=()=>['info','remove','kill','heal','tame','level=','health='];

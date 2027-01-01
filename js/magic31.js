@@ -77,3 +77,23 @@ function hook(){const Ws=UI()._WINS||{};const a=wrap(Ws.realms22,decorate),b=wra
 {const ob=UI().build;UI().build=function(){const r=ob.apply(this,arguments);try{hook()}catch(e){}return r}}
 const iv=setInterval(()=>{if(hook())clearInterval(iv)},500);
 })();
+// ---------- console: realm [name|all] [rank | +n | open | lock] (0.30.27, for testing) ----------
+(function(){const SC=globalThis.SC;const M=SC.Magic31;
+const reg=()=>{const C=SC.Console;if(!C||!C.cmds||!C.help)return false;const P=(t,c)=>C.print(t,c);
+ C.help.realm='realm [name | all] [1–5 | +n | open | lock] · list realm ranks, or open a realm and set or raise its rank (ignores the Wizardry ceiling)';
+ C.cmds.realm=a=>{const g=SC.G,m=g&&g.me;if(!m||!g.inGame)return P('Load into a world first.','c-err');const R=SC.realmRanks(m),o=M.open(m),E=SC.ELEMENTS;
+  const show=()=>{P(`Realms (Wizardry ceiling: rank ${Math.min(5,SC.realmCap(m))}):`,'c-info');E.forEach((n,i)=>P(`  ${n.padEnd(9)} ${o[i]?'open  ':'locked'} rank ${R.r[i]|0||1}  ${R.x[i]|0} casts`))};
+  if(!a||!a.length)return show();
+  const w=String(a[0]).toLowerCase(),idx=w==='all'?E.map((_,i)=>i):E.map((n,i)=>n.toLowerCase().startsWith(w)?i:-1).filter(i=>i>=0);
+  if(!idx.length)return P(`No realm called "${a[0]}". Realms: ${E.join(', ')}, or all.`,'c-err');
+  const v=String(a[1]||'open').toLowerCase();
+  for(const i of idx){if(v==='lock'){o[i]=0;continue}if(!o[i])M.unlock(m,i,'console');
+   let r=R.r[i]|0||1;if(/^\+\d+$/.test(v))r+=+v.slice(1);else if(/^\d+$/.test(v))r=+v;else if(v!=='open')return P(`Use a rank 1–5, +n, open or lock (not "${a[1]}").`,'c-err');
+   r=Math.max(1,Math.min(5,r));R.r[i]=r;R.x[i]=Math.max(R.x[i]|0,SC.RANKXP[r]||0)}
+  g.dirty=true;try{SC.game.recompute&&SC.game.recompute()}catch(e){}try{const W=SC.UI._WINS;for(const k of ['realms22','book'])if(W[k]&&SC.UI.isOpen(k))W[k].render()}catch(e){}
+  P(`${idx.map(i=>E[i]).join(', ')}: ${v==='lock'?'locked':'open, rank '+idx.map(i=>R.r[i]).join('/')}.`,'c-good');
+  if(v!=='lock'&&idx.some(i=>R.r[i]>SC.realmCap(m)))P(`Above your Wizardry ceiling (rank ${Math.min(5,SC.realmCap(m))}); casting won't raise it further until Wizardry does (raiseskill wizardry <levels>).`,'c-dim')};
+ if(C.complete)C.complete.realm=q=>SC.ELEMENTS.concat(['all']).filter(n=>n.toLowerCase().startsWith(String(q||'').toLowerCase()));
+ return true};
+if(!reg()){const t=setInterval(()=>{if(reg())clearInterval(t)},500)}
+})();
