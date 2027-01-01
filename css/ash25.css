@@ -402,3 +402,23 @@ body.a25 #invWin .c25bag.c31wide{padding-top:26px}body.a25 #invWin .c31side .c30
 #nis31 .n31main{flex:1;display:flex;flex-direction:column;min-width:0}#nis31 h3{margin:0;font-family:'Norse',serif;color:#f0d79a;font-size:22px;letter-spacing:.08em}
 #nis31 .n31txt{flex:1;overflow-y:auto;margin:8px 0;max-height:46vh;padding-right:6px}#nis31 .n31txt p{margin:6px 0;line-height:1.4}#nis31 .n31nar{color:#bfb39a;font-style:italic}#nis31 .n31say b{color:#a8d47e}#nis31 .n31you b{color:#f0d79a}
 #nis31 .n31btns{display:flex;flex-wrap:wrap;gap:6px}#nis31 .n31q{font-size:13px}#nis31 .n31name{display:flex;gap:6px;margin:6px 0}#nis31 .n31name input{flex:1}
+/* 0.30.25 realms and classic spells */
+.r22.m31lock{opacity:.45;filter:grayscale(.8)}
+.m31cl{margin-top:10px}.m31cl h4{font-family:var(--tfont);margin:6px 0}
+.m31s{padding:6px 8px;margin:4px 0;display:grid;gap:3px}.m31s.lock{opacity:.55}.m31s[draggable]{cursor:grab}
+.m31h{display:flex;gap:6px;align-items:center}.m31h .muted{margin-left:auto}
+.m31r{display:inline-block;padding:0 5px;margin-right:3px;border-radius:3px;background:#3a2a20;color:#b89a80;font-size:.85em}.m31r.ok{background:#2f4a22;color:#c8f0a0}
+/* 0.30.25 Beta lock screen */
+body.beta31on #boot26{display:none!important}
+#beta31{position:fixed;inset:0;z-index:99999;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,#2a1a0e,#0b0704 70%)}
+#beta31 form{width:min(380px,90vw);padding:26px 28px;border:2px solid #5a3a1c;border-radius:10px;background:#1a1009e6;box-shadow:0 10px 40px #000a;text-align:center;color:#e8d8bc;font-family:'Alegreya Sans',sans-serif}
+#beta31 .b31t{font-family:var(--tfont,serif);font-size:44px;color:#e8a24a;letter-spacing:2px}#beta31 .b31s{color:#a08866;margin-bottom:16px}
+#beta31 label{display:block;text-align:left;font-size:13px;color:#c8b090;margin-bottom:4px}
+#beta31 input{width:100%;box-sizing:border-box;padding:9px 10px;font:600 17px 'Courier Prime',monospace;letter-spacing:2px;text-align:center;background:#0e0905;border:1px solid #6a4a28;border-radius:6px;color:#f2e2c4}
+#beta31 button[type=submit]{margin-top:12px;width:100%;padding:9px;border:1px solid #8a5a28;border-radius:6px;background:linear-gradient(#7a4a1e,#4a2a10);color:#f6e6c8;font:600 15px 'Alegreya Sans',sans-serif;cursor:pointer}
+#beta31 form.busy button[type=submit]{opacity:.5;pointer-events:none}
+#beta31msg{min-height:20px;margin:12px 0 4px;color:#c8b090}#beta31msg.bad{color:#ff8a70}
+#beta31 .b31x{background:none;border:0;color:#8a7458;font-size:12px;text-decoration:underline;cursor:pointer}
+#bookWin .m31cl{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:6px;margin:0 0 12px}#bookWin .m31cl>h4,#bookWin .m31cl>p{grid-column:1/-1;margin:2px 0}
+.m31h img,.m31h canvas,.m31h>span:first-child,.m31h>i:first-child{width:28px!important;height:28px!important;min-width:28px;object-fit:contain;font-size:20px;line-height:28px}
+.m31h b{font-size:15px}

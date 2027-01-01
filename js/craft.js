@@ -166,13 +166,15 @@ C.level=function(tier,quality){const tn=clamp(tier/21,0,1);return clamp(Math.rou
 // assemble: form + {part: stock} + dims → an unnamed item with stats from public formulas
 C.assemble=function(form,parts,dims,ctx){const F=C.FORMS[form];if(!F)throw new Error('unknown form '+form);
  const used={};let mass=0,tierSum=0;
- for(const [pn,cats,share] of F.parts){const s=parts[pn];if(!s)throw new Error(`${F.n} needs a ${pn}`);if(!cats.includes(s.cat))throw new Error(`${s.cat} doesn't suit a ${pn}`);used[pn]=s;mass+=s.units;tierSum+=s.tier*share}
+ for(const [pn,cats,share] of F.parts){const s=parts[pn];if(!s)throw new Error(`${F.n} needs a ${pn}`);if(!cats.includes(s.cat)&&!s.free)throw new Error(`${s.cat} doesn't suit a ${pn}`);used[pn]=s;mass+=s.units;tierSum+=s.tier*share}
+ // 0.30.25: extra parts from the bowl's third and fourth compartments, each weighing 12% of the whole
+ const X=Array.isArray(parts._x)?parts._x:[];const k0=1-.12*X.length;if(X.length){tierSum=tierSum*k0+X.reduce((a,s)=>a+s.tier*.12,0);for(const s of X)mass+=s.units}
  const D={};for(const [dn,lo,hi,def] of F.dims)D[dn]=q(clamp(dims&&dims[dn]!=null?dims[dn]:def,lo,hi));
- const mix=k=>F.parts.reduce((a,[pn,,sh])=>a+used[pn].p[k]*sh,0);
- const v={p:Object.fromEntries(C.PROPS.map(k=>[k,q(mix(k))])),aff:C.ELEMENTS.map((_,i)=>q(F.parts.reduce((a,[pn,,sh])=>a+used[pn].aff[i]*sh,0)))};
+ const mix=k=>k0*F.parts.reduce((a,[pn,,sh])=>a+used[pn].p[k]*sh,0)+X.reduce((a,s)=>a+s.p[k]*.12,0);
+ const v={p:Object.fromEntries(C.PROPS.map(k=>[k,q(mix(k))])),aff:C.ELEMENTS.map((_,i)=>q(k0*F.parts.reduce((a,[pn,,sh])=>a+used[pn].aff[i]*sh,0)+X.reduce((a,s)=>a+s.aff[i]*.12,0)))};
  const tier=Math.round(tierSum),quality=C.quality(v),level=C.level(tier,quality);
  const st=C.stats(F,v,D,mass,level);
- const graph={form,dims:D,parts:Object.fromEntries(Object.entries(used).map(([k,s])=>[k,s.graph])),steps:[{op:'assemble',at:ctx&&ctx.tile||null}]};
+ const graph={form,dims:D,parts:Object.fromEntries(Object.entries(used).map(([k,s])=>[k,s.graph])),steps:[{op:'assemble',at:ctx&&ctx.tile||null}]};if(X.length)graph.parts._x=X.map(s=>s.graph);
  const gh=C.hash(canon(graph));
  return {form,name:F.n,slot:F.slot,tool:F.tool||null,dims:D,v,mass:q(mass),tier,quality,level,stats:st,graph,graphHash:gh,ench:[],hue:used[F.parts[0][0]].hue,imbued:null}};
 

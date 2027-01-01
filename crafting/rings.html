@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-sxmW0qcG0QtAeYgE17R1pxLTuY4ZmXtZKrHu9Uq4VIg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https: wss:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" id="csp30">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-lOSu7hM3T6uDWmtlfEqu5WCtB34Lq9NEkfX+Vvu8xI4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https: wss:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" id="csp30">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>mAsh - Crafting Rings</title>
@@ -117,6 +117,10 @@ const L={
  rite:glyphs(['Leech','Frenzy','Bind','Hex','Clot','Mend','Sacrifice','Boil','Thrall'],6,7),
  measure:glyphs(['Potency','Reach','Duration','Haste','Spread','Echo','Focus','Weight','Balance','Edge','Endurance','Purity'],3,13)
 };
+/* 0.30.25: material crafts: each inner ring is a part of the item; off its Blank spot it opens a compartment of the bowl for that part's material */
+L.part=[{n:'Blank',g:'·'}].concat(glyphs(['Wood','Hide','Fibre','Bone','Metal','Stone','Gem'],3,5));L.part4=[{n:'Blank',g:'·'}].concat(glyphs(['Wood','Hide','Fibre','Bone','Metal','Stone','Gem'],9,7));
+L.measureM=L.measure.concat(glyphs(['Folded','Quenched','Infused'],15,5));
+const CMP=['third','element','release'];/* ring id → bowl compartment 2, 3 and 4 */
 const FORM={magic:glyphs(['Bolt','Ward','Aura','Nova','Beam','Snare','Summon','Touch'],16,5),
  metal:glyphs(['Blade','Axe head','Spearhead','Mace head','Arrowhead','Ring','Nail','Plate'],2,7),
  wood:glyphs(['Haft','Bow limb','Shield','Staff','Cord','Bowl','Torch','Charm'],7,5),
@@ -141,9 +145,11 @@ if(HOST){const F=HOST.forms();for(const d in F)FORM[d]=glyphs(F[d],(d.length*5)%
 function hostSync(){if(!HOST||scoop||drains.length)return;const d=HOST.state();POOLS.blood.cur=d.hp;POOLS.blood.max=d.mhp;POOLS.mana.cur=d.mp;POOLS.mana.max=d.mmp;
  MATS.length=0;d.mats.forEach(m=>MATS.push(Object.assign({res:0,unit:'U',step:1,glow:`rgb(${m.c.map(v=>Math.min(255,v+70)).join(',')})`},m)));
  if(bowl&&!ING(bowl.k)){bowl=null;drains=[]}for(const k of Object.keys(POOLS).concat(MATS.map(m=>m.id))){const I=ING(k);if(I)I.res=0}
- if(bowl){reserve(bowl.k,bowl.amt);Object.values(bowl.inf).forEach(v=>reserve(v.k,v.amt))}
+ if(bowl){reserve(bowl.k,bowl.amt);Object.values(bowl.inf).forEach(v=>reserve(v.k,v.amt));for(const [id,v] of Object.entries(bowl.cmp||{})){if(ING(v.k))reserve(v.k,v.amt);else delete bowl.cmp[id]}}
  try{renderSide();update()}catch(e){}}
 window.ringsSync=hostSync;
+/* 0.30.25 test and console hook: pour a material in, or turn a ring to a named symbol */
+window.RINGS31={pour:(k,a)=>pourIn(k,a),turn:(id,n)=>{const r=rings[ORDER.indexOf(id)];const j=r.items.findIndex(x=>x.n===n);if(j<0)return false;r.target=near(-r.itemSlot[j]*step(r),r.theta);r.locked=false;return true},plus:l=>{fromB=rings.map(r=>band(r.k));fromLevel=level;level=l;toB=bandsFor(level);prog=0}};
 /* mAsh 0.25.0: in the game the orbs sit under the materials, and Make (Enter) sits at the top of the right panel */
 if(HOST){document.body.classList.add('ingame');const mk=()=>{const sec=document.querySelector('section.mats');const ob=document.createElement('div');ob.className='orbrow';sec.appendChild(ob);ob.append($('hpOrb'),$('mpOrb'));
  const sb=$('seal');sb.textContent='Make · Enter';const top=document.querySelector('aside .top');top.after(sb)};if(document.readyState==='loading')addEventListener('DOMContentLoaded',mk);else mk();
@@ -158,8 +164,8 @@ let bowl=null,fillShown=0,flash=0,focusRing=-1,sealT=-1,level=0,prog=1,fromB=nul
 const rings=ORDER.map((id,k)=>({k,id,theta:0,target:0,vel:0,drag:false,dragTheta:0,lastAng:0,locked:true,tex:null,bb:null,items:[],S:1,itemSlot:[],slotItem:[]}));
 const dom=()=>bowl?ING(bowl.k).dom:'magic';
 const ease=t=>t*t*(3-2*t), mod=(a,n)=>((a%n)+n)%n, wrapPi=a=>Math.atan2(Math.sin(a),Math.cos(a));
-function listsFor(d){const m=d==='magic';return[m?L.target:L.size,L.second,m?L.release:L.finish,L.measure,L.element,m?L.school:PROC[d],FORM[d]]}
-function label(id){const m=dom()==='magic';return{target:m?'Target':'Size',second:'Second element',release:m?'Release':'Finish',measure:'Measure',element:'Element',third:m?'Second aspect':'Process',form:'Form'}[id]}
+function listsFor(d){const m=d==='magic';return m?[L.target,L.second,L.release,L.measure,L.element,L.school,FORM[d]]:[L.size,L.second,L.part4,L.measureM,L.part,L.part,FORM[d]]}
+function label(id){const m=dom()==='magic';if(!m){const pn=j=>{try{const n=HOST&&HOST.partName(pick('form'),j);return n?n[0].toUpperCase()+n.slice(1):''}catch(e){return ''}};const o={target:'Size',second:'Element',release:'Fourth part',measure:'Measure',element:pn(2)||'Third part',third:pn(1)||'Second part',form:'Form'};return o[id]}return{target:m?'Target':'Size',second:'Second element',release:m?'Release':'Finish',measure:'Measure',element:'Element',third:m?'Second aspect':'Process',form:'Form'}[id]}
 function bandsFor(l){const vis=rings.filter(r=>MIN[r.k]<=l),n=vis.length,inner=BR+.022,outer=.93,gap=.018,w=(outer-inner-(n-1)*gap)/n,out=rings.map(()=>[BR-.05,BR-.01]);
  vis.forEach((r,i)=>{out[r.k]=[inner+i*(w+gap),inner+i*(w+gap)+w]});return out}
 const band=k=>{const t=ease(prog),a=fromB[k],b=toB[k];return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]};
@@ -169,7 +175,9 @@ const step=r=>TAU/r.S, curSlot=r=>mod(Math.round(-r.theta/step(r)),r.S);
 function nearItemSlot(r,s){for(let d=0;d<=r.S;d++){if(r.slotItem[mod(s+d,r.S)]>=0)return mod(s+d,r.S);if(r.slotItem[mod(s-d,r.S)]>=0)return mod(s-d,r.S)}return 0}
 const itemIdx=r=>r.slotItem[nearItemSlot(r,curSlot(r))], near=(tg,ref)=>tg+TAU*Math.round((ref-tg)/TAU);
 const infOf=k=>bowl&&bowl.inf[k];
-const totalParts=()=>bowl?parts(bowl.k,bowl.amt)+Object.values(bowl.inf).reduce((a,v)=>a+parts(v.k,v.amt),0):0;
+const totalParts=()=>bowl?parts(bowl.k,bowl.amt)+Object.values(bowl.inf).reduce((a,v)=>a+parts(v.k,v.amt),0)+Object.values(bowl.cmp||{}).reduce((a,v)=>a+v.amt,0):0;
+const cmpOn=()=>bowl&&dom()!=='magic'?CMP.filter(id=>{const r=rings[ORDER.indexOf(id)];return MIN[r.k]<=level&&pick(id)!=='Blank'}):[];
+function cmpPrune(){if(!bowl||!bowl.cmp)return;const on=cmpOn();for(const id of Object.keys(bowl.cmp))if(!on.includes(id)){release(bowl.cmp[id].k,bowl.cmp[id].amt);delete bowl.cmp[id];say(`The bowl closes that compartment; the ${label(id).toLowerCase()} is made of the main material again.`)}}
 const fmt=(k,a)=>`${a} ${ING(k).unit}`;
 
 /* ---------- slots and textures ---------- */
@@ -304,10 +312,14 @@ document.addEventListener('pointerup',e=>{if(!scoop)return;const sc=scoop;scoop=
  else{plop(200);say('Nothing taken. Drop it into the bowl, or Blood or Mana onto a ring.')}});
 function reserve(k,a){ING(k).res+=a;renderSide()}
 function release(k,a){ING(k).res=Math.max(0,ING(k).res-a);renderSide()}
-function releaseAll(){if(!bowl)return;release(bowl.k,bowl.amt);Object.values(bowl.inf).forEach(v=>release(v.k,v.amt))}
+function releaseAll(){if(!bowl)return;release(bowl.k,bowl.amt);Object.values(bowl.inf).forEach(v=>release(v.k,v.amt));Object.values(bowl.cmp||{}).forEach(v=>release(v.k,v.amt))}
 function pourIn(k,amt){const before=dom();let msg;
+ if(bowl&&!isPool(k)&&!isPool(bowl.k)){const on=cmpOn();bowl.cmp=bowl.cmp||{};const I=ING(k),cat=(I.cat||I.dom||'').toLowerCase();
+  const same=on.find(id=>bowl.cmp[id]&&bowl.cmp[id].k===k),fit=same||on.find(id=>!bowl.cmp[id]&&pick(id).toLowerCase()===cat);
+  if(fit){const c=bowl.cmp[fit]||{k,amt:0},add=Math.min(amt,avail(k),CAP-totalParts());if(add<=0){say('The bowl is full.');return}c.amt+=add;bowl.cmp[fit]=c;reserve(k,add);plop();flash=.3;update();say(`${fmt(k,c.amt)} of ${I.n} in the ${label(fit).toLowerCase()} compartment.`);return}
+  const want=on.filter(id=>!bowl.cmp[id]);if(want.length&&k!==bowl.k){say(`The open compartment wants ${want.map(id=>pick(id)+' for the '+label(id).toLowerCase()).join(', ')}. Turn that ring back to Blank to use the main material.`);plop(200);return}}
  if(bowl&&bowl.k===k){const room=Math.floor((CAP-totalParts())*(isPool(k)?5:1)),add=Math.min(room,amt);if(add<=0){say('The bowl is full.');return}bowl.amt+=add;reserve(k,add);msg=`${fmt(k,add)} more ${ING(k).n}: ${fmt(k,bowl.amt)} in the bowl.`}
- else{const add=Math.min(amt,isPool(k)?CAP*5:CAP);msg=bowl?`${ING(k).n} replaces what was in the bowl (${fmt(k,add)}).`:`${fmt(k,add)} of ${ING(k).n} in the bowl.`;releaseAll();bowl={k,amt:add,inf:{}};reserve(k,add)}
+ else{const add=Math.min(amt,isPool(k)?CAP*5:CAP);msg=bowl?`${ING(k).n} replaces what was in the bowl (${fmt(k,add)}).`:`${fmt(k,add)} of ${ING(k).n} in the bowl.`;releaseAll();bowl={k,amt:add,inf:{},cmp:{}};reserve(k,add)}
  plop();flash=.35;thread=null;spine=0;setLists(before!==dom());update();say(msg)}
 function canInfuse(rk,k){if(!bowl)return 'Fill the bowl first, then infuse a ring.';if(k===bowl.k)return true;
  if(!isPool(k))return `${ING(k).n} can't infuse a ring. Only Blood and Mana carry magic.`;if(ORDER[rk]==='form')return 'The outer ring is the form; it follows the bowl.';return true}
@@ -346,10 +358,10 @@ $('mTurn').onclick=()=>setMode('turn');$('mThread').onclick=()=>setMode('thread'
 $('mute').onclick=()=>{muted=!muted;$('mute').setAttribute('aria-pressed',muted);$('mute').textContent=muted?'Sound off':'Sound on';if(muted)grind(0)};
 const vis=id=>MIN[ORDER.indexOf(id)]<=level;
 function pick(id){const r=rings[ORDER.indexOf(id)];return r.items[itemIdx(r)].n}
-function update(){const b=bowl&&ING(bowl.k),d=dom(),ki=id=>ORDER.indexOf(id),base=id=>vis(id)&&!infOf(ki(id));
+function update(){cmpPrune();const b=bowl&&ING(bowl.k),d=dom(),ki=id=>ORDER.indexOf(id),base=id=>vis(id)&&!infOf(ki(id));
  const rows=['form','element','third','measure','release','second','target'].filter(vis);
  const infs=bowl?Object.entries(bowl.inf):[];
- const costs=b?[fmt(bowl.k,bowl.amt)+(isPool(bowl.k)?'':' '+b.n)].concat(infs.map(([,v])=>fmt(v.k,v.amt))):[];
+ const costs=b?[fmt(bowl.k,bowl.amt)+(isPool(bowl.k)?'':' '+b.n)].concat(infs.map(([,v])=>fmt(v.k,v.amt))).concat(Object.values(bowl.cmp||{}).map(v=>fmt(v.k,v.amt)+' '+ING(v.k).n)):[];
  const castsWith=b?[...new Set([isPool(bowl.k)?b.pool:null].concat(infs.map(([,v])=>ING(v.k).pool)).filter(Boolean))]:[];
  $('read').innerHTML=[['Bowl',b?[b.n].concat(infs.map(([,v])=>ING(v.k).n)).join(' + '):'Empty',''],['Sealing spends',b?costs.join(', '):'—',''],['Draws on',castsWith.length?castsWith.join(', '):'—','']]
   .concat(rows.map(id=>{const iv=infOf(ki(id));return[iv?ING(iv.k).infLabel:label(id),pick(id),id==='form'?'outer':iv?'inf':'']})).map(([a,v,c])=>`<dt class="${c}">${a}</dt><dd class="${c}">${v}</dd>`).join('');
@@ -362,6 +374,8 @@ function update(){const b=bowl&&ING(bowl.k),d=dom(),ki=id=>ORDER.indexOf(id),bas
  $('sentence').textContent=!b?'Drag from the Health or Mana orb, or a material from the list, into the bowl to decide what kind of craft this is.':
   d==='magic'?`${an(el||f)} ${el?el+' ':''}${f}${th?` of ${th}`:''}${touch}${rel}${tgt?`, aimed at ${tgt==='item'?'an item':tgt}`:''}${lean}${magic}, cast with ${castsWith.join(' and ')}.`:
   `${an(b.adj)} ${b.adj} ${tgt?tgt+' ':''}${f}${th?`: ${th.toLowerCase()} as its step`:''}${el?`, ${el} affinity`:''}${touch}${rel}${lean}${magic}${castsWith.length?`, drawing on ${castsWith.join(' and ')}`:''}.`;
+ if(b&&d!=='magic'){const on=cmpOn();const parts=[`${b.n} (${label('form')})`].concat(on.map(id=>bowl.cmp&&bowl.cmp[id]?`${ING(bowl.cmp[id].k).n} (${label(id).toLowerCase()})`:`<i>${pick(id)} needed (${label(id).toLowerCase()})</i>`));
+  const dt=$('read').querySelector('dd');if(dt)dt.innerHTML=parts.join(' + ')}
  $('seal').disabled=!b}
 function fnv(s){let h=0x811c9dc5;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h.toString(16).padStart(8,'0')}
 $('classic').onclick=()=>{if(HOST)HOST.classic()};
@@ -369,12 +383,14 @@ $('seal').onclick=()=>{if(!bowl)return;audioInit();
  const picks={};live().forEach(r=>picks[r.id]=r.items[itemIdx(r)].n);const infs=Object.entries(bowl.inf).map(([q,v])=>({ring:ORDER[+q],k:v.k,amt:v.amt,pick:pick(ORDER[+q])}));
  const name=`${pick('element')} ${pick('form')}`,fp=fnv(bowl.k+bowl.amt+JSON.stringify(bowl.inf)+'|'+Object.values(picks).join('|'));
  let res={ok:true,msg:`Sealed: ${name} · fingerprint ${fp}. What was in the bowl is spent.`};
- if(HOST){try{res=HOST.seal({dom:dom(),k:bowl.k,amt:bowl.amt,pool:isPool(bowl.k),picks,infs,fp})}catch(e){res={ok:false,msg:'The rings would not seal: '+e.message}}
+ const on=cmpOn(),miss=on.filter(id=>!(bowl.cmp&&bowl.cmp[id]));if(miss.length){say(`Fill the bowl's ${miss.map(id=>label(id).toLowerCase()).join(' and ')} compartment${miss.length>1?'s':''} with ${miss.map(id=>pick(id)).join(' and ')} first.`);thump(48,.4,.5);return}
+ const cmp={};for(const id of on)cmp[id]=bowl.cmp[id];
+ if(HOST){try{res=HOST.seal({dom:dom(),k:bowl.k,amt:bowl.amt,pool:isPool(bowl.k),picks,infs,fp,cmp})}catch(e){res={ok:false,msg:'The rings would not seal: '+e.message}}
   if(!res.ok){say(res.msg);thump(48,.4,.5);return}}
  sealT=performance.now();for(let i=0;i<9;i++)setTimeout(()=>thump(60+i*4,.3,.7),i*140);
  setTimeout(()=>{chime(392);flash=1;
   const spend=(k,a)=>{const I=ING(k);if(!I)return;I.res=Math.max(0,I.res-a);if(isPool(k))I.cur=Math.max(0,I.cur-a);else I.stock=Math.max(0,I.stock-a)};
-  spend(bowl.k,bowl.amt);Object.values(bowl.inf).forEach(v=>spend(v.k,v.amt));bowl=null;drains=[];setLists(true);hostSync();renderSide();update();
+  spend(bowl.k,bowl.amt);Object.values(bowl.inf).forEach(v=>spend(v.k,v.amt));Object.values(bowl.cmp||{}).forEach(v=>spend(v.k,v.amt));bowl=null;drains=[];setLists(true);hostSync();renderSide();update();
   say(res.msg)},9*140)};
 // keys the dial doesn't use go on to the game (tab keys, Q and E, Escape)
 addEventListener('keydown',e=>{if(!HOST)return;if(e.key==='Escape'){e.preventDefault();HOST.close();return}
@@ -393,7 +409,7 @@ function frame(now){const dt=Math.min(50,now-last)/16.67;last=now;
  rings.forEach((r,k)=>{const prev=r.theta;
   if(r.drag){const d=r.dragTheta-r.theta;r.theta+=Math.max(-.06,Math.min(.06,d*.2))*dt;r.vel=r.theta-prev}
   else if(!r.locked&&settled()){r.vel+=(r.target-r.theta)*.012*dt;r.vel*=Math.pow(.86,dt);r.vel=Math.max(-.045,Math.min(.045,r.vel));r.theta+=r.vel*dt;
-   if(Math.abs(r.target-r.theta)<.0012&&Math.abs(r.vel)<.001){r.theta=r.target;r.vel=0;r.locked=true;if(Lv.includes(r)){thump(50,.45,.9);chime(240+k*45)}
+   if(Math.abs(r.target-r.theta)<.0012&&Math.abs(r.vel)<.001){r.theta=r.target;r.vel=0;r.locked=true;if(Lv.includes(r)){thump(50,.45,.9);chime(240+k*45);try{update()}catch(e){}}
     if(Lv.every(q=>q.locked)&&thread&&thread.done){spine=.001;say('Aligned. Seal the craft when ready.')}}}
   else if(!settled()&&MIN[k]<=level&&MIN[k]>fromLevel){r.theta+=(r.target-r.theta)*.03*dt}
   speed+=Math.abs(r.theta-prev);
@@ -423,6 +439,12 @@ function bronzeBowl(x,y,br,liq,amtFrac,glow,now,hover){
   for(let j=0;j<3;j++){const ph=((now/2600)+j/3)%1;ctx.strokeStyle=rgba([255,240,220],(1-ph)*.18);ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,lr*ph,0,TAU);ctx.stroke()}
   ctx.fillStyle='rgba(255,255,255,.18)';ctx.beginPath();ctx.ellipse(-lr*.35,-lr*.4,lr*.28,lr*.12,-.6,0,TAU);ctx.fill()}
  ctx.restore()}
+function bowlSectors(cx,cy,br,b,on,now){const n=1+on.length,r=br*.84,a0=-Math.PI/2;const secs=[{c:b.c,lab:b.n}].concat(on.map(id=>{const v=bowl.cmp&&bowl.cmp[id];return v?{c:ING(v.k).c,lab:ING(v.k).n}:{c:null,lab:pick(id)+'?'}}));
+ ctx.save();ctx.translate(cx,cy);secs.forEach((s,i)=>{const s0=a0+i*TAU/n,s1=s0+TAU/n;ctx.beginPath();ctx.moveTo(0,0);ctx.arc(0,0,r,s0,s1);ctx.closePath();
+  if(s.c){const g=ctx.createRadialGradient(0,0,r*.1,0,0,r);g.addColorStop(0,rgba(s.c.map(v=>Math.min(255,v+60)),.95));g.addColorStop(1,rgba(s.c.map(v=>v*.5),.95));ctx.fillStyle=g}else{ctx.fillStyle='rgba(20,12,6,.85)'}ctx.fill();
+  const m=(s0+s1)/2;ctx.fillStyle=s.c?'rgba(255,245,230,.92)':`rgba(255,210,150,${.55+.35*Math.sin(now/300)})`;ctx.font=`600 ${Math.max(9,br*.13)}px "Alegreya Sans",sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(s.lab.split(' ').pop(),Math.cos(m)*r*.55,Math.sin(m)*r*.55)});
+ ctx.strokeStyle='#3e230d';ctx.lineWidth=Math.max(2,br*.05);for(let i=0;i<n;i++){const a=a0+i*TAU/n;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(Math.cos(a)*br*.86,Math.sin(a)*br*.86);ctx.stroke()}
+ ctx.fillStyle='#7a4a1e';ctx.beginPath();ctx.arc(0,0,br*.07,0,TAU);ctx.fill();ctx.restore()}
 function draw(now){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,D,D);const cx=R,cy=R;
  const b=bowl&&ING(bowl.k),glowB=b?b.glow:'#d9c9a8',Lv=live();let glow=glowB;
  ctx.save();ctx.shadowColor='rgba(0,0,0,.8)';ctx.shadowBlur=R*.08;ctx.fillStyle='#16120e';ctx.beginPath();ctx.arc(cx,cy,.93*R,0,TAU);ctx.fill();ctx.restore();
@@ -452,10 +474,11 @@ function draw(now){ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,D,D);cons
   if(on){ctx.shadowColor=glow;ctx.shadowBlur=16;ctx.fillStyle=glow;ctx.beginPath();ctx.moveTo(-R*.028,y0-R*.042);ctx.lineTo(0,y0-R*.008);ctx.lineTo(R*.028,y0-R*.042);ctx.lineTo(0,y0-R*.026);ctx.closePath();ctx.fill()}ctx.restore()}
  const br=BR*R,overBowl=scoop&&(()=>{const p=toLocal(scoop.x,scoop.y);return p.r<=BR+.03})();
  bronzeBowl(cx,cy,br,b?[{c:b.c,amt:parts(bowl.k,bowl.amt)}].concat(Object.values(bowl.inf).map(v=>({c:ING(v.k).c,amt:parts(v.k,v.amt)}))):null,fillShown,glow,now,overBowl);
+ if(b&&dom()!=='magic'){const on=cmpOn();if(on.length)bowlSectors(cx,cy,br,b,on,now)}
  if(flash>0&&b){ctx.fillStyle=rgba([255,250,235],flash*.45);ctx.beginPath();ctx.arc(cx,cy,br*.8*fillShown,0,TAU);ctx.fill()}
  ctx.textAlign='center';ctx.textBaseline='middle';
  if(!b){ctx.fillStyle=`rgba(230,210,180,${.5+flash*.5})`;ctx.font=`500 ${Math.max(11,br*.2)}px "Alegreya Sans",sans-serif`;ctx.fillText('Empty',cx,cy-br*.12)}
- else{ctx.fillStyle='rgba(255,245,230,.9)';ctx.font=`700 ${Math.max(11,br*.19)}px "Alegreya Sans",sans-serif`;ctx.fillText(fmt(bowl.k,bowl.amt),cx,cy-br*.12)}
+ else if(!(dom()!=='magic'&&cmpOn().length)){ctx.fillStyle='rgba(255,245,230,.9)';ctx.font=`700 ${Math.max(11,br*.19)}px "Alegreya Sans",sans-serif`;ctx.fillText(fmt(bowl.k,bowl.amt),cx,cy-br*.12)}
  const q=plusPos(),py=cy+q.y*R,ps=q.s*R;let g=ctx.createRadialGradient(cx-ps*.3,py-ps*.3,0,cx,py,ps);g.addColorStop(0,hoverPlus?'#f0c27a':'#d49a52');g.addColorStop(1,'#5a3413');
  ctx.fillStyle=g;ctx.strokeStyle='#1d1108';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,py,ps,0,TAU);ctx.fill();ctx.stroke();
  ctx.strokeStyle='#22140a';ctx.lineWidth=Math.max(2,ps*.2);ctx.lineCap='round';ctx.beginPath();ctx.moveTo(cx-ps*.45,py);ctx.lineTo(cx+ps*.45,py);if(level<2){ctx.moveTo(cx,py-ps*.45);ctx.lineTo(cx,py+ps*.45)}ctx.stroke();

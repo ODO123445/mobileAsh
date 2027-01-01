@@ -6,6 +6,17 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.30.25
+- Hole sounds are quieter (the distant gnawing most of all).
+- The crafting bowl splits by ring: the outer ring (Form) takes the main material; turning the second ring (the item's second part, e.g. the grip) or the third ring off Blank opens a compartment of the bowl for that part's material. On Blank the part is made of the main material (an all-iron blade has an iron grip). With the + layers, the Fourth part ring opens a fourth compartment; Measure needs no material (and now holds Folded, Quenched and Infused). The Element ring for material crafts moved to the outer + layer.
+- Realms start locked and open the first time you craft anything that includes them (Spellbook, Y).
+- Wizardry gifts are passive magic bonuses (Mana Flow, Spell Thrift, Attunement, Deep Well, Spell Force, Quick Casting, Blood Thrift, Inner Ward, Echo). The old Wizardry spells are classic spells in the Spellbook, each needing the realm ranks of its Triquetra build.
+- Beta lock: `python3 tools/beta.py . VERSION codes.json OUT [--new N]` builds an encrypted Beta tree that only opens with a Beta Tester code. Keep codes.json private.
+
+## New in 0.30.24
+- Enter on a hole sends your nearest Nisse there: it walks over, goes down out of sight (no name tag) and the hole glows in the Nisse's own light until it climbs out with ore.
+- Stylised trees (Sveppwood mushrooms, charred, dead and glowing trees) follow Tuning → Tree and rock size, stand 25% bigger than a tile at the default, and sort by row, so you walk behind them.
+
 ## New in 0.30.23
 - **Click to select:** clicking a creature, person or structure selects it and opens a small panel beside it: **Speak With**, **Attack**, **Move**, **Enter** (enter or use a place), **Offer Tribute** (greyed out where they don't apply). Aggressive creatures are still attacked straight away, and empty ground still walks. Tribute to an animal offers it food; to a person, an item of your choice (remembered by their tradition); at a place, an item left there.
 - **Your first Nisse gets a random name**, and the first meeting is an **encounter**: one statement at a time, with Continue ▸.

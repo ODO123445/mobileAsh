@@ -15,6 +15,7 @@ for(const f in BASE){const [cat,icon,wt,slot]=BASE[f];const F=Craft.FORMS[f];
  SC.ITEMS['cr.'+f]={id:'cr.'+f,name:F.n,cat,icon,wt:wt||undefined,slot:slot||'weapon',stack:false,val:10,crafted:1,desc:`Crafted without a recipe: its stats come from its materials and how they were worked.`}}
 const MASS={weapon:3,shield:4,head:3,body:5,legs:4,hands:1,feet:2,cloak:3,trinket:1,bag:3};
 const CATNAME={metal:'Iron',wood:'Wood',hide:'Leather',fibre:'Linen',bone:'Bone',stone:'Stone',gem:'Crystal'};
+const isMetal0=i=>{const it=SC.G.me.inv[i];return !!it&&partCat(it)==='metal'};
 const partCat=it=>{const k=SC.craftKind(it);if(!k)return null;return k==='ore'?'metal':Craft.KINDS[k].cat};
 
 // ---------- stats of a crafted item ----------
@@ -57,7 +58,8 @@ const isMetal=s=>s&&(s.cat==='metal');
 function plan(){const F=Craft.FORMS[cs.form];const c=ctx();const used=[],parts={};
  for(const [pn] of F.parts){const sel=cs.parts[pn];if(!sel||sel.i==null)return {err:`Choose a material for the ${pn}.`};const it=inv()[sel.i];if(!it)return {err:`The ${pn} material is gone.`};
   const have=it.k|0||1;const already=used.filter(u=>u.i===sel.i).reduce((a,u)=>a+u.n,0);const n=Math.min(sel.u||1,have-already);if(n<1)return {err:`Not enough left for the ${pn}.`};used.push({i:sel.i,n});
-  const mat=SC.craftMaterial(it);let s=Craft.stock(mat,n);if(mat.kind==='ore')s=Craft.refine(s,c);parts[pn]=s}
+  const mat=SC.craftMaterial(it);let s=Craft.stock(mat,n);if(mat.kind==='ore')s=Craft.refine(s,c);if(sel.free)s=Object.assign({},s,{free:1});parts[pn]=s}
+ if(Array.isArray(cs.extra)&&cs.extra.length){parts._x=[];for(const e of cs.extra){const it=inv()[e.i];if(!it)return {err:'A compartment material is gone.'};const already=used.filter(u=>u.i===e.i).reduce((a,u)=>a+u.n,0);const n=Math.min(e.u||1,(it.k|0||1)-already);if(n<1)return {err:'Not enough left for the extra part.'};used.push({i:e.i,n});const mat=SC.craftMaterial(it);let s=Craft.stock(mat,n);if(mat.kind==='ore')s=Craft.refine(s,c);parts._x.push(s)}}
  const main=F.parts[0][0];let s=parts[main];const steps=[];if(s.graph.steps.some(x=>x.op==='refine'))steps.push('smelt');
  let quenchI=-1,uses=0;
  if(isMetal(s)&&cs.heat){const fu=fuelIndex(used.map(u=>u.i));if(fu<0)return {err:'Heating needs fuel: Wood or Twigs in your bag.'};used.push({i:fu,n:1});
@@ -230,9 +232,10 @@ const domOf=it=>{const c=partCat(it);return c==='bone'||c==='gem'?'stone':DOMS.i
 const FORMDOM=d=>Object.keys(Craft.FORMS).filter(f=>Craft.FORMS[f].parts[0][1].some(c=>(d==='stone'?['stone','bone','gem']:[d]).includes(c)));
 const rgb=hx=>{const n=parseInt(String(hx||'#888').slice(1),16);return [n>>16&255,n>>8&255,n&255]};
 const RC=SC.RingCraft={
+ partName(formN,j){const f=Object.keys(Craft.FORMS).find(k=>Craft.FORMS[k].n===formN);const F=f&&Craft.FORMS[f];if(!F)return '';if(j===1)return F.parts[1]?F.parts[1][0]:'';if(j===2)return F.parts[2]?F.parts[2][0]:'binding';return ''},
  forms(){const o={magic:SC.ASPECTS.map(a=>a.n)};for(const d of DOMS)o[d]=FORMDOM(d).map(f=>Craft.FORMS[f].n);return o},
  state(){const m=G().me;const by=new Map();m.inv.forEach((it,i)=>{if(!it)return;const d=domOf(it);if(!d)return;let e=by.get(it.b);
-   if(!e){const col=SC.itemColors(it);const nm=SC.dispName(it,m.sk).replace(/\s*\([^)]*\)$/,'');e={id:it.b,n:nm,dom:d,adj:nm.toLowerCase(),stock:0,c:rgb(col[0]),rar:SC.TIERS[SC.itemTier(it)]||'Common',icon:SC.iconURL?(u=>{try{return u&&!/^data:/.test(u)?new URL(u,location.href).href:u}catch(e){return u}})(SC.iconURL(it,48)):''};by.set(it.b,e)}e.stock+=it.k|0||1});
+   if(!e){const col=SC.itemColors(it);const nm=SC.dispName(it,m.sk).replace(/\s*\([^)]*\)$/,'');e={id:it.b,n:nm,dom:d,cat:partCat(it),adj:nm.toLowerCase(),stock:0,c:rgb(col[0]),rar:SC.TIERS[SC.itemTier(it)]||'Common',icon:SC.iconURL?(u=>{try{return u&&!/^data:/.test(u)?new URL(u,location.href).href:u}catch(e){return u}})(SC.iconURL(it,48)):''};by.set(it.b,e)}e.stock+=it.k|0||1});
   return {hp:Math.floor(m.hp),mhp:m.mhp,mp:Math.floor(m.mp),mmp:m.mmp,mats:[...by.values()]}},
  seal(o){const m=G().me,P=o.picks||{};
   const RI=n=>SC.ELEMENTS.indexOf(n);
@@ -248,13 +251,18 @@ const RC=SC.RingCraft={
   const F=Craft.FORMS[form];const main=F.parts[0][0];const save=cs;cs=fresh(form);
   try{const mi=m.inv.findIndex(it=>it&&it.b===o.k&&F.parts[0][1].includes(partCat(it)));if(mi<0)return {ok:false,msg:`${P.form} can't be made from what is in the bowl.`};
    cs.parts[main]={i:mi,u:Math.max(1,Math.round(o.amt||1))};
-   for(const [pn] of F.parts.slice(1)){const fit=fitting(pn).filter(i=>i!==mi);const pick=fit.length?fit[0]:(fitting(pn).includes(mi)?mi:-1);
-    if(pick<0)return {ok:false,msg:`The ${pn} needs ${Craft.FORMS[form].parts.find(q=>q[0]===pn)[1].join(' or ')} from your bag.`};cs.parts[pn]={i:pick,u:defaultUnits(pn)}}
-   const pr=P.third||'';if(/Fold/.test(pr))cs.folds=2;if(/Infuse/.test(pr))cs.infuse=true;if(/Quench/.test(pr))cs.quench='water';
-   const ms=P.measure||'';for(const [dn,lo,hi] of F.dims){if(/Reach|Weight|Endurance/.test(ms))cs.dims[dn]=lo+(hi-lo)*.85;else if(/Haste|Edge|Focus/.test(ms))cs.dims[dn]=lo+(hi-lo)*.2}
+   // 0.30.25: the bowl's compartments. Ring 2 (the second part) off Blank takes its compartment's material; on Blank the part is
+   // made of the main material (an all-iron sword has an iron grip). Rings 3 and 4 add their compartment's material as extra parts.
+   const C=o.cmp||{};const idxOf=c=>c?m.inv.findIndex(it=>it&&it.b===c.k):-1;
+   const p2=F.parts[1];if(p2){const c=C.third;if(c){const j=idxOf(c);if(j<0)return {ok:false,msg:'The second compartment\'s material is no longer in your bag.'};cs.parts[p2[0]]={i:j,u:Math.max(1,Math.round(c.amt)),free:1}}
+    else{const have=m.inv[mi].k|0||1,mu=cs.parts[main].u;let gu=Math.min(defaultUnits(p2[0]),have-mu);if(gu<1){if(have<2)return {ok:false,msg:`Put at least 2 ${SC.dispName(m.inv[mi],m.sk)} in the bowl: one for the ${main}, one for the ${p2[0]}.`};cs.parts[main].u=have-1;gu=1}cs.parts[p2[0]]={i:mi,u:gu,free:1}}}
+   cs.extra=[];for(const id of ['element','release']){const c=C[id];if(!c)continue;const j=idxOf(c);if(j<0)return {ok:false,msg:'A compartment\'s material is no longer in your bag.'};cs.extra.push({i:j,u:Math.max(1,Math.round(c.amt))})}
+   const ms=P.measure||'';if(/Folded/.test(ms)){cs.heat=true;cs.folds=2}else if(/Quenched/.test(ms)){cs.heat=true;cs.quench='water'}else if(/Infused/.test(ms))cs.infuse=true;
+   if(!isMetal0(mi)){cs.heat=false;cs.folds=0;cs.quench='none'}
+   for(const [dn,lo,hi] of F.dims){if(/Reach|Weight|Endurance/.test(ms))cs.dims[dn]=lo+(hi-lo)*.85;else if(/Haste|Edge|Focus/.test(ms))cs.dims[dn]=lo+(hi-lo)*.2}
    const p=plan();if(p.err)return {ok:false,msg:p.err};const it=toItem(p);
-   const ri=RI(P.element),r2=P.second&&P.second!=='None'?RI(P.second):-1;const x=it.x;x.el=x.el||[];
-   if(ri>=0)x.el.push([ri,1]);if(r2>=0&&r2!==ri)x.el.push([r2,1]);x.rg={fp:o.fp,p:Object.values(P).slice(0,7)};
+   const r2=P.second&&P.second!=='None'?RI(P.second):-1;const x=it.x;x.el=x.el||[];
+   if(r2>=0)x.el.push([r2,1]);x.rg={fp:o.fp,p:Object.values(P).slice(0,7)};
    for(const u of p.used)game().consume(u.i,u.n);
    try{const f=document.querySelector('iframe.rings23');const nm=f&&f.contentDocument&&f.contentDocument.getElementById('nm30');const v=nm&&nm.value.replace(/[^\w \-'.]/g,'').trim().slice(0,30);if(v){it.n=v;nm.value=''}}catch(e){}
    m.job={it,at:Date.now()+p.wait,dur:p.wait,xp:6+Math.round(it.x.L/25)};SC.sfx('craft');UI.log(`Working on ${SC.stats(it).name}…`);game().done();
@@ -270,7 +278,7 @@ const RC=SC.RingCraft={
  close(){if(UI.FS&&UI.FS.cur)UI.FS.close();else UI.close('rings')},
  classic(){if(UI.FS&&UI.FS.cur)UI.FS.close();setTimeout(()=>UI.open('craft'),20)}};
 function buildRings(){const W=UI._makeWin('ringsWin','Crafting',{key:'rings',pos:{left:'50%',top:'50%',transform:'translate(-50%,-50%)',width:'min(1400px,96vw)',height:'min(860px,90vh)'}});UI._WINS.rings=W;
- W.render=function(){const b=W.body;let f=b.querySelector('iframe');if(!f){b.innerHTML='';f=document.createElement('iframe');f.className='rings23';f.title='Crafting rings';f.src='crafting/rings.html?v=0.30.21';b.appendChild(f)}
+ W.render=function(){const b=W.body;let f=b.querySelector('iframe');if(!f){b.innerHTML='';f=document.createElement('iframe');f.className='rings23';f.title='Crafting rings';f.src=SC.BETA_RINGS||'crafting/rings.html?v=0.30.25';b.appendChild(f)}
   else{try{f.contentWindow.ringsSync&&f.contentWindow.ringsSync()}catch(e){}}
   clearInterval(W._iv);W._iv=setInterval(()=>{if(!UI.isOpen('rings')){clearInterval(W._iv);return}try{f.contentWindow.ringsSync&&f.contentWindow.ringsSync()}catch(e){}},2500);setTimeout(()=>{try{f.contentWindow.focus()}catch(e){}},60)}}
 const oldBuild=UI.build;UI.build=function(){oldBuild();buildCraft();buildRings()};

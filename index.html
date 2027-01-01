@@ -1,16 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-ZXI5NEcHNRTUucUnNcVltVy6yXtJidz5BQAjc6y/Xzo='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https: wss:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" id="csp30">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-SWl52N7vGbFDLWN7ylXYor0ius5OsGEaUsn5Uwrmbk8='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' data: blob:; connect-src 'self' https: wss:; worker-src 'self' blob:; frame-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'" id="csp30">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>mAsh</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Averia+Serif+Libre:wght@400;700&family=MedievalSharp&family=Courier+Prime&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=0.30.23" integrity="sha384-3p9LeytSxkWd//O03R2eJYrT4EQYSRY3Kps/Xeym4g74ocYbWqIuSkYv0dcu+itc">
-<link rel="stylesheet" href="css/ui22.css?v=0.30.23" integrity="sha384-4/rLWSlw7qbvI6ANXd2FnXss45R/dC1Sk00hHKaBOBdRUrjTXHM5IzXxDaqtYAZG">
+<link rel="stylesheet" href="css/style.css?v=0.30.25" integrity="sha384-3p9LeytSxkWd//O03R2eJYrT4EQYSRY3Kps/Xeym4g74ocYbWqIuSkYv0dcu+itc">
+<link rel="stylesheet" href="css/ui22.css?v=0.30.25" integrity="sha384-4/rLWSlw7qbvI6ANXd2FnXss45R/dC1Sk00hHKaBOBdRUrjTXHM5IzXxDaqtYAZG">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Uncial+Antiqua&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/ash25.css?v=0.30.23" integrity="sha384-1aK7GpWMmYpYuuwXwwzvJZK6eG1JmpXSAJeMgQWaPXRiR9PqjAl5TArkf/KA5J6v">
+<link rel="stylesheet" href="css/ash25.css?v=0.30.25" integrity="sha384-NPstr1T4GnikdwLnMku/eFLBby75z1I9g5dCL5/8W0RaGA5qUpebdUN0VNKQd1Kg">
 </head>
 <body>
 <div id="boot26" aria-live="polite">
@@ -32,7 +32,7 @@
     <div class="b26bar"><i></i></div>
   </div>
 </div>
-<script>/* 0.30.23 failsafe: if the start-up script (js/title26.js) doesn't take over within 4 s, or the cards are still up
+<script>/* 0.30.25 failsafe: if the start-up script (js/title26.js) doesn't take over within 4 s, or the cards are still up
    after 40 s, clear them so the main menu is never blocked. */
 window.__boot26={t:Date.now()};
 setTimeout(function(){var b=document.getElementById('boot26');if(b&&!window.__boot26.run){b.remove();document.body.classList.remove('b26on');console.warn('mAsh: start-up cards skipped: js/title26.js did not start')}},4000);
@@ -94,107 +94,108 @@ setTimeout(function(){var b=document.getElementById('boot26');if(b){b.remove();d
     </div>
     <p class="err" id="titleErr"></p>
     <p class="note" id="titleNet">Checking multiplayer…</p>
-    <p class="note"><button class="btn sm" id="relayBtn" type="button">Network settings…</button> <span id="relayState"></span> <span class="muted" id="verTag">· mAsh v0.30.23</span></p>
+    <p class="note"><button class="btn sm" id="relayBtn" type="button">Network settings…</button> <span id="relayState"></span> <span class="muted" id="verTag">· mAsh v0.30.25</span></p>
     <div id="relayBox" class="card hidden"></div>
     <p class="copyright">Ash and mAsh are © Sacred Roots Studios, a division of Sacred Rings Games.</p>
   </div>
 </div>
 <script src="js/vendor/peerjs-1.5.5.min.js" integrity="sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu"></script>
-<script src="js/config.js?v=0.30.23" integrity="sha384-gi3le8KGb2ie38nNlraZoZnlAmi6rur95OGZB+A8u0LiB5TNg53XfZayh3mvJSRA"></script>
-<script src="js/buildid.js?v=0.30.23" integrity="sha384-3P+5gYhlZO1Yq4Yx/XTnCt8Xw69pltxI5KS8HAvlgGSc1krrt1oc89/fK7tb8vmb"></script>
-<script src="js/verify.js?v=0.30.23" integrity="sha384-rAnH4QZ/Jivx31w2sZHSYz4VJPoHbAag24OvgRwNUNOe+jcGmnCXeQaqDUqs71GF"></script>
-<script src="js/core.js?v=0.30.23" integrity="sha384-XVj35Akhgtih2CRIvivd7YvyoRP2lelzEkK3E88Ue5dcnFdo8w+QoqDBj38IXrZ3"></script>
-<script src="js/tune.js?v=0.30.23" integrity="sha384-jEJ+beKsAwtsBqQC8UJ0uzYFtk4XPgn1sRWS88SE4vpDBwCfST3wGw/lOs7dA6aj"></script>
-<script src="js/uitune25.js?v=0.30.23" integrity="sha384-jmQhMhIq4XPA0huTR9nSEMtlwMYS7T42KNVvsA2E90xOUn4AG+Jh8LggcERmaxwk"></script>
-<script src="js/perf.js?v=0.30.23" integrity="sha384-swy8Gc5yM0YzE6XcOL+TNXLTMpKKI8nJ1GMKkfriC/Wnd8ULsqJCXFTjQ4zrdxM6"></script>
-<script src="js/craft.js?v=0.30.23" integrity="sha384-Vxcjoa2S7WoRqtmHrDlmqitRA4JA9jJ1E0SajcGXa1ublraAbyp5OPTe+jOoNSMS"></script>
-<script src="js/data.js?v=0.30.23" integrity="sha384-ap0eCI0TOH3TR2OP+lOQONYuDXFh/YdL0p+hbqfKcRV8XtfozjeSnqnfYe1M9S8S"></script>
-<script src="js/items.js?v=0.30.23" integrity="sha384-jMcdRcBeSBo0SPlicw26JDM9kvIYXFKJ17GSRj1rmBe3AUCocO8prlxMkgJXpKOH"></script>
-<script src="js/extras.js?v=0.30.23" integrity="sha384-7If+3acTktJi1UX2AO04mzqv4gHMiiKTnRF9PlriMrHB44DgGYFqGYahn0JamWNd"></script>
-<script src="js/ash.js?v=0.30.23" integrity="sha384-cohDaOW57vxn6z95vhvLFD/ZlbWvDL/kQEOfRgoq/6poCxT1GcdP/r5Op/xvBohX"></script>
-<script src="js/fossils.js?v=0.30.23" integrity="sha384-zum11Mmyz6b1gAN+o5IzLOnbbMWtgFQeCJpZHns/xqql5qGF2FxmWcIRdJqM4Yy4"></script>
-<script src="js/conditions.js?v=0.30.23" integrity="sha384-Ik6c6CCxElWVwCQFeQt34HesqufRKYNnvmL4LVdKdeSD2e6qVsbUHeSh/+lXLcac"></script>
-<script src="js/dragons.js?v=0.30.23" integrity="sha384-7Pn+PYZ090q8oiYze66gbuY2ZsSpbI4WRF8+Ynh39OZ3TUA7amDeKT1rUiCujP0b"></script>
-<script src="js/audiolist.js?v=0.30.23" integrity="sha384-MrrI6aAi3HeVQPklPM/shTw1REQbEDROWdifMdiCUMAwRe4XkbB1LcMkIlQdJndj"></script>
-<script src="js/audio.js?v=0.30.23" integrity="sha384-2x5tmRlCAC8PFmOU5C9KxP5EKcQqWaHrBmiJvF4+Kapc86N9t7I3Be4zJhoO6Y36"></script>
-<script src="js/world.js?v=0.30.23" integrity="sha384-Ye8OgvKk0XY/aSwzTa/8X8HhzbL1qQccYGMLIezzzEVqFDpjtb6dBZQ/ypC9LeBT"></script>
-<script src="js/ashgen.js?v=0.30.23" integrity="sha384-myEorhffE6Eq890xpOZiU4IPbOlMoJMYdpflmd0nfwfV1ew15uqRvnbqW9rNsV62"></script>
-<script src="js/host.js?v=0.30.23" integrity="sha384-na5p0JzbLnrmhKbmjdLZpkDzXyoEoG7GpLGIbh8i890obPjfBx/W9xBX/cMc6xIU"></script>
-<script src="js/icons.js?v=0.30.23" integrity="sha384-W68asHCUufJpc6YewXCSsDbuz6IjWIp0Rwu0NyDc+qdNh+WZilye6NORJWVYYLkp"></script>
-<script src="js/gicons.js?v=0.30.23" integrity="sha384-1cVqjcvcBQgVZKL0QdxoOsZDYMt+FMBVPxypvegmfqrP4VWD1lvq+MVYkUFSI4uA"></script>
-<script src="js/fx23.js?v=0.30.23" integrity="sha384-wHfcQ08151Bq9l9au08wsgruzoVNHww6DlWiUvYOc46SlGS2oUrBbiSO5jGl/cQd"></script>
-<script src="js/iconimg.js?v=0.30.23" integrity="sha384-Mnij8vxH86yQjjw7nd9rsSiFH8M0uWj58oVQksozl/XcbV3N+slY/MPosuYhftWC"></script>
-<script src="js/render.js?v=0.30.23" integrity="sha384-CSA4RF0IIIi2TtaxOBeJKRPEp/kFcjVeHF8ydXD1iYDOOW3EfVUfDcbivMW9T4YU"></script>
-<script src="js/ground22.js?v=0.30.23" integrity="sha384-rYAnK8ZEOFa4l7V+JL3w12QVTAjS6e/cjtbm+Yp2SAq47inRaNxkIl5z75lDrEyA"></script>
-<script src="js/art22.js?v=0.30.23" integrity="sha384-GTZUdiZG2ByYBsJNaxRrsBNaUUvLF+iY3BcOi9/uBy5HAfyV7QwAnL77NDqgIQ3a"></script>
-<script src="js/mim25.js?v=0.30.23" integrity="sha384-Yh9bVGcUHhlp3g5AOw+y3D/GO6gpwexCzY5BJRZR9JZaLBq9am0MliCJ1uzmrTQb"></script>
-<script src="js/army22.js?v=0.30.23" integrity="sha384-9zZA+l9NodyiF4GpkU3HWHKcnIGZHLRcrvx5DnvdF2voNRdTWU3REDtb6jRHe5qY"></script>
-<script src="js/nature22.js?v=0.30.23" integrity="sha384-Xt19xanwy/FKNr71boszV54DqxifxeoJuXe1RGCOf1VoytlqF7S/v+3OMnFWvM7D"></script>
-<script src="js/gfx22.js?v=0.30.23" integrity="sha384-izkT3fs5wTBhg1r4RKEbflVmLlEFtRg9aA5z6VFeeolRg4WYW1JYubUW6B9yTgdy"></script>
-<script src="js/grid.js?v=0.30.23" integrity="sha384-gH8HzqAP5TbivPAx8kf3ph2mvbF+8X/7rS35Swp1eFUdH5GHeNJvO4AfNBv+rc74"></script>
-<script src="js/ui.js?v=0.30.23" integrity="sha384-rZ9mxoXdYaaN+gFSqHr4xbYt8/y4Qyvd/L68p9UpCh5nx/Z29WLoRDljITN7dumV"></script>
-<script src="js/ui2.js?v=0.30.23" integrity="sha384-q/D7ibb0GA9lMLSBExrHzl8UkWZcjWeEJhdPpm22PMPd6d6NeDjzRsnIealIl+aC"></script>
-<script src="js/games.js?v=0.30.23" integrity="sha384-Vmyg1AI5WBzQz0XQ1lauR30vVIrWGtoZvoJ9iPaDDmMGshNglGUlzZdK8SJvs3gk"></script>
-<script src="js/crafting.js?v=0.30.23" integrity="sha384-x/fbo2cKwfOy3dKtgJT90aNustxBMUjyHlU9QJGSVCFpOkogDPIDKb5F4QAI563r"></script>
-<script src="js/joy.js?v=0.30.23" integrity="sha384-f/n13lSKgXXEpWI0QxXfv8ENIOJHxDm8O1GMPuDB2e0JBYypU/8nvTlb9mSX1KWE"></script>
-<script src="js/look.js?v=0.30.23" integrity="sha384-iV7OUqs50whBjARUrzWYLCUFFLO1X03pbgyVhu14NpG9zkEnTlesq/8taXsMu/pX"></script>
-<script src="js/fsmenu.js?v=0.30.23" integrity="sha384-jD9LVeWZNCXpTcuXvMWofgw4d6aOwRnghoNVhCUqfdL6e/ObOmu5K4QIIREatAJ4"></script>
-<script src="js/diary.js?v=0.30.23" integrity="sha384-dPmWXhJSFnczbtofa8Q2cp7e5bA3+ezaiir1LXFqZN93M/79TfYZOxynqMWn7uE6"></script>
-<script src="js/uiedit.js?v=0.30.23" integrity="sha384-bq/ofEZ4XOaj8BLumGL8cTqoo3U4PMioNpKSRy6kJqSl9SPZb/THsOe7o8OkKauD"></script>
-<script src="js/cmds.js?v=0.30.23" integrity="sha384-VyC6rJU+ZIUnFNE6qiT4xsDCY6BqLjWKX0rux5nPdtR3EaMsJHQe2xh8deY11JMm"></script>
-<script src="js/powers.js?v=0.30.23" integrity="sha384-kdRxEwfDoru0YeihQc5No4KCNfvTTZCx4yyjfFc6xg1h8k3ZVQTO2Bu5Hvy5fWHG"></script>
-<script src="js/ailments.js?v=0.30.23" integrity="sha384-9UVu7B/qpl5MxPOTqV881x1SBMi4hhAFY++UlbU3ZNVSyIBGQqFES6UYbvG/88++"></script>
-<script src="js/thirst.js?v=0.30.23" integrity="sha384-IFop8zXJcQMbt89jNrZ4tBcWZlgva1vSl6EbhyT3CC+G3Gv7ImD4p1NnFgV93Os6"></script>
-<script src="js/boots.js?v=0.30.23" integrity="sha384-IkvGDyhGSY8rfalTLmuT5YBPmaBLDFlf5O/l8+B6wZOl2S2/Z/YtP8Ht/oyQ52pw"></script>
-<script src="js/hud14.js?v=0.30.23" integrity="sha384-DNIQ5Ks3fm/B1m0Bt+a4iml3xzQDDfQG5q4s6IH8Ri2dbXhw/wTQDbiR5U1+0hFx"></script>
-<script src="js/hb22.js?v=0.30.23" integrity="sha384-4AB2DonUHngwqidz6npI2hK0yAi1nmABbiEiTm7pZlDiLDSCDF+R6z6pZ/AdjjIO"></script>
-<script src="js/hud22.js?v=0.30.23" integrity="sha384-XE28MFZJPqFSFmMTDEBPDrm+gIM3jEeiSbxccl0YEQQZTuspIkItfDvn8FmHWkhe"></script>
-<script src="js/fs22.js?v=0.30.23" integrity="sha384-Gq+cyMC5Anyy2zuP4m8RoYmHcbFYuG1et3qQFyAFXqkbAd/QB8RkKC8sP3NuXn0A"></script>
-<script src="js/esc22.js?v=0.30.23" integrity="sha384-rxG7mRe45cyRzOZcCH6G+m4SPRKqbU+3akpBEcNYy631DJA/UJ1jS85wKIXyzAtK"></script>
-<script src="js/ui24.js?v=0.30.23" integrity="sha384-pZ8zfjmqyPTCvXCoR9EDOyRRXBBhAafhEBoPSBOQTrxDPhJuu/9xJCBYr9I2WR7I"></script>
-<script src="js/ui25.js?v=0.30.23" integrity="sha384-ge33ELM1fkXlgWhROUyJyITUuXLjc7diDUWumYLPj8pvNTShg1aXl4MIh4HATKwr"></script>
-<script src="js/char25.js?v=0.30.23" integrity="sha384-VwKn+m2Ybc4X9VSD2d1Sel2e/eLutLFt61lznGIvnLDtMuQGKjH4irNW+HNasm7a"></script>
-<script src="js/inv25.js?v=0.30.23" integrity="sha384-pNPcyC2viXryWd40j6LTrc7pg53+HoFbMba0SDhddWd7we7QaESCp/HoqDWEESac"></script>
-<script src="js/hud25.js?v=0.30.23" integrity="sha384-/E+Mt7f8zg/Y6Y2uLsLjExeUhqW12YUuZZvYFn5ojwmF7J8lLRXKx2nuJmxEJ3IM"></script>
-<script src="js/silver25.js?v=0.30.23" integrity="sha384-ui20OfoYx0udjSajBHj9rkRL7mYyW+wmzi6AUt+AWOjm/tf9eJLolQWBIn1rLOIx"></script>
-<script src="js/pile25.js?v=0.30.23" integrity="sha384-c9cxtglczFcefnXWaoclPjGbefQcuIcwsnZU2B2PGigNYYGHgXE/+tWyrNDjQwNI"></script>
-<script src="js/canopy.js?v=0.30.23" integrity="sha384-waPLQ/9Ib3yaxv+CenlHfhOcHUjcZY8H2aOvUXFsN5H3zD3MU9ERNHck/U0Nn6gQ"></script>
-<script src="js/giants21.js?v=0.30.23" integrity="sha384-wF6PACdsC1zzhElRF9h72/6/jpEPuqoKol7ohWSZUsGHn8ze4DJe18+6d9l0btvz"></script>
-<script src="js/comp15.js?v=0.30.23" integrity="sha384-cPw2NJdr1JeMVOTBP5ZbfUYqbCkcaoCDFsld4qlGJ3yGCEXtROA57utsEvHCDqny"></script>
-<script src="js/rootchest.js?v=0.30.23" integrity="sha384-NrqR/jrwtzR7w0hKWLzKptl+e41CNInLQ/p/v2q1hDO6pjlfcY3VKbGZI5YqNi0e"></script>
-<script src="js/mapshare.js?v=0.30.23" integrity="sha384-Lhm4fkQjH4I0+ZuJosm17MXr2mfFMIv3N3xVPEAYZ2Xitw6KlEsCWZPmPUUjIKZu"></script>
-<script src="js/vil24.js?v=0.30.23" integrity="sha384-adIW0I5X2kSlx+bDGb6gSePkxW5PInvrXO3/LJT9+S4t1DiJFngFKCNGu1zjXmAz"></script>
-<script src="js/t26core.js?v=0.30.23" integrity="sha384-2leTiip3BF9zR6k6aZQvJ+OceCMu27ECdj/hTUXKP9SNNa4wHA82dB3NxglcU87u"></script>
-<script src="js/t26ui.js?v=0.30.23" integrity="sha384-YEX7BSMHkpwXMC3kmMCE5eRo61N+4BaCv/18sJ9pCVc5WaC7VCCmbXcX2iDmgTYl"></script>
-<script src="js/s26.js?v=0.30.23" integrity="sha384-uXL5T63lhzPWotZQeCsAsaDoyxoL2XmPADae339dZHcy/nWfE8aweIrdL4Iu88xi"></script>
-<script src="js/d26.js?v=0.30.23" integrity="sha384-MmVCiYXOQJq3TTy5cBHSSCEex1FaI4o37k5FZaMj41o/gi3SiGrhBtp33aVFwTK6"></script>
-<script src="js/g26.js?v=0.30.23" integrity="sha384-cCnsLEYgtkk282Tqo+b2ifKGZEtYpq09PZwAvAVzmciq5lt/4PW2Pav2ASqcELWz"></script>
-<script src="js/l26.js?v=0.30.23" integrity="sha384-ZPhmpBKmjIn+EvxUM39Of895VakKyUJ7CA5x61+N+sUzbDWima9kw2SnOhjYd1Y/"></script>
-<script src="js/r26.js?v=0.30.23" integrity="sha384-seQ/GJB/l68Vn7n21i+PsOR0MSkAgOy0Arf/1zcvB0TX5edMnSVawka5I13uQ3Am"></script>
-<script src="js/c26.js?v=0.30.23" integrity="sha384-niMUbm3BteAgRYs+BgQYzkVS/NviBZLWNZse8ef6aKL0xupHuann/1BwUDL38Ds0"></script>
-<script src="js/w26.js?v=0.30.23" integrity="sha384-CoCxkmtZ/xv0nbqexwKiNHvOoHZk6jcLw2tAAbNvcW4RSqWbknKEGG/Ix7zMpPsH"></script>
-<script src="js/o26.js?v=0.30.23" integrity="sha384-HV3fLwM2YlUJ9UACM3FwJdR1s/4tZdbCxnUqr7ifF5v5f4if95PkzJVkXwitx7lq"></script>
-<script src="js/f26.js?v=0.30.23" integrity="sha384-SFFMVisdKVXIl8PjczoNFoi9QW4DyhxE7sZBHpt4PsWtdJbtXW+CVRvSSy+6pxYQ"></script>
-<script src="js/pan24.js?v=0.30.23" integrity="sha384-/R9YGbDGJk9hVAIcFo5aP1aOJbqwI4x6Bd+C3DWzU4wfLp/0r+VNPTMWBGsgXZly"></script>
-<script src="js/main.js?v=0.30.23" integrity="sha384-pQqkcQzvhm9aWPfQXuSPAG9zS/PUxe0dXuOIHMwPuqE1Rpd0U15Ol5YWNktNxqGA"></script>
-<script src="js/touch21.js?v=0.30.23" integrity="sha384-1atbuF2NzL273NQDMjrvARkDvg9ItehtXa2BealVMRzJ2n1SxjVn2pmToUR0TFf6"></script>
-<script src="js/title26.js?v=0.30.23" integrity="sha384-EFkH9FI82Vm1228/o00hegiupR3e1F1yNxVXRECxemC3hzU1MoNt+PbriPtyxICZ"></script>
-<script src="js/u27.js?v=0.30.23" integrity="sha384-kiPQMgWYmJCsJvNEXZimHJ3jEVBtKozsFj714ooRiqG9LosupVlioP1bBDwqMBNt"></script>
-<script src="js/s28.js?v=0.30.23" integrity="sha384-UBqNhXESMStoaC7fZ6zRhY2AkUliwb62nxd11h6ZolX6qhw5lzlgjjfdafdHWXPw"></script>
-<script src="js/p30.js?v=0.30.23" integrity="sha384-R1isbPqlIbX9BFD9rPVTEUCc52WgzxLhFpPHXOJ1fHifedIU1/O+zJAQ/x/TnlH9"></script>
-<script src="js/vmap30.js?v=0.30.23" integrity="sha384-EWd0M/lXUWWmivOj1BaXvX8ho4eW6PTeNON38cGmWAfmsexGycT7scdhYIXtRb5X"></script>
-<script src="js/slime30.js?v=0.30.23" integrity="sha384-vGydfFkR7aI9rmiXhvGScPIOlVzw6OhkbEu9LJiRrUWzz5UWvqz3+nlvH4fZnEAY"></script>
-<script src="js/help30.js?v=0.30.23" integrity="sha384-q8rQbZ5WsqV9pUqraM9w5r9p5qmL6kdEUN2HSj6pqwHIGsfWLcnCb05vHp7UZ/Gv"></script>
-<script src="js/j30.js?v=0.30.23" integrity="sha384-+uGBcYoTuPVoQPMubulIMxFFk9XdmMmyRchF+lPurux9ZtOkE1Y8/hq3Nwc6EOSV"></script>
-<script src="js/orb30.js?v=0.30.23" integrity="sha384-+xKsVzq/vPk/LaAdnoTaZUFXSbKQm7Mj5BIVLsYbMBlp71un2Q6FK1C9IB/gpeLH"></script>
-<script src="js/c29.js?v=0.30.23" integrity="sha384-54s+QqZIutPrvU5a61iHL1xJxV3nBOoRMI6yP/T3WzAP0HnetbDkmJSvWQZz0DK5"></script>
-<script src="js/pop31.js?v=0.30.23" integrity="sha384-Pp9B9Ogcw4PbApK/akwmMCa6/XO69cSdlUymAn2oA3z4wdEAUEI+vgchM2Ak2yjq"></script>
-<script src="js/train29.js?v=0.30.23" integrity="sha384-iqpaBepKWliYcJP/Kp7ywoMJ6u4VO586uv5dzOj7Uz1DmOfKGSv4D6ivGYpvE3TB"></script>
-<script src="js/stress33.js?v=0.30.23" integrity="sha384-yXQLxEWabHfw4SmQ8DWJtyPfsSo83GBOmh/Fn4gmrNKlXxYB83MNqULvG60o073i"></script>
-<script src="js/qc31.js?v=0.30.23" integrity="sha384-+KKM6XHRMHzveucj7n5ZoNnr5nyml9j4IIi3X58dDk3Rujw9wHfcjiT/iad4JoIM"></script>
-<script src="js/r31.js?v=0.30.23" integrity="sha384-RGk01naXPw6xgS6DagFy+UmOTl0Z/mBfv1t0FwoX603h93S/i+biR9Bzwag8j4T8"></script>
-<script src="js/tex31.js?v=0.30.23" integrity="sha384-oWH7x4aTdNfjkDnKzu+ff6263+i+MJd3sGVRdhqKmcjWUpcrn0LNkSf/N0dcqeu0"></script>
-<script src="js/nis31.js?v=0.30.23" integrity="sha384-exjd9WIunF7Ho6tfaOKTew6Xwv04EZahyRTFEC5A4ZVUIuJ7qknlkuCcauqvvC0C"></script>
-<script src="js/sel31.js?v=0.30.23" integrity="sha384-cMW7cJD1xTSByOuRCi8SliahPkRwYMD4lwGWUHpbiwEN0svK59ersjfm8rdLJRCu"></script>
+<script src="js/config.js?v=0.30.25" integrity="sha384-gi3le8KGb2ie38nNlraZoZnlAmi6rur95OGZB+A8u0LiB5TNg53XfZayh3mvJSRA"></script>
+<script src="js/buildid.js?v=0.30.25" integrity="sha384-LtdsMJbhObGpxppvpXLdHJkjpXTVIIEQOD2tfzxqHjv4rP3QvfHUYL2ee249SvhL"></script>
+<script src="js/verify.js?v=0.30.25" integrity="sha384-rAnH4QZ/Jivx31w2sZHSYz4VJPoHbAag24OvgRwNUNOe+jcGmnCXeQaqDUqs71GF"></script>
+<script src="js/core.js?v=0.30.25" integrity="sha384-XVj35Akhgtih2CRIvivd7YvyoRP2lelzEkK3E88Ue5dcnFdo8w+QoqDBj38IXrZ3"></script>
+<script src="js/tune.js?v=0.30.25" integrity="sha384-jEJ+beKsAwtsBqQC8UJ0uzYFtk4XPgn1sRWS88SE4vpDBwCfST3wGw/lOs7dA6aj"></script>
+<script src="js/uitune25.js?v=0.30.25" integrity="sha384-jmQhMhIq4XPA0huTR9nSEMtlwMYS7T42KNVvsA2E90xOUn4AG+Jh8LggcERmaxwk"></script>
+<script src="js/perf.js?v=0.30.25" integrity="sha384-swy8Gc5yM0YzE6XcOL+TNXLTMpKKI8nJ1GMKkfriC/Wnd8ULsqJCXFTjQ4zrdxM6"></script>
+<script src="js/craft.js?v=0.30.25" integrity="sha384-ecVt/Bb2fieNbkOZu1MmjHJpJu2xHQDI/F2f0Ezy5ls0oJSBOvmCM3N/0bo69QKT"></script>
+<script src="js/data.js?v=0.30.25" integrity="sha384-ap0eCI0TOH3TR2OP+lOQONYuDXFh/YdL0p+hbqfKcRV8XtfozjeSnqnfYe1M9S8S"></script>
+<script src="js/items.js?v=0.30.25" integrity="sha384-jMcdRcBeSBo0SPlicw26JDM9kvIYXFKJ17GSRj1rmBe3AUCocO8prlxMkgJXpKOH"></script>
+<script src="js/extras.js?v=0.30.25" integrity="sha384-rWHSs25jhOjwMP5GAZ456luO68ep661JtyYkjMuktBFOC5TQKR8VnUBJMPb/Xp4B"></script>
+<script src="js/ash.js?v=0.30.25" integrity="sha384-cohDaOW57vxn6z95vhvLFD/ZlbWvDL/kQEOfRgoq/6poCxT1GcdP/r5Op/xvBohX"></script>
+<script src="js/fossils.js?v=0.30.25" integrity="sha384-zum11Mmyz6b1gAN+o5IzLOnbbMWtgFQeCJpZHns/xqql5qGF2FxmWcIRdJqM4Yy4"></script>
+<script src="js/conditions.js?v=0.30.25" integrity="sha384-Ik6c6CCxElWVwCQFeQt34HesqufRKYNnvmL4LVdKdeSD2e6qVsbUHeSh/+lXLcac"></script>
+<script src="js/dragons.js?v=0.30.25" integrity="sha384-7Pn+PYZ090q8oiYze66gbuY2ZsSpbI4WRF8+Ynh39OZ3TUA7amDeKT1rUiCujP0b"></script>
+<script src="js/audiolist.js?v=0.30.25" integrity="sha384-MrrI6aAi3HeVQPklPM/shTw1REQbEDROWdifMdiCUMAwRe4XkbB1LcMkIlQdJndj"></script>
+<script src="js/audio.js?v=0.30.25" integrity="sha384-2x5tmRlCAC8PFmOU5C9KxP5EKcQqWaHrBmiJvF4+Kapc86N9t7I3Be4zJhoO6Y36"></script>
+<script src="js/world.js?v=0.30.25" integrity="sha384-Ye8OgvKk0XY/aSwzTa/8X8HhzbL1qQccYGMLIezzzEVqFDpjtb6dBZQ/ypC9LeBT"></script>
+<script src="js/ashgen.js?v=0.30.25" integrity="sha384-myEorhffE6Eq890xpOZiU4IPbOlMoJMYdpflmd0nfwfV1ew15uqRvnbqW9rNsV62"></script>
+<script src="js/host.js?v=0.30.25" integrity="sha384-na5p0JzbLnrmhKbmjdLZpkDzXyoEoG7GpLGIbh8i890obPjfBx/W9xBX/cMc6xIU"></script>
+<script src="js/icons.js?v=0.30.25" integrity="sha384-W68asHCUufJpc6YewXCSsDbuz6IjWIp0Rwu0NyDc+qdNh+WZilye6NORJWVYYLkp"></script>
+<script src="js/gicons.js?v=0.30.25" integrity="sha384-1cVqjcvcBQgVZKL0QdxoOsZDYMt+FMBVPxypvegmfqrP4VWD1lvq+MVYkUFSI4uA"></script>
+<script src="js/fx23.js?v=0.30.25" integrity="sha384-wHfcQ08151Bq9l9au08wsgruzoVNHww6DlWiUvYOc46SlGS2oUrBbiSO5jGl/cQd"></script>
+<script src="js/iconimg.js?v=0.30.25" integrity="sha384-U4w0VY3yIkc/U8DD/u2FGNt/My/mjHohDr+vqf95HxkY8JAqBvC6eUaMeiLr5Qr7"></script>
+<script src="js/render.js?v=0.30.25" integrity="sha384-CSA4RF0IIIi2TtaxOBeJKRPEp/kFcjVeHF8ydXD1iYDOOW3EfVUfDcbivMW9T4YU"></script>
+<script src="js/ground22.js?v=0.30.25" integrity="sha384-rYAnK8ZEOFa4l7V+JL3w12QVTAjS6e/cjtbm+Yp2SAq47inRaNxkIl5z75lDrEyA"></script>
+<script src="js/art22.js?v=0.30.25" integrity="sha384-VtZUbts8uY5Tw46amOZB4Z3wHHCMI+HmhzaqoXcF0xXzBTvM0Y9XRHglRptFeAs+"></script>
+<script src="js/mim25.js?v=0.30.25" integrity="sha384-Yh9bVGcUHhlp3g5AOw+y3D/GO6gpwexCzY5BJRZR9JZaLBq9am0MliCJ1uzmrTQb"></script>
+<script src="js/army22.js?v=0.30.25" integrity="sha384-9zZA+l9NodyiF4GpkU3HWHKcnIGZHLRcrvx5DnvdF2voNRdTWU3REDtb6jRHe5qY"></script>
+<script src="js/nature22.js?v=0.30.25" integrity="sha384-Xt19xanwy/FKNr71boszV54DqxifxeoJuXe1RGCOf1VoytlqF7S/v+3OMnFWvM7D"></script>
+<script src="js/gfx22.js?v=0.30.25" integrity="sha384-izkT3fs5wTBhg1r4RKEbflVmLlEFtRg9aA5z6VFeeolRg4WYW1JYubUW6B9yTgdy"></script>
+<script src="js/grid.js?v=0.30.25" integrity="sha384-gH8HzqAP5TbivPAx8kf3ph2mvbF+8X/7rS35Swp1eFUdH5GHeNJvO4AfNBv+rc74"></script>
+<script src="js/ui.js?v=0.30.25" integrity="sha384-rZ9mxoXdYaaN+gFSqHr4xbYt8/y4Qyvd/L68p9UpCh5nx/Z29WLoRDljITN7dumV"></script>
+<script src="js/ui2.js?v=0.30.25" integrity="sha384-QsYrjl1qvbMCGiWwiOJI4PjKWniuAL6I/MjXpCTPhbEcG/c1FrjtMpshd2zPRduV"></script>
+<script src="js/games.js?v=0.30.25" integrity="sha384-Vmyg1AI5WBzQz0XQ1lauR30vVIrWGtoZvoJ9iPaDDmMGshNglGUlzZdK8SJvs3gk"></script>
+<script src="js/crafting.js?v=0.30.25" integrity="sha384-nhevaChF1L0/Klhw9xYZthJMuJLqU0EsggtV52fWr1U7kYSUh09eVRR9dGyWDkwg"></script>
+<script src="js/joy.js?v=0.30.25" integrity="sha384-f/n13lSKgXXEpWI0QxXfv8ENIOJHxDm8O1GMPuDB2e0JBYypU/8nvTlb9mSX1KWE"></script>
+<script src="js/look.js?v=0.30.25" integrity="sha384-iV7OUqs50whBjARUrzWYLCUFFLO1X03pbgyVhu14NpG9zkEnTlesq/8taXsMu/pX"></script>
+<script src="js/fsmenu.js?v=0.30.25" integrity="sha384-jD9LVeWZNCXpTcuXvMWofgw4d6aOwRnghoNVhCUqfdL6e/ObOmu5K4QIIREatAJ4"></script>
+<script src="js/diary.js?v=0.30.25" integrity="sha384-dPmWXhJSFnczbtofa8Q2cp7e5bA3+ezaiir1LXFqZN93M/79TfYZOxynqMWn7uE6"></script>
+<script src="js/uiedit.js?v=0.30.25" integrity="sha384-bq/ofEZ4XOaj8BLumGL8cTqoo3U4PMioNpKSRy6kJqSl9SPZb/THsOe7o8OkKauD"></script>
+<script src="js/cmds.js?v=0.30.25" integrity="sha384-VyC6rJU+ZIUnFNE6qiT4xsDCY6BqLjWKX0rux5nPdtR3EaMsJHQe2xh8deY11JMm"></script>
+<script src="js/powers.js?v=0.30.25" integrity="sha384-kdRxEwfDoru0YeihQc5No4KCNfvTTZCx4yyjfFc6xg1h8k3ZVQTO2Bu5Hvy5fWHG"></script>
+<script src="js/ailments.js?v=0.30.25" integrity="sha384-9UVu7B/qpl5MxPOTqV881x1SBMi4hhAFY++UlbU3ZNVSyIBGQqFES6UYbvG/88++"></script>
+<script src="js/thirst.js?v=0.30.25" integrity="sha384-IFop8zXJcQMbt89jNrZ4tBcWZlgva1vSl6EbhyT3CC+G3Gv7ImD4p1NnFgV93Os6"></script>
+<script src="js/boots.js?v=0.30.25" integrity="sha384-IkvGDyhGSY8rfalTLmuT5YBPmaBLDFlf5O/l8+B6wZOl2S2/Z/YtP8Ht/oyQ52pw"></script>
+<script src="js/hud14.js?v=0.30.25" integrity="sha384-DNIQ5Ks3fm/B1m0Bt+a4iml3xzQDDfQG5q4s6IH8Ri2dbXhw/wTQDbiR5U1+0hFx"></script>
+<script src="js/hb22.js?v=0.30.25" integrity="sha384-4AB2DonUHngwqidz6npI2hK0yAi1nmABbiEiTm7pZlDiLDSCDF+R6z6pZ/AdjjIO"></script>
+<script src="js/hud22.js?v=0.30.25" integrity="sha384-XE28MFZJPqFSFmMTDEBPDrm+gIM3jEeiSbxccl0YEQQZTuspIkItfDvn8FmHWkhe"></script>
+<script src="js/fs22.js?v=0.30.25" integrity="sha384-Gq+cyMC5Anyy2zuP4m8RoYmHcbFYuG1et3qQFyAFXqkbAd/QB8RkKC8sP3NuXn0A"></script>
+<script src="js/esc22.js?v=0.30.25" integrity="sha384-rxG7mRe45cyRzOZcCH6G+m4SPRKqbU+3akpBEcNYy631DJA/UJ1jS85wKIXyzAtK"></script>
+<script src="js/ui24.js?v=0.30.25" integrity="sha384-pZ8zfjmqyPTCvXCoR9EDOyRRXBBhAafhEBoPSBOQTrxDPhJuu/9xJCBYr9I2WR7I"></script>
+<script src="js/ui25.js?v=0.30.25" integrity="sha384-ge33ELM1fkXlgWhROUyJyITUuXLjc7diDUWumYLPj8pvNTShg1aXl4MIh4HATKwr"></script>
+<script src="js/char25.js?v=0.30.25" integrity="sha384-VwKn+m2Ybc4X9VSD2d1Sel2e/eLutLFt61lznGIvnLDtMuQGKjH4irNW+HNasm7a"></script>
+<script src="js/inv25.js?v=0.30.25" integrity="sha384-pNPcyC2viXryWd40j6LTrc7pg53+HoFbMba0SDhddWd7we7QaESCp/HoqDWEESac"></script>
+<script src="js/hud25.js?v=0.30.25" integrity="sha384-/E+Mt7f8zg/Y6Y2uLsLjExeUhqW12YUuZZvYFn5ojwmF7J8lLRXKx2nuJmxEJ3IM"></script>
+<script src="js/silver25.js?v=0.30.25" integrity="sha384-ui20OfoYx0udjSajBHj9rkRL7mYyW+wmzi6AUt+AWOjm/tf9eJLolQWBIn1rLOIx"></script>
+<script src="js/pile25.js?v=0.30.25" integrity="sha384-c9cxtglczFcefnXWaoclPjGbefQcuIcwsnZU2B2PGigNYYGHgXE/+tWyrNDjQwNI"></script>
+<script src="js/canopy.js?v=0.30.25" integrity="sha384-waPLQ/9Ib3yaxv+CenlHfhOcHUjcZY8H2aOvUXFsN5H3zD3MU9ERNHck/U0Nn6gQ"></script>
+<script src="js/giants21.js?v=0.30.25" integrity="sha384-wF6PACdsC1zzhElRF9h72/6/jpEPuqoKol7ohWSZUsGHn8ze4DJe18+6d9l0btvz"></script>
+<script src="js/comp15.js?v=0.30.25" integrity="sha384-cPw2NJdr1JeMVOTBP5ZbfUYqbCkcaoCDFsld4qlGJ3yGCEXtROA57utsEvHCDqny"></script>
+<script src="js/rootchest.js?v=0.30.25" integrity="sha384-NrqR/jrwtzR7w0hKWLzKptl+e41CNInLQ/p/v2q1hDO6pjlfcY3VKbGZI5YqNi0e"></script>
+<script src="js/mapshare.js?v=0.30.25" integrity="sha384-Lhm4fkQjH4I0+ZuJosm17MXr2mfFMIv3N3xVPEAYZ2Xitw6KlEsCWZPmPUUjIKZu"></script>
+<script src="js/vil24.js?v=0.30.25" integrity="sha384-adIW0I5X2kSlx+bDGb6gSePkxW5PInvrXO3/LJT9+S4t1DiJFngFKCNGu1zjXmAz"></script>
+<script src="js/t26core.js?v=0.30.25" integrity="sha384-2leTiip3BF9zR6k6aZQvJ+OceCMu27ECdj/hTUXKP9SNNa4wHA82dB3NxglcU87u"></script>
+<script src="js/t26ui.js?v=0.30.25" integrity="sha384-YEX7BSMHkpwXMC3kmMCE5eRo61N+4BaCv/18sJ9pCVc5WaC7VCCmbXcX2iDmgTYl"></script>
+<script src="js/s26.js?v=0.30.25" integrity="sha384-uXL5T63lhzPWotZQeCsAsaDoyxoL2XmPADae339dZHcy/nWfE8aweIrdL4Iu88xi"></script>
+<script src="js/d26.js?v=0.30.25" integrity="sha384-MmVCiYXOQJq3TTy5cBHSSCEex1FaI4o37k5FZaMj41o/gi3SiGrhBtp33aVFwTK6"></script>
+<script src="js/g26.js?v=0.30.25" integrity="sha384-cCnsLEYgtkk282Tqo+b2ifKGZEtYpq09PZwAvAVzmciq5lt/4PW2Pav2ASqcELWz"></script>
+<script src="js/l26.js?v=0.30.25" integrity="sha384-ZPhmpBKmjIn+EvxUM39Of895VakKyUJ7CA5x61+N+sUzbDWima9kw2SnOhjYd1Y/"></script>
+<script src="js/r26.js?v=0.30.25" integrity="sha384-seQ/GJB/l68Vn7n21i+PsOR0MSkAgOy0Arf/1zcvB0TX5edMnSVawka5I13uQ3Am"></script>
+<script src="js/c26.js?v=0.30.25" integrity="sha384-niMUbm3BteAgRYs+BgQYzkVS/NviBZLWNZse8ef6aKL0xupHuann/1BwUDL38Ds0"></script>
+<script src="js/w26.js?v=0.30.25" integrity="sha384-CoCxkmtZ/xv0nbqexwKiNHvOoHZk6jcLw2tAAbNvcW4RSqWbknKEGG/Ix7zMpPsH"></script>
+<script src="js/o26.js?v=0.30.25" integrity="sha384-IQ41w2zXiHCAUe9e8Dhnqnr3BeXMdz5EysDX0kJg8sFeQij08OF92EiVbopWoQMw"></script>
+<script src="js/f26.js?v=0.30.25" integrity="sha384-SFFMVisdKVXIl8PjczoNFoi9QW4DyhxE7sZBHpt4PsWtdJbtXW+CVRvSSy+6pxYQ"></script>
+<script src="js/pan24.js?v=0.30.25" integrity="sha384-/R9YGbDGJk9hVAIcFo5aP1aOJbqwI4x6Bd+C3DWzU4wfLp/0r+VNPTMWBGsgXZly"></script>
+<script src="js/main.js?v=0.30.25" integrity="sha384-sqLd+zCrgl7SqyCIuz9BJIHOdsli21ulNBsz2tI0h/Tr5fQSki+yIuIEr6Yxq5qw"></script>
+<script src="js/touch21.js?v=0.30.25" integrity="sha384-1atbuF2NzL273NQDMjrvARkDvg9ItehtXa2BealVMRzJ2n1SxjVn2pmToUR0TFf6"></script>
+<script src="js/title26.js?v=0.30.25" integrity="sha384-EFkH9FI82Vm1228/o00hegiupR3e1F1yNxVXRECxemC3hzU1MoNt+PbriPtyxICZ"></script>
+<script src="js/u27.js?v=0.30.25" integrity="sha384-kiPQMgWYmJCsJvNEXZimHJ3jEVBtKozsFj714ooRiqG9LosupVlioP1bBDwqMBNt"></script>
+<script src="js/s28.js?v=0.30.25" integrity="sha384-UBqNhXESMStoaC7fZ6zRhY2AkUliwb62nxd11h6ZolX6qhw5lzlgjjfdafdHWXPw"></script>
+<script src="js/p30.js?v=0.30.25" integrity="sha384-R1isbPqlIbX9BFD9rPVTEUCc52WgzxLhFpPHXOJ1fHifedIU1/O+zJAQ/x/TnlH9"></script>
+<script src="js/vmap30.js?v=0.30.25" integrity="sha384-EWd0M/lXUWWmivOj1BaXvX8ho4eW6PTeNON38cGmWAfmsexGycT7scdhYIXtRb5X"></script>
+<script src="js/slime30.js?v=0.30.25" integrity="sha384-vGydfFkR7aI9rmiXhvGScPIOlVzw6OhkbEu9LJiRrUWzz5UWvqz3+nlvH4fZnEAY"></script>
+<script src="js/help30.js?v=0.30.25" integrity="sha384-q8rQbZ5WsqV9pUqraM9w5r9p5qmL6kdEUN2HSj6pqwHIGsfWLcnCb05vHp7UZ/Gv"></script>
+<script src="js/j30.js?v=0.30.25" integrity="sha384-+uGBcYoTuPVoQPMubulIMxFFk9XdmMmyRchF+lPurux9ZtOkE1Y8/hq3Nwc6EOSV"></script>
+<script src="js/orb30.js?v=0.30.25" integrity="sha384-+xKsVzq/vPk/LaAdnoTaZUFXSbKQm7Mj5BIVLsYbMBlp71un2Q6FK1C9IB/gpeLH"></script>
+<script src="js/c29.js?v=0.30.25" integrity="sha384-54s+QqZIutPrvU5a61iHL1xJxV3nBOoRMI6yP/T3WzAP0HnetbDkmJSvWQZz0DK5"></script>
+<script src="js/pop31.js?v=0.30.25" integrity="sha384-Pp9B9Ogcw4PbApK/akwmMCa6/XO69cSdlUymAn2oA3z4wdEAUEI+vgchM2Ak2yjq"></script>
+<script src="js/train29.js?v=0.30.25" integrity="sha384-iqpaBepKWliYcJP/Kp7ywoMJ6u4VO586uv5dzOj7Uz1DmOfKGSv4D6ivGYpvE3TB"></script>
+<script src="js/stress33.js?v=0.30.25" integrity="sha384-yXQLxEWabHfw4SmQ8DWJtyPfsSo83GBOmh/Fn4gmrNKlXxYB83MNqULvG60o073i"></script>
+<script src="js/qc31.js?v=0.30.25" integrity="sha384-+KKM6XHRMHzveucj7n5ZoNnr5nyml9j4IIi3X58dDk3Rujw9wHfcjiT/iad4JoIM"></script>
+<script src="js/r31.js?v=0.30.25" integrity="sha384-RGk01naXPw6xgS6DagFy+UmOTl0Z/mBfv1t0FwoX603h93S/i+biR9Bzwag8j4T8"></script>
+<script src="js/tex31.js?v=0.30.25" integrity="sha384-oWH7x4aTdNfjkDnKzu+ff6263+i+MJd3sGVRdhqKmcjWUpcrn0LNkSf/N0dcqeu0"></script>
+<script src="js/nis31.js?v=0.30.25" integrity="sha384-exjd9WIunF7Ho6tfaOKTew6Xwv04EZahyRTFEC5A4ZVUIuJ7qknlkuCcauqvvC0C"></script>
+<script src="js/sel31.js?v=0.30.25" integrity="sha384-cMW7cJD1xTSByOuRCi8SliahPkRwYMD4lwGWUHpbiwEN0svK59ersjfm8rdLJRCu"></script>
+<script src="js/magic31.js?v=0.30.25" integrity="sha384-faDZoz0MdF3NgWF2I3vtmCHylGORCTtLReb1DVphGzHD8M+DNTP+fN56Su2xvE2l"></script>
 </body>
 </html>
