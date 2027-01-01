@@ -6,6 +6,11 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.30.28
+- The Spellbook (Y) is rebuilt: the Dekeract (left, a Realm × Rank × Level cube of your spells), the Triquetra (middle, opened by the arrow on the Dekeract's right edge) and the Realms of Creation (right, hidden by the arrow on its left edge).
+- Weave a spell on the Triquetra's three knots (realm, rank, level), drag arrows between knots, set its Mana or Blood cost (range, duration, area, potency), then Memorize it or Write it Down as a Spell Scroll item. Scrolls can be given to anyone; they can learn or cast them only with the realms open at the ranks the spell needs.
+- Spells cast from the hotbar (drag them from the Dekeract's list). Classic spells and spells woven on the crafting dial sit in the Dekeract too.
+
 ## New in 0.30.27
 - Console `realm [name | all] [1–5 | +n | open | lock]`: list realm ranks, or open a realm and set or raise its rank for testing.
 
