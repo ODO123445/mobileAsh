@@ -189,7 +189,7 @@ input:focus,select:focus{outline:none;border-color:var(--gold)}
 .mappop{position:absolute;top:30px;left:0;z-index:5;min-width:260px;max-width:380px;background:rgba(20,14,10,.96);border:1px solid var(--line,#6a5434);border-radius:6px;padding:10px 12px;box-shadow:0 6px 24px rgba(0,0,0,.6)}
 .mappop.hidden{display:none}.mappop h4{margin:0 0 6px}.mappop .mrow{display:flex;gap:6px;align-items:center;padding:2px 0}.mappop .mbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}.mappop p{margin:4px 0;font-size:.9em}
 .mapleg{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.6);padding:4px 10px;border-radius:6px;font-size:calc(13px*var(--fg,1))}
-@media (pointer:coarse){#touch{display:flex}}
+html.touch30 #touch{display:flex}
 #touch{position:fixed;left:14px;bottom:14px;z-index:15;display:none;gap:4px;flex-direction:column;align-items:center}
 #touch .r{display:flex;gap:4px}#touch button{width:52px;height:52px;border-radius:10px;background:rgba(20,14,10,.7);border:1px solid var(--line);color:var(--gold);font-size:calc(20px*var(--fg,1));touch-action:none}
 .hs .g{pointer-events:none}.hs.quick{border-style:dashed}.hs .cdv{position:absolute;left:0;right:0;bottom:0;height:0;background:rgba(0,0,0,.6);border-radius:0 0 7px 7px;pointer-events:none}

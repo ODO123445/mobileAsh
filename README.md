@@ -6,6 +6,9 @@ You wake as a Shadow beneath the great Ash, with no memory. It's a browser RPG a
 
 **Rated 16+:** fantasy violence and blood (blood can be switched off in Settings).
 
+## New in 0.30.29
+- Interface mode: touch controls appear only in a phone browser's mobile mode. "Desktop site" (or `?desktop`) gets the desktop interface laid out at a desktop width (1280 px). Settings → General → Interface picks Automatic, Desktop or Touch; `?touch` / `?desktop` are remembered and `?auto` forgets them.
+
 ## New in 0.30.28
 - The Spellbook (Y) is rebuilt: the Dekeract (left, a Realm × Rank × Level cube of your spells), the Triquetra (middle, opened by the arrow on the Dekeract's right edge) and the Realms of Creation (right, hidden by the arrow on its left edge).
 - Weave a spell on the Triquetra's three knots (realm, rank, level), drag arrows between knots, set its Mana or Blood cost (range, duration, area, potency), then Memorize it or Write it Down as a Spell Scroll item. Scrolls can be given to anyone; they can learn or cast them only with the realms open at the ranks the spell needs.

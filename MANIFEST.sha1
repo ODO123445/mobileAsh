@@ -1,6 +1,6 @@
-# version 0.30.28
+# version 0.30.29
 da39a3ee5e6b4b0d3255bfef95601890afd80709  .nojekyll
-ad1721652c00be152541018ae9da9d18beada3ac  README.md
+d9ab9ba91ce54a02eae8108205d5ae20a1b87b82  README.md
 a1de45db3a170147f491954726d0e19c6e9cf82e  audio/01_Limbo.ogg
 4ad933a5e73ace4ebc246e59749cae843065b87a  audio/02_Darkness.ogg
 9937d8aa6224368f1c6e5295702eeeff940f3f42  audio/03_Limbo2.ogg
@@ -104,12 +104,12 @@ c4097b3b3e471cc2559a4d488b76b1735f647ebb  audio/sfx/sfx_ui_invite.ogg
 2834cf3aa87c8ee6d6c5535067e8be7d8cea189c  audio/sfx/sfx_ward.ogg
 c4a44797b9e27e39e706ed49db75e77b1061b7c9  audio/sfx/sfx_win.ogg
 9a638ce1be7ee86624d3cfe117dd61f5ee259b8b  audio/sfx/sfx_wolf_howl.ogg
-304d620ae60be9ed2a0660cdddb5bee1ab1604f8  build.json
+d4a13f6a0cd7c3e210c5ff15a347db02366ca0d4  build.json
 6ba83c055c9501abab0056d4c5b719fbeaa7693a  crafting/rings.html
 243436e02ce2443c7b4a2e186ac21c5a4f9ea5fa  crafting/shack30.css
 06a4a36fdf1107a79079cd34f128cf10ee855261  crafting/shack30.js
 3bac0561597e141f7540697803564bf4c55168c5  css/ash25.css
-0aa7229b447790f46de720904d3cfb8cec36d085  css/style.css
+038c9127e8772bc95ecf5b0b0c0917a635734014  css/style.css
 18bcb45fd5cfaf5245dc39b1a28c87e3aec78e84  css/ui22.css
 a824858d670fb7959c509e2c734d824efe3d7dde  data/_index.csv
 afa2a39e6fd5c8abbc9a1e89090532c46ed4db81  data/abilities.csv
@@ -877,16 +877,16 @@ f0d3925d190fa66c864ec93d99cbf94217df80aa  img/slime/t3b.webp
 49f4f9c25213c8fb726f93ec7f461ca76d2fdd3e  img/slime/t6a.webp
 789207ac880c4e9c5937bdf2c170ce720120be93  img/slime/t6b.webp
 26f9968c675979b7eff39ffa5ff835540a6bd1fd  img/village/village.png
-1ca5ce09957bc60f77b70c5a1ebdc08eeddfc4c7  index.html
+9dd1a49c3f4bf93fbf934e8434a3ac899c2b3902  index.html
 63444c55025e636309ee268bba9240f2efbb9cfd  js/ailments.js
 81645b34e47812a2d35523b78ecfbb99fb2816df  js/army22.js
-357636428fe8396e114fdaa860287b0710db2e54  js/art22.js
+b47c84196f2b0b7ecbe5029af354b0a19000a54d  js/art22.js
 b505957cc19d175bb961e5b4e4c71564bd3bd19a  js/ash.js
 5f977e9b2692d5bfeae7a487223bc21e5c94dbf7  js/ashgen.js
 95e882fd65c0ff634afd67f4a79a6dcf3dae9b0c  js/audio.js
 f5d9fafca98c4835b1aa181ace57ca8f59809a1b  js/audiolist.js
 fda9fd075af99d2ee2003df024dc3ae0db05542e  js/boots.js
-6e492ffbff2b9a9767e4c52eb341ae78c89d673d  js/buildid.js
+5910f54729dbabe3f7da7856c16c0f304b5134b3  js/buildid.js
 17a61f82c222eaae996384a94b518c585468882b  js/c26.js
 2091d9c93d1a732bd943941c1c054cc7735abedd  js/c29.js
 6579040b6bdbbe98e397dc6a2580b64520bab277  js/canopy.js
@@ -903,7 +903,7 @@ adfcd83edb3a23a0683e40fa81761994794a8c8c  js/config.js
 6c1cdb6599b4c90a18708dfc4204de0e301cc959  js/diary.js
 0fc337e1ad730211d731a6910c7f957cf0e79158  js/dragons.js
 165ecc2a33e64118a737c46aadcff8d4bb2f20fb  js/esc22.js
-bea3d4c3c109d24b2142102cbc274bae31a8ac9b  js/extras.js
+2f35a6de340b6695ccb665f7df8fe73cf7da05a2  js/extras.js
 b7fcf87924053eea5fc8dcdd4f6d2229c0b0739a  js/f26.js
 a9391f8a6f246df5ac30b8a6cbf42c00d0643712  js/fossils.js
 0b34841007ece5db9481284e8809b75049419f71  js/fs22.js
@@ -922,12 +922,12 @@ fd63ed5d3a8f623222139e1c870c9664a8351065  js/grid.js
 129a47f009e5c3dbfe7afa62224a7f5f09ae395d  js/hud14.js
 238c209ff2b0db78e3016805d432bf2664d3f3c0  js/hud22.js
 a0b14ac6575b77cbf410c140aa424ad446f6c759  js/hud25.js
-8d5b2c88e51ee0c4f95d21a5bc8792591fa5e147  js/iconimg.js
+04ab68ab48250faf00eddb669a6870d0cc0d00b5  js/iconimg.js
 6576b4472c1b60adfeece68c5b20aa7fbc5392e7  js/icons.js
 a8118dd89ffd560dee1453c37a8c2f499328608e  js/inv25.js
 9d4aabc8c1f7173c7520a6a2b7c8d30c3646cac9  js/items.js
 232cf44c67d9c28f10bd234196b5f4de5ccc7e1d  js/j30.js
-ce0165326b0547fd823fe52ad2523a457c8ed180  js/joy.js
+5a3ecb9b5aef4d1ebbd4024c85d041da4e6bf2fe  js/joy.js
 aca764844e44329e910ada1d9cfa91c12daf5026  js/l26.js
 73b1f8b55a1bd0e482c8557d9a7acf927fef9f78  js/look.js
 9cd90c62b2c140cae0a218951e0e6fda48b79dfd  js/magic31.js
@@ -965,8 +965,8 @@ ce35d148a2cf086021a8753ccd13b9c15f83a6ed  js/touch21.js
 3dfbd21f7b897f3c07b86679e255ecfdc629baa9  js/tri31.js
 4d5bc9e32781462a210e04d4c220b49f0f34fb17  js/tune.js
 97fdaae5786ad08dfd721e18d3b054b82a1b6a48  js/u27.js
-92f3d6d64dc00e4f344a894306b391267049ac09  js/ui.js
-eea147b1027e459e6e41ba576d9577a54601fac9  js/ui2.js
+9c6d0562264f2b5c26c6f251938b60d75cd69f69  js/ui.js
+4e70c56cda2014e171d9973bdb8a568cb4994148  js/ui2.js
 d97e0c628c978c65184eee41b3b3a53bc3c78f7c  js/ui24.js
 ac7ee3ef90a3a5fca7ccedd62b415f2a33d8ee9b  js/ui25.js
 0daa97729b6c4dc7a7bf3ee1099795649e8cf11d  js/uiedit.js
@@ -979,7 +979,7 @@ c1c11e020b7b7cdf3903ac9aba080d9483abe594  js/verify.js
 c2c12f93ed58d6313c807057472c3e4170cea130  js/w26.js
 6baf17f50883cecfed3127e3eda6d4b2fce0dcec  js/world.js
 80c667ace3ef76ed40f7c683655b4b4fb5e724af  music/handpan.html
-4a87280eb13b1968466201ed9f9b55618405b3ea  tools/beta.py
+7025582f2aa5eb4e5b6679cc57074642057a4434  tools/beta.py
 b17eec42a61cd82b6aa694a34cf2c175683da75e  tools/beta_loader.js
 21dcaa79e58aabba271930d631bf3ff02a0de319  tools/export-csv.js
 980f501bd1cb634890a8b1aced5e2811217e7300  tools/integrity.py
